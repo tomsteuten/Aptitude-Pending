@@ -1,8 +1,8 @@
-# Opening sequence — prototype 06
+# Opening sequence — prototype 07
 
 Contains spoilers. This document fixes the player-facing wording and logic so they can be reviewed separately from the code.
 
-Prototype 06 keeps the v4 sequence and the v5 browser behaviours, with the changes in [Prototype 06 changes](#prototype-06-changes) taking precedence.
+Prototype 07 keeps the v4 sequence and the v5 browser behaviours, with [Prototype 06 changes](#prototype-06-changes) and [Prototype 07 changes](#prototype-07-changes) taking precedence.
 
 **Iteration question:** does an ordinary job application that quietly applies the player's answers to other people, and then turns the player's own rule against them, feel creepy enough that they want to know what comes next?
 
@@ -235,3 +235,63 @@ The "Most candidates take longer" note for fast answers is gone.
 - The second-window entry reads *"A second window on this device was registered as Candidate 0419."*
 - The posting says *about four minutes*.
 - On mobile the feed shows only its newest entry above the question.
+
+## Prototype 07 changes
+
+Item 03 ("Places") was a pause rather than a beat, so it is replaced by three abstract-reasoning matrix items. They are the visual signature of employment aptitude tests: a 3×3 grid with a missing cell and six answer tiles.
+
+- Every grid is generated in code as inline SVG from simple rules. No published test items are used.
+- Wrong answers each break one rule.
+- Each cell and tile has a text description, so screen-reader users can solve the item.
+- The prompt for all three is the standard *"Which tile completes the pattern?"*
+
+The rules never change. The pieces do.
+
+### Item 03 · Pattern completion (abstract)
+
+- **Grid:** a square with a corner marker, rotating 45° per column. Rows start at 0°, 90° and 180°.
+- **Answer:** 270°.
+- **Distractors:** 225°, 315°, 90°, 270° reflected, 270° with a hollow marker.
+
+### Item 04 · Pattern completion (figures)
+
+- **Grid:** head-and-shoulders figures, one fewer per column. Rows: 4, 3, 2 · 5, 4, 3 · 6, 5, ?
+- **Answer:** 4 figures.
+- **Distractors:** 5, 3, 6, 2, and 4 figures with one outlined.
+
+### Receipt after Item 04 (the tile swap)
+
+> **Response recorded** · Item 04
+> Selected: *(the chosen tile, struck through)* · Recorded: *(the same tile with one figure removed)*
+> Responses are recorded as applied.
+> *Applied to Intake 15:* Places: 31 → 30. · Applicants: 31.
+
+The player's own correct answer, recorded with one person fewer, creates the shortfall that later ranks them last. The Item 04 note, if any, moves to Item 05.
+
+### Item 05 · Pattern completion (applicant cards)
+
+- **Grid:** applicant cards, each with a figure, an initial badge and a row of dots.
+  - Shading is constant in a row: solid, mid, outline only.
+  - The dots are constant in a column. Column 3 has as many dots as the dependants the player gave in About you; the other columns use the next two values.
+  - The other cards show the initials of Intake 15 applicants.
+- **Every answer tile carries the player's initial,** or *?* if no name was given.
+- **Answer:** outline only, with the player's dependants count.
+- **Feed:** *"Item 05 response recorded: Candidate 0418 · outline only."*
+
+### Status page
+
+- The player's ranking row shows their completed outline-only card beside *Not offered*.
+- Recorded responses show the tiles as images. Item 04 shows the recorded tile, not the selected one.
+- The 31-of-31 line now follows from the recorded Item 04 answer, which reduced Intake 15's places from 31 to 30.
+
+### Other wording
+
+- **Posting:** *"about five minutes"*.
+- **Item numbering:** *Item nn of 05*.
+- **Considered-option notes on matrix items:** they name the option letter, e.g. *"You considered option B for 4 seconds."*
+
+### Playtest additions
+
+- Do players notice the figures becoming people, and when?
+- Do they notice the swapped tile on the receipt, and does it read as deliberate?
+- Do they connect the outline-only card to their own *Not offered* row?
