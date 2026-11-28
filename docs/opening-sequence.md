@@ -86,12 +86,12 @@ Eligibility restrictions for Intake 14 (3): E-1 Age · E-2 Identification · E-3
 ### 6. Objection and the new restriction (staged)
 
 - Immediately: *"Objection logged (T). Under review."*
-- At T + 1 s: **E-4 · Assessment record** appears in the restriction list, which now reads (4). It is briefly highlighted, with no "new" label.
+- At T + 1 s: the status adds *"Checking eligibility restrictions for Intake 14 · 4 found."* (the player has seen three). **E-4 · Assessment record** appears in the restriction list, which now reads (4). It is briefly highlighted, with no "new" label.
   > An applicant is not eligible for admission if their assessment record contains an objection that was not upheld. Effective 3 March Y.
 - At T + 2 s, the response:
   > **Upheld in part.** Room 6, Bed 5 is unassigned. "No place remaining" does not apply to this decision.
   > An unassigned bed does not make the applicant eligible.
-  > **Decision maintained.** Restriction E-4 applies. It has been in force since 3 March Y.
+  > **Decision maintained.** Restriction E-4 *(a link that jumps to the rule)* applies. It has been in force since 3 March Y.
   > Reason updated: No place remaining → Restriction E-4.
 
 E-4's history, one button press: *Version 1 · Created (date), (T + 1 s) · Effective 3 March Y · Eligibility service · Initial version.*
