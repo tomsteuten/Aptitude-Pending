@@ -47,3 +47,9 @@ All playable questions here are original, simple numerical/verbal items. Raven-s
 ## Next playtest
 
 Watch a new player without coaching. Can they identify the staffing discrepancy, cite both entries, distinguish their response from a source summary, and use comparison on a second record? Note whether they interpret the discrepancy as an intentional investigation or a broken app. Tune evidence wording and pacing before adding lore or new modules.
+
+## GitHub Pages
+
+The Vite base is `/Aptitude-Pending/`. In the repository's **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source. The `Deploy to GitHub Pages` workflow builds on pushes to `main` and publishes only `dist/`. It can also be run manually from Actions after changing the Pages source. Do not publish the repository root as a static site: its index references TypeScript source that must be compiled first.
+
+The deployed site is https://tomsteuten.github.io/Aptitude-Pending/. For a local production check, run `npm run build`, then `npm run preview -- --port 4173 --strictPort` and open the `/Aptitude-Pending/` path. If the repository is renamed, update `base` in `vite.config.ts`.
