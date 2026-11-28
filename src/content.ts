@@ -7,6 +7,19 @@ export const nextCandidateId = '0419';
 export const posting = {
   title: 'Allocation coordinator (temporary)',
   text: 'Thank you for your interest in this position. The application takes about five minutes. Responses are recorded and may be applied.',
+  hook: ['Re-advertised (4th time) · Previous appointees: 0291, 0347, 0402', 'Closing tonight, 23:59 (your time)'],
+};
+
+export const declaration = {
+  legend: 'Declaration',
+  text: 'I confirm that the information I have given is accurate, and I accept that my responses may be applied.',
+  pad: 'Sign here',
+  padLabel: 'Signature pad. Draw your signature here, or sign by typing your name.',
+  clear: 'Clear',
+  typeInstead: 'Sign by typing your name',
+  typedLabel: 'Type your name to sign',
+  drawInstead: 'Draw instead',
+  approvedBy: 'Approved by',
 };
 
 export interface Question { id: string; prompt: string; options: string[] }
@@ -143,7 +156,7 @@ export function recordedCountTile(selected: number): Tile {
   const t = countItem.options[selected] as Extract<Tile, { kind: 'people' }>;
   return ppl(Math.max(1, t.count - 1));
 }
-export const countApplied = ['Item 04 response applied to Intake 15.', 'Places: 31 → 30. Applicants: 31.'];
+export const countApplied = ['Item 04 applied to Intake 15.', 'Places: 31 → 30 · 31 applicants.'];
 
 /** Item 05: applicant cards. Shading is constant in a row; dots are constant in a column, column 3 using the player's dependants. Answer: C. */
 export function cardItem(dependants: number, letter: string): { grid: Grid; options: Tile[] } {
@@ -159,4 +172,20 @@ export function cardItem(dependants: number, letter: string): { grid: Grid; opti
 }
 /** Item 05 is always recorded as the outline-only card, whatever was selected. */
 export const cardRecorded = 2;
-export const cardApplied = `Item 05 response recorded: Candidate ${candidateId} · outline only.`;
+export const cardApplied = 'Item 05 recorded: outline only.';
+
+// ---- Prototype 08: Day 1 polish --------------------------------------------------------------
+/** Ellery's mark on Item 04's grid (row 1, column 1). */
+export const elleryAnnotation = { row: 0, col: 0, note: "it's us", description: "Annotation on row 1, column 1: a circle drawn around one figure, with the words 'it's us'." };
+
+export const cliffhanger = {
+  accept: 'Assignment 2 begins tomorrow at 09:00 (your time). Intake 15 departs in 3 days.',
+  decline: 'Your application has been carried forward. You have been asked to assist with Intake 15 tomorrow at 09:00 (your time). Intake 15 departs in 3 days.',
+  from: 'Message from R. Ellery (0291)',
+  ellery: "They'll ask you about me tomorrow.",
+  next: 'Day 2 is not yet available in this build.',
+};
+
+/** Seed of the hidden layer (see the story bible). */
+export const consoleLine = "0291: You looked. Keep looking. Some of what I leave won't be on the page.";
+export const prototypeLabel = 'Prototype 08';

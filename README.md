@@ -22,13 +22,13 @@ npm test
 
 Playwright starts the Vite server when required. Tests use `CHROMIUM_PATH` if provided, otherwise `/usr/bin/chromium` or `/opt/pw-browsers/chromium` when present. On other machines, install Playwright's Chromium with `npx playwright install chromium`; this needs access to Playwright's browser download hosts. The cloud machine already has Chromium, so no browser download is required.
 
-The tests cover the accept and decline endings, every allocation criterion ranking the player last, the recorded Item 01 answer and its receipt screen, the matrix items (text descriptions, the Item 04 tile swap, Item 05's cards built from the player's answers), the 31-of-31 reason naming the player's behaviour, the form noticing changed answers, considered options, time taken and time away (including after the tab is reopened), name memory, the self-rewriting comment, tab title and favicon, a second window, return visits after each ending (and the `?t=revisit` switch), restarting from an ending, dated feed entries, withdraw and resume, the first name being treated as text, keyboard completion, mobile layout, old or malformed saves, and unavailable storage. Screenshots are generated in ignored `test-results/`. Validation is Chromium-only; no claim of a full screen-reader or cross-browser audit.
+The tests cover the accept and decline endings, every allocation criterion ranking the player last, the recorded Item 01 answer and its receipt screen, the matrix items (text descriptions, the Item 04 tile swap and annotation, Item 05's cards built from the player's answers), the posting hook, the drawn and typed signature and its reappearance, outlined portraits, the sound toggle, the Day 1 cliffhangers, the build stamp and console line, the 31-of-31 reason naming the player's behaviour, the form noticing changed answers, considered options, time taken and time away (including after the tab is reopened), name memory, the self-rewriting comment, tab title and favicon, a second window, return visits after each ending (and the `?t=revisit` switch), restarting from an ending, dated feed entries, withdraw and resume, the first name being treated as text, keyboard completion, mobile layout, old or malformed saves, and unavailable storage. Screenshots are generated in ignored `test-results/`. Validation is Chromium-only; no claim of a full screen-reader or cross-browser audit.
 
 ## Playtest (contains spoilers)
 
 The beats, exact wording and logic are in [`docs/opening-sequence.md`](docs/opening-sequence.md). In short: an ordinary application for an "Allocation coordinator" role. An activity feed reports, in passive voice, that the player's answers were applied to named people. The allocation rule the player picks in Item 02 ranks their own application 31 of 31. Three abstract-reasoning matrix items follow the same rules while their pieces turn from shapes into people into applicant cards; Item 04 is recorded with one figure fewer, removing the place the player later lacks, and Item 05's missing card is the player. The offer protects them ("Coordinators are not subject to allocation") at the cost of R. Ellery's place; declining spares Ellery and leaves the player last. The form notices hesitation, changed answers, considered options, deleted names, local time and time away. Later prototypes add behaviour that acts on the player: Item 01 is recorded differently from what they chose (shown on its own screen), the reason they rank last names something they actually did, a previous candidate's comment rewrites itself while unseen, the tab title changes while they are away, a second window becomes Candidate 0419, and returning later shows what happened. All of it uses only what the browser already knows; nothing is sent anywhere.
 
-Saved data stays in localStorage under `aptitude-pending:v7`, per browser and origin; older saves restore to a fresh session. With storage disabled, the tab remains playable but cannot retain progress after reload.
+Saved data stays in localStorage under `aptitude-pending:v8`, per browser and origin; older saves restore to a fresh session. With storage disabled, the tab remains playable but cannot retain progress after reload.
 
 ## Structure
 
@@ -39,7 +39,10 @@ Saved data stays in localStorage under `aptitude-pending:v7`, per browser and or
 - `CLAUDE.md`: standing working rules for Claude.
 - `src/content.ts`: narrative content — posting, questions, people, activity and offer wording.
 - `src/state.ts`: progression rules, event history, noticing, versioned saved state.
-- `src/matrix.ts`: matrix tiles drawn as inline SVG from rules, with text descriptions.
+- `src/matrix.ts`: matrix tiles drawn as inline SVG from rules, with text descriptions and Ellery's annotation.
+- `src/portrait.ts`: generated applicant silhouettes (outlined when excluded); swaps in `public/applicants/<slug>.webp` once photos exist.
+- `src/signature.ts`: the signed declaration (drawn strokes or typed name) and its rendering.
+- `src/sound.ts`: procedural Web Audio hum, printer and tick; the player's on/off choice is remembered.
 - `src/main.ts`: accessible DOM rendering and input handling.
 - `src/style.css`: responsive assessment presentation.
 - `tests/assessment.spec.ts`: browser-level player journeys.
@@ -48,7 +51,7 @@ Saved data stays in localStorage under `aptitude-pending:v7`, per browser and or
 
 The supplied `raven_assessment_review.pdf` describes 23 photographed questions and two assistant-answer revisions after user challenges. It explicitly states that recorded answers were not independently verified. Its practice/item organisation and the distinction between a recorded assertion and a verified conclusion inform this prototype. The document is not used as an answer key; its photographed question content and personal material are not shipped in this repository. The first inspected practice screenshot appears to be a practice website, so it is not treated as proof of the real assessment platform's design.
 
-All playable questions here are original, simple numerical/verbal items. The narrative opening is replaced per prototype; the current one is prototype 07. Published or copied matrix items, personality scales, additional modules, timing, scoring, and narrative explanations remain outside this deliberately small slice.
+All playable questions here are original, simple numerical/verbal items. The narrative opening is replaced per prototype; the current one is prototype 08 (Day 1 polish). Published or copied matrix items, personality scales, additional modules, timing, scoring, and narrative explanations remain outside this deliberately small slice.
 
 ## Playtest switches
 
