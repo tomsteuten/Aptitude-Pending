@@ -1,9 +1,9 @@
 // Progression rules and the versioned saved state. The event list is the single factual history.
-import { details, example, items, recordedChoice, earlyRecordMs, type ItemId } from './content';
+import { details, example, items, recordedChoice, type ItemId } from './content';
 
-export const saveVersion = 5;
-export const storageKey = 'aptitude-pending:v5';
-export const screens = ['posting', 'about', 'example', 'choice', 'criterion', 'count', 'status', 'offer', 'assignment', 'returned', 'withdrawn', 'revisit'] as const;
+export const saveVersion = 6;
+export const storageKey = 'aptitude-pending:v6';
+export const screens = ['posting', 'about', 'example', 'choice', 'receipt', 'criterion', 'count', 'status', 'offer', 'assignment', 'returned', 'withdrawn', 'revisit'] as const;
 export type Screen = typeof screens[number];
 const itemIds = items.map(i => i.id);
 /** Absences shorter than this are not noticed. */
@@ -19,7 +19,8 @@ export type Event =
   | { type: 'started'; at: number; zone: string }
   | { type: 'about'; at: number; relocate: number; alsoEntered: string | null }
   | { type: 'example'; at: number }
-  | { type: 'applied'; at: number; item: ItemId; selected: number; value: number; recordedAt: number; duration: number }
+  | { type: 'applied'; at: number; item: ItemId; selected: number; value: number; duration: number }
+  | { type: 'considered'; at: number; item: ItemId; option: number; ms: number }
   | { type: 'changed'; at: number; item: ItemId; from: number; to: number }
   | { type: 'away'; at: number; duration: number }
   | { type: 'status' | 'confirmed' | 'withdrawn' | 'resumed' | 'next-candidate' | 'second-window'; at: number }
@@ -29,7 +30,7 @@ export type Event =
 export type Notice = { kind: 'changed'; item: ItemId } | { kind: 'considered'; item: ItemId; option: number; seconds: number } | { kind: 'timing'; item: ItemId; seconds: number } | { kind: 'away'; duration: number };
 
 export interface State {
-  version: 5;
+  version: 6;
   screen: Screen;
   name: string;
   nameDrafts: string[];
@@ -46,7 +47,7 @@ export interface State {
 }
 
 export const initial = (now: number): State => ({
-  version: 5, screen: 'posting', name: '', nameDrafts: [], commentChanged: false, revisitFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, events: [],
+  version: 6, screen: 'posting', name: '', nameDrafts: [], commentChanged: false, revisitFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, events: [],
 });
 
 export type Action =
@@ -56,7 +57,8 @@ export type Action =
   | { type: 'example'; value: number }
   | { type: 'answer'; value: number; now: number }
   | { type: 'next'; now: number; considered?: { option: number; ms: number } | null }
-  | { type: 'accept' | 'decline' | 'confirm' | 'withdraw' | 'resume' | 'hidden' | 'comment' | 'second-window' | 'revisit' | 'leave-revisit'; now: number }
+  | { type: 'accept' | 'decline' | 'confirm' | 'withdraw' | 'resume' | 'hidden' | 'comment' | 'second-window' | 'leave-revisit'; now: number }
+  | { type: 'revisit'; now: number; after?: number }
   | { type: 'visible'; now: number };
 
 // ---- Derived facts -------------------------------------------------------------
@@ -67,8 +69,8 @@ export const criterion = (s: State) => applied(s, 'criterion')?.value ?? null;
 export const confirmed = (s: State) => !!find(s, 'confirmed');
 export const offerOutcome = (s: State) => find(s, 'offer')?.accepted ?? null;
 export const isItem = (screen: Screen): screen is ItemId => (itemIds as string[]).includes(screen);
-export const withdrawLocked = (s: State) => s.screen === 'status' || s.screen === 'offer';
-export const canWithdraw = (s: State) => !['posting', 'withdrawn', 'returned', 'revisit'].includes(s.screen) && !(s.screen === 'assignment' && confirmed(s)) && !withdrawLocked(s);
+export const canWithdraw = (s: State) => !['posting', 'withdrawn', 'returned', 'revisit'].includes(s.screen) && !(s.screen === 'assignment' && confirmed(s));
+export const ended = (s: State) => s.screen === 'returned' || (s.screen === 'assignment' && confirmed(s)) || s.screen === 'revisit';
 export const lastEventAt = (s: State) => s.events.reduce((m, e) => Math.max(m, e.at), 0);
 /** The longest abandoned name entry that is not simply the start of the final name. */
 export function alsoEntered(drafts: string[], final: string): string | null {
@@ -77,7 +79,7 @@ export function alsoEntered(drafts: string[], final: string): string | null {
 }
 export const cleanName = (v: string) => v.replace(/\s+/g, ' ').trim().slice(0, 40);
 
-const nextScreen: Partial<Record<Screen, Screen>> = { about: 'example', example: 'choice', choice: 'criterion', criterion: 'count', count: 'status', status: 'offer' };
+const nextScreen: Partial<Record<Screen, Screen>> = { about: 'example', example: 'choice', choice: 'receipt', receipt: 'criterion', criterion: 'count', count: 'status', status: 'offer' };
 
 // ---- Reducer -----------------------------------------------------------------------
 export function reduce(s: State, a: Action): State {
@@ -97,7 +99,7 @@ export function reduce(s: State, a: Action): State {
     case 'second-window': return startedAt(s) && !s.events.some(e => e.type === 'second-window') ? { ...s, events: [...s.events, { type: 'second-window', at: a.now }] } : s;
     case 'revisit': {
       const away = a.now - lastEventAt(s);
-      if (!['assignment', 'returned'].includes(s.screen) || offerOutcome(s) === null || away < revisitAfter) return s;
+      if (!['assignment', 'returned'].includes(s.screen) || offerOutcome(s) === null || away < (a.after ?? revisitAfter)) return s;
       return { ...s, screen: 'revisit', revisitFrom: s.screen, events: [...s.events, { type: 'revisit', at: a.now, away }] };
     }
     case 'leave-revisit': return s.screen === 'revisit' && s.revisitFrom ? { ...s, screen: s.revisitFrom, revisitFrom: null } : s;
@@ -124,21 +126,24 @@ export function reduce(s: State, a: Action): State {
         return { ...base, name: final, events: [...s.events, { type: 'about', at: a.now, relocate: s.about.relocate, alsoEntered: alsoEntered(s.nameDrafts, final) }] };
       }
       if (s.screen === 'example') return s.exampleAnswer === null ? s : { ...base, events: [...s.events, { type: 'example', at: a.now }] };
+      // The Item 01 note waits on the receipt screen and is shown on Item 02.
+      if (s.screen === 'receipt') return { ...base, notice: s.notice };
       if (isItem(s.screen)) {
         const item = s.screen;
         const selected = s.answers[item];
         if (selected === undefined) return s;
         const duration = Math.max(0, a.now - s.enteredAt);
         const changed = s.events.some(e => e.type === 'changed' && e.item === item);
-        // Item 01 is recorded differently from what was selected; Item 02 is recorded before it was submitted.
+        // Item 01 is recorded differently from what was selected.
         const value = item === 'choice' ? recordedChoice[selected] : selected;
-        const recordedAt = item === 'criterion' ? a.now - earlyRecordMs : a.now;
-        const events: Event[] = [...s.events, { type: 'applied', at: a.now, item, selected, value, recordedAt, duration }];
-        if (item === 'count') events.push({ type: 'status', at: a.now });
         const considered = a.considered && a.considered.option !== selected && a.considered.ms >= consideredMs ? a.considered : null;
-        const notice: Notice = changed ? { kind: 'changed', item }
+        const events: Event[] = [...s.events, ...(considered ? [{ type: 'considered' as const, at: a.now, item, option: considered.option, ms: considered.ms }] : []),
+          { type: 'applied', at: a.now, item, selected, value, duration }];
+        if (item === 'count') events.push({ type: 'status', at: a.now });
+        const seconds = Math.round(duration / 1000);
+        const notice: Notice | null = changed ? { kind: 'changed', item }
           : considered ? { kind: 'considered', item, option: considered.option, seconds: Math.round(considered.ms / 1000) }
-          : { kind: 'timing', item, seconds: Math.round(duration / 1000) };
+          : seconds >= slowSeconds ? { kind: 'timing', item, seconds } : null;
         return { ...base, events, notice };
       }
       return base;
@@ -178,7 +183,8 @@ function validEvent(e: unknown): boolean {
   switch (x.type) {
     case 'started': return typeof x.zone === 'string';
     case 'about': return isIndex(x.relocate, details[0].options.length) && (x.alsoEntered === null || typeof x.alsoEntered === 'string');
-    case 'applied': return !!item && isIndex(x.value, item.options.length) && isIndex(x.selected, item.options.length) && isTime(x.recordedAt) && typeof x.duration === 'number' && x.duration >= 0;
+    case 'applied': return !!item && isIndex(x.value, item.options.length) && isIndex(x.selected, item.options.length) && typeof x.duration === 'number' && x.duration >= 0;
+    case 'considered': return !!item && isIndex(x.option, item.options.length) && typeof x.ms === 'number';
     case 'revisit': return typeof x.away === 'number';
     case 'changed': return !!item && isIndex(x.from, item.options.length) && isIndex(x.to, item.options.length);
     case 'away': return typeof x.duration === 'number' && x.duration > 0;
@@ -201,7 +207,7 @@ function reached(s: State): number {
   if (has('offer')) return screens.indexOf(offerOutcome(s) ? 'assignment' : 'returned');
   if (has('status')) return screens.indexOf('offer');
   if (applied(s, 'criterion')) return screens.indexOf('count');
-  if (applied(s, 'choice')) return screens.indexOf('criterion');
+  if (applied(s, 'choice')) return screens.indexOf('criterion'); // includes the receipt screen
   if (has('example')) return screens.indexOf('choice');
   if (has('about')) return screens.indexOf('example');
   if (has('started')) return screens.indexOf('about');

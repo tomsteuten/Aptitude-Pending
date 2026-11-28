@@ -1,10 +1,10 @@
 import './style.css';
 import {
   candidateId, nextCandidateId, posting, details, example, items, choiceOutcome, criterionNames, rankReason, applicants, ellery, offer, footer,
-  rewrittenChoiceOutcome, changedComment, recordedAsApplied, titles, secondWindow, revisitText, type Item,
+  changedComment, recordedAsApplied, titles, secondWindow, revisitText, postingDetails, takenIntoAccount, restart, type Item, type Behaviour,
 } from './content';
 import {
-  initial, restore, reduce, storageKey, startedAt, criterion, confirmed, isItem, canWithdraw, withdrawLocked, slowSeconds, applied, offerOutcome,
+  initial, restore, reduce, storageKey, startedAt, criterion, confirmed, isItem, canWithdraw, applied, offerOutcome,
   type Action, type State, type Event, type Notice,
 } from './state';
 
@@ -18,6 +18,9 @@ const escape = (v: string) => v.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '
 const pad = (n: number) => String(n).padStart(2, '0');
 const hhmm = (ms: number) => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const hhmmss = (ms: number) => `${hhmm(ms)}:${pad(new Date(ms).getSeconds())}`;
+const shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** Feed time: the time alone today, with the date on earlier days. */
+const feedTime = (ms: number) => { const d = new Date(ms); return d.toDateString() === new Date().toDateString() ? hhmmss(ms) : `${d.getDate()} ${shortMonths[d.getMonth()]} ${hhmm(ms)}`; };
 const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
 function duration(ms: number) {
   const s = Math.round(ms / 1000);
@@ -49,7 +52,7 @@ function activity(e: Event): string[] {
     case 'about': return [...(e.alsoEntered ? [`Name recorded: ${state.name ? name() : 'none'} (also entered: ${escape(e.alsoEntered)}).`] : []), e.relocate === 2 ? 'Relocation availability recorded: none. Shared with Intake 15 coordinator.' : 'Relocation availability shared with Intake 15 coordinator.'];
     case 'example': return ['R. Ellery (Session 0291): coordinator application withdrawn.'];
     case 'applied':
-      if (e.item === 'choice') return ['Item 01 response applied to Intake 14.', ...(feedRewritten() ? rewrittenChoiceOutcome[e.value] : choiceOutcome[e.value])];
+      if (e.item === 'choice') return ['Item 01 response applied to Intake 14.', ...choiceOutcome[e.value]];
       if (e.item === 'criterion') return [`Allocation criterion for Intake 15 set: ${criterionNames[e.value]}. Basis: Item 02, Candidate ${candidateId}.`];
       return ['Intake 15: 30 places, 31 applicants. 1 applicant will not be offered a place.'];
     case 'status': return [`Eligibility review: Candidate ${candidateId} · 31 of 31.`];
@@ -60,20 +63,18 @@ function activity(e: Event): string[] {
     case 'withdrawn': return ['Application withdrawn. Place in Intake 15 released.'];
     case 'resumed': return ['Application resumed. Moved to the end of the queue.'];
     case 'next-candidate': return [`Candidate ${nextCandidateId}: application started.`];
-    case 'second-window': return [`Candidate ${nextCandidateId}: application started in another window on this device.`];
+    case 'second-window': return [`A second window on this device was registered as Candidate ${nextCandidateId}.`];
+    case 'considered': return [];
     case 'revisit': return [`Returned after ${duration(e.away)}.`];
   }
 }
 function feed() {
-  const rows = state.events.flatMap(e => activity(e).map(text => ({ at: e.type === 'applied' ? e.recordedAt : e.at, text }))).reverse();
+  const rows = state.events.flatMap(e => activity(e).map(text => ({ at: e.at, text }))).reverse();
   if (!rows.length) return '';
   return `<section class="feed" aria-labelledby="feed-title"><div class="eyebrow" id="feed-title">Your application</div>
-  <ol>${rows.map(r => `<li><time datetime="${new Date(r.at).toISOString()}">${hhmmss(r.at)}</time><span>${r.text}</span></li>`).join('')}</ol>
-  ${rows.length > 3 ? `<p class="feed-more">${rows.length - 3} earlier</p>` : ''}</section>`;
+  <ol>${rows.map(r => `<li><time datetime="${new Date(r.at).toISOString()}">${feedTime(r.at)}</time><span>${r.text}</span></li>`).join('')}</ol>
+  ${rows.length > 1 ? `<p class="feed-more">${rows.length - 1} earlier</p>` : ''}</section>`;
 }
-/** The feed's Item 01 entries rewrite themselves a few seconds into the status page, and stay rewritten. */
-let rewriteReady = false;
-const feedRewritten = () => state.events.some(e => e.type === 'status') && (state.screen !== 'status' || rewriteReady);
 function announce(events: Event[]) {
   const el = document.querySelector('#announce');
   if (el) el.textContent = events.flatMap(activity).join(' ').replace(/<[^>]+>/g, '');
@@ -85,8 +86,7 @@ function noticeText(n: Notice | null) {
   if (n.kind === 'away') return `You left this page for ${duration(n.duration)}. Your place in the queue was held.`;
   if (n.kind === 'changed') return `You changed your answer to Item ${itemNumber(n.item)}. Both responses have been kept.`;
   if (n.kind === 'considered') return `You considered '${items.find(i => i.id === n.item)!.options[n.option]}' for ${plural(n.seconds, 'second')}.`;
-  return n.seconds >= slowSeconds ? `You took ${n.seconds} seconds on Item ${itemNumber(n.item)}. Most candidates take 9.`
-    : `You answered Item ${itemNumber(n.item)} in ${plural(n.seconds, 'second')}. Most candidates take longer.`;
+  return `You took ${n.seconds} seconds on Item ${itemNumber(n.item)}. Most candidates take 9.`;
 }
 const noticeSlot = () => `<p id="notice" class="observed" ${state.notice ? '' : 'hidden'}>${noticeText(state.notice)}</p>`;
 
@@ -97,7 +97,7 @@ const radios = (name: string, options: string[], selected: number | undefined | 
 function postingPage() {
   return `<div class="eyebrow">Vacancy <span>/</span> Ref. AC-15</div><h1 tabindex="-1">${posting.title}</h1>
   <p class="intro">${posting.text}</p>
-  <dl class="fields"><dt>Location</dt><dd>Assigned on acceptance</dd><dt>Hours</dt><dd>As required</dd><dt>Start</dt><dd>Immediate</dd><dt>Contract</dt><dd>Temporary</dd></dl>
+  <dl class="fields">${postingDetails.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
   <div class="actions">${button('Start application →', 'start', true)}<span class="caption">No sign-in required</span></div>`;
 }
 
@@ -122,13 +122,23 @@ function examplePage() {
 const previousResponse = () => `<figure class="previous"><figcaption>Example response from a previous candidate · ${example.previous.who}</figcaption>
   <p>Selected: ${example.previous.selected}</p><p>Comment: <q id="comment">${state.commentChanged ? changedComment : example.previous.comment}</q></p></figure>`;
 
-function receipt(item: Item) {
-  if (item.id === 'criterion') { const e = applied(state, 'choice'); return e ? `<p class="observed receipt">Item 01 · Recorded: ${items[0].options[e.value]}. ${recordedAsApplied}</p>` : ''; }
-  if (item.id === 'count') { const e = applied(state, 'criterion'); return e ? `<p class="observed receipt">Item 02 · Recorded ${hhmmss(e.recordedAt)} · Submitted ${hhmmss(e.at)}.</p>` : ''; }
-  return '';
+/** Item 01's recorded answer gets its own screen, and the only feed lines shown in the main column. */
+function receiptPage() {
+  const e = applied(state, 'choice')!;
+  const item = items[0];
+  const same = e.selected === e.value;
+  return `<div class="eyebrow">Item ${item.number} <span>/</span> ${item.title}</div><h1 tabindex="-1">Response recorded</h1>
+  <dl class="recorded">
+    <dt>Selected</dt><dd>${same ? item.options[e.selected] : `<del>${item.options[e.selected]}</del><span class="visually-hidden"> (not recorded)</span>`}</dd>
+    <dt>Recorded</dt><dd><strong>${item.options[e.value]}</strong></dd>
+  </dl>
+  <p>${recordedAsApplied}</p>
+  <section class="applied" aria-labelledby="applied-title"><h2 id="applied-title">Applied to Intake 14</h2><ul>${choiceOutcome[e.value].map(l => `<li>${l}</li>`).join('')}</ul>
+  <p class="caption">These are also listed under Your application.</p></section>
+  <div class="actions">${button('Continue →', 'next', true)}</div>`;
 }
 function itemPage(item: Item) {
-  return `${noticeSlot()}${receipt(item)}<div class="eyebrow">Item ${item.number} of 03 <span>/</span> ${item.module}</div><h1 tabindex="-1">${item.title}</h1>
+  return `${noticeSlot()}<div class="eyebrow">Item ${item.number} of 03 <span>/</span> ${item.module}</div><h1 tabindex="-1">${item.title}</h1>
   <fieldset><legend>${item.prompt}</legend>${radios('answer', item.options, state.answers[item.id])}</fieldset>
   <div class="actions">${button('Submit response →', 'next', true, state.answers[item.id] === undefined)}</div>`;
 }
@@ -139,9 +149,29 @@ function rankingTable(rows: [string, string, string, boolean?][], caption: strin
   <tbody>${rows.map(([rank, who, place, mark]) => rank === '…' ? '<tr class="gap"><td colspan="3">…</td></tr>' : `<tr class="${mark ? 'mark' : ''}"><td>${rank}</td><td>${who}</td><td>${place}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
+/** The first thing the player actually did, in priority order. The fastest item is always available. */
+function behaviour(): Behaviour {
+  const ev = state.events;
+  const last = <T extends Event['type']>(t: T) => [...ev].reverse().find(e => e.type === t) as Extract<Event, { type: T }> | undefined;
+  const opt = (id: string, i: number) => items.find(x => x.id === id)!.options[i];
+  const considered = last('considered');
+  if (considered) return { kind: 'considered', item: itemNumber(considered.item), option: opt(considered.item, considered.option) };
+  const changed = last('changed');
+  if (changed) return { kind: 'changed', item: itemNumber(changed.item) };
+  const done = ev.filter((e): e is Extract<Event, { type: 'applied' }> => e.type === 'applied');
+  const slowest = [...done].sort((a, b) => b.duration - a.duration)[0];
+  if (slowest && slowest.duration >= 20_000) return { kind: 'slow', item: itemNumber(slowest.item), seconds: Math.round(slowest.duration / 1000) };
+  const away = last('away');
+  if (away) return { kind: 'away', duration: duration(away.duration) };
+  const about = ev.find(e => e.type === 'about') as Extract<Event, { type: 'about' }> | undefined;
+  if (about?.alsoEntered) return { kind: 'name', name: state.name ? name() : null };
+  const fastest = [...done].sort((a, b) => a.duration - b.duration)[0];
+  return { kind: 'fast', item: itemNumber(fastest.item), seconds: Math.round(fastest.duration / 1000) };
+}
+
 function statusPage() {
   const c = criterion(state)!;
-  const reason = rankReason(c, hhmm(startedAt(state)!), state.about.health);
+  const reason = `${rankReason(c, hhmm(startedAt(state)!), state.about.health)} ${takenIntoAccount(behaviour())}`;
   const rows: [string, string, string, boolean?][] = [
     ...otherApplicants.slice(0, 3).map((n, i) => [String(i + 1), n, 'Offered'] as [string, string, string]),
     ['…', '', ''], ['29', otherApplicants[28], 'Offered'], ['30', ellery, 'Offered'], ['31', `Candidate ${candidateId} · ${you()}`, 'Not offered', true]];
@@ -169,7 +199,7 @@ function assignmentPage() {
   return `<div class="eyebrow">Coordinator <span>/</span> Assignment 1</div><h1 tabindex="-1">Your first assignment</h1>
   <dl class="fields"><dt>Intake</dt><dd>Intake 15</dd><dt>Places</dt><dd>29 available · 1 reserved for the coordinator</dd><dt>Applicants</dt><dd>30</dd><dt>Criterion</dt><dd>${criterionNames[criterion(state)!]} (your Item 02)</dd><dt>Reserved place</dt><dd>${you()} · coordinator · not subject to allocation</dd></dl>
   ${rankingTable(rows, 'Intake 15 · ranking for confirmation')}
-  ${done ? `<p class="notice" id="confirmed" tabindex="-1"><strong>Ranking confirmed.</strong> 29 applicants notified: place offered. ${ellery} notified: no place.</p><p class="caption">End of this prototype opening.</p>`
+  ${done ? `<p class="notice" id="confirmed" tabindex="-1"><strong>Ranking confirmed.</strong> 29 applicants notified: place offered. ${ellery} notified: no place.</p><p class="caption">End of this prototype opening.</p>${restartLink()}`
     : `<div class="actions">${button('Confirm ranking', 'confirm', true)}</div>`}`;
 }
 
@@ -178,8 +208,9 @@ function returnedPage() {
   return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Returned</div><h1 tabindex="-1">Application returned</h1>
   <p class="lead">Your application has been returned to the pool. Intake 15: you rank 31 of 31. ${ellery} ranks 30 of 31 and has been offered a place.</p>
   ${rankingTable(rows, 'Intake 15 · 30 places · 31 applicants')}
-  <p class="caption">End of this prototype opening.</p>`;
+  <p class="caption">End of this prototype opening.</p>${restartLink()}`;
 }
+const restartLink = () => `<p class="restart"><button type="button" class="link" data-action="reset">${restart.label}</button></p>`;
 
 function withdrawnPage() {
   return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Withdrawn</div><h1 tabindex="-1">Application withdrawn</h1>
@@ -204,6 +235,7 @@ function content() {
     switch (state.screen) {
       case 'about': return aboutPage();
       case 'example': return examplePage();
+      case 'receipt': return receiptPage();
       case 'status': return statusPage();
       case 'offer': return offerPage();
       case 'assignment': return assignmentPage();
@@ -217,14 +249,13 @@ function content() {
 }
 
 function sidebar() {
-  const phase = ['posting', 'about'].includes(state.screen) ? 0 : ['example', 'choice', 'criterion', 'count'].includes(state.screen) ? 1 : 2;
+  const phase = ['posting', 'about'].includes(state.screen) ? 0 : ['example', 'choice', 'receipt', 'criterion', 'count'].includes(state.screen) ? 1 : 2;
   const done = items.filter(i => applied(state, i.id)).length;
   return `<aside aria-label="Application overview"><div class="eyebrow">Application</div>
   <ol class="steps">${['About you', 'Assessment items', 'Outcome'].map((s, i) => `<li class="${phase === i ? 'current' : ''}" ${phase === i ? 'aria-current="step"' : ''}><span>${pad(i + 1)}</span>${s}</li>`).join('')}</ol>
   ${state.screen !== 'posting' ? `<div class="progress"><span>Items submitted</span><strong>${done} / 3</strong><progress max="3" value="${done}" aria-label="Items submitted"></progress></div>` : ''}
   <div id="feed">${feed()}</div>
-  ${canWithdraw(state) ? `<div class="withdraw">${button('Withdraw application', 'withdraw')}</div>`
-    : withdrawLocked(state) ? `<div class="withdraw"><button type="button" class="secondary" disabled aria-describedby="withdraw-note">Withdraw application</button><p class="caption" id="withdraw-note">Unavailable while your application is under review.</p></div>` : ''}</aside>`;
+  ${canWithdraw(state) ? `<div class="withdraw">${button('Withdraw application', 'withdraw')}</div>` : ''}</aside>`;
 }
 
 function refreshChrome() {
@@ -262,6 +293,7 @@ app.addEventListener('click', e => {
   const now = Date.now();
   const action = el.dataset.action!;
   if (action === 'start') send({ type: 'start', now, zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone' });
+  else if (action === 'reset') { if (confirm(restart.confirm)) { try { localStorage.removeItem(storageKey); } catch { /* storage unavailable */ } state = initial(now); save(); render(); document.title = titles.normal; } }
   else if (action === 'confirm') { send({ type: 'confirm', now }, true); document.querySelector<HTMLElement>('#confirmed')?.focus(); }
   else if (action === 'next') { send({ type: 'next', now, considered: strongestConsidered(now) }); scrollTo(0, 0); }
   else if (['accept', 'decline', 'withdraw', 'resume', 'leave-revisit'].includes(action)) { send({ type: action as 'accept', now }); scrollTo(0, 0); }
@@ -304,7 +336,6 @@ function changeComment() {
   const q = document.querySelector('#comment'); if (q) q.textContent = changedComment;
 }
 let observer: IntersectionObserver | null = null;
-let rewriteTimer = 0;
 function afterRender() {
   observer?.disconnect();
   const fig = document.querySelector('.previous');
@@ -313,8 +344,6 @@ function afterRender() {
     observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) seen = true; else if (seen) { changeComment(); observer?.disconnect(); } });
     observer.observe(fig);
   }
-  clearTimeout(rewriteTimer);
-  if (state.screen === 'status' && !rewriteReady) rewriteTimer = window.setTimeout(() => { rewriteReady = true; refreshChrome(); }, 4000);
   dwell.clear(); dwellStart = null;
 }
 app.addEventListener('change', e => { if ((e.target as HTMLInputElement).name === 'example') afterRender(); });
@@ -360,5 +389,7 @@ favicon(false);
 render(null);
 if (document.visibilityState === 'visible') send({ type: 'visible', now: Date.now() }, false);
 const landed = state.screen;
-send({ type: 'revisit', now: Date.now() }, false);
+/** `?t=revisit` shows the return visit on any load after an ending, for playtests. */
+const testRevisit = new URLSearchParams(location.search).get('t') === 'revisit';
+send({ type: 'revisit', now: Date.now(), after: testRevisit ? 0 : undefined }, false);
 if (state.screen !== landed) render(null);

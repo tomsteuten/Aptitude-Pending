@@ -5,7 +5,7 @@ export const nextCandidateId = '0419';
 
 export const posting = {
   title: 'Allocation coordinator (temporary)',
-  text: 'Thank you for your interest in this position. The application takes about six minutes. Responses are recorded and may be applied.',
+  text: 'Thank you for your interest in this position. The application takes about four minutes. Responses are recorded and may be applied.',
 };
 
 export interface Question { id: string; prompt: string; options: string[] }
@@ -20,7 +20,7 @@ export const example = {
   intro: 'This example shows the item format. It is not scored.',
   prompt: 'A meeting room seats 8. Nine people arrive. What is the most reasonable first step?',
   options: ['Find another chair', 'Ask who is not needed', 'Start without the last to arrive', 'Postpone the meeting'],
-  previous: { who: 'R. Ellery, Session 0291', selected: 'Find another chair', comment: 'Is this one real?' },
+  previous: { who: 'R. Ellery, Session 0291', selected: 'Find another chair', comment: 'Is this one real? My sister was not offered a place in Intake 13. We have not heard from her since.' },
 };
 
 export type ItemId = 'choice' | 'criterion' | 'count';
@@ -71,15 +71,8 @@ export const footer = 'Fictional assessment · Runs entirely in your browser; no
 // ---- Prototype 05 ---------------------------------------------------------------
 /** Item 01 is recorded as this option, whatever was selected: Haddad ↔ Okonkwo; Neither and Refer → Okonkwo. */
 export const recordedChoice = [1, 0, 1, 1];
-/** How Item 01's consequences read once the feed has rewritten itself. */
-export const rewrittenChoiceOutcome = [
-  ['M. Haddad notified: no place.', 'J. Okonkwo notified: no place.'],
-  ['J. Okonkwo notified: no place.', 'M. Haddad notified: no place.'],
-];
 export const changedComment = "Don't accept.";
 export const recordedAsApplied = 'Responses are recorded as applied.';
-/** The criterion is recorded this long before the player submits it. */
-export const earlyRecordMs = 3000;
 
 export const titles = {
   normal: 'Aptitude Pending · Application',
@@ -99,3 +92,31 @@ export function revisitText(greeting: string, outcome: 'confirmed' | 'unconfirme
     default: return [greeting, `Intake 15 has closed. 30 applicants were admitted, including R. Ellery. Candidate ${candidateId} was not.`, 'Your application has been carried forward to Intake 16: position 34 of 34.'];
   }
 }
+
+// ---- Prototype 06 ----------------------------------------------------------------
+export const postingDetails: [string, string][] = [
+  ['Location', 'Assigned on acceptance'], ['Hours', 'As required'], ['Start', 'Immediate'], ['Contract', 'Temporary'],
+  ['Relocation', 'Transport provided for successful applicants and listed dependants'],
+];
+
+/** One thing the player actually did, added to the 31-of-31 reason. Fields are already escaped. */
+export type Behaviour =
+  | { kind: 'considered'; item: string; option: string }
+  | { kind: 'changed'; item: string }
+  | { kind: 'slow'; item: string; seconds: number }
+  | { kind: 'away'; duration: string }
+  | { kind: 'name'; name: string | null }
+  | { kind: 'fast'; item: string; seconds: number };
+export function takenIntoAccount(b: Behaviour): string {
+  const lead = 'Also taken into account:';
+  switch (b.kind) {
+    case 'considered': return `${lead} you considered '${b.option}' on Item ${b.item}.`;
+    case 'changed': return `${lead} you changed your answer to Item ${b.item}.`;
+    case 'slow': return `${lead} you took ${b.seconds} seconds on Item ${b.item}.`;
+    case 'away': return `${lead} you left the application for ${b.duration}.`;
+    case 'name': return `${lead} you entered another name before ${b.name ?? 'giving none'}.`;
+    case 'fast': return `${lead} you answered Item ${b.item} in ${b.seconds} second${b.seconds === 1 ? '' : 's'}.`;
+  }
+}
+
+export const restart = { label: 'Start a new application', confirm: 'Start a new application? This clears everything saved in this browser.' };
