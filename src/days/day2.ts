@@ -99,12 +99,14 @@ function timetablePage(s: State) {
 let selected: number | null = null;
 const placedCount = (s: State) => s.board.filter(x => x !== null).length;
 
+/** The selected applicant's record: a tray pinned to the bottom of the screen, so the beds stay in view. */
 function record(s: State) {
   if (selected === null) return `<p class="caption">${boardText.noRecord}</p>`;
   const who = applicants[selected];
   const info = additionalInfo(who, intake14Placed(s));
-  return `<dl class="fields record-fields"><dt>Applicant</dt><dd><span class="person">${portrait(who)}<span>${who}${selected === elleryIndex ? ' · Candidate 0291' : ''}</span></span></dd>
-    <dt>Rank under your criterion</dt><dd>${selected + 1} of ${applicants.length}</dd>
+  return `<div class="record-head"><span class="person">${portrait(who)}<strong>${who}${selected === elleryIndex ? ' · Candidate 0291' : ''}</strong></span>
+    <span class="record-actions">${button(boardText.toBeds, 'to-beds')}<button type="button" class="link" data-action="deselect">${boardText.deselect}</button></span></div>
+    <dl class="fields record-fields"><dt>Rank under your criterion</dt><dd>${selected + 1} of ${applicants.length}</dd>
     <dt>Dependants listed</dt><dd>${dependantsListed[selected]}</dd>
     <dt>Additional information</dt><dd class="additional">${info ?? '—'}</dd></dl>`;
 }
@@ -116,13 +118,13 @@ function boardRegion(s: State) {
   const card = (i: number) => `<li><button type="button" class="card" data-action="card" data-card="${i}" draggable="true" aria-pressed="${selected === i}">${portrait(applicants[i])}<span class="card-text"><span class="card-name">${applicants[i]}</span>${additionalInfo(applicants[i], placed) ? `<span class="tag">${boardText.note}</span>` : ''}</span></button></li>`;
   const bed = (occ: number | null, b: number) => `<li><button type="button" class="bed${occ === null ? ' empty' : ''}" data-action="bed" data-bed="${b}" ${occ === null ? '' : `draggable="true" data-card="${occ}"`}>
     <span class="bed-no">${bedName(b)}</span>${occ === null ? `<span class="bed-empty">${boardText.empty}</span>` : `<span class="bed-who">${portrait(applicants[occ])}<span>${applicants[occ]}</span></span>`}</button></li>`;
-  return `<div class="board">
+  return `<div class="board${selected === null ? '' : ' selecting'}">
   <section class="pool" data-drop="pool" aria-labelledby="pool-title"><h2 id="pool-title">${boardText.pool} (${pool.length})</h2>
     ${pool.length ? `<ul class="cards">${pool.map(card).join('')}</ul>` : '<p class="caption">Everyone has a bed.</p>'}</section>
-  <section class="record" aria-labelledby="record-title"><h2 id="record-title">Record</h2>${record(s)}</section>
-  <section class="beds" aria-labelledby="beds-title"><h2 id="beds-title">${boardText.beds}</h2>
+  <section class="beds" id="beds" aria-labelledby="beds-title"><h2 id="beds-title">${boardText.beds}</h2>
     <ol class="bed-grid">${s.board.map(bed).join('')}
-    <li><div class="bed reserved"><span class="bed-no">${bedName(bedCount)}</span><span class="bed-empty">${accepted(s) ? boardText.reserved(you(s)) : boardText.held}</span></div></li></ol></section></div>`;
+    <li><div class="bed reserved"><span class="bed-no">${bedName(bedCount)}</span><span class="bed-empty">${accepted(s) ? boardText.reserved(you(s)) : boardText.held}</span></div></li></ol></section>
+  <section class="record${selected === null ? '' : ' active'}" aria-labelledby="record-title"><h2 id="record-title">Record</h2>${record(s)}</section></div>`;
 }
 
 function boardPage(s: State) {
@@ -232,6 +234,19 @@ export const day2: Day = {
         else if (occ !== null) { ctx.send({ type: 'place', applicant: occ, bed: null }, false); select(ctx, occ); ctx.announce(`${applicants[occ]} picked up from ${bedName(b)}. Choose a bed.`); }
         else ctx.announce('Select an applicant first.');
         refreshBoard(ctx, `[data-bed="${b}"]`);
+        return true;
+      }
+      case 'to-beds': {
+        const empty = s.board.indexOf(null);
+        const target = document.querySelector<HTMLElement>(`[data-bed="${empty < 0 ? 0 : empty}"]`);
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({ block: 'center' });
+        return true;
+      }
+      case 'deselect': {
+        const was = selected;
+        selected = null; ctx.announce('Selection cleared.');
+        refreshBoard(ctx, was === null ? undefined : `.pool [data-card="${was}"]`);
         return true;
       }
       case 'auto': selected = null; ctx.send({ type: 'auto', now: ctx.now() }, false); ctx.announce(`${plural(bedCount, 'bed')} allocated by criterion. ${ellery} is unallocated.`); refreshBoard(ctx, '[data-action="auto"]'); return true;

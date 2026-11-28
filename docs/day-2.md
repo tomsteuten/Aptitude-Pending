@@ -121,9 +121,13 @@ Alt text: *"A long corridor of identical closed doors under fluorescent lights."
 > [Auto-allocate by criterion: {criterion}] [Clear board]
 
 - **Unallocated ({n})**: the 30 applicant cards, each a button with portrait and name. Cards with something in *Additional information* carry a small *Note* tag.
-- **Record**: shows the selected applicant.
+- **Record**: shows the selected applicant. It sits below the beds, so selecting someone never pushes the beds out of view.
   - Before a selection: *"Select an applicant to see their record."*
-  - Fields: *Applicant · Rank under your criterion ({n} of 30) · Dependants listed · Additional information*.
+  - With a selection it becomes a tray pinned to the bottom of the screen while the board is in view (at most 40% of the screen, scrolling inside if longer):
+    - the applicant's portrait and name (*"R. Ellery · Candidate 0291"* for Ellery);
+    - **Choose a bed ↓**, which jumps to the first empty bed and focuses it (or to the first bed when none are empty);
+    - **Deselect**;
+    - fields: *Rank under your criterion ({n} of 30) · Dependants listed · Additional information*.
   - Selecting R. Ellery logs, once per attempt: *"R. Ellery (0291): record viewed by Coordinator 0418."*
 - **Block C · 29 beds**: buttons C-01 to C-29, each *Empty* or showing the occupant. C-30 is fixed (see Paths).
 - **How placing works:**

@@ -258,6 +258,8 @@ export const board = {
   empty: 'Empty',
   note: 'Note',
   noRecord: 'Select an applicant to see their record.',
+  toBeds: 'Choose a bed ↓',
+  deselect: 'Deselect',
   reserved: (you: string) => `Reserved · Candidate ${candidateId} · ${you}`,
   held: 'Held for the coordinator',
   submit: 'Submit allocation',
