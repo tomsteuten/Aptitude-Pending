@@ -1,7 +1,10 @@
 import './style.css';
-import { candidateId, nextCandidateId, posting, details, example, items, choiceOutcome, criterionNames, rankReason, applicants, ellery, offer, footer, type Item } from './content';
 import {
-  initial, restore, reduce, storageKey, startedAt, criterion, confirmed, isItem, canWithdraw, slowSeconds, applied,
+  candidateId, nextCandidateId, posting, details, example, items, choiceOutcome, criterionNames, rankReason, applicants, ellery, offer, footer,
+  rewrittenChoiceOutcome, changedComment, recordedAsApplied, titles, secondWindow, revisitText, type Item,
+} from './content';
+import {
+  initial, restore, reduce, storageKey, startedAt, criterion, confirmed, isItem, canWithdraw, withdrawLocked, slowSeconds, applied, offerOutcome,
   type Action, type State, type Event, type Notice,
 } from './state';
 
@@ -30,7 +33,7 @@ const button = (text: string, action: string, primary = false, disabled = false)
   `<button type="button" data-action="${action}" class="${primary ? 'primary' : 'secondary'}" ${disabled ? 'disabled' : ''}>${text}</button>`;
 
 // ---- Persistence ----------------------------------------------------------------------
-function save() { try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { storageAvailable = false; } }
+function save() { if (secondary) return; try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { storageAvailable = false; } }
 function send(action: Action, redraw = true) {
   const before = state.events.length;
   state = reduce(state, action);
@@ -43,10 +46,10 @@ function send(action: Action, redraw = true) {
 function activity(e: Event): string[] {
   switch (e.type) {
     case 'started': return [`Application started · ${hhmm(e.at)} local time (${escape(e.zone)}).`];
-    case 'about': return [e.relocate === 2 ? 'Relocation availability recorded: none. Shared with Intake 15 coordinator.' : 'Relocation availability shared with Intake 15 coordinator.'];
+    case 'about': return [...(e.alsoEntered ? [`Name recorded: ${state.name ? name() : 'none'} (also entered: ${escape(e.alsoEntered)}).`] : []), e.relocate === 2 ? 'Relocation availability recorded: none. Shared with Intake 15 coordinator.' : 'Relocation availability shared with Intake 15 coordinator.'];
     case 'example': return ['R. Ellery (Session 0291): coordinator application withdrawn.'];
     case 'applied':
-      if (e.item === 'choice') return ['Item 01 response applied to Intake 14.', ...choiceOutcome[e.value]];
+      if (e.item === 'choice') return ['Item 01 response applied to Intake 14.', ...(feedRewritten() ? rewrittenChoiceOutcome[e.value] : choiceOutcome[e.value])];
       if (e.item === 'criterion') return [`Allocation criterion for Intake 15 set: ${criterionNames[e.value]}. Basis: Item 02, Candidate ${candidateId}.`];
       return ['Intake 15: 30 places, 31 applicants. 1 applicant will not be offered a place.'];
     case 'status': return [`Eligibility review: Candidate ${candidateId} · 31 of 31.`];
@@ -57,15 +60,20 @@ function activity(e: Event): string[] {
     case 'withdrawn': return ['Application withdrawn. Place in Intake 15 released.'];
     case 'resumed': return ['Application resumed. Moved to the end of the queue.'];
     case 'next-candidate': return [`Candidate ${nextCandidateId}: application started.`];
+    case 'second-window': return [`Candidate ${nextCandidateId}: application started in another window on this device.`];
+    case 'revisit': return [`Returned after ${duration(e.away)}.`];
   }
 }
 function feed() {
-  const rows = state.events.flatMap(e => activity(e).map(text => ({ at: e.at, text }))).reverse();
+  const rows = state.events.flatMap(e => activity(e).map(text => ({ at: e.type === 'applied' ? e.recordedAt : e.at, text }))).reverse();
   if (!rows.length) return '';
   return `<section class="feed" aria-labelledby="feed-title"><div class="eyebrow" id="feed-title">Your application</div>
   <ol>${rows.map(r => `<li><time datetime="${new Date(r.at).toISOString()}">${hhmmss(r.at)}</time><span>${r.text}</span></li>`).join('')}</ol>
   ${rows.length > 3 ? `<p class="feed-more">${rows.length - 3} earlier</p>` : ''}</section>`;
 }
+/** The feed's Item 01 entries rewrite themselves a few seconds into the status page, and stay rewritten. */
+let rewriteReady = false;
+const feedRewritten = () => state.events.some(e => e.type === 'status') && (state.screen !== 'status' || rewriteReady);
 function announce(events: Event[]) {
   const el = document.querySelector('#announce');
   if (el) el.textContent = events.flatMap(activity).join(' ').replace(/<[^>]+>/g, '');
@@ -76,6 +84,7 @@ function noticeText(n: Notice | null) {
   if (!n) return '';
   if (n.kind === 'away') return `You left this page for ${duration(n.duration)}. Your place in the queue was held.`;
   if (n.kind === 'changed') return `You changed your answer to Item ${itemNumber(n.item)}. Both responses have been kept.`;
+  if (n.kind === 'considered') return `You considered '${items.find(i => i.id === n.item)!.options[n.option]}' for ${plural(n.seconds, 'second')}.`;
   return n.seconds >= slowSeconds ? `You took ${n.seconds} seconds on Item ${itemNumber(n.item)}. Most candidates take 9.`
     : `You answered Item ${itemNumber(n.item)} in ${plural(n.seconds, 'second')}. Most candidates take longer.`;
 }
@@ -111,10 +120,15 @@ function examplePage() {
   <div class="actions">${button('Begin items →', 'next', true, !answered)}</div>`;
 }
 const previousResponse = () => `<figure class="previous"><figcaption>Example response from a previous candidate · ${example.previous.who}</figcaption>
-  <p>Selected: ${example.previous.selected}</p><p>Comment: <q>${example.previous.comment}</q></p></figure>`;
+  <p>Selected: ${example.previous.selected}</p><p>Comment: <q id="comment">${state.commentChanged ? changedComment : example.previous.comment}</q></p></figure>`;
 
+function receipt(item: Item) {
+  if (item.id === 'criterion') { const e = applied(state, 'choice'); return e ? `<p class="observed receipt">Item 01 · Recorded: ${items[0].options[e.value]}. ${recordedAsApplied}</p>` : ''; }
+  if (item.id === 'count') { const e = applied(state, 'criterion'); return e ? `<p class="observed receipt">Item 02 · Recorded ${hhmmss(e.recordedAt)} · Submitted ${hhmmss(e.at)}.</p>` : ''; }
+  return '';
+}
 function itemPage(item: Item) {
-  return `${noticeSlot()}<div class="eyebrow">Item ${item.number} of 03 <span>/</span> ${item.module}</div><h1 tabindex="-1">${item.title}</h1>
+  return `${noticeSlot()}${receipt(item)}<div class="eyebrow">Item ${item.number} of 03 <span>/</span> ${item.module}</div><h1 tabindex="-1">${item.title}</h1>
   <fieldset><legend>${item.prompt}</legend>${radios('answer', item.options, state.answers[item.id])}</fieldset>
   <div class="actions">${button('Submit response →', 'next', true, state.answers[item.id] === undefined)}</div>`;
 }
@@ -136,6 +150,7 @@ function statusPage() {
   <p>Intake 15 uses the criterion selected in Item 02: <strong>${criterionNames[c]}</strong>.</p>
   <p class="lead">Under this criterion, your application ranks <strong>31 of 31</strong>. ${reason}</p>
   ${rankingTable(rows, 'Intake 15 · 30 places · 31 applicants')}
+  <h2>Recorded responses</h2><dl class="fields">${items.map(i => { const e = applied(state, i.id); return e ? `<dt>Item ${i.number}</dt><dd>${i.options[e.value]}</dd>` : ''; }).join('')}</dl><p class="caption">${recordedAsApplied}</p>
   <div class="actions">${button('Continue →', 'next', true)}</div>`;
 }
 
@@ -172,6 +187,14 @@ function withdrawnPage() {
   <div class="actions">${button('Resume application', 'resume', true)}</div>`;
 }
 
+function revisitPage() {
+  const outcome = offerOutcome(state) === false ? 'declined' : confirmed(state) ? 'confirmed' : 'unconfirmed';
+  const [greeting, ...lines] = revisitText(state.name ? `Welcome back, ${name()}.` : 'Welcome back.', outcome);
+  return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Returning</div><h1 tabindex="-1">${greeting}</h1>
+  ${lines.map((l, i) => `<p class="${i === 0 ? 'lead' : ''}">${l}</p>`).join('')}
+  <div class="actions">${button('View your application', 'leave-revisit', true)}</div>`;
+}
+
 function content() {
   const last = state.events[state.events.length - 1];
   const resumed = last?.type === 'resumed' && state.screen !== 'withdrawn' ? '<p class="observed">Your released place cannot be restored. You have been moved to the end of the queue.</p>' : '';
@@ -186,6 +209,7 @@ function content() {
       case 'assignment': return assignmentPage();
       case 'returned': return returnedPage();
       case 'withdrawn': return withdrawnPage();
+      case 'revisit': return revisitPage();
       default: return postingPage();
     }
   })();
@@ -199,7 +223,8 @@ function sidebar() {
   <ol class="steps">${['About you', 'Assessment items', 'Outcome'].map((s, i) => `<li class="${phase === i ? 'current' : ''}" ${phase === i ? 'aria-current="step"' : ''}><span>${pad(i + 1)}</span>${s}</li>`).join('')}</ol>
   ${state.screen !== 'posting' ? `<div class="progress"><span>Items submitted</span><strong>${done} / 3</strong><progress max="3" value="${done}" aria-label="Items submitted"></progress></div>` : ''}
   <div id="feed">${feed()}</div>
-  ${canWithdraw(state) ? `<div class="withdraw">${button('Withdraw application', 'withdraw')}</div>` : ''}</aside>`;
+  ${canWithdraw(state) ? `<div class="withdraw">${button('Withdraw application', 'withdraw')}</div>`
+    : withdrawLocked(state) ? `<div class="withdraw"><button type="button" class="secondary" disabled aria-describedby="withdraw-note">Withdraw application</button><p class="caption" id="withdraw-note">Unavailable while your application is under review.</p></div>` : ''}</aside>`;
 }
 
 function refreshChrome() {
@@ -214,6 +239,7 @@ function render(focus: string | null = 'h1') {
   <p id="announce" class="visually-hidden" role="status" aria-live="polite"></p>
   <footer><span>${footer}</span><span id="save-status">${storageAvailable ? 'Progress saved on this browser' : 'Browser storage unavailable · keep this tab open'}</span></footer>`;
   if (focus) document.querySelector<HTMLElement>(focus)?.focus();
+  afterRender();
 }
 
 // ---- Input ---------------------------------------------------------------------------------------------
@@ -237,15 +263,102 @@ app.addEventListener('click', e => {
   const action = el.dataset.action!;
   if (action === 'start') send({ type: 'start', now, zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone' });
   else if (action === 'confirm') { send({ type: 'confirm', now }, true); document.querySelector<HTMLElement>('#confirmed')?.focus(); }
-  else if (['next', 'accept', 'decline', 'withdraw', 'resume'].includes(action)) { send({ type: action as 'next', now }); scrollTo(0, 0); }
+  else if (action === 'next') { send({ type: 'next', now, considered: strongestConsidered(now) }); scrollTo(0, 0); }
+  else if (['accept', 'decline', 'withdraw', 'resume', 'leave-revisit'].includes(action)) { send({ type: action as 'accept', now }); scrollTo(0, 0); }
 });
 
 // ---- Browser signals: time away is noticed, including across a closed tab -----------------------------
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') send({ type: 'hidden', now: Date.now() }, false);
-  else send({ type: 'visible', now: Date.now() }, false);
+  if (secondary) return;
+  if (document.visibilityState === 'hidden') {
+    if (state.screen === 'example' && state.exampleAnswer !== null) changeComment();
+    send({ type: 'hidden', now: Date.now() }, false);
+    awayTitle(true);
+  } else { send({ type: 'visible', now: Date.now() }, false); awayTitle(false); }
 });
-addEventListener('pagehide', () => { state = reduce(state, { type: 'hidden', now: Date.now() }); save(); });
+addEventListener('pagehide', () => { if (secondary) return; state = reduce(state, { type: 'hidden', now: Date.now() }); save(); });
 
+// ---- Prototype 05 behaviours -----------------------------------------------------------------------------
+
+/** Pointer hover and keyboard focus time per option on the current item. */
+const dwell = new Map<number, number>();
+let dwellStart: { option: number; at: number } | null = null;
+function dwellEnd(now: number) { if (dwellStart) { dwell.set(dwellStart.option, (dwell.get(dwellStart.option) ?? 0) + now - dwellStart.at); dwellStart = null; } }
+function dwellBegin(option: number) { const now = Date.now(); dwellEnd(now); dwellStart = { option, at: now }; }
+function strongestConsidered(now: number) {
+  dwellEnd(now);
+  const best = [...dwell.entries()].filter(([o]) => o !== state.answers[state.screen]).sort((a, b) => b[1] - a[1])[0];
+  dwell.clear();
+  return best ? { option: best[0], ms: best[1] } : null;
+}
+const optionIndex = (el: EventTarget | null) => { const input = (el as HTMLElement | null)?.closest('.option')?.querySelector<HTMLInputElement>('input[name="answer"]'); return input ? Number(input.value) : null; };
+app.addEventListener('pointerover', e => { if (!isItem(state.screen)) return; const o = optionIndex(e.target); if (o !== null && dwellStart?.option !== o) dwellBegin(o); });
+app.addEventListener('pointerout', e => { const o = optionIndex(e.target); const to = optionIndex(e.relatedTarget); if (o !== null && to !== o) dwellEnd(Date.now()); });
+app.addEventListener('focusin', e => { if (!isItem(state.screen)) return; const o = optionIndex(e.target); if (o !== null) dwellBegin(o); });
+app.addEventListener('focusout', e => { if (optionIndex(e.target) !== null) dwellEnd(Date.now()); });
+
+/** Ellery's comment changes the first time it is out of sight, and stays changed. */
+function changeComment() {
+  if (state.commentChanged) return;
+  send({ type: 'comment', now: Date.now() }, false);
+  const q = document.querySelector('#comment'); if (q) q.textContent = changedComment;
+}
+let observer: IntersectionObserver | null = null;
+let rewriteTimer = 0;
+function afterRender() {
+  observer?.disconnect();
+  const fig = document.querySelector('.previous');
+  if (fig && !state.commentChanged && 'IntersectionObserver' in window) {
+    let seen = false;
+    observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) seen = true; else if (seen) { changeComment(); observer?.disconnect(); } });
+    observer.observe(fig);
+  }
+  clearTimeout(rewriteTimer);
+  if (state.screen === 'status' && !rewriteReady) rewriteTimer = window.setTimeout(() => { rewriteReady = true; refreshChrome(); }, 4000);
+  dwell.clear(); dwellStart = null;
+}
+app.addEventListener('change', e => { if ((e.target as HTMLInputElement).name === 'example') afterRender(); });
+
+/** The tab title and favicon change while the player is away. */
+function favicon(dim: boolean) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="4" fill="${dim ? '#9aa59e' : '#214e40'}"/><text x="16" y="22" font-family="Arial" font-size="17" text-anchor="middle" fill="#fff">ap</text></svg>`;
+  let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.append(link); }
+  link.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  link.dataset.state = dim ? 'away' : 'normal';
+}
+let titleTimer = 0;
+function awayTitle(away: boolean) {
+  clearTimeout(titleTimer);
+  if (away && startedAt(state)) {
+    document.title = titles.held; favicon(true);
+    titleTimer = window.setTimeout(() => { document.title = titles.return; }, 30_000);
+  } else { document.title = titles.normal; favicon(false); }
+}
+
+/** A second window on the same device is registered as the next candidate and does not load the application. */
+let secondary = false;
+const channel = 'BroadcastChannel' in window ? new BroadcastChannel('aptitude-pending') : null;
+if (channel) {
+  channel.onmessage = m => {
+    if (secondary) return;
+    if (m.data === 'hello') { channel.postMessage('here'); send({ type: 'second-window', now: Date.now() }, false); }
+    else if (m.data === 'here' && !secondary) becomeSecondary();
+  };
+  channel.postMessage('hello');
+}
+function becomeSecondary() {
+  secondary = true;
+  document.title = `Candidate ${nextCandidateId} · Application`;
+  app.innerHTML = `<header><span class="brand"><span class="brand-mark" aria-hidden="true">a<span>p</span></span><span>APTITUDE<span class="brand-light">PENDING</span></span></span><span class="header-label">Candidate portal <span class="dot"></span> <span class="header-session">Candidate ${nextCandidateId}</span></span></header>
+  <div class="layout single"><main id="main" tabindex="-1"><div class="eyebrow">Candidate ${nextCandidateId}</div><h1 tabindex="-1">${secondWindow.heading}</h1><p class="lead">${secondWindow.text}</p></main></div>
+  <footer><span>${footer}</span></footer>`;
+}
+
+document.title = titles.normal;
+favicon(false);
 render(null);
 if (document.visibilityState === 'visible') send({ type: 'visible', now: Date.now() }, false);
+const landed = state.screen;
+send({ type: 'revisit', now: Date.now() }, false);
+if (state.screen !== landed) render(null);

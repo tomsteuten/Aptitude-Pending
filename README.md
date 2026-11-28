@@ -22,13 +22,13 @@ npm test
 
 Playwright starts the Vite server when required. Tests use `CHROMIUM_PATH` if provided, otherwise `/usr/bin/chromium` or `/opt/pw-browsers/chromium` when present. On other machines, install Playwright's Chromium with `npx playwright install chromium`; this needs access to Playwright's browser download hosts. The cloud machine already has Chromium, so no browser download is required.
 
-The tests cover the accept and decline endings, every allocation criterion ranking the player last, Item 01 outcomes, the form noticing changed answers, time taken and time away (including after the tab is reopened), withdraw and resume, the first name being treated as text, keyboard completion, mobile layout, old or malformed saves, and unavailable storage. Screenshots are generated in ignored `test-results/`. Validation is Chromium-only; no claim of a full screen-reader or cross-browser audit.
+The tests cover the accept and decline endings, every allocation criterion ranking the player last, the recorded Item 01 answer, the early-recorded criterion, the form noticing changed answers, considered options, time taken and time away (including after the tab is reopened), name memory, the self-rewriting feed and comment, tab title and favicon, the Withdraw lock, a second window, return visits after each ending, withdraw and resume, the first name being treated as text, keyboard completion, mobile layout, old or malformed saves, and unavailable storage. Screenshots are generated in ignored `test-results/`. Validation is Chromium-only; no claim of a full screen-reader or cross-browser audit.
 
 ## Playtest (contains spoilers)
 
-The beats, exact wording and logic are in [`docs/opening-sequence.md`](docs/opening-sequence.md). In short: an ordinary application for an "Allocation coordinator" role. An activity feed reports, in passive voice, that the player's answers were applied to named people. The allocation rule the player picks in Item 02 ranks their own application 31 of 31. The offer protects them ("Coordinators are not subject to allocation") at the cost of R. Ellery's place; declining spares Ellery and leaves the player last. The form notices hesitation, changed answers, local time and time away using only what the browser already knows; nothing is sent anywhere.
+The beats, exact wording and logic are in [`docs/opening-sequence.md`](docs/opening-sequence.md). In short: an ordinary application for an "Allocation coordinator" role. An activity feed reports, in passive voice, that the player's answers were applied to named people. The allocation rule the player picks in Item 02 ranks their own application 31 of 31. The offer protects them ("Coordinators are not subject to allocation") at the cost of R. Ellery's place; declining spares Ellery and leaves the player last. The form notices hesitation, changed answers, considered options, deleted names, local time and time away. Prototype 05 adds behaviour that acts on the player: Item 01 is recorded differently from what they chose, Item 02 is recorded before they submit it, the feed and a previous candidate's comment rewrite themselves while unseen, the tab title changes while they are away, a second window becomes Candidate 0419, and returning later shows what happened. All of it uses only what the browser already knows; nothing is sent anywhere.
 
-Saved data stays in localStorage under `aptitude-pending:v4`, per browser and origin; older saves restore to a fresh session. With storage disabled, the tab remains playable but cannot retain progress after reload.
+Saved data stays in localStorage under `aptitude-pending:v5`, per browser and origin; older saves restore to a fresh session. With storage disabled, the tab remains playable but cannot retain progress after reload.
 
 ## Structure
 
@@ -43,11 +43,11 @@ Saved data stays in localStorage under `aptitude-pending:v4`, per browser and or
 
 The supplied `raven_assessment_review.pdf` describes 23 photographed questions and two assistant-answer revisions after user challenges. It explicitly states that recorded answers were not independently verified. Its practice/item organisation and the distinction between a recorded assertion and a verified conclusion inform this prototype. The document is not used as an answer key; its photographed question content and personal material are not shipped in this repository. The first inspected practice screenshot appears to be a practice website, so it is not treated as proof of the real assessment platform's design.
 
-All playable questions here are original, simple numerical/verbal items. The narrative opening is replaced per prototype; the current one is prototype 04. Raven-style matrices, personality scales, additional modules, timing, scoring, and narrative explanations remain outside this deliberately small slice.
+All playable questions here are original, simple numerical/verbal items. The narrative opening is replaced per prototype; the current one is prototype 05. Raven-style matrices, personality scales, additional modules, timing, scoring, and narrative explanations remain outside this deliberately small slice.
 
 ## Next playtest
 
-Automated tests do not answer the iteration question. Watch new players without coaching. Note when they first notice the activity feed, whether the noticing notes feel creepy or gimmicky, whether 31 of 31 lands as caused by their own rule, whether they accept or decline and why, and whether they want to know what Intake 15 is.
+Automated tests do not answer the iteration question. Watch new players without coaching. Note when they first notice the activity feed, whether the noticing notes feel creepy or gimmicky, whether 31 of 31 lands as caused by their own rule, whether they accept or decline and why, and whether they want to know what Intake 15 is. For prototype 05, note which browser behaviours they notice unprompted and whether any read as a bug, especially the recorded Item 01 answer.
 
 ## GitHub Pages
 

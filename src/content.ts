@@ -67,3 +67,35 @@ export const offer = {
 };
 
 export const footer = 'Fictional assessment · Runs entirely in your browser; nothing is sent anywhere';
+
+// ---- Prototype 05 ---------------------------------------------------------------
+/** Item 01 is recorded as this option, whatever was selected: Haddad ↔ Okonkwo; Neither and Refer → Okonkwo. */
+export const recordedChoice = [1, 0, 1, 1];
+/** How Item 01's consequences read once the feed has rewritten itself. */
+export const rewrittenChoiceOutcome = [
+  ['M. Haddad notified: no place.', 'J. Okonkwo notified: no place.'],
+  ['J. Okonkwo notified: no place.', 'M. Haddad notified: no place.'],
+];
+export const changedComment = "Don't accept.";
+export const recordedAsApplied = 'Responses are recorded as applied.';
+/** The criterion is recorded this long before the player submits it. */
+export const earlyRecordMs = 3000;
+
+export const titles = {
+  normal: 'Aptitude Pending · Application',
+  held: `Candidate ${candidateId} · your place is being held`,
+  return: `Candidate ${candidateId} · please return`,
+};
+
+export const secondWindow = {
+  heading: `Candidate ${nextCandidateId}`,
+  text: `An application is already active on this device as Candidate ${candidateId}. This window has been registered as Candidate ${nextCandidateId}. Please continue in your existing window.`,
+};
+
+export function revisitText(greeting: string, outcome: 'confirmed' | 'unconfirmed' | 'declined'): string[] {
+  switch (outcome) {
+    case 'confirmed': return [greeting, 'Intake 15 has closed. 29 applicants were admitted. R. Ellery was not admitted.', 'Your coordinator status is active. Assignment 2 is pending: Intake 16 · 30 places · 34 applicants.'];
+    case 'unconfirmed': return [greeting, 'Intake 15 has closed. Your ranking was not confirmed, so it was confirmed by default. R. Ellery was notified: no place.', 'Your coordinator status is active.'];
+    default: return [greeting, `Intake 15 has closed. 30 applicants were admitted, including R. Ellery. Candidate ${candidateId} was not.`, 'Your application has been carried forward to Intake 16: position 34 of 34.'];
+  }
+}

@@ -53,3 +53,4 @@ input.text{width:100%;max-width:360px;margin-top:6px;padding:11px 12px;border:1p
 table.ranking{font-size:13px}table.ranking th,table.ranking td{padding:8px 12px;text-align:left}table.ranking thead th:last-child{text-align:left}table.ranking tr.mark td{background:#fff7e6;font-weight:600;color:#6b4c14}table.ranking tr.gap td{color:#9aa79c;padding:2px 12px}
 .notice[tabindex]:focus{outline:none}
 @media(max-width:700px){aside .feed{display:block}.feed li:nth-child(n+4){display:none}.feed-more{display:block}.withdraw{margin-top:14px}.greeting{font-size:16px}}
+.layout.single{grid-template-columns:minmax(0,1fr);max-width:820px}

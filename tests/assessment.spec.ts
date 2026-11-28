@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const key = 'aptitude-pending:v4';
+const key = 'aptitude-pending:v5';
 const feed = (page: Page) => page.locator('#feed');
 
 async function about(page: Page, opts: { name?: string; health?: string } = {}) {
@@ -39,7 +39,8 @@ test('accept path: answers are applied to people, the rule ranks the player last
   await exampleItem(page);
   await expect(feed(page)).toContainText('R. Ellery (Session 0291): coordinator application withdrawn.');
   await answer(page, 'M. Haddad');
-  await expect(feed(page)).toContainText('J. Okonkwo notified: no place.');
+  await expect(page.locator('.receipt')).toHaveText('Item 01 · Recorded: J. Okonkwo. Responses are recorded as applied.');
+  await expect(feed(page)).toContainText('M. Haddad notified: no place.');
   await answer(page, 'Order of application');
   await expect(feed(page)).toContainText('Allocation criterion for Intake 15 set: Order of application. Basis: Item 02, Candidate 0418.');
   await answer(page, '1');
@@ -86,12 +87,16 @@ for (const [criterion, health, reason] of [
   });
 }
 
-test('every Item 01 answer harms someone', async ({ page }) => {
+test('Item 01 is recorded differently from what was selected', async ({ page }) => {
   await about(page);
   await exampleItem(page);
   await answer(page, 'Refer the decision to a manager');
-  await expect(feed(page)).toContainText('Referred. Applied by default: earliest applicant.');
-  await expect(feed(page)).toContainText('J. Okonkwo notified: no place.');
+  await expect(page.locator('.receipt')).toHaveText('Item 01 · Recorded: J. Okonkwo. Responses are recorded as applied.');
+  await expect(feed(page)).toContainText('J. Okonkwo notified: place offered.');
+  await expect(feed(page)).toContainText('M. Haddad notified: no place.');
+  await answer(page, 'Lottery');
+  await answer(page, '1');
+  await expect(page.locator('dl.fields').last()).toContainText('Item 01J. Okonkwo');
 });
 
 test('the form notices changed answers and time taken', async ({ page }) => {
@@ -176,13 +181,14 @@ test('mobile layout keeps the feed and withdraw visible without overflow', async
   await toStatus(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(feed(page).locator('li').first()).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Withdraw application' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Withdraw application' })).toBeDisabled();
+  await expect(page.getByText('Unavailable while your application is under review.')).toBeVisible();
   await page.screenshot({ path: 'test-results/status-mobile.png', fullPage: true });
 });
 
 test('malformed and old saves restore to a fresh session; disabled storage stays playable', async ({ page }) => {
   await page.goto('/');
-  for (const raw of ['{broken', JSON.stringify({ version: 3, screen: 'record' }), JSON.stringify({ version: 4, screen: 'assignment', events: [] })]) {
+  for (const raw of ['{broken', JSON.stringify({ version: 4, screen: 'status', events: [] }), JSON.stringify({ version: 5, screen: 'assignment', events: [] })]) {
     await page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, raw]);
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Allocation coordinator (temporary)' })).toBeVisible();
@@ -192,4 +198,145 @@ test('malformed and old saves restore to a fresh session; disabled storage stays
   await page.getByRole('button', { name: 'Start application' }).click();
   await expect(page.locator('#save-status')).toContainText('storage unavailable');
   await expect(page.getByRole('heading', { name: 'About you' })).toBeVisible();
+});
+
+// ---- Prototype 05 behaviours ----------------------------------------------------------------
+
+const setVisibility = (page: Page, state: 'hidden' | 'visible') => page.evaluate(v => {
+  Object.defineProperty(document, 'visibilityState', { value: v, configurable: true });
+  document.dispatchEvent(new Event('visibilitychange'));
+}, state);
+
+test('a deleted name is remembered', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start application' }).click();
+  await page.getByLabel('First name').pressSequentially('Samantha');
+  for (let i = 0; i < 5; i++) await page.getByLabel('First name').press('Backspace');
+  await expect(page.getByLabel('First name')).toHaveValue('Sam');
+  await page.getByRole('group', { name: 'Can you relocate at short notice?' }).getByRole('radio', { name: 'Yes' }).check();
+  await page.getByRole('group', { name: 'How many dependants would relocate with you?' }).getByRole('radio', { name: 'None' }).check();
+  await page.getByRole('group', { name: 'How would you describe your health?' }).getByRole('radio', { name: 'Good' }).check();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByText('Thank you, Sam.')).toBeVisible();
+  await expect(feed(page)).toContainText('Name recorded: Sam (also entered: Samantha).');
+  await page.reload();
+  await expect(feed(page)).toContainText('Name recorded: Sam (also entered: Samantha).');
+});
+
+test('considered options are noticed', async ({ page }) => {
+  await page.clock.install();
+  await about(page);
+  await exampleItem(page);
+  await page.getByText('Refer the decision to a manager').hover();
+  await page.clock.fastForward(6000);
+  await page.getByRole('radio', { name: 'M. Haddad', exact: true }).check();
+  await page.getByRole('button', { name: 'Submit response' }).click();
+  await expect(page.locator('#notice')).toHaveText("You considered 'Refer the decision to a manager' for 6 seconds.");
+});
+
+test('the criterion is recorded before it was submitted', async ({ page }) => {
+  await about(page);
+  await exampleItem(page);
+  await answer(page, 'M. Haddad');
+  await answer(page, 'Lottery');
+  const text = (await page.locator('.receipt').textContent())!;
+  const [recorded, submitted] = [...text.matchAll(/(\d{2}):(\d{2}):(\d{2})/g)].map(m => Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]));
+  expect(text).toMatch(/^Item 02 · Recorded \d{2}:\d{2}:\d{2} · Submitted \d{2}:\d{2}:\d{2}\.$/);
+  expect((submitted - recorded + 86400) % 86400).toBe(3);
+});
+
+test('the feed rewrites Item 01 a few seconds into the status page', async ({ page }) => {
+  await page.clock.install();
+  await toStatus(page);
+  await expect(feed(page)).toContainText('J. Okonkwo notified: place offered.');
+  await page.clock.fastForward(4500);
+  await expect(feed(page)).not.toContainText('place offered');
+  await expect(feed(page)).toContainText('J. Okonkwo notified: no place.');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(feed(page)).not.toContainText('J. Okonkwo notified: place offered.');
+});
+
+test("Ellery's comment changes while unseen and stays changed", async ({ page }) => {
+  await about(page);
+  await page.getByRole('radio', { name: 'Find another chair' }).check();
+  await expect(page.locator('#comment')).toHaveText('Is this one real?');
+  await setVisibility(page, 'hidden');
+  await setVisibility(page, 'visible');
+  await expect(page.locator('#comment')).toHaveText("Don't accept.");
+  await page.reload();
+  await expect(page.locator('#comment')).toHaveText("Don't accept.");
+});
+
+test("Ellery's comment also changes after scrolling out of view", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 });
+  await about(page);
+  await page.getByRole('radio', { name: 'Find another chair' }).check();
+  await page.locator('#comment').scrollIntoViewIfNeeded();
+  await expect(page.locator('#comment')).toBeInViewport();
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(page.locator('#comment')).not.toBeInViewport();
+  await expect(page.locator('#comment')).toHaveText("Don't accept.");
+});
+
+test('the tab title and favicon change while away', async ({ page }) => {
+  await page.clock.install();
+  await about(page);
+  await expect(page).toHaveTitle('Aptitude Pending · Application');
+  await setVisibility(page, 'hidden');
+  await expect(page).toHaveTitle('Candidate 0418 · your place is being held');
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('data-state', 'away');
+  await page.clock.fastForward(31_000);
+  await expect(page).toHaveTitle('Candidate 0418 · please return');
+  await setVisibility(page, 'visible');
+  await expect(page).toHaveTitle('Aptitude Pending · Application');
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('data-state', 'normal');
+});
+
+test('a second window is registered as Candidate 0419 and does not disturb the application', async ({ page, context }) => {
+  await about(page);
+  const second = await context.newPage();
+  await second.goto('/');
+  await expect(second.getByRole('heading', { name: 'Candidate 0419' })).toBeVisible();
+  await expect(second.getByText('An application is already active on this device as Candidate 0418.', { exact: false })).toBeVisible();
+  await expect(feed(page)).toContainText('Candidate 0419: application started in another window on this device.');
+  await second.close();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Example item' })).toBeVisible();
+});
+
+const shiftBack = (page: Page) => page.addInitScript(k => {
+  const raw = localStorage.getItem(k); if (!raw) return;
+  const v = JSON.parse(raw); v.events = v.events.map((e: { at: number }) => ({ ...e, at: e.at - 2 * 3600_000 })); localStorage.setItem(k, JSON.stringify(v));
+}, key);
+
+test('returning after confirming shows what happened', async ({ page }) => {
+  await toStatus(page, 'Order of application', { name: 'Sam' });
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Accept' }).click();
+  await page.getByRole('button', { name: 'Confirm ranking' }).click();
+  await shiftBack(page);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Welcome back, Sam.' })).toBeVisible();
+  await expect(page.getByText('29 applicants were admitted. R. Ellery was not admitted.', { exact: false })).toBeVisible();
+  await expect(feed(page)).toContainText('Returned after 2 hours.');
+  await page.getByRole('button', { name: 'View your application' }).click();
+  await expect(page.getByRole('heading', { name: 'Your first assignment' })).toBeVisible();
+});
+
+test('returning without confirming: the ranking was confirmed by default', async ({ page }) => {
+  await toStatus(page);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Accept' }).click();
+  await shiftBack(page);
+  await page.reload();
+  await expect(page.getByText('Your ranking was not confirmed, so it was confirmed by default.', { exact: false })).toBeVisible();
+});
+
+test('returning after declining', async ({ page }) => {
+  await toStatus(page);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Decline' }).click();
+  await shiftBack(page);
+  await page.reload();
+  await expect(page.getByText('Your application has been carried forward to Intake 16: position 34 of 34.')).toBeVisible();
 });
