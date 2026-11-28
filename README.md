@@ -32,7 +32,11 @@ Saved data stays in localStorage under `aptitude-pending:v7`, per browser and or
 
 ## Structure
 
-- `docs/opening-sequence.md`: player-facing sequence, wording and logic.
+- `docs/story-bible.md`: the world, characters, secret and five-day plan (spoilers).
+- `docs/roadmap.md`: phases from prototype to finished game; drive each with "Do phase N and merge."
+- `docs/asset-prompts.md`: image and voice prompts for ChatGPT and ElevenLabs.
+- `docs/opening-sequence.md`: Day 1 player-facing sequence, wording and logic.
+- `CLAUDE.md`: standing working rules for Claude.
 - `src/content.ts`: narrative content — posting, questions, people, activity and offer wording.
 - `src/state.ts`: progression rules, event history, noticing, versioned saved state.
 - `src/matrix.ts`: matrix tiles drawn as inline SVG from rules, with text descriptions.
