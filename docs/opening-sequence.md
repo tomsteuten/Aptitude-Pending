@@ -1,6 +1,8 @@
-# Opening sequence — prototype 04
+# Opening sequence — prototype 05
 
 Contains spoilers. This document fixes the player-facing wording and logic so they can be reviewed separately from the code.
+
+Prototype 05 keeps the v4 sequence below and adds the browser behaviours in [Prototype 05 additions](#prototype-05-additions).
 
 **Iteration question:** does an ordinary job application that quietly applies the player's answers to other people, and then turns the player's own rule against them, feel creepy enough that they want to know what comes next?
 
@@ -142,3 +144,34 @@ With new, uncoached players, observe:
 - Whether 31 of 31 lands as being caused by their own rule.
 - Whether they accept or decline, and why.
 - Whether they want to know what Intake 15 is.
+
+## Prototype 05 additions
+
+These additions use more of what the browser knows, and the system acts on the player more directly. One rule governs all of them: **every behaviour reads as deliberate, never as a bug.** The system states each change in its flat voice, or makes it where the player can later find it. There is no flicker, no fake permission prompt, no fake OS dialogue, no clipboard or devtools tricks, and no fingerprinting beyond time zone. Every behaviour is perceivable by keyboard and screen-reader users through text. Nothing leaves the browser.
+
+They escalate in this order:
+
+| Beat | Behaviour | Player-facing wording |
+|---|---|---|
+| About you | **Name memory.** A name typed, then deleted and replaced, is kept (three characters or more, not a prefix of the final name). | Feed: *"Name recorded: Sam (also entered: Samantha)."* |
+| First time away | **Tab title and favicon.** While hidden, the title reads *"Candidate 0418 · your place is being held"*; after 30 s, *"Candidate 0418 · please return"*. The favicon dims. Both restore on return. | — |
+| Example item | **The comment changes while unseen.** When Ellery's comment leaves the viewport, or the tab is hidden while it is shown, it changes, and stays changed. | *"Is this one real?"* becomes *"Don't accept."* |
+| Item 01 | **Considered options.** Pointer hover and keyboard focus on an option not chosen, held for 1.5 s or more, are noticed. Priority: changed > considered > time. | *"You considered 'Refer the decision to a manager' for 6 seconds."* |
+| Item 01 → 02 | **The answer is recorded differently.** Haddad becomes Okonkwo, Okonkwo becomes Haddad, and Neither or Refer become Okonkwo. The feed applies the recorded answer. | Top of Item 02: *"Item 01 · Recorded: J. Okonkwo. Responses are recorded as applied."* The status page lists recorded responses. |
+| Item 02 → 03 | **Recorded before submitted.** The criterion is recorded 3 s before the click. | Top of Item 03: *"Item 02 · Recorded 06:19:04 · Submitted 06:19:07."* The feed uses the earlier time. |
+| Status | **The feed rewrites itself.** About 4 s after the status page opens, the Item 01 entry *"{offered} notified: place offered."* becomes *"{offered} notified: no place."* No highlight. | — |
+| Status, offer | **Withdraw locks.** | Disabled button: *"Unavailable while your application is under review."* |
+| Any time | **A second tab is another candidate.** A second window of the site does not load the application. | Second tab: *"Candidate 0419 · An application is already active on this device as Candidate 0418. This window has been registered as Candidate 0419. Please continue in your existing window."* First tab's feed: *"Candidate 0419: application started in another window on this device."* |
+| After the ending | **Return visit.** Returning an hour or more after an ending shows a welcome-back page before the ending. | See below. |
+
+Return-visit wording (welcome-back pages):
+
+- **Accepted and confirmed:** *"Welcome back, {name}. Intake 15 has closed. 29 applicants were admitted. R. Ellery was not admitted. Your coordinator status is active. Assignment 2 is pending: Intake 16 · 30 places · 34 applicants."*
+- **Accepted, not confirmed:** *"Welcome back, {name}. Intake 15 has closed. Your ranking was not confirmed, so it was confirmed by default. R. Ellery was notified: no place. Your coordinator status is active."*
+- **Declined:** *"Welcome back, {name}. Intake 15 has closed. 30 applicants were admitted, including R. Ellery. Candidate 0418 was not. Your application has been carried forward to Intake 16: position 34 of 34."*
+
+Each page offers [View your application]. The feed logs *"Returned after {duration}."*
+
+Not built (judged too frustrating or too bug-like for now): preselected answers, idle prompts, Back-button interception.
+
+Playtest additions: note which behaviours players notice unprompted, and whether any read as a bug. Pay particular attention to the recorded answer.
