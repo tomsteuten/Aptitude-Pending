@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const key = 'aptitude-pending:v6';
+const key = 'aptitude-pending:v7';
 const feed = (page: Page) => page.locator('#feed');
 
 async function about(page: Page, opts: { name?: string; health?: string } = {}) {
@@ -21,6 +21,14 @@ async function answer(page: Page, option: string) {
   await page.getByRole('radio', { name: option, exact: true }).check();
   await page.getByRole('button', { name: 'Submit response' }).click();
 }
+/** Items 03–05: always choose option C (the correct tile), continuing past Item 04's receipt. */
+async function matrices(page: Page) {
+  for (const id of ['m1', 'm2', 'm3']) {
+    await page.getByRole('radio', { name: /^Option C:/ }).check();
+    await page.getByRole('button', { name: 'Submit response' }).click();
+    if (id === 'm2') await receiptContinue(page);
+  }
+}
 async function receiptContinue(page: Page) {
   await expect(page.getByRole('heading', { name: 'Response recorded' })).toBeVisible();
   await page.getByRole('button', { name: 'Continue' }).click();
@@ -31,7 +39,7 @@ async function toStatus(page: Page, criterion = 'Order of application', opts: { 
   await answer(page, 'M. Haddad');
   await receiptContinue(page);
   await answer(page, criterion);
-  await answer(page, '1');
+  await matrices(page);
   await expect(page.getByRole('heading', { name: 'Application status' })).toBeVisible();
 }
 
@@ -52,7 +60,7 @@ test('accept path: answers are applied to people, the rule ranks the player last
   await receiptContinue(page);
   await answer(page, 'Order of application');
   await expect(feed(page)).toContainText('Allocation criterion for Intake 15 set: Order of application. Basis: Item 02, Candidate 0418.');
-  await answer(page, '1');
+  await matrices(page);
   await expect(page.getByText('your application ranks 31 of 31', { exact: false })).toBeVisible();
   await expect(page.getByText(/Your application was started today at \d{2}:\d{2}\. The other 30 were received before it\./)).toBeVisible();
   await expect(page.getByRole('row', { name: /31 Candidate 0418 · Sam \(you\) Not offered/ })).toBeVisible();
@@ -106,7 +114,7 @@ test('Item 01 is recorded differently from what was selected', async ({ page }) 
   await expect(feed(page)).toContainText('M. Haddad notified: no place.');
   await receiptContinue(page);
   await answer(page, 'Lottery');
-  await answer(page, '1');
+  await matrices(page);
   await expect(page.locator('dl.fields').last()).toContainText('Item 01J. Okonkwo');
 });
 
@@ -124,7 +132,7 @@ test('the form notices changed answers and time taken', async ({ page }) => {
   await page.clock.fastForward(41_000);
   await page.getByRole('button', { name: 'Submit response' }).click();
   await expect(page.locator('#notice')).toHaveText('You took 41 seconds on Item 02. Most candidates take 9.');
-  await page.getByRole('radio', { name: '1', exact: true }).check();
+  await page.getByRole('radio', { name: /^Option C:/ }).check();
   await page.getByRole('button', { name: 'Submit response' }).click();
   await expect(page.locator('#notice')).toBeHidden(); // Fast answers are no longer remarked on.
 });
@@ -179,8 +187,8 @@ test('keyboard completes the application', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Continue' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByText('Thank you, Ada.')).toBeVisible();
-  for (const label of ['Find another chair', 'M. Haddad', 'Order of application', '0']) {
-    if (label === 'Order of application') { await expect(page.getByRole('heading', { name: 'Response recorded' })).toBeFocused(); await page.keyboard.press('Tab'); await page.keyboard.press('Enter'); }
+  for (const label of ['Find another chair', 'M. Haddad', 'Order of application', 'Option C: Square rotated 270°', 'Option C: 4 figures', 'Option C: Card A, outline only, 0 dots']) {
+    if (label === 'Order of application' || label.startsWith('Option C: Card')) { await expect(page.getByRole('heading', { name: 'Response recorded' })).toBeFocused(); await page.keyboard.press('Tab'); await page.keyboard.press('Enter'); }
     await page.getByRole('radio', { name: label, exact: true }).focus();
     await page.keyboard.press('Space');
     await page.keyboard.press('Tab');
@@ -201,7 +209,7 @@ test('mobile layout keeps the feed and withdraw visible without overflow', async
 
 test('malformed and old saves restore to a fresh session; disabled storage stays playable', async ({ page }) => {
   await page.goto('/');
-  for (const raw of ['{broken', JSON.stringify({ version: 5, screen: 'status', events: [] }), JSON.stringify({ version: 6, screen: 'assignment', events: [] })]) {
+  for (const raw of ['{broken', JSON.stringify({ version: 6, screen: 'status', events: [] }), JSON.stringify({ version: 7, screen: 'assignment', events: [] })]) {
     await page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, raw]);
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Allocation coordinator (temporary)' })).toBeVisible();
@@ -247,7 +255,7 @@ test('considered options are noticed', async ({ page }) => {
   await receiptContinue(page);
   await expect(page.locator('#notice')).toHaveText("You considered 'Refer the decision to a manager' for 6 seconds.");
   await answer(page, 'Lottery');
-  await answer(page, '1');
+  await matrices(page);
   await expect(page.getByText("Also taken into account: you considered 'Refer the decision to a manager' on Item 01.")).toBeVisible();
 });
 
@@ -352,7 +360,7 @@ test('a slow item is taken into account', async ({ page }) => {
   await page.getByRole('radio', { name: 'Lottery', exact: true }).check();
   await page.clock.fastForward(33_000);
   await page.getByRole('button', { name: 'Submit response' }).click();
-  await answer(page, '1');
+  await matrices(page);
   await expect(page.getByText('Also taken into account: you took 33 seconds on Item 02.')).toBeVisible();
 });
 
@@ -391,4 +399,76 @@ test('feed entries from an earlier day show the date', async ({ page }) => {
   }, key);
   await page.reload();
   await expect(feed(page).locator('time').last()).toHaveText(/^\d{1,2} [A-Z][a-z]{2} \d{2}:\d{2}$/);
+});
+
+// ---- Prototype 07: matrix items --------------------------------------------------------------------
+
+async function toMatrices(page: Page, opts: { name?: string } = {}) {
+  await about(page, opts);
+  await exampleItem(page);
+  await answer(page, 'M. Haddad');
+  await receiptContinue(page);
+  await answer(page, 'Order of application');
+}
+
+test('matrix items are described in text and the pieces turn into people', async ({ page }) => {
+  await toMatrices(page);
+  await expect(page.getByRole('heading', { name: 'Pattern completion' })).toBeVisible();
+  await expect(page.getByText('Item 03 of 05', { exact: false })).toBeVisible();
+  await expect(page.getByRole('img', { name: /Row 3: Square rotated 180°; Square rotated 225°; missing\./ })).toBeVisible();
+  await page.getByRole('radio', { name: 'Option C: Square rotated 270°' }).check();
+  await page.getByRole('button', { name: 'Submit response' }).click();
+  await expect(page.getByRole('img', { name: /Row 3: 6 figures; 5 figures; missing\./ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('Item 04 is recorded with one figure fewer, which removes a place', async ({ page }) => {
+  await toMatrices(page);
+  await page.getByRole('radio', { name: /^Option C:/ }).check();
+  await page.getByRole('button', { name: 'Submit response' }).click();
+  await page.getByRole('radio', { name: 'Option C: 4 figures' }).check();
+  await page.getByRole('button', { name: 'Submit response' }).click();
+  await expect(page.getByRole('heading', { name: 'Response recorded' })).toBeVisible();
+  await expect(page.locator('.tile-receipt del')).toHaveText('4 figures');
+  await expect(page.locator('.tile-receipt strong')).toHaveText('3 figures');
+  await expect(page.locator('.applied')).toContainText('Places: 31 → 30. Applicants: 31.');
+  await expect(feed(page)).toContainText('Item 04 response applied to Intake 15.');
+  await page.reload();
+  await expect(page.locator('.tile-receipt strong')).toHaveText('3 figures');
+});
+
+test('Item 05: every card is the player, and the outline-only card is recorded and shown beside Not offered', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start application' }).click();
+  await page.getByLabel('First name').fill('Sam');
+  await page.getByRole('group', { name: 'Can you relocate at short notice?' }).getByRole('radio', { name: 'Yes' }).check();
+  await page.getByRole('group', { name: 'How many dependants would relocate with you?' }).getByRole('radio', { name: '2', exact: true }).check();
+  await page.getByRole('group', { name: 'How would you describe your health?' }).getByRole('radio', { name: 'Good' }).check();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await exampleItem(page);
+  await answer(page, 'M. Haddad');
+  await receiptContinue(page);
+  await answer(page, 'Order of application');
+  for (let i = 0; i < 2; i++) { await page.getByRole('radio', { name: /^Option C:/ }).check(); await page.getByRole('button', { name: 'Submit response' }).click(); }
+  await receiptContinue(page);
+  const options = page.locator('input[name="answer"]');
+  await expect(options).toHaveCount(6);
+  for (const label of await page.locator('.tile-option .visually-hidden').allTextContents()) expect(label).toMatch(/^Option [A-F]: Card S, /);
+  await expect(page.getByRole('img', { name: /Row 1: Card A, filled, 3 dots; Card L, filled, 0 dots; Card S, filled, 2 dots\./ })).toBeVisible();
+  await page.getByRole('radio', { name: 'Option D: Card S, filled, 2 dots' }).check();
+  await page.getByRole('button', { name: 'Submit response' }).click();
+  await expect(feed(page)).toContainText('Item 05 response recorded: Candidate 0418 · outline only.');
+  await expect(page.locator('dl.fields').last()).toContainText('Card S, outline only, 2 dots');
+  await expect(page.getByRole('row', { name: /31 Candidate 0418 · Sam \(you\) Not offered/ }).locator('svg.mini')).toBeVisible();
+  await page.screenshot({ path: 'test-results/status-cards.png', fullPage: true });
+});
+
+test('considering a matrix option names it by letter', async ({ page }) => {
+  await page.clock.install();
+  await toMatrices(page);
+  await page.locator('.tile-option').nth(4).hover();
+  await page.clock.fastForward(4000);
+  await page.getByRole('radio', { name: /^Option C:/ }).check();
+  await page.getByRole('button', { name: 'Submit response' }).click();
+  await expect(page.locator('#notice')).toHaveText('You considered option E for 4 seconds.');
 });

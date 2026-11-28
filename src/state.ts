@@ -1,9 +1,9 @@
 // Progression rules and the versioned saved state. The event list is the single factual history.
-import { details, example, items, recordedChoice, type ItemId } from './content';
+import { details, example, items, recordedChoice, cardRecorded, type ItemId } from './content';
 
-export const saveVersion = 6;
-export const storageKey = 'aptitude-pending:v6';
-export const screens = ['posting', 'about', 'example', 'choice', 'receipt', 'criterion', 'count', 'status', 'offer', 'assignment', 'returned', 'withdrawn', 'revisit'] as const;
+export const saveVersion = 7;
+export const storageKey = 'aptitude-pending:v7';
+export const screens = ['posting', 'about', 'example', 'choice', 'receipt', 'criterion', 'm1', 'm2', 'tile', 'm3', 'status', 'offer', 'assignment', 'returned', 'withdrawn', 'revisit'] as const;
 export type Screen = typeof screens[number];
 const itemIds = items.map(i => i.id);
 /** Absences shorter than this are not noticed. */
@@ -30,7 +30,7 @@ export type Event =
 export type Notice = { kind: 'changed'; item: ItemId } | { kind: 'considered'; item: ItemId; option: number; seconds: number } | { kind: 'timing'; item: ItemId; seconds: number } | { kind: 'away'; duration: number };
 
 export interface State {
-  version: 6;
+  version: 7;
   screen: Screen;
   name: string;
   nameDrafts: string[];
@@ -47,7 +47,7 @@ export interface State {
 }
 
 export const initial = (now: number): State => ({
-  version: 6, screen: 'posting', name: '', nameDrafts: [], commentChanged: false, revisitFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, events: [],
+  version: 7, screen: 'posting', name: '', nameDrafts: [], commentChanged: false, revisitFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, events: [],
 });
 
 export type Action =
@@ -79,7 +79,7 @@ export function alsoEntered(drafts: string[], final: string): string | null {
 }
 export const cleanName = (v: string) => v.replace(/\s+/g, ' ').trim().slice(0, 40);
 
-const nextScreen: Partial<Record<Screen, Screen>> = { about: 'example', example: 'choice', choice: 'receipt', receipt: 'criterion', criterion: 'count', count: 'status', status: 'offer' };
+const nextScreen: Partial<Record<Screen, Screen>> = { about: 'example', example: 'choice', choice: 'receipt', receipt: 'criterion', criterion: 'm1', m1: 'm2', m2: 'tile', tile: 'm3', m3: 'status', status: 'offer' };
 
 // ---- Reducer -----------------------------------------------------------------------
 export function reduce(s: State, a: Action): State {
@@ -126,20 +126,21 @@ export function reduce(s: State, a: Action): State {
         return { ...base, name: final, events: [...s.events, { type: 'about', at: a.now, relocate: s.about.relocate, alsoEntered: alsoEntered(s.nameDrafts, final) }] };
       }
       if (s.screen === 'example') return s.exampleAnswer === null ? s : { ...base, events: [...s.events, { type: 'example', at: a.now }] };
-      // The Item 01 note waits on the receipt screen and is shown on Item 02.
-      if (s.screen === 'receipt') return { ...base, notice: s.notice };
+      // An item's note waits on its receipt screen and is shown on the next item.
+      if (s.screen === 'receipt' || s.screen === 'tile') return { ...base, notice: s.notice };
       if (isItem(s.screen)) {
         const item = s.screen;
         const selected = s.answers[item];
         if (selected === undefined) return s;
         const duration = Math.max(0, a.now - s.enteredAt);
         const changed = s.events.some(e => e.type === 'changed' && e.item === item);
-        // Item 01 is recorded differently from what was selected.
-        const value = item === 'choice' ? recordedChoice[selected] : selected;
+        // Item 01 is recorded differently from what was selected; Item 05 is always recorded as the outline-only card.
+        // (Item 04's recorded tile, one figure fewer, is derived from the selection.)
+        const value = item === 'choice' ? recordedChoice[selected] : item === 'm3' ? cardRecorded : selected;
         const considered = a.considered && a.considered.option !== selected && a.considered.ms >= consideredMs ? a.considered : null;
         const events: Event[] = [...s.events, ...(considered ? [{ type: 'considered' as const, at: a.now, item, option: considered.option, ms: considered.ms }] : []),
           { type: 'applied', at: a.now, item, selected, value, duration }];
-        if (item === 'count') events.push({ type: 'status', at: a.now });
+        if (item === 'm3') events.push({ type: 'status', at: a.now });
         const seconds = Math.round(duration / 1000);
         const notice: Notice | null = changed ? { kind: 'changed', item }
           : considered ? { kind: 'considered', item, option: considered.option, seconds: Math.round(considered.ms / 1000) }
@@ -206,7 +207,9 @@ function reached(s: State): number {
   const has = (t: string) => s.events.some(e => e.type === t);
   if (has('offer')) return screens.indexOf(offerOutcome(s) ? 'assignment' : 'returned');
   if (has('status')) return screens.indexOf('offer');
-  if (applied(s, 'criterion')) return screens.indexOf('count');
+  if (applied(s, 'm2')) return screens.indexOf('m3'); // includes the tile receipt
+  if (applied(s, 'm1')) return screens.indexOf('m2');
+  if (applied(s, 'criterion')) return screens.indexOf('m1');
   if (applied(s, 'choice')) return screens.indexOf('criterion'); // includes the receipt screen
   if (has('example')) return screens.indexOf('choice');
   if (has('about')) return screens.indexOf('example');
