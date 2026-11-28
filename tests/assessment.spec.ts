@@ -622,3 +622,21 @@ test('Day 1 polish screens fit on a phone', async ({ page }) => {
   await page.getByRole('button', { name: 'Decline' }).click();
   expect(await fits()).toBe(true);
 });
+
+// ---- Phase 3: applicant photos ------------------------------------------------------------------
+
+test('applicant photos load, and people without a place are shown as outline drawings', async ({ page }) => {
+  const missing: string[] = [];
+  page.on('response', r => { if (r.url().includes('/applicants/') && r.status() >= 400) missing.push(r.url()); });
+  await toStatus(page);
+  const imgs = page.locator('.portrait img');
+  await expect(imgs.first()).toBeVisible();
+  await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.portrait img')].every(i => i.complete && i.naturalWidth > 0));
+  expect(await imgs.count()).toBeGreaterThan(3);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Accept' }).click();
+  const ellery = page.locator('.portrait.out[data-person="r-ellery"] img');
+  await expect(ellery).toHaveAttribute('src', /applicants\/r-ellery-out\.webp$/);
+  await expect(page.locator('.portrait:not(.out)[data-person="a-moreau"] img')).toHaveAttribute('src', /applicants\/a-moreau\.webp$/);
+  expect(missing).toEqual([]);
+});
