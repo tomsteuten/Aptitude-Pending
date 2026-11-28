@@ -78,3 +78,33 @@ svg.tile{display:block;width:100%;height:auto;color:#24322e}
 .tile-receipt del{color:#7a857d}
 .with-tile{display:inline-flex;align-items:center;gap:8px}svg.tile.mini{width:30px;flex-shrink:0}
 @media(max-width:700px){.matrix{grid-template-columns:repeat(3,minmax(0,84px));padding:6px;gap:4px}.matrix .cell{padding:5px}.options.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tile-option{padding:8px}.tile-receipt figure{width:140px}}
+/* ---- Prototype 08: Day 1 polish ---- */
+.hook{display:flex;flex-direction:column;gap:2px;margin:-8px 0 18px;font-size:13px;font-weight:600;color:#6b4c14}
+.portrait{display:inline-block;width:28px;height:28px;border-radius:3px;overflow:hidden;flex-shrink:0;vertical-align:middle;background:#e4e7e2;line-height:0}
+.portrait.md{width:48px;height:48px}
+.portrait svg,.portrait img{width:100%;height:100%;display:block;object-fit:cover}
+.portrait.out{opacity:.55;background:#fff;box-shadow:inset 0 0 0 1px #aab3ac}
+.portrait.out img{filter:grayscale(1) contrast(.6) brightness(1.25)}
+.person{display:inline-flex;align-items:center;gap:8px}
+.people{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px}.people li{display:flex;align-items:center;gap:12px;font-size:14px}
+.previous figcaption{display:flex;align-items:center;gap:10px}
+.declaration{margin-top:32px;padding:18px 20px;border:1px solid #d6dfd6;background:#fafbf8}.declaration legend{padding:0 6px;margin-left:-6px;font-weight:600}.declaration>p{font-size:14px;color:#46564b;margin:0 0 14px}
+.pad-wrap{position:relative;background:#fff;border:1px solid #aebfaf;border-radius:3px;max-width:480px}
+.pad{display:block;width:100%;height:auto;aspect-ratio:10/3;touch-action:none;cursor:crosshair}
+.pad path{fill:none;stroke:#1f2a26;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.pad-wrap::after{content:'';position:absolute;left:6%;right:6%;bottom:24%;border-bottom:1px solid #c9d4cb;pointer-events:none}
+.pad-hint{position:absolute;left:7%;bottom:8%;font-size:12px;color:#8a978e;pointer-events:none}
+.pad-actions{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;font-size:13px}.pad-actions .link{min-height:32px}
+.signature-input{font-family:'Segoe Script','Bradley Hand','Brush Script MT','Snell Roundhand',cursive;font-size:20px}
+.approved{display:flex;align-items:center;gap:14px;margin:16px 0;padding:8px 0;border-top:1px solid #e3e8e2;border-bottom:1px solid #e3e8e2}
+.approved-label{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#64736a;flex-shrink:0}
+svg.signature{width:170px;height:51px;color:#1f2a26}
+.cliffhanger{margin-top:28px;padding-top:20px;border-top:1px solid #dce2db}
+.message{display:flex;gap:14px;align-items:flex-start;margin:20px 0 12px;padding:14px 16px;background:#fbfaf6;border:1px solid #e2dfd3}
+.message figcaption{display:flex;flex-direction:column;gap:4px;font-size:14px}.message q{font:italic 16px/1.5 Georgia,serif;color:#2f3a33}
+.sound-toggle{background:none;border:1px solid #c9d4cb;border-radius:3px;font-size:11px;color:#46564b;padding:4px 8px;min-height:28px}
+.sound-toggle[aria-pressed="true"]{border-color:#557954;color:#214e40}
+.build{color:#8a978e}
+.matrix .cell{position:relative}
+.annotation{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);pointer-events:none}
+@media(max-width:700px){.header-label{max-width:180px;flex-wrap:wrap;justify-content:flex-end;gap:2px 8px}.annotation{inset:5px;width:calc(100% - 10px);height:calc(100% - 10px)}.declaration{padding:14px}svg.signature{width:140px;height:42px}}

@@ -1,8 +1,9 @@
 // Progression rules and the versioned saved state. The event list is the single factual history.
 import { details, example, items, recordedChoice, cardRecorded, type ItemId } from './content';
+import { validSignature, type Signature } from './signature';
 
-export const saveVersion = 7;
-export const storageKey = 'aptitude-pending:v7';
+export const saveVersion = 8;
+export const storageKey = 'aptitude-pending:v8';
 export const screens = ['posting', 'about', 'example', 'choice', 'receipt', 'criterion', 'm1', 'm2', 'tile', 'm3', 'status', 'offer', 'assignment', 'returned', 'withdrawn', 'revisit'] as const;
 export type Screen = typeof screens[number];
 const itemIds = items.map(i => i.id);
@@ -30,9 +31,10 @@ export type Event =
 export type Notice = { kind: 'changed'; item: ItemId } | { kind: 'considered'; item: ItemId; option: number; seconds: number } | { kind: 'timing'; item: ItemId; seconds: number } | { kind: 'away'; duration: number };
 
 export interface State {
-  version: 7;
+  version: 8;
   screen: Screen;
   name: string;
+  signature: Signature | null;
   nameDrafts: string[];
   commentChanged: boolean;
   revisitFrom: Screen | null;
@@ -47,12 +49,13 @@ export interface State {
 }
 
 export const initial = (now: number): State => ({
-  version: 7, screen: 'posting', name: '', nameDrafts: [], commentChanged: false, revisitFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, events: [],
+  version: 8, screen: 'posting', name: '', signature: null, nameDrafts: [], commentChanged: false, revisitFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, events: [],
 });
 
 export type Action =
   | { type: 'start'; now: number; zone: string }
   | { type: 'name'; value: string }
+  | { type: 'sign'; signature: Signature | null }
   | { type: 'about'; id: string; value: number }
   | { type: 'example'; value: number }
   | { type: 'answer'; value: number; now: number }
@@ -77,6 +80,8 @@ export function alsoEntered(drafts: string[], final: string): string | null {
   const kept = drafts.map(cleanName).filter(d => d.length >= 3 && d !== final && !final.startsWith(d));
   return kept.sort((a, b) => b.length - a.length)[0] ?? null;
 }
+/** About you needs the three answers and a signature. */
+export const canSubmitAbout = (s: State) => details.every(d => s.about[d.id] !== undefined) && s.signature !== null;
 export const cleanName = (v: string) => v.replace(/\s+/g, ' ').trim().slice(0, 40);
 
 const nextScreen: Partial<Record<Screen, Screen>> = { about: 'example', example: 'choice', choice: 'receipt', receipt: 'criterion', criterion: 'm1', m1: 'm2', m2: 'tile', tile: 'm3', m3: 'status', status: 'offer' };
@@ -95,6 +100,7 @@ export function reduce(s: State, a: Action): State {
       const keep = deleting && s.name.trim().length >= 3 && !s.nameDrafts.some(d => d.startsWith(s.name));
       return { ...s, name: value, nameDrafts: keep ? [...s.nameDrafts.filter(d => !s.name.startsWith(d)), s.name].slice(-5) : s.nameDrafts };
     }
+    case 'sign': return s.screen === 'about' && (a.signature === null || validSignature(a.signature)) ? { ...s, signature: a.signature } : s;
     case 'comment': return s.screen === 'example' && s.exampleAnswer !== null && !s.commentChanged ? { ...s, commentChanged: true } : s;
     case 'second-window': return startedAt(s) && !s.events.some(e => e.type === 'second-window') ? { ...s, events: [...s.events, { type: 'second-window', at: a.now }] } : s;
     case 'revisit': {
@@ -121,7 +127,7 @@ export function reduce(s: State, a: Action): State {
       if (!to) return s;
       const base = { ...s, screen: to, enteredAt: a.now, notice: null as Notice | null };
       if (s.screen === 'about') {
-        if (!details.every(d => s.about[d.id] !== undefined)) return s;
+        if (!canSubmitAbout(s)) return s;
         const final = cleanName(s.name);
         return { ...base, name: final, events: [...s.events, { type: 'about', at: a.now, relocate: s.about.relocate, alsoEntered: alsoEntered(s.nameDrafts, final) }] };
       }
@@ -225,6 +231,8 @@ export function restore(raw: string | null, now: number): State {
     const record = (v: unknown) => !!v && typeof v === 'object' && !Array.isArray(v);
     if (!s || typeof s !== 'object' || s.version !== saveVersion || !screens.includes(s.screen) || typeof s.name !== 'string') return fresh;
     if (!Array.isArray(s.nameDrafts) || !s.nameDrafts.every(d => typeof d === 'string') || typeof s.commentChanged !== 'boolean') return fresh;
+    if (!(s.signature === null || validSignature(s.signature))) return fresh;
+    if (s.signature === null && s.events.some(e => e.type === 'about')) return fresh;
     if (s.screen === 'revisit' ? !(s.revisitFrom === 'assignment' || s.revisitFrom === 'returned') : s.revisitFrom !== null) return fresh;
     if (!record(s.about) || !Object.entries(s.about).every(([id, v]) => details.some(d => d.id === id && isIndex(v, d.options.length)))) return fresh;
     if (!record(s.answers) || !Object.entries(s.answers).every(([id, v]) => items.some(i => i.id === id && isIndex(v, i.options.length)))) return fresh;
