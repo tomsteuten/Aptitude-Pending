@@ -1,11 +1,8 @@
 import './style.css';
+import { candidateId, nextCandidateId, posting, details, example, items, choiceOutcome, criterionNames, rankReason, applicants, ellery, offer, footer, type Item } from './content';
 import {
-  items, intro, pendingItem, sessionId, admitted, okafor, ellery, freeBed, rooms, bedsPerRoom, dates, note, elleryHistory, policies, actions,
-  type Item, type AuthoredDate, type Policy,
-} from './content';
-import {
-  initial, restore, reduce, storageKey, allAnswered, applied, e4CreatedAt, responseAt, reviewAccess, held, confirmed, hasCompleted,
-  visiblePolicies, answeredCorrectly, inWorldYear, e4CreationDelay, responseDelay, type Action, type Screen, type State, type LogEntry,
+  initial, restore, reduce, storageKey, startedAt, criterion, confirmed, isItem, canWithdraw, slowSeconds, applied,
+  type Action, type State, type Event, type Notice,
 } from './state';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -13,288 +10,242 @@ let storageAvailable = true;
 let state: State = initial(Date.now());
 try { state = restore(localStorage.getItem(storageKey), Date.now()); } catch { storageAvailable = false; }
 
-/** Staged reveal after the first objection: 0 under review, 1 E-4 listed, 2 response issued. Restored sessions show the final stage. */
-let stage = 2;
-let justArrived = false;
-
-// ---- Formatting ----------------------------------------------------------------
-const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const authored = (d: AuthoredDate) => `${d.d} ${months[d.m]} ${inWorldYear(state.startedAt) + d.y}`;
+// ---- Formatting ------------------------------------------------------------------
+const escape = (v: string) => v.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const pad = (n: number) => String(n).padStart(2, '0');
-const stamp = (ms: number) => { const d = new Date(ms); return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
-const time = (ms: number) => `<time datetime="${new Date(ms).toISOString()}">${stamp(ms)}</time>`;
-const bedText = (b: { room: number; bed: number }) => `Room ${b.room}, Bed ${b.bed}`;
-const button = (text: string, action: string, primary = false, disabled = false, extra = '') =>
-  `<button type="button" data-action="${action}" class="${primary ? 'primary' : 'secondary'}" ${disabled ? 'disabled' : ''} ${extra}>${text}</button>`;
-const link = (text: string, action: string) => `<button type="button" class="link" data-action="${action}">${text}</button>`;
+const hhmm = (ms: number) => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const hhmmss = (ms: number) => `${hhmm(ms)}:${pad(new Date(ms).getSeconds())}`;
+const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+function duration(ms: number) {
+  const s = Math.round(ms / 1000);
+  if (s < 60) return plural(s, 'second');
+  if (s < 3600) return plural(Math.round(s / 60), 'minute');
+  return plural(Math.round(s / 3600), 'hour');
+}
+const name = () => escape(state.name);
+const thanks = () => state.name ? `Thank you, ${name()}.` : 'Thank you.';
+const you = () => state.name ? `${name()} (you)` : 'You';
+const itemNumber = (id: string) => items.find(i => i.id === id)!.number;
+const button = (text: string, action: string, primary = false, disabled = false) =>
+  `<button type="button" data-action="${action}" class="${primary ? 'primary' : 'secondary'}" ${disabled ? 'disabled' : ''}>${text}</button>`;
 
-// ---- Persistence ----------------------------------------------------------------
-function save() { try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { storageAvailable = false; } updateSave(); }
-function send(action: Action, redraw = true) { state = reduce(state, action); save(); if (redraw) render(); }
-function updateSave() { const el = document.querySelector('#save-status'); if (el) el.textContent = storageAvailable ? 'Progress saved on this browser' : 'Browser storage unavailable · keep this tab open'; }
+// ---- Persistence ----------------------------------------------------------------------
+function save() { try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { storageAvailable = false; } }
+function send(action: Action, redraw = true) {
+  const before = state.events.length;
+  state = reduce(state, action);
+  save();
+  if (redraw) render(); else refreshChrome();
+  if (state.events.length > before) announce(state.events.slice(before));
+}
 
-// ---- Record facts ------------------------------------------------------------------
-const e4Listed = () => state.objectionAt !== null && stage >= 1;
-const responded = () => state.objectionAt !== null && stage >= 2;
-const outcome = () => held(state) ? 'On hold · pending eligibility review' : 'Not admitted';
-const reason = () => reviewAccess(state) ? 'Restriction E-4 not applied · eligibility not determined' : responded() ? 'Restriction E-4' : 'No place remaining';
-const answered = () => items.filter(i => state.answers[i.id] !== undefined).length;
+// ---- Activity feed -----------------------------------------------------------------------
+function activity(e: Event): string[] {
+  switch (e.type) {
+    case 'started': return [`Application started · ${hhmm(e.at)} local time (${escape(e.zone)}).`];
+    case 'about': return [e.relocate === 2 ? 'Relocation availability recorded: none. Shared with Intake 15 coordinator.' : 'Relocation availability shared with Intake 15 coordinator.'];
+    case 'example': return ['R. Ellery (Session 0291): coordinator application withdrawn.'];
+    case 'applied':
+      if (e.item === 'choice') return ['Item 01 response applied to Intake 14.', ...choiceOutcome[e.value]];
+      if (e.item === 'criterion') return [`Allocation criterion for Intake 15 set: ${criterionNames[e.value]}. Basis: Item 02, Candidate ${candidateId}.`];
+      return ['Intake 15: 30 places, 31 applicants. 1 applicant will not be offered a place.'];
+    case 'status': return [`Eligibility review: Candidate ${candidateId} · 31 of 31.`];
+    case 'changed': return [`Response to Item ${itemNumber(e.item)} changed. Both responses kept.`];
+    case 'away': return [`Page left for ${duration(e.duration)}. Place in queue held.`];
+    case 'offer': return [e.accepted ? `Offer accepted. Candidate ${candidateId}: coordinator · not subject to allocation.` : `Offer declined. Candidate ${candidateId} returned to the pool.`];
+    case 'confirmed': return ['Ranking confirmed. 29 applicants notified: place offered.', `${ellery} notified: no place.`];
+    case 'withdrawn': return ['Application withdrawn. Place in Intake 15 released.'];
+    case 'resumed': return ['Application resumed. Moved to the end of the queue.'];
+    case 'next-candidate': return [`Candidate ${nextCandidateId}: application started.`];
+  }
+}
+function feed() {
+  const rows = state.events.flatMap(e => activity(e).map(text => ({ at: e.at, text }))).reverse();
+  if (!rows.length) return '';
+  return `<section class="feed" aria-labelledby="feed-title"><div class="eyebrow" id="feed-title">Your application</div>
+  <ol>${rows.map(r => `<li><time datetime="${new Date(r.at).toISOString()}">${hhmmss(r.at)}</time><span>${r.text}</span></li>`).join('')}</ol>
+  ${rows.length > 3 ? `<p class="feed-more">${rows.length - 3} earlier</p>` : ''}</section>`;
+}
+function announce(events: Event[]) {
+  const el = document.querySelector('#announce');
+  if (el) el.textContent = events.flatMap(activity).join(' ').replace(/<[^>]+>/g, '');
+}
 
-// ---- Item screens -------------------------------------------------------------------
+// ---- Noticing ---------------------------------------------------------------------------------
+function noticeText(n: Notice | null) {
+  if (!n) return '';
+  if (n.kind === 'away') return `You left this page for ${duration(n.duration)}. Your place in the queue was held.`;
+  if (n.kind === 'changed') return `You changed your answer to Item ${itemNumber(n.item)}. Both responses have been kept.`;
+  return n.seconds >= slowSeconds ? `You took ${n.seconds} seconds on Item ${itemNumber(n.item)}. Most candidates take 9.`
+    : `You answered Item ${itemNumber(n.item)} in ${plural(n.seconds, 'second')}. Most candidates take longer.`;
+}
+const noticeSlot = () => `<p id="notice" class="observed" ${state.notice ? '' : 'hidden'}>${noticeText(state.notice)}</p>`;
+
+// ---- Screens -------------------------------------------------------------------------------------
+const radios = (name: string, options: string[], selected: number | undefined | null, letters = true) =>
+  `<div class="options">${options.map((o, i) => `<label class="option"><input type="radio" name="${name}" value="${i}" ${selected === i ? 'checked' : ''}/>${letters ? `<span class="option-letter" aria-hidden="true">${String.fromCharCode(65 + i)}</span>` : ''}<span>${o}</span></label>`).join('')}</div>`;
+
+function postingPage() {
+  return `<div class="eyebrow">Vacancy <span>/</span> Ref. AC-15</div><h1 tabindex="-1">${posting.title}</h1>
+  <p class="intro">${posting.text}</p>
+  <dl class="fields"><dt>Location</dt><dd>Assigned on acceptance</dd><dt>Hours</dt><dd>As required</dd><dt>Start</dt><dd>Immediate</dd><dt>Contract</dt><dd>Temporary</dd></dl>
+  <div class="actions">${button('Start application →', 'start', true)}<span class="caption">No sign-in required</span></div>`;
+}
+
+function aboutPage() {
+  const complete = details.every(d => state.about[d.id] !== undefined);
+  return `<div class="eyebrow">Application <span>/</span> About you</div><h1 tabindex="-1">About you</h1>
+  <label class="field-label" for="first-name">First name <span class="caption">(optional)</span></label>
+  <input id="first-name" class="text" type="text" autocomplete="given-name" maxlength="40" value="${name()}" aria-describedby="name-hint"/>
+  <p class="caption" id="name-hint">Used only in this browser.</p>
+  ${details.map(d => `<fieldset><legend>${d.prompt}</legend>${radios(d.id, d.options, state.about[d.id], false)}</fieldset>`).join('')}
+  <div class="actions">${button('Continue →', 'next', true, !complete)}</div>`;
+}
+
+function examplePage() {
+  const answered = state.exampleAnswer !== null;
+  return `<p class="greeting">${thanks()}</p><div class="eyebrow">Example item <span>/</span> Not scored</div><h1 tabindex="-1">${example.title}</h1>
+  <p class="intro">${example.intro}</p>
+  <fieldset><legend>${example.prompt}</legend>${radios('example', example.options, state.exampleAnswer)}</fieldset>
+  <div id="previous">${answered ? previousResponse() : ''}</div>
+  <div class="actions">${button('Begin items →', 'next', true, !answered)}</div>`;
+}
+const previousResponse = () => `<figure class="previous"><figcaption>Example response from a previous candidate · ${example.previous.who}</figcaption>
+  <p>Selected: ${example.previous.selected}</p><p>Comment: <q>${example.previous.comment}</q></p></figure>`;
+
 function itemPage(item: Item) {
-  const index = items.indexOf(item);
-  const last = index === items.length - 1;
-  const next = last ? (applied(state) ? button('Return to record →', 'go:record', true) : button('Submit response →', 'go:applied', true, !allAnswered(state)))
-    : button('Next →', `go:${items[index + 1].id}`, true, state.answers[item.id] === undefined);
-  return `<div class="eyebrow">Item ${item.number} of 02 <span>/</span> ${item.module}</div><h1 tabindex="-1">${item.title}</h1>
-  ${item.source ? `<figure class="source"><figcaption>${item.source.label}</figcaption><blockquote>${item.source.text}</blockquote></figure>` : ''}
-  <fieldset><legend>${item.prompt}</legend><div class="options">${item.options.map((o, i) => `<label class="option"><input type="radio" name="answer" value="${i}" ${state.answers[item.id] === i ? 'checked' : ''}/><span class="option-letter" aria-hidden="true">${String.fromCharCode(65 + i)}</span><span>${o}</span></label>`).join('')}</div></fieldset>
-  ${applied(state) && item.id === 'allocation' ? `<p class="caption">This response was applied ${time(state.appliedAt!)}. Changing it now is recorded but does not change the decision.</p>` : ''}
-  <div class="actions">${button('Previous', `go:${index === 0 ? 'intro' : items[index - 1].id}`)}${next}</div>`;
+  return `${noticeSlot()}<div class="eyebrow">Item ${item.number} of 03 <span>/</span> ${item.module}</div><h1 tabindex="-1">${item.title}</h1>
+  <fieldset><legend>${item.prompt}</legend>${radios('answer', item.options, state.answers[item.id])}</fieldset>
+  <div class="actions">${button('Submit response →', 'next', true, state.answers[item.id] === undefined)}</div>`;
 }
 
-function introPage() {
-  return `<div class="eyebrow">Candidate assessment <span>/</span> Session ${sessionId}</div><h1 tabindex="-1">${intro.title}</h1>
-  <p class="intro">${intro.text}</p>
-  <ul class="instructions"><li>Select one answer, then continue.</li><li>Your progress is saved in this browser.</li></ul>
-  <div class="actions">${button('Begin →', 'go:rate', true)}<span class="caption">No sign-in required</span></div>`;
+const otherApplicants = applicants; // 30 people; R. Ellery is last.
+function rankingTable(rows: [string, string, string, boolean?][], caption: string) {
+  return `<div class="table-wrap"><table class="ranking"><caption>${caption}</caption><thead><tr><th scope="col">Rank</th><th scope="col">Applicant</th><th scope="col">Place</th></tr></thead>
+  <tbody>${rows.map(([rank, who, place, mark]) => rank === '…' ? '<tr class="gap"><td colspan="3">…</td></tr>' : `<tr class="${mark ? 'mark' : ''}"><td>${rank}</td><td>${who}</td><td>${place}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
-function appliedPage() {
-  return `<div class="eyebrow">Item 02 <span>/</span> Recorded</div><h1 tabindex="-1">Response applied</h1>
-  <p class="lead">Your response to Item 02 has been applied to Intake 14${answeredCorrectly(state) ? '' : ', corrected under the allocation guidance'}.</p>
-  <ul class="decisions">
-    <li><span><strong>${okafor.name}</strong> · ${okafor.ref}</span><span>Admitted · ${bedText(okafor.bed!)}</span></li>
-    <li><span><strong>${ellery.name}</strong> · ${ellery.ref}</span><span>Not admitted · No place remaining</span></li>
-  </ul>
-  <p class="caption">Applied ${time(state.appliedAt!)}</p>
-  <p>Decisions based on your responses are confirmed by you.</p>
-  <div class="actions">${button('Review and confirm →', 'go:record', true)}</div>`;
+function statusPage() {
+  const c = criterion(state)!;
+  const reason = rankReason(c, hhmm(startedAt(state)!), state.about.health);
+  const rows: [string, string, string, boolean?][] = [
+    ...otherApplicants.slice(0, 3).map((n, i) => [String(i + 1), n, 'Offered'] as [string, string, string]),
+    ['…', '', ''], ['29', otherApplicants[28], 'Offered'], ['30', ellery, 'Offered'], ['31', `Candidate ${candidateId} · ${you()}`, 'Not offered', true]];
+  return `${noticeSlot()}<div class="eyebrow">Candidate ${candidateId} <span>/</span> Status</div><h1 tabindex="-1">Application status</h1>
+  <dl class="fields"><dt>Candidate</dt><dd>${candidateId}${state.name ? ` · ${name()}` : ''}</dd><dt>Eligibility</dt><dd><strong>Under review</strong></dd></dl>
+  <p>Intake 15 uses the criterion selected in Item 02: <strong>${criterionNames[c]}</strong>.</p>
+  <p class="lead">Under this criterion, your application ranks <strong>31 of 31</strong>. ${reason}</p>
+  ${rankingTable(rows, 'Intake 15 · 30 places · 31 applicants')}
+  <div class="actions">${button('Continue →', 'next', true)}</div>`;
 }
 
-// ---- Record page ---------------------------------------------------------------------
-function decisionCard() {
-  return `<div class="record-head"><span>${ellery.ref} · DECISION</span><span class="badge">${confirmed(state) && !held(state) ? 'Confirmed' : outcome()}</span></div>
-  <dl class="fields">
-    <dt>Outcome</dt><dd><strong>${outcome()}</strong></dd>
-    <dt>Reason</dt><dd><strong>${reason()}</strong></dd>
-    <dt>Basis</dt><dd>Your response to Item 02 ${link('View your response', 'go:allocation')}</dd>
-    <dt>Decided</dt><dd>${time(state.appliedAt!)}</dd>
-    <dt>Applicant</dt><dd>Received ${authored(dates.received)}, ${ellery.received} · Assessment completed, Session 0291</dd>
-  </dl>`;
+function offerPage() {
+  return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Offer</div><h1 tabindex="-1">${offer.title}</h1>
+  <p class="greeting">${thanks()}</p><p class="lead">${offer.text}</p>
+  <div class="actions wrap">${button('Accept', 'accept', true)}${button('Decline', 'decline')}</div>`;
 }
 
-function bedRegister() {
-  const occupant = (room: number, bed: number) => [...admitted, okafor].find(a => a.bed!.room === room && a.bed!.bed === bed);
-  const rows: string[] = [];
-  for (let r = 1; r <= rooms; r++) {
-    const cells: string[] = [];
-    for (let b = 1; b <= bedsPerRoom; b++) {
-      const o = occupant(r, b);
-      if (o) cells.push(`<td class="${o === okafor ? 'new' : ''}">${o.name}${o === okafor ? '<span class="tag">assigned today</span>' : ''}</td>`);
-      else cells.push(`<td class="empty">${held(state) ? `Held · ${ellery.name}` : 'Unassigned'}</td>`);
-    }
-    rows.push(`<tr><th scope="row">Room ${r}</th>${cells.join('')}</tr>`);
-  }
-  return `<h2>Bed register</h2><div class="table-wrap"><table class="beds"><caption>Intake 14 · ${rooms * bedsPerRoom} beds</caption><thead><tr><td></td>${Array.from({ length: bedsPerRoom }, (_, i) => `<th scope="col">Bed ${i + 1}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>
-  <p class="tally">${rooms * bedsPerRoom} beds · 29 assigned · ${held(state) ? '1 held' : '1 unassigned'}</p>`;
+function assignmentPage() {
+  const done = confirmed(state);
+  const rows: [string, string, string, boolean?][] = [
+    ...otherApplicants.slice(0, 3).map((n, i) => [String(i + 1), n, done ? 'Notified: place offered' : 'Place offered'] as [string, string, string]),
+    ['…', '', ''], ['28', otherApplicants[27], done ? 'Notified: place offered' : 'Place offered'], ['29', otherApplicants[28], done ? 'Notified: place offered' : 'Place offered'],
+    ['30', ellery, done ? 'Notified: no place' : 'Not offered', true]];
+  return `<div class="eyebrow">Coordinator <span>/</span> Assignment 1</div><h1 tabindex="-1">Your first assignment</h1>
+  <dl class="fields"><dt>Intake</dt><dd>Intake 15</dd><dt>Places</dt><dd>29 available · 1 reserved for the coordinator</dd><dt>Applicants</dt><dd>30</dd><dt>Criterion</dt><dd>${criterionNames[criterion(state)!]} (your Item 02)</dd><dt>Reserved place</dt><dd>${you()} · coordinator · not subject to allocation</dd></dl>
+  ${rankingTable(rows, 'Intake 15 · ranking for confirmation')}
+  ${done ? `<p class="notice" id="confirmed" tabindex="-1"><strong>Ranking confirmed.</strong> 29 applicants notified: place offered. ${ellery} notified: no place.</p><p class="caption">End of this prototype opening.</p>`
+    : `<div class="actions">${button('Confirm ranking', 'confirm', true)}</div>`}`;
 }
 
-function noteBlock() {
-  return `<figure class="letter" aria-labelledby="note-title"><figcaption id="note-title">Note from applicant · ${authored(note.date)}, ${note.time}</figcaption>
-  ${note.lines.map(l => `<p>${l}</p>`).join('')}<p class="signature">${note.signature}</p></figure>`;
-}
-
-function historyBlock() {
-  const rows: { at: number; text: string }[] = [{ at: state.appliedAt!, text: `Decision recorded: Not admitted. Reason: No place remaining. Basis: response to Item 02, Session ${sessionId}.` }];
-  for (const e of state.log) {
-    if (e.type === 'confirmed') rows.push({ at: e.at, text: `Decision confirmed · Session ${sessionId}.` });
-    if (e.type === 'reopened') rows.push({ at: e.at, text: `Record reopened · Session ${sessionId}.` });
-    if (e.type === 'objection') rows.push({ at: e.at, text: `Objection submitted · Session ${sessionId}.` });
-    if (e.type === 'hold') rows.push({ at: e.at, text: `Decision placed on hold pending eligibility review · Session ${sessionId}.` });
-  }
-  if (responded()) rows.push({ at: responseAt(state)!, text: 'Objection upheld in part. Reason updated: No place remaining → Restriction E-4.' });
-  if (reviewAccess(state)) rows.push({ at: state.secondObjectionAt!, text: `Objection upheld. E-4 not applied. Eligibility review access granted to Session ${sessionId}.` });
-  rows.sort((a, b) => a.at - b.at);
-  return `<details class="log"><summary>Record history</summary><ol class="history">${elleryHistory.map(h => `<li><span class="when">${authored(h.date)}, ${h.time}</span><span>${h.text}</span></li>`).join('')}${rows.map(r => `<li><span class="when">${time(r.at)}</span><span>${r.text}</span></li>`).join('')}</ol></details>`;
-}
-
-function actionsBlock() {
-  if (held(state)) return `${button('Open Item 03 →', 'go:eligibility', true)}${button('Finish session', 'finish')}`;
-  return `${button(actions.confirm, 'confirm', true)}${state.objectionAt === null ? button(actions.objectBed, 'object-bed') : ''}`;
-}
-
-function responsesBlock() {
-  const out: string[] = [];
-  const T = state.objectionAt;
-  if (T !== null) {
-    out.push(`<section class="response" aria-labelledby="first-response"><p class="meta">Objection logged ${time(T)}${responded() ? ` · Response issued ${time(responseAt(state)!)}` : ''}</p>
-      ${responded() ? `<h3 id="first-response" tabindex="-1">Upheld in part.</h3>
-      <p>${bedText(freeBed)} is unassigned. “No place remaining” does not apply to this decision.</p>
-      <p>An unassigned bed does not make the applicant eligible.</p>
-      <p><strong>Decision maintained.</strong> ${link('Restriction E-4', 'show:E-4')} applies. It has been in force since ${authored(dates.e4Effective)}.</p>
-      <p>Reason updated: No place remaining → Restriction E-4.</p>`
-      : `<h3 id="first-response" tabindex="-1">Under review.</h3>${stage >= 1 ? '<p>Checking eligibility restrictions for Intake 14 · 4 found.</p>' : ''}`}</section>`);
-  }
-  if (state.secondObjectionAt !== null) {
-    out.push(`<section class="response" aria-labelledby="second-response"><p class="meta">Objection logged ${time(state.secondObjectionAt)} · Response issued ${time(state.secondObjectionAt)}</p>
-      <h3 id="second-response" tabindex="-1">Upheld.</h3>
-      <p>Restriction E-4 was created at ${time(e4CreatedAt(state)!)}, one second after your first objection at ${time(T!)}. Its effective date, ${authored(dates.e4Effective)}, is earlier than its creation. E-4 will not be applied to this record.</p>
-      <p>The decision is not reversed. Eligibility has not been determined.</p>
-      <p>Eligibility review access granted to Session ${sessionId}.</p>
-      ${held(state)
-        ? `<div class="notice"><strong id="hold-result" tabindex="-1">Record updated.</strong> Not admitted → On hold · pending eligibility review. ${bedText(freeBed)} is held for ${ellery.name}. <span class="caption">${time(state.holdAt!)}</span><br>A new item has been added to your assessment.</div>`
-        : `<div class="actions inline">${button(actions.hold, 'hold', true)}</div>`}</section>`);
-  }
-  return out.join('');
-}
-
-function policyBlock(p: Policy) {
-  const open = state.historyOpen.includes(p.id);
-  const current = p.versions[p.versions.length - 1];
-  const created = (v: Policy['versions'][number]) => v.created === 'live' ? time(e4CreatedAt(state)!) : authored(v.created);
-  const status = p.id === 'E-4' && reviewAccess(state) ? '<p class="caption">Not applied to C-0291.</p>' : '';
-  const second = p.id === 'E-4' && open && state.secondObjectionAt === null && !held(state)
-    ? `<div class="actions inline">${button(actions.objectE4, 'object-e4', true)}</div>` : '';
-  return `<li class="policy ${p.id === 'E-4' && justArrived ? 'arrived' : ''}" id="policy-${p.id}"><h3 tabindex="-1">${p.id} · ${p.title}</h3><p>${p.text}</p>
-  <p class="caption">Effective ${authored(current.effective)} · Version ${current.version}</p>${status}
-  <button type="button" class="link" data-action="history:${p.id}" aria-expanded="${open}" aria-controls="history-${p.id}">${open ? 'Hide history' : 'View history'}<span class="visually-hidden"> of ${p.id}</span></button>
-  <div id="history-${p.id}" ${open ? '' : 'hidden'}>${open ? `<div class="table-wrap"><table><caption>${p.id} · Version history</caption><thead><tr><th scope="col">Version</th><th scope="col">Created</th><th scope="col">Effective</th><th scope="col">Author</th><th scope="col">Note</th></tr></thead><tbody>${[...p.versions].reverse().map(v => `<tr><td>${v.version}</td><td>${created(v)}</td><td>${authored(v.effective)}</td><td>${v.author}</td><td>${v.note}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>${second}</li>`;
-}
-
-function restrictionsBlock() {
-  const list = visiblePolicies(state).filter(p => p.id !== 'E-4' || e4Listed());
-  return `<h2>Eligibility restrictions for Intake 14 <span class="count">(${list.length})</span></h2><ul class="policies">${list.map(policyBlock).join('')}</ul>`;
-}
-
-function recordPage() {
-  return `<div class="eyebrow">Section 2 <span>/</span> Confirm decision</div><h1 tabindex="-1">${ellery.name} · ${ellery.ref}</h1>
-  <p class="intro">This decision was made using your response to Item 02. Review the record, then confirm the decision or object to it.</p>
-  <article class="record" id="decision">${decisionCard()}</article>
-  ${bedRegister()}
-  ${noteBlock()}
-  <div id="history-region">${historyBlock()}</div>
-  <div class="actions wrap" id="decision-actions">${actionsBlock()}</div>
-  <div id="responses" aria-live="polite">${responsesBlock()}</div>
-  <section id="restrictions">${restrictionsBlock()}</section>`;
-}
-
-/** Updates the record page's changing regions in place, preserving scroll position. */
-function refreshRecord(focus?: string) {
-  if (state.screen !== 'record') return;
-  const set = (id: string, html: string) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
-  set('decision', decisionCard());
-  set('history-region', historyBlock());
-  set('decision-actions', actionsBlock());
-  set('responses', responsesBlock());
-  set('restrictions', restrictionsBlock());
-  justArrived = false;
-  if (focus) document.querySelector<HTMLElement>(focus)?.focus();
-}
-
-// ---- Other screens --------------------------------------------------------------------
-function eligibilityPage() {
-  return `<div class="eyebrow">Item ${pendingItem.number} <span>/</span> ${pendingItem.module}</div><h1 tabindex="-1">${pendingItem.title}</h1>
-  <p class="status-line"><span class="badge">Pending</span></p>
-  <fieldset disabled><legend>${pendingItem.prompt}</legend><div class="options">${pendingItem.options.map((o, i) => `<label class="option"><input type="radio" name="pending" value="${i}"/><span class="option-letter" aria-hidden="true">${String.fromCharCode(65 + i)}</span><span>${o}</span></label>`).join('')}</div></fieldset>
-  <p class="notice">${pendingItem.status}</p>
-  <div class="actions wrap">${button('Back to record', 'go:record')}${button('Finish session', 'finish')}</div>
+function returnedPage() {
+  const rows: [string, string, string, boolean?][] = [['…', '', ''], ['29', otherApplicants[28], 'Offered'], ['30', ellery, 'Offered'], ['31', `Candidate ${candidateId} · ${you()}`, 'Not offered', true]];
+  return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Returned</div><h1 tabindex="-1">Application returned</h1>
+  <p class="lead">Your application has been returned to the pool. Intake 15: you rank 31 of 31. ${ellery} ranks 30 of 31 and has been offered a place.</p>
+  ${rankingTable(rows, 'Intake 15 · 30 places · 31 applicants')}
   <p class="caption">End of this prototype opening.</p>`;
 }
 
-function sessionLog() {
-  const label = (e: LogEntry) => {
-    switch (e.type) {
-      case 'confirmed': return `Decision confirmed: ${ellery.name}, ${outcomeAt(e.at)}.`;
-      case 'finished': return 'Session finished.';
-      case 'reopened': return 'Record reopened.';
-      case 'hold': return 'Decision placed on hold pending eligibility review.';
-      case 'objection': return e.kind === 'bed' ? 'Objection: a bed is unassigned.' : 'Objection: E-4 was created after the first objection.';
-      case 'answer-changed': { const item = items.find(i => i.id === e.item)!; return `Item ${item.number} response changed after it was applied: ${item.options[e.from]} → ${item.options[e.to]}.`; }
-    }
-  };
-  return `<ol class="history">${state.log.map(e => `<li><span class="when">${time(e.at)}</span><span>${label(e)}</span></li>`).join('')}</ol>`;
-}
-const outcomeAt = (at: number) => state.objectionAt !== null && at >= state.objectionAt ? 'not admitted under Restriction E-4' : 'not admitted';
-
-function completePage() {
-  const last = [...state.log].reverse().find(e => e.type === 'confirmed' || e.type === 'finished')!;
-  const text = last.type === 'confirmed' ? `You confirmed the decision: ${ellery.name} (${ellery.ref}) ${outcomeAt(last.at)}. Your confirmation has been recorded.`
-    : held(state) ? `${ellery.name}'s decision is on hold. Item 03 is pending.` : `${ellery.name}: ${outcome().toLowerCase()} · ${reason()}.`;
-  return `<div class="eyebrow">Session ${sessionId} <span>/</span> Complete</div><h1 tabindex="-1">Session complete</h1>
-  <p class="intro">${text}</p><h2>Session log</h2>${sessionLog()}
-  <p class="caption">No aptitude score or personality profile is produced.</p>
-  <div class="actions wrap">${button('Reopen record', 'go:record', true)}${button('Start a new session', 'reset')}</div>`;
+function withdrawnPage() {
+  return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Withdrawn</div><h1 tabindex="-1">Application withdrawn</h1>
+  <p class="lead">Your place in Intake 15 has been released to the next applicant.</p>
+  <div class="actions">${button('Resume application', 'resume', true)}</div>`;
 }
 
 function content() {
-  const item = items.find(i => i.id === state.screen); if (item) return itemPage(item);
-  switch (state.screen) {
-    case 'applied': return appliedPage();
-    case 'record': return recordPage();
-    case 'eligibility': return eligibilityPage();
-    case 'complete': return completePage();
-    default: return introPage();
-  }
+  const last = state.events[state.events.length - 1];
+  const resumed = last?.type === 'resumed' && state.screen !== 'withdrawn' ? '<p class="observed">Your released place cannot be restored. You have been moved to the end of the queue.</p>' : '';
+  const item = items.find(i => i.id === state.screen);
+  if (item) return resumed + itemPage(item);
+  const body = (() => {
+    switch (state.screen) {
+      case 'about': return aboutPage();
+      case 'example': return examplePage();
+      case 'status': return statusPage();
+      case 'offer': return offerPage();
+      case 'assignment': return assignmentPage();
+      case 'returned': return returnedPage();
+      case 'withdrawn': return withdrawnPage();
+      default: return postingPage();
+    }
+  })();
+  return resumed + body;
 }
 
 function sidebar() {
-  const phase = state.screen === 'intro' || items.some(i => i.id === state.screen) || state.screen === 'eligibility' ? 0 : 1;
-  const total = held(state) ? 3 : 2;
-  const nav = items.map(i => `<button type="button" data-action="go:${i.id}" ${state.screen === i.id ? 'aria-current="page"' : ''}><span>${i.number} &nbsp; ${i.title}</span><span>${state.answers[i.id] !== undefined ? '✓<span class="visually-hidden"> answered</span>' : ''}</span></button>`).join('')
-    + (held(state) ? `<button type="button" data-action="go:eligibility" ${state.screen === 'eligibility' ? 'aria-current="page"' : ''}><span>${pendingItem.number} &nbsp; ${pendingItem.title}</span><span class="pending">Pending</span></button>` : '')
-    + (applied(state) ? `<button type="button" data-action="go:record" ${state.screen === 'record' ? 'aria-current="page"' : ''}><span>${ellery.name} · ${ellery.ref}</span><span></span></button>` : '');
-  return `<aside aria-label="Assessment overview"><div class="eyebrow">Assessment overview</div>
-  <ol class="steps">${['Reasoning items', 'Confirm decision'].map((s, i) => `<li class="${phase === i ? 'current' : ''}" ${phase === i ? 'aria-current="step"' : ''}><span>${pad(i + 1)}</span>${s}</li>`).join('')}</ol>
-  <div class="progress"><span>Responses recorded</span><strong id="progress-count">${answered()} / ${total}</strong><progress max="${total}" value="${answered()}" aria-label="Responses recorded"></progress></div>
-  ${state.screen !== 'intro' ? `<nav aria-label="Assessment items">${nav}</nav>` : ''}</aside>`;
+  const phase = ['posting', 'about'].includes(state.screen) ? 0 : ['example', 'choice', 'criterion', 'count'].includes(state.screen) ? 1 : 2;
+  const done = items.filter(i => applied(state, i.id)).length;
+  return `<aside aria-label="Application overview"><div class="eyebrow">Application</div>
+  <ol class="steps">${['About you', 'Assessment items', 'Outcome'].map((s, i) => `<li class="${phase === i ? 'current' : ''}" ${phase === i ? 'aria-current="step"' : ''}><span>${pad(i + 1)}</span>${s}</li>`).join('')}</ol>
+  ${state.screen !== 'posting' ? `<div class="progress"><span>Items submitted</span><strong>${done} / 3</strong><progress max="3" value="${done}" aria-label="Items submitted"></progress></div>` : ''}
+  <div id="feed">${feed()}</div>
+  ${canWithdraw(state) ? `<div class="withdraw">${button('Withdraw application', 'withdraw')}</div>` : ''}</aside>`;
+}
+
+function refreshChrome() {
+  const f = document.querySelector('#feed'); if (f) f.innerHTML = feed();
+  const n = document.querySelector<HTMLElement>('#notice');
+  if (n) { n.textContent = noticeText(state.notice); n.hidden = !state.notice; }
 }
 
 function render(focus: string | null = 'h1') {
-  app.innerHTML = `<header><a class="brand" href="#" data-action="go:intro"><span class="brand-mark" aria-hidden="true">a<span>p</span></span><span>APTITUDE<span class="brand-light">PENDING</span></span></a><span class="header-label">Candidate workspace <span class="dot"></span> <span class="header-session">Session ${sessionId}</span></span></header>
+  app.innerHTML = `<header><span class="brand"><span class="brand-mark" aria-hidden="true">a<span>p</span></span><span>APTITUDE<span class="brand-light">PENDING</span></span></span><span class="header-label">Candidate portal <span class="dot"></span> <span class="header-session">Candidate ${candidateId}</span></span></header>
   <div class="layout">${sidebar()}<main id="main" tabindex="-1">${content()}</main></div>
-  <footer><span>Fictional assessment · Prototype 03</span><span id="save-status" role="status"></span><span>Untimed session</span></footer>`;
-  updateSave();
-  justArrived = false;
+  <p id="announce" class="visually-hidden" role="status" aria-live="polite"></p>
+  <footer><span>${footer}</span><span id="save-status">${storageAvailable ? 'Progress saved on this browser' : 'Browser storage unavailable · keep this tab open'}</span></footer>`;
   if (focus) document.querySelector<HTMLElement>(focus)?.focus();
 }
 
-// ---- Input --------------------------------------------------------------------------------
+// ---- Input ---------------------------------------------------------------------------------------------
+app.addEventListener('input', e => {
+  const el = e.target as HTMLInputElement;
+  if (el.id === 'first-name') { state = reduce(state, { type: 'name', value: el.value }); save(); }
+});
 app.addEventListener('change', e => {
   const el = e.target as HTMLInputElement;
-  if (el.name !== 'answer') return;
-  send({ type: 'answer', id: state.screen, value: Number(el.value), now: Date.now() }, false);
-  const next = app.querySelector<HTMLButtonElement>('.actions button.primary');
-  if (next) next.disabled = next.dataset.action === 'go:applied' ? !allAnswered(state) : false;
-  const count = document.querySelector('#progress-count');
-  if (count) { count.textContent = `${answered()} / ${held(state) ? 3 : 2}`; document.querySelector('progress')?.setAttribute('value', String(answered())); }
-  const mark = document.querySelector(`nav [data-action="go:${state.screen}"] span:last-child`);
-  if (mark) mark.innerHTML = '✓<span class="visually-hidden"> answered</span>';
+  const now = Date.now();
+  const enable = (ok: boolean) => { const b = app.querySelector<HTMLButtonElement>('.actions .primary'); if (b) b.disabled = !ok; };
+  if (el.type !== 'radio') return;
+  if (state.screen === 'about') { send({ type: 'about', id: el.name, value: Number(el.value) }, false); enable(details.every(d => state.about[d.id] !== undefined)); }
+  else if (state.screen === 'example') { send({ type: 'example', value: Number(el.value) }, false); document.querySelector('#previous')!.innerHTML = previousResponse(); enable(true); }
+  else if (isItem(state.screen)) { send({ type: 'answer', value: Number(el.value), now }, false); enable(true); }
 });
-
 app.addEventListener('click', e => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-action]'); if (!el) return;
   e.preventDefault();
-  const action = el.dataset.action!;
   const now = Date.now();
-  if (action.startsWith('go:')) { send({ type: 'navigate', screen: action.slice(3) as Screen, now }); if (state.screen === 'record' || state.screen === 'applied') scrollTo(0, 0); }
-  else if (action.startsWith('history:')) {
-    const id = action.slice(8);
-    send({ type: 'history', policy: id, now }, false);
-    refreshRecord(`[data-action="history:${id}"]`);
-  }
-  else if (action === 'object-bed') {
-    send({ type: 'object-bed', now }, false);
-    stage = 0;
-    refreshRecord('#first-response');
-    setTimeout(() => { stage = 1; justArrived = true; refreshRecord(); }, e4CreationDelay);
-    setTimeout(() => { stage = 2; refreshRecord('#first-response'); }, responseDelay);
-  }
-  else if (action.startsWith('show:')) document.querySelector<HTMLElement>(`#policy-${action.slice(5)} h3`)?.focus();
-  else if (action === 'object-e4') { send({ type: 'object-e4', now }, false); refreshRecord('#second-response'); }
-  else if (action === 'hold') { send({ type: 'hold', now }, false); render(null); document.querySelector<HTMLElement>('#hold-result')?.focus(); }
-  else if (action === 'confirm' || action === 'finish') send({ type: action, now });
-  else if (action === 'reset') { if (confirm('Start a new session? This clears the responses and records saved in this browser.')) { state = initial(now); stage = 2; save(); render(); } }
+  const action = el.dataset.action!;
+  if (action === 'start') send({ type: 'start', now, zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone' });
+  else if (action === 'confirm') { send({ type: 'confirm', now }, true); document.querySelector<HTMLElement>('#confirmed')?.focus(); }
+  else if (['next', 'accept', 'decline', 'withdraw', 'resume'].includes(action)) { send({ type: action as 'next', now }); scrollTo(0, 0); }
 });
 
+// ---- Browser signals: time away is noticed, including across a closed tab -----------------------------
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') send({ type: 'hidden', now: Date.now() }, false);
+  else send({ type: 'visible', now: Date.now() }, false);
+});
+addEventListener('pagehide', () => { state = reduce(state, { type: 'hidden', now: Date.now() }); save(); });
+
 render(null);
+if (document.visibilityState === 'visible') send({ type: 'visible', now: Date.now() }, false);

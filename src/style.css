@@ -42,3 +42,14 @@ table.beds td.new{background:#f0f5ed}table.beds td.empty{background:#fff7e6;bord
 @media(prefers-reduced-motion:reduce){.policy.arrived{animation:none}}
 @media(max-width:700px){.lead{font-size:18px}table.beds{font-size:10px}table.beds th,table.beds td{padding:6px 3px;word-break:break-word}.letter{padding:18px;font-size:15px}}
 .policy h3:focus{outline:none;background:#fff7e6}
+.greeting{font:18px/1.6 Georgia,serif;color:#2f3a33;margin:0 0 12px}
+.observed{margin:0 0 22px;padding:10px 14px;font-size:13px;color:#4f5a52;background:#f4f5f1;border-left:2px solid #9aa79c}
+.observed[hidden]{display:none}
+.field-label{display:block;font-size:14px;font-weight:600;margin-top:8px}
+input.text{width:100%;max-width:360px;margin-top:6px;padding:11px 12px;border:1px solid #aebfaf;border-radius:3px;font-size:15px}
+.previous{margin:24px 0 0;padding:16px 20px;background:#fbfaf6;border:1px solid #e2dfd3;font-size:14px}.previous figcaption{font-size:11px;letter-spacing:.4px;color:#6a6a5d;text-transform:uppercase;margin-bottom:6px}.previous p{margin:4px 0}.previous q{font:italic 15px Georgia,serif}
+.feed{border-top:1px solid #d6ded8;padding-top:18px;margin-top:8px}.feed ol{list-style:none;padding:0;margin:12px 0 0;font-size:12px;color:#4f6156}.feed li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid #e3e8e2;line-height:1.45}.feed li:first-child{color:#1f3a30;font-weight:600}.feed time{color:#7a877e;font-variant-numeric:tabular-nums}.feed-more{display:none;font-size:11px;color:#6a786d}
+.withdraw{margin-top:28px}.withdraw button{font-size:12px;min-height:40px}
+table.ranking{font-size:13px}table.ranking th,table.ranking td{padding:8px 12px;text-align:left}table.ranking thead th:last-child{text-align:left}table.ranking tr.mark td{background:#fff7e6;font-weight:600;color:#6b4c14}table.ranking tr.gap td{color:#9aa79c;padding:2px 12px}
+.notice[tabindex]:focus{outline:none}
+@media(max-width:700px){aside .feed{display:block}.feed li:nth-child(n+4){display:none}.feed-more{display:block}.withdraw{margin-top:14px}.greeting{font-size:16px}}

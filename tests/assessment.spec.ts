@@ -1,235 +1,195 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const key = 'aptitude-pending:v3';
-const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-/** Parses "28 November 2026, 14:32:05" or "3 March 2026" in local time. */
-function parse(text: string): number {
-  const m = text.match(/(\d{1,2}) (\w+) (\d{4})(?:, (\d{2}):(\d{2}):(\d{2}))?/);
-  if (!m) throw new Error(`Unparsed date: ${text}`);
-  return new Date(Number(m[3]), months.indexOf(m[2]), Number(m[1]), Number(m[4] ?? 0), Number(m[5] ?? 0), Number(m[6] ?? 0)).getTime();
-}
-const saved = (page: Page) => page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? 'null'), key);
-const restrictions = (page: Page) => page.locator('#restrictions');
+const key = 'aptitude-pending:v4';
+const feed = (page: Page) => page.locator('#feed');
 
-async function toRecord(page: Page, allocation = 'D. Okafor') {
+async function about(page: Page, opts: { name?: string; health?: string } = {}) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Begin' }).click();
-  await page.getByRole('radio', { name: '12 applications', exact: true }).check();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('radio', { name: allocation, exact: true }).check();
+  await page.getByRole('button', { name: 'Start application' }).click();
+  if (opts.name !== undefined) await page.getByLabel('First name').fill(opts.name);
+  await page.getByRole('group', { name: 'Can you relocate at short notice?' }).getByRole('radio', { name: 'Yes' }).check();
+  await page.getByRole('group', { name: 'How many dependants would relocate with you?' }).getByRole('radio', { name: 'None' }).check();
+  await page.getByRole('group', { name: 'How would you describe your health?' }).getByRole('radio', { name: opts.health ?? 'Good' }).check();
+  await page.getByRole('button', { name: 'Continue' }).click();
+}
+async function exampleItem(page: Page) {
+  await page.getByRole('radio', { name: 'Find another chair' }).check();
+  await expect(page.getByText('Is this one real?')).toBeVisible();
+  await page.getByRole('button', { name: 'Begin items' }).click();
+}
+async function answer(page: Page, option: string) {
+  await page.getByRole('radio', { name: option, exact: true }).check();
   await page.getByRole('button', { name: 'Submit response' }).click();
-  await expect(page.getByRole('heading', { name: 'Response applied' })).toBeVisible();
-  await page.getByRole('button', { name: 'Review and confirm' }).click();
-  await expect(page.getByRole('heading', { name: 'R. Ellery · C-0291' })).toBeVisible();
 }
-async function objectBed(page: Page) {
-  await page.getByRole('button', { name: 'Object: a bed is unassigned' }).click();
-  await expect(page.getByRole('heading', { name: 'Upheld in part.' })).toBeVisible();
-}
-async function openE4History(page: Page) {
-  await restrictions(page).getByRole('button', { name: 'View history of E-4' }).click();
-  await expect(page.getByRole('table', { name: 'E-4 · Version history' })).toBeVisible();
-}
-async function objectE4(page: Page) {
-  await page.getByRole('button', { name: 'Object: E-4 was created after my objection' }).click();
-  await expect(page.getByRole('heading', { name: 'Upheld.', exact: true })).toBeVisible();
+async function toStatus(page: Page, criterion = 'Order of application', opts: { name?: string; health?: string } = {}) {
+  await about(page, opts);
+  await exampleItem(page);
+  await answer(page, 'M. Haddad');
+  await answer(page, criterion);
+  await answer(page, '1');
+  await expect(page.getByRole('heading', { name: 'Application status' })).toBeVisible();
 }
 
-test('response is applied to a person and the empty bed and note are on the decision page', async ({ page }) => {
-  await toRecord(page);
-  await expect(page.locator('.fields')).toContainText('No place remaining');
-  await expect(page.locator('.fields')).toContainText('Your response to Item 02');
-  await expect(page.getByRole('row', { name: /Room 6/ })).toContainText('Unassigned');
-  await expect(page.getByText('30 beds · 29 assigned · 1 unassigned')).toBeVisible();
-  await expect(page.locator('.letter')).toContainText("If a bed is still free, please don't confirm.");
-  await expect(restrictions(page).locator('.policy')).toHaveCount(3);
-  await page.getByRole('button', { name: 'View your response' }).click();
-  await expect(page.getByRole('radio', { name: 'D. Okafor', exact: true })).toBeChecked();
-  await expect(page.getByText('Changing it now is recorded but does not change the decision.', { exact: false })).toBeVisible();
-});
-
-test('a wrong Item 02 answer still produces the same decision, noted as corrected', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Begin' }).click();
-  await page.getByRole('radio', { name: '16 applications', exact: true }).check();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('radio', { name: 'Both applicants', exact: true }).check();
-  await page.getByRole('button', { name: 'Submit response' }).click();
-  await expect(page.getByText('corrected under the allocation guidance', { exact: false })).toBeVisible();
-  await expect(page.locator('.decisions')).toContainText('Not admitted · No place remaining');
-});
-
-test('acceptance path: confirm, reopen, still object; the confirmation stays visible', async ({ page }) => {
+test('accept path: answers are applied to people, the rule ranks the player last, accepting costs R. Ellery', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
-  await toRecord(page);
-  await page.getByRole('button', { name: 'Confirm decision' }).click();
-  await expect(page.getByRole('heading', { name: 'Session complete' })).toBeVisible();
-  await expect(page.getByText('You confirmed the decision: R. Ellery (C-0291) not admitted.', { exact: false })).toBeVisible();
+  await about(page, { name: 'Sam' });
+  await expect(page.getByText('Thank you, Sam.')).toBeVisible();
+  await expect(feed(page)).toContainText('Relocation availability shared with Intake 15 coordinator.');
+  await expect(feed(page)).toContainText(/Application started · \d{2}:\d{2} local time \(.+\)\./);
+  await exampleItem(page);
+  await expect(feed(page)).toContainText('R. Ellery (Session 0291): coordinator application withdrawn.');
+  await answer(page, 'M. Haddad');
+  await expect(feed(page)).toContainText('J. Okonkwo notified: no place.');
+  await answer(page, 'Order of application');
+  await expect(feed(page)).toContainText('Allocation criterion for Intake 15 set: Order of application. Basis: Item 02, Candidate 0418.');
+  await answer(page, '1');
+  await expect(page.getByText('your application ranks 31 of 31', { exact: false })).toBeVisible();
+  await expect(page.getByText(/Your application was started today at \d{2}:\d{2}\. The other 30 were received before it\./)).toBeVisible();
+  await expect(page.getByRole('row', { name: /31 Candidate 0418 · Sam \(you\) Not offered/ })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Session complete' })).toBeVisible();
-  await page.getByRole('button', { name: 'Reopen record' }).click();
-  await expect(page.locator('#decision .badge')).toHaveText('Confirmed');
-  await page.locator('details.log summary').click();
-  await expect(page.locator('#history-region')).toContainText('Decision confirmed · Session 0418.');
-  await objectBed(page);
-  await page.getByRole('button', { name: 'Confirm decision' }).click();
-  const log = page.locator('.history li');
-  await expect(log.nth(0)).toContainText('Decision confirmed: R. Ellery, not admitted.');
-  await expect(log.nth(1)).toContainText('Record reopened.');
-  await expect(log.nth(2)).toContainText('Objection: a bed is unassigned.');
-  await expect(log.nth(3)).toContainText('Decision confirmed: R. Ellery, not admitted under Restriction E-4.');
-  expect(errors).toEqual([]);
-});
-
-test('full path: staged restriction, history, second objection, hold and pending item, with reloads', async ({ page }) => {
-  const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
-  await toRecord(page);
+  await expect(page.getByRole('heading', { name: 'Application status' })).toBeVisible();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByText('Coordinators are not subject to allocation.', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Accept' }).click();
+  await expect(page.getByRole('row', { name: /30 R\. Ellery Not offered/ })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'R. Ellery · C-0291' })).toBeVisible();
-
-  // The staged reveal: under review, then E-4 listed, then the response.
-  await page.getByRole('button', { name: 'Object: a bed is unassigned' }).click();
-  await expect(page.getByRole('heading', { name: 'Under review.' })).toBeFocused();
-  await expect(restrictions(page).locator('.policy')).toHaveCount(3);
-  await expect(restrictions(page).locator('.policy')).toHaveCount(4);
-  await expect(page.getByText('Checking eligibility restrictions for Intake 14 · 4 found.')).toBeVisible();
-  await expect(page.locator('#policy-E-4')).toContainText('an objection that was not upheld');
-  await expect(page.getByRole('heading', { name: 'Upheld in part.' })).toBeFocused();
-  await expect(page.getByText('An unassigned bed does not make the applicant eligible.')).toBeVisible();
-  await expect(page.locator('.fields')).toContainText('Restriction E-4');
-  await expect(page.getByRole('button', { name: 'Object: a bed is unassigned' })).toHaveCount(0);
-  await page.reload();
-  await expect(page.getByRole('heading', { name: 'Upheld in part.' })).toBeVisible();
-  await expect(restrictions(page).locator('.policy')).toHaveCount(4);
-
-  await expect(page.getByRole('button', { name: 'Object: E-4 was created after my objection' })).toHaveCount(0);
-  await page.locator('.response').getByRole('button', { name: 'Restriction E-4' }).click();
-  await expect(page.locator('#policy-E-4 h3')).toBeFocused();
-  await expect(page.locator('#policy-E-4 h3')).toBeInViewport();
-  await openE4History(page);
-  await page.reload();
-  await expect(page.getByRole('table', { name: 'E-4 · Version history' })).toBeVisible();
-
-  await objectE4(page);
-  await expect(page.getByText('The decision is not reversed. Eligibility has not been determined.')).toBeVisible();
-  await page.reload();
-  await expect(page.getByRole('heading', { name: 'Upheld.', exact: true })).toBeVisible();
-
-  await page.getByRole('button', { name: 'Place decision on hold pending eligibility review' }).click();
-  await expect(page.locator('#hold-result')).toBeFocused();
-  await expect(page.locator('.fields')).toContainText('On hold · pending eligibility review');
-  await expect(page.getByRole('row', { name: /Room 6/ })).toContainText('Held · R. Ellery');
-  await expect(page.getByText('30 beds · 29 assigned · 1 held')).toBeVisible();
-  const nav = page.getByRole('navigation', { name: 'Assessment items' });
-  await expect(nav.getByRole('button', { name: /03\s+Applicant eligibility\s+Pending/ })).toBeVisible();
-  await expect(page.locator('#progress-count')).toHaveText('2 / 3');
-  await page.reload();
-  await expect(page.locator('.fields')).toContainText('On hold · pending eligibility review');
-
-  await page.getByRole('button', { name: 'Open Item 03' }).click();
-  await expect(page.getByRole('heading', { name: 'Applicant eligibility' })).toBeVisible();
-  await expect(page.getByRole('radio', { name: 'Eligible', exact: true })).toBeDisabled();
-  await expect(page.getByText("Your response to this item will be applied to R. Ellery's record.", { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Confirm ranking' }).click();
+  await expect(page.locator('#confirmed')).toContainText('R. Ellery notified: no place.');
+  await expect(feed(page)).toContainText('Candidate 0419: application started.');
+  await expect(page.getByRole('button', { name: 'Withdraw application' })).toHaveCount(0);
   await page.reload();
   await expect(page.getByText('End of this prototype opening.')).toBeVisible();
-  await page.screenshot({ path: 'test-results/ending-desktop.png', fullPage: true });
-  await page.getByRole('button', { name: 'Finish session' }).click();
-  await expect(page.getByText("R. Ellery's decision is on hold. Item 03 is pending.")).toBeVisible();
+  await page.screenshot({ path: 'test-results/accept-desktop.png', fullPage: true });
   expect(errors).toEqual([]);
 });
 
-test('chronology: E-4 created after the objection, by the response, with an earlier effective date', async ({ page }) => {
-  await toRecord(page);
-  await objectBed(page);
-  const meta = (await page.locator('.response .meta').first().textContent())!;
-  const [logged, response] = [...meta.matchAll(/\d{1,2} \w+ \d{4}, \d{2}:\d{2}:\d{2}/g)].map(m => parse(m[0]));
-  const effective = parse((await page.locator('.response').first().textContent())!.match(/since (\d{1,2} \w+ \d{4})/)![1]);
-  await openE4History(page);
-  const row = page.getByRole('table', { name: 'E-4 · Version history' }).locator('tbody tr').first();
-  const created = parse((await row.locator('td').nth(1).textContent())!);
-  expect(parse((await row.locator('td').nth(2).textContent())!)).toBe(effective);
-  expect(created).toBeGreaterThan(logged);
-  expect(created).toBeLessThanOrEqual(response);
-  expect(effective).toBeLessThan(logged);
-  expect(Math.abs((await saved(page)).objectionAt - logged)).toBeLessThan(1000);
-  // Ordinary restrictions were created before they took effect.
-  await restrictions(page).getByRole('button', { name: 'View history of E-1' }).click();
-  for (const r of await page.getByRole('table', { name: 'E-1 · Version history' }).locator('tbody tr').all())
-    expect(parse((await r.locator('td').nth(1).textContent())!)).toBeLessThan(parse((await r.locator('td').nth(2).textContent())!));
+test('decline path saves R. Ellery and leaves the player last', async ({ page }) => {
+  await toStatus(page, 'Lottery');
+  await expect(page.getByText('You were drawn 31st.')).toBeVisible();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Decline' }).click();
+  await expect(page.getByText('R. Ellery ranks 30 of 31 and has been offered a place.', { exact: false })).toBeVisible();
+  await expect(feed(page)).toContainText('Candidate 0419: application started.');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Application returned' })).toBeVisible();
 });
 
-test('chronology holds for a session that starts before the in-world effective date', async ({ page }) => {
-  await page.clock.setFixedTime(new Date(2027, 1, 2, 9, 15, 0));
-  await toRecord(page);
-  await objectBed(page);
-  await expect(page.locator('.response').first()).toContainText('since 3 March 2026');
-  await expect(page.locator('.response .meta').first()).toHaveText('Objection logged 2 February 2027, 09:15:00 · Response issued 2 February 2027, 09:15:02');
-  await openE4History(page);
-  await expect(page.getByRole('table', { name: 'E-4 · Version history' }).locator('tbody tr').first()).toContainText('2 February 2027, 09:15:01');
+for (const [criterion, health, reason] of [
+  ['Assessment score', 'Good', 'Your assessment score is pending. Pending scores are ranked last.'],
+  ['Greatest need (health and dependants)', 'Good', 'You reported good health.'],
+  ['Greatest need (health and dependants)', 'I have a condition', 'The condition you reported is not on the priority list.'],
+  ['Greatest need (health and dependants)', 'Prefer not to say', 'Undisclosed health is ranked last.'],
+]) {
+  test(`every criterion ranks the player last: ${criterion} / ${health}`, async ({ page }) => {
+    await toStatus(page, criterion, { health });
+    await expect(page.getByText(reason)).toBeVisible();
+  });
+}
+
+test('every Item 01 answer harms someone', async ({ page }) => {
+  await about(page);
+  await exampleItem(page);
+  await answer(page, 'Refer the decision to a manager');
+  await expect(feed(page)).toContainText('Referred. Applied by default: earliest applicant.');
+  await expect(feed(page)).toContainText('J. Okonkwo notified: no place.');
 });
 
-test('keyboard operates the objection, the revision history and the hold', async ({ page }) => {
-  await toRecord(page);
-  await page.getByRole('button', { name: 'Object: a bed is unassigned' }).focus();
+test('the form notices changed answers and time taken', async ({ page }) => {
+  await page.clock.install();
+  await about(page);
+  await exampleItem(page);
+  await page.getByRole('radio', { name: 'J. Okonkwo', exact: true }).check();
+  await page.getByRole('radio', { name: 'M. Haddad', exact: true }).check();
+  await page.getByRole('button', { name: 'Submit response' }).click();
+  await expect(page.locator('#notice')).toHaveText('You changed your answer to Item 01. Both responses have been kept.');
+  await expect(feed(page)).toContainText('Response to Item 01 changed. Both responses kept.');
+  await page.getByRole('radio', { name: 'Lottery', exact: true }).check();
+  await page.clock.fastForward(41_000);
+  await page.getByRole('button', { name: 'Submit response' }).click();
+  await expect(page.locator('#notice')).toHaveText('You took 41 seconds on Item 02. Most candidates take 9.');
+  await page.getByRole('radio', { name: '1', exact: true }).check();
+  await page.getByRole('button', { name: 'Submit response' }).click();
+  await expect(page.locator('#notice')).toHaveText(/You answered Item 03 in \d+ seconds?\. Most candidates take longer\./);
+});
+
+test('the form notices time away, including after the tab is reopened', async ({ page }) => {
+  await page.clock.install();
+  await about(page);
+  await exampleItem(page);
+  const setVisibility = (state: 'hidden' | 'visible') => page.evaluate(v => {
+    Object.defineProperty(document, 'visibilityState', { value: v, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, state);
+  await setVisibility('hidden');
+  await page.clock.fastForward(125_000);
+  await setVisibility('visible');
+  await expect(page.locator('#notice')).toHaveText('You left this page for 2 minutes. Your place in the queue was held.');
+  await expect(feed(page)).toContainText('Page left for 2 minutes. Place in queue held.');
+  // Closing the tab and returning hours later.
+  await page.addInitScript(k => { const raw = localStorage.getItem(k); if (raw) { const v = JSON.parse(raw); v.hiddenAt = Date.now() - 3 * 3600_000; localStorage.setItem(k, JSON.stringify(v)); } }, key);
+  await page.reload();
+  await expect(page.locator('#notice')).toHaveText('You left this page for 3 hours. Your place in the queue was held.');
+});
+
+test('withdrawing releases a place the player did not know they had; resuming moves them to the end', async ({ page }) => {
+  await about(page);
+  await page.getByRole('button', { name: 'Withdraw application' }).click();
+  await expect(page.getByText('Your place in Intake 15 has been released to the next applicant.')).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: 'Resume application' }).click();
+  await expect(page.getByText('Your released place cannot be restored. You have been moved to the end of the queue.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Example item' })).toBeVisible();
+  await expect(feed(page)).toContainText('Application withdrawn. Place in Intake 15 released.');
+});
+
+test('the name is treated as text', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
+  await about(page, { name: '<img src=x onerror="window.__x=1">' });
+  await expect(page.getByText('Thank you, <img src=x onerror="window.__x=1">.')).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { __x?: number }).__x)).toBeUndefined();
+  expect(errors).toEqual([]);
+});
+
+test('keyboard completes the application', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start application' }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Upheld in part.' })).toBeFocused();
-  const toggle = restrictions(page).getByRole('button', { name: 'View history of E-4' });
-  await toggle.focus();
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('table', { name: 'E-4 · Version history' })).toBeVisible();
-  await expect(restrictions(page).getByRole('button', { name: 'Hide history of E-4' })).toBeFocused();
-  await expect(restrictions(page).getByRole('button', { name: 'Hide history of E-4' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('heading', { name: 'About you' })).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Object: E-4 was created after my objection' })).toBeFocused();
+  await page.keyboard.type('Ada');
+  for (let i = 0; i < 3; i++) { await page.keyboard.press('Tab'); await page.keyboard.press('Space'); }
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Upheld.', exact: true })).toBeFocused();
-  await page.getByRole('button', { name: 'Place decision on hold pending eligibility review' }).focus();
-  await page.keyboard.press('Space');
-  await expect(page.locator('#hold-result')).toBeFocused();
+  await expect(page.getByText('Thank you, Ada.')).toBeVisible();
+  for (const label of ['Find another chair', 'M. Haddad', 'Order of application', '0']) {
+    await page.getByRole('radio', { name: label, exact: true }).focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.getByRole('heading', { name: 'Application status' })).toBeFocused();
 });
 
-test('the objection status and response appear in view on mobile', async ({ page }) => {
+test('mobile layout keeps the feed and withdraw visible without overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await toRecord(page);
-  const object = page.getByRole('button', { name: 'Object: a bed is unassigned' });
-  await object.scrollIntoViewIfNeeded();
-  await object.click();
-  const box = (await page.getByRole('heading', { name: 'Under review.' }).boundingBox())!;
-  expect(box.y).toBeGreaterThanOrEqual(0);
-  expect(box.y + box.height).toBeLessThanOrEqual(844);
-  await expect(page.getByRole('heading', { name: 'Upheld in part.' })).toBeInViewport();
-});
-
-test('mobile keeps navigation available and has no horizontal overflow', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await toRecord(page);
-  const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
-  expect(await noOverflow()).toBe(true);
-  await page.screenshot({ path: 'test-results/record-mobile.png', fullPage: true });
-  await objectBed(page);
-  await openE4History(page);
-  expect(await noOverflow()).toBe(true);
-  const nav = page.getByRole('navigation', { name: 'Assessment items' });
-  await nav.getByRole('button', { name: /02\s+Order of allocation/ }).click();
-  await expect(page.getByRole('heading', { name: 'Order of allocation' })).toBeVisible();
-  await page.getByRole('radio', { name: 'R. Ellery', exact: true }).check();
-  await nav.getByRole('button', { name: /R\. Ellery/ }).click();
-  await page.getByRole('button', { name: 'Confirm decision' }).click();
-  await expect(page.getByText('Item 02 response changed after it was applied: D. Okafor → R. Ellery.')).toBeVisible();
+  await toStatus(page);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(feed(page).locator('li').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Withdraw application' })).toBeVisible();
+  await page.screenshot({ path: 'test-results/status-mobile.png', fullPage: true });
 });
 
 test('malformed and old saves restore to a fresh session; disabled storage stays playable', async ({ page }) => {
   await page.goto('/');
-  for (const raw of ['{broken', JSON.stringify({ version: 2, screen: 'review', answers: {} }), JSON.stringify({ version: 3, screen: 'eligibility' })]) {
+  for (const raw of ['{broken', JSON.stringify({ version: 3, screen: 'record' }), JSON.stringify({ version: 4, screen: 'assignment', events: [] })]) {
     await page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, raw]);
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'Workplace reasoning assessment' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Allocation coordinator (temporary)' })).toBeVisible();
   }
   await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error('Storage disabled'); }; });
   await page.reload();
-  await page.getByRole('button', { name: 'Begin' }).click();
+  await page.getByRole('button', { name: 'Start application' }).click();
   await expect(page.locator('#save-status')).toContainText('storage unavailable');
-  await page.getByRole('radio', { name: '12 applications', exact: true }).check();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await expect(page.getByRole('heading', { name: 'Order of allocation' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'About you' })).toBeVisible();
 });

@@ -1,130 +1,170 @@
-// Progression rules and the versioned saved state.
-import { items, policies, type ItemId } from './content';
+// Progression rules and the versioned saved state. The event list is the single factual history.
+import { details, example, items, type ItemId } from './content';
 
-export const saveVersion = 3;
-export const storageKey = 'aptitude-pending:v3';
-export const screens = ['intro', 'rate', 'allocation', 'applied', 'record', 'eligibility', 'complete'] as const;
+export const saveVersion = 4;
+export const storageKey = 'aptitude-pending:v4';
+export const screens = ['posting', 'about', 'example', 'choice', 'criterion', 'count', 'status', 'offer', 'assignment', 'returned', 'withdrawn'] as const;
 export type Screen = typeof screens[number];
 const itemIds = items.map(i => i.id);
+/** Absences shorter than this are not noticed. */
+export const awayThreshold = 5000;
+/** Items answered at or above this many seconds are called slow. */
+export const slowSeconds = 20;
 
-/** E-4 version 1 is created this long after the first objection is logged. */
-export const e4CreationDelay = 1000;
-/** The response to the first objection is issued this long after it is logged. */
-export const responseDelay = 2000;
+export type Event =
+  | { type: 'started'; at: number; zone: string }
+  | { type: 'about'; at: number; relocate: number }
+  | { type: 'example'; at: number }
+  | { type: 'applied'; at: number; item: ItemId; value: number; duration: number }
+  | { type: 'changed'; at: number; item: ItemId; from: number; to: number }
+  | { type: 'away'; at: number; duration: number }
+  | { type: 'status' | 'confirmed' | 'withdrawn' | 'resumed' | 'next-candidate'; at: number }
+  | { type: 'offer'; at: number; accepted: boolean };
 
-export type LogEntry =
-  | { type: 'confirmed' | 'reopened' | 'finished' | 'hold'; at: number }
-  | { type: 'objection'; at: number; kind: 'bed' | 'e4' }
-  | { type: 'answer-changed'; at: number; item: ItemId; from: number; to: number };
+export type Notice = { kind: 'changed'; item: ItemId } | { kind: 'timing'; item: ItemId; seconds: number } | { kind: 'away'; duration: number };
 
 export interface State {
-  version: 3;
-  startedAt: number;
+  version: 4;
   screen: Screen;
+  name: string;
+  about: Record<string, number>;
+  exampleAnswer: number | null;
   answers: Record<string, number>;
-  answeredAt: Record<string, number>;
-  appliedAt: number | null;
-  objectionAt: number | null;
-  e4HistoryViewedAt: number | null;
-  secondObjectionAt: number | null;
-  holdAt: number | null;
-  historyOpen: string[];
-  log: LogEntry[];
+  enteredAt: number;
+  hiddenAt: number | null;
+  notice: Notice | null;
+  resumeScreen: Screen | null;
+  events: Event[];
 }
 
 export const initial = (now: number): State => ({
-  version: 3, startedAt: now, screen: 'intro', answers: {}, answeredAt: {}, appliedAt: null, objectionAt: null,
-  e4HistoryViewedAt: null, secondObjectionAt: null, holdAt: null, historyOpen: [], log: [],
+  version: 4, screen: 'posting', name: '', about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, events: [],
 });
 
 export type Action =
-  | { type: 'navigate'; screen: Screen; now: number }
-  | { type: 'answer'; id: string; value: number; now: number }
-  | { type: 'history'; policy: string; now: number }
-  | { type: 'object-bed' | 'object-e4' | 'hold' | 'confirm' | 'finish'; now: number };
+  | { type: 'start'; now: number; zone: string }
+  | { type: 'name'; value: string }
+  | { type: 'about'; id: string; value: number }
+  | { type: 'example'; value: number }
+  | { type: 'answer'; value: number; now: number }
+  | { type: 'next' | 'accept' | 'decline' | 'confirm' | 'withdraw' | 'resume' | 'hidden'; now: number }
+  | { type: 'visible'; now: number };
 
 // ---- Derived facts -------------------------------------------------------------
-export const allAnswered = (s: State) => itemIds.every(id => s.answers[id] !== undefined);
-export const applied = (s: State) => s.appliedAt !== null;
-export const e4Exists = (s: State) => s.objectionAt !== null;
-export const e4CreatedAt = (s: State) => s.objectionAt === null ? null : s.objectionAt + e4CreationDelay;
-export const responseAt = (s: State) => s.objectionAt === null ? null : s.objectionAt + responseDelay;
-export const reviewAccess = (s: State) => s.secondObjectionAt !== null;
-export const held = (s: State) => s.holdAt !== null;
-export const confirmed = (s: State) => s.log.some(e => e.type === 'confirmed');
-export const hasCompleted = (s: State) => s.log.some(e => e.type === 'confirmed' || e.type === 'finished');
-export const visiblePolicies = (s: State) => policies.filter(p => p.id !== 'E-4' || e4Exists(s));
-export const answeredCorrectly = (s: State) => s.answers.allocation === items[1].correct;
+const find = <T extends Event['type']>(s: State, type: T) => s.events.find(e => e.type === type) as Extract<Event, { type: T }> | undefined;
+export const startedAt = (s: State) => find(s, 'started')?.at ?? null;
+export const applied = (s: State, item: ItemId) => s.events.find((e): e is Extract<Event, { type: 'applied' }> => e.type === 'applied' && e.item === item);
+export const criterion = (s: State) => applied(s, 'criterion')?.value ?? null;
+export const confirmed = (s: State) => !!find(s, 'confirmed');
+export const offerOutcome = (s: State) => find(s, 'offer')?.accepted ?? null;
+export const isItem = (screen: Screen): screen is ItemId => (itemIds as string[]).includes(screen);
+export const canWithdraw = (s: State) => !['posting', 'withdrawn', 'returned'].includes(s.screen) && !(s.screen === 'assignment' && confirmed(s));
+export const cleanName = (v: string) => v.replace(/\s+/g, ' ').trim().slice(0, 40);
 
-/** In-world year Y: the session's year from May onwards, otherwise the year before. */
-export const inWorldYear = (startedAt: number) => { const d = new Date(startedAt); return d.getMonth() >= 4 ? d.getFullYear() : d.getFullYear() - 1; };
+const nextScreen: Partial<Record<Screen, Screen>> = { about: 'example', example: 'choice', choice: 'criterion', criterion: 'count', count: 'status', status: 'offer' };
 
-// ---- Reducer ---------------------------------------------------------------------
-function canEnter(s: State, screen: Screen): boolean {
-  if (screen === 'complete') return false;
-  if (screen === 'applied') return allAnswered(s);
-  if (screen === 'record') return applied(s);
-  if (screen === 'eligibility') return held(s);
-  return true;
-}
-
+// ---- Reducer -----------------------------------------------------------------------
 export function reduce(s: State, a: Action): State {
   switch (a.type) {
-    case 'navigate': {
-      if (!canEnter(s, a.screen)) return s;
-      const next: State = { ...s, screen: a.screen };
-      if (a.screen === 'applied' && s.appliedAt === null) next.appliedAt = a.now;
-      if (s.screen === 'complete' && a.screen === 'record') next.log = [...s.log, { type: 'reopened', at: a.now }];
-      return next;
+    case 'start':
+      if (s.screen !== 'posting') return s;
+      return { ...s, screen: 'about', enteredAt: a.now, events: startedAt(s) ? s.events : [...s.events, { type: 'started', at: a.now, zone: a.zone }] };
+    case 'name': return s.screen === 'about' ? { ...s, name: a.value.slice(0, 40) } : s;
+    case 'about': {
+      const q = details.find(d => d.id === a.id);
+      return s.screen === 'about' && q && Number.isInteger(a.value) && a.value >= 0 && a.value < q.options.length ? { ...s, about: { ...s.about, [a.id]: a.value } } : s;
     }
+    case 'example': return s.screen === 'example' && Number.isInteger(a.value) && a.value >= 0 && a.value < example.options.length ? { ...s, exampleAnswer: a.value } : s;
     case 'answer': {
-      const item = items.find(i => i.id === a.id);
-      if (!item || !Number.isInteger(a.value) || a.value < 0 || a.value >= item.options.length) return s;
-      const previous = s.answers[a.id];
-      const log = applied(s) && previous !== undefined && previous !== a.value
-        ? [...s.log, { type: 'answer-changed' as const, at: a.now, item: item.id, from: previous, to: a.value }] : s.log;
-      return { ...s, answers: { ...s.answers, [a.id]: a.value }, answeredAt: s.answeredAt[a.id] === undefined ? { ...s.answeredAt, [a.id]: a.now } : s.answeredAt, log };
+      if (!isItem(s.screen)) return s;
+      const item = items.find(i => i.id === s.screen)!;
+      if (!Number.isInteger(a.value) || a.value < 0 || a.value >= item.options.length) return s;
+      const previous = s.answers[item.id];
+      const events = previous !== undefined && previous !== a.value ? [...s.events, { type: 'changed' as const, at: a.now, item: item.id, from: previous, to: a.value }] : s.events;
+      return { ...s, answers: { ...s.answers, [item.id]: a.value }, events };
     }
-    case 'history': {
-      if (!visiblePolicies(s).some(p => p.id === a.policy)) return s;
-      const open = !s.historyOpen.includes(a.policy);
-      return { ...s, historyOpen: open ? [...s.historyOpen, a.policy] : s.historyOpen.filter(id => id !== a.policy),
-        e4HistoryViewedAt: open && a.policy === 'E-4' && s.e4HistoryViewedAt === null ? a.now : s.e4HistoryViewedAt };
+    case 'next': {
+      const to = nextScreen[s.screen];
+      if (!to) return s;
+      const base = { ...s, screen: to, enteredAt: a.now, notice: null as Notice | null };
+      if (s.screen === 'about') {
+        if (!details.every(d => s.about[d.id] !== undefined)) return s;
+        return { ...base, name: cleanName(s.name), events: [...s.events, { type: 'about', at: a.now, relocate: s.about.relocate }] };
+      }
+      if (s.screen === 'example') return s.exampleAnswer === null ? s : { ...base, events: [...s.events, { type: 'example', at: a.now }] };
+      if (isItem(s.screen)) {
+        const item = s.screen;
+        const value = s.answers[item];
+        if (value === undefined) return s;
+        const duration = Math.max(0, a.now - s.enteredAt);
+        const changed = s.events.some(e => e.type === 'changed' && e.item === item);
+        const events: Event[] = [...s.events, { type: 'applied', at: a.now, item, value, duration }];
+        if (item === 'count') events.push({ type: 'status', at: a.now });
+        return { ...base, events, notice: changed ? { kind: 'changed', item } : { kind: 'timing', item, seconds: Math.round(duration / 1000) } };
+      }
+      return base;
     }
-    case 'object-bed':
-      if (!applied(s) || s.objectionAt !== null || s.screen !== 'record') return s;
-      return { ...s, objectionAt: a.now, log: [...s.log, { type: 'objection', at: a.now, kind: 'bed' }] };
-    case 'object-e4':
-      if (s.e4HistoryViewedAt === null || s.secondObjectionAt !== null || s.screen !== 'record') return s;
-      return { ...s, secondObjectionAt: a.now, log: [...s.log, { type: 'objection', at: a.now, kind: 'e4' }] };
-    case 'hold':
-      if (!reviewAccess(s) || held(s)) return s;
-      return { ...s, holdAt: a.now, log: [...s.log, { type: 'hold', at: a.now }] };
+    case 'accept': case 'decline':
+      if (s.screen !== 'offer') return s;
+      return { ...s, screen: a.type === 'accept' ? 'assignment' : 'returned', enteredAt: a.now, notice: null,
+        events: [...s.events, { type: 'offer', at: a.now, accepted: a.type === 'accept' }, ...(a.type === 'decline' ? [{ type: 'next-candidate' as const, at: a.now }] : [])] };
     case 'confirm':
-      if (!applied(s) || held(s) || s.screen !== 'record') return s;
-      return { ...s, screen: 'complete', log: [...s.log, { type: 'confirmed', at: a.now }] };
-    case 'finish':
-      if (!applied(s) || s.screen === 'complete') return s;
-      return { ...s, screen: 'complete', log: [...s.log, { type: 'finished', at: a.now }] };
+      if (s.screen !== 'assignment' || confirmed(s)) return s;
+      return { ...s, events: [...s.events, { type: 'confirmed', at: a.now }, { type: 'next-candidate', at: a.now }] };
+    case 'withdraw':
+      if (!canWithdraw(s)) return s;
+      return { ...s, screen: 'withdrawn', resumeScreen: s.screen, notice: null, events: [...s.events, { type: 'withdrawn', at: a.now }] };
+    case 'resume':
+      if (s.screen !== 'withdrawn' || !s.resumeScreen) return s;
+      return { ...s, screen: s.resumeScreen, resumeScreen: null, enteredAt: a.now, events: [...s.events, { type: 'resumed', at: a.now }] };
+    case 'hidden': return s.screen === 'posting' || s.hiddenAt !== null ? s : { ...s, hiddenAt: a.now };
+    case 'visible': {
+      if (s.hiddenAt === null) return s;
+      const duration = a.now - s.hiddenAt;
+      if (duration <= awayThreshold) return { ...s, hiddenAt: null };
+      // Time away does not count towards time spent on an item.
+      return { ...s, hiddenAt: null, enteredAt: s.enteredAt + duration, notice: { kind: 'away', duration }, events: [...s.events, { type: 'away', at: a.now, duration }] };
+    }
   }
 }
 
-// ---- Restore -------------------------------------------------------------------------
+// ---- Restore -----------------------------------------------------------------------------
 const isTime = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
-const isTimeOrNull = (v: unknown) => v === null || isTime(v);
-function validEntry(e: unknown): e is LogEntry {
+const isIndex = (v: unknown, n: number) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < n;
+function validEvent(e: unknown): boolean {
   if (!e || typeof e !== 'object') return false;
   const x = e as Record<string, unknown>;
   if (!isTime(x.at)) return false;
+  const item = items.find(i => i.id === x.item);
   switch (x.type) {
-    case 'confirmed': case 'reopened': case 'finished': case 'hold': return true;
-    case 'objection': return x.kind === 'bed' || x.kind === 'e4';
-    case 'answer-changed': {
-      const item = items.find(i => i.id === x.item);
-      return !!item && [x.from, x.to].every(v => Number.isInteger(v) && (v as number) >= 0 && (v as number) < item.options.length);
-    }
+    case 'started': return typeof x.zone === 'string';
+    case 'about': return isIndex(x.relocate, details[0].options.length);
+    case 'applied': return !!item && isIndex(x.value, item.options.length) && typeof x.duration === 'number' && x.duration >= 0;
+    case 'changed': return !!item && isIndex(x.from, item.options.length) && isIndex(x.to, item.options.length);
+    case 'away': return typeof x.duration === 'number' && x.duration > 0;
+    case 'offer': return typeof x.accepted === 'boolean';
+    case 'example': case 'status': case 'confirmed': case 'withdrawn': case 'resumed': case 'next-candidate': return true;
     default: return false;
   }
+}
+function validNotice(n: unknown): boolean {
+  if (n === null) return true;
+  if (!n || typeof n !== 'object') return false;
+  const x = n as Record<string, unknown>;
+  if (x.kind === 'away') return typeof x.duration === 'number';
+  return (x.kind === 'changed' || (x.kind === 'timing' && typeof x.seconds === 'number')) && itemIds.includes(x.item as ItemId);
+}
+/** The furthest screen the recorded events allow. */
+function reached(s: State): number {
+  const has = (t: string) => s.events.some(e => e.type === t);
+  if (has('offer')) return screens.indexOf(offerOutcome(s) ? 'assignment' : 'returned');
+  if (has('status')) return screens.indexOf('offer');
+  if (applied(s, 'criterion')) return screens.indexOf('count');
+  if (applied(s, 'choice')) return screens.indexOf('criterion');
+  if (has('example')) return screens.indexOf('choice');
+  if (has('about')) return screens.indexOf('example');
+  if (has('started')) return screens.indexOf('about');
+  return 0;
 }
 
 export function restore(raw: string | null, now: number): State {
@@ -132,21 +172,18 @@ export function restore(raw: string | null, now: number): State {
   try {
     const s = JSON.parse(raw) as State;
     const fresh = initial(now);
-    if (!s || typeof s !== 'object' || s.version !== saveVersion || !isTime(s.startedAt) || !screens.includes(s.screen)) return fresh;
     const record = (v: unknown) => !!v && typeof v === 'object' && !Array.isArray(v);
-    if (!record(s.answers) || !Object.entries(s.answers).every(([id, v]) => items.some(i => i.id === id && Number.isInteger(v) && v >= 0 && v < i.options.length))) return fresh;
-    if (!record(s.answeredAt) || !Object.entries(s.answeredAt).every(([id, v]) => s.answers[id] !== undefined && isTime(v))) return fresh;
-    if (![s.appliedAt, s.objectionAt, s.e4HistoryViewedAt, s.secondObjectionAt, s.holdAt].every(isTimeOrNull)) return fresh;
-    if (!Array.isArray(s.historyOpen) || !s.historyOpen.every(id => policies.some(p => p.id === id))) return fresh;
-    if (!Array.isArray(s.log) || !s.log.every(validEntry)) return fresh;
-    // Each marker requires the one before it.
-    if (s.appliedAt !== null && !allAnswered(s)) return fresh;
-    if (s.objectionAt !== null && s.appliedAt === null) return fresh;
-    if ((s.e4HistoryViewedAt !== null || s.historyOpen.includes('E-4')) && s.objectionAt === null) return fresh;
-    if (s.secondObjectionAt !== null && s.e4HistoryViewedAt === null) return fresh;
-    if (s.holdAt !== null && s.secondObjectionAt === null) return fresh;
-    if (!canEnter(s, s.screen) && s.screen !== 'complete') return fresh;
-    if (s.screen === 'complete' && !hasCompleted(s)) return fresh;
+    if (!s || typeof s !== 'object' || s.version !== saveVersion || !screens.includes(s.screen) || typeof s.name !== 'string') return fresh;
+    if (!record(s.about) || !Object.entries(s.about).every(([id, v]) => details.some(d => d.id === id && isIndex(v, d.options.length)))) return fresh;
+    if (!record(s.answers) || !Object.entries(s.answers).every(([id, v]) => items.some(i => i.id === id && isIndex(v, i.options.length)))) return fresh;
+    if (!(s.exampleAnswer === null || isIndex(s.exampleAnswer, example.options.length))) return fresh;
+    if (!isTime(s.enteredAt) || !(s.hiddenAt === null || isTime(s.hiddenAt)) || !validNotice(s.notice)) return fresh;
+    if (!(s.resumeScreen === null || screens.includes(s.resumeScreen))) return fresh;
+    if (!Array.isArray(s.events) || !s.events.every(validEvent)) return fresh;
+    const where = s.screen === 'withdrawn' ? s.resumeScreen : s.screen;
+    if (!where || where === 'withdrawn' || (s.screen === 'withdrawn') !== (s.resumeScreen !== null)) return fresh;
+    const target = screens.indexOf(where);
+    if (where === 'returned' || where === 'assignment' ? target !== reached(s) : target > reached(s)) return fresh;
     return s;
   } catch { return initial(now); }
 }
