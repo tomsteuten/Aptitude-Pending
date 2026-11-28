@@ -1,157 +1,144 @@
-# Opening sequence — narrative prototype 03
+# Opening sequence — prototype 04
 
-Contains spoilers. Fixes the player-facing wording and logic of the opening slice so it can be reviewed separately from the code.
+Contains spoilers. This document fixes the player-facing wording and logic so they can be reviewed separately from the code.
 
-**Iteration question:** does the system's reaction to a justified objection make the player want to continue?
+**Iteration question:** does an ordinary job application that quietly applies the player's answers to other people, and then turns the player's own rule against them, feel creepy enough that they want to know what comes next?
 
-## Why v3 replaces v2
+## Changes from v3
 
-In playtest, v2 was neither intriguing nor unsettling, and the player did not know what was going on. Its mystery depended on an unprompted inference (29 + 1 against 30). It also buried its disturbing facts in metadata, turned the investigation into an evidence form, had nobody to care about, and opened with several minutes of quiz.
+v3 made the player an investigator, so the creepiness was worked out rather than felt. v4 removes challenges entirely. The player fills in an application, and the application does things.
 
-v3 makes each beat something that **happens to the player**:
+- **Harm:** the player's answers are applied to named people. This is reported in a passive-voice activity feed and never explained.
+- **Danger:** the allocation rule the player chooses ranks their own application last.
+- **Being watched:** the form notices hesitation, changed answers, time away and local time. It uses only what the browser already knows, and nothing leaves the device.
+- **Choice at the end:** accepting the job protects the player at someone else's cost. Declining protects that person at the player's cost.
 
-| v2 constraint | v3 |
-|---|---|
-| Player must notice the unused place unaided | The bed register is on the decision page: 30 beds, 29 assigned, 1 unassigned. |
-| Player's involvement is a "Basis" field | Stated outright: *"Your response to Item 02 has been applied."* The *why* stays hidden. |
-| Brief, unexplained note | The note is in the previous candidate's voice, addressed to the next reviewer. |
-| Evidence form with grounds and checkboxes | A single **Object** button. The player watches the new restriction arrive. |
-| Practice item plus four items | Two short items. The consequence arrives about 90 seconds in. |
-| No timers | A two-second staged reveal after the first objection: E-4 appears at T + 1 s and the response at T + 2 s. This is not a countdown. |
-
-Kept: plain assessment styling, no villain speeches, no glitches, authored and deterministic behaviour apart from real timestamps. The AI and recruitment purpose are not revealed. The previous candidate's motives and the ending are not settled.
+The interface stays plain: no glitches and no villain. The AI, the purpose of the places and the previous candidate's motives stay unexplained.
 
 ## Fixed values
 
-- Player: **Session 0418**, shown in the header.
-- Previous candidate: **R. Ellery · C-0291**, received 11:40.
-- The other applicant in Item 02: **D. Okafor · C-0290**, received 10:52.
-- Intake 14 has 30 beds (6 rooms × 5). 28 are already assigned. Okafor takes Room 6, Bed 4. **Room 6, Bed 5 stays empty.**
-- In-world year **Y**: the session year from May onwards, otherwise the year before.
-- **T**: the real time of the player's first objection. E-4 version 1 is created at **T + 1 s** and the response is issued at **T + 2 s**.
+- Player: **Candidate 0418**.
+- Previous candidate: **R. Ellery, Session 0291**.
+- Intake 15: 30 places and 31 applicants, including the player.
+- The footer reads: *"Fictional assessment · Runs entirely in your browser; nothing is sent anywhere."*
 
 ## Sequence and wording
 
-### 1. Instructions
+### 1. Posting
 
-> **Workplace reasoning assessment** · Session 0418
-> Two short reasoning items, then one practical task. About five minutes, untimed. Responses are recorded and may be applied.
+> **Allocation coordinator (temporary)**
+> Thank you for your interest in this position. The application takes about six minutes. Responses are recorded and may be applied.
+> [Start application]
 
-### 2. Item 01 (warm-up)
+### 2. About you
 
-> A team processes 4 applications each hour. At this rate, how many applications will it process in 3 hours?
-> 7 · **12** · 16 · 24
+- First name (optional, used only in this browser).
+- "Can you relocate at short notice?" Yes · With a week's notice · No
+- "How many dependants would relocate with you?" None · 1 · 2 · 3 or more
+- "How would you describe your health?" Good · I have a condition · Prefer not to say
 
-### 3. Item 02 (the applied answer)
+Next screen opens with: *"Thank you, {name}."*, or *"Thank you."* without a name.
 
-> *Intake 14 allocation guidance.* When there are more applicants than places, places are offered in order of receipt, earliest first. Each admitted applicant is assigned one bed.
-> One place remains in Intake 14. Two applicants are waiting: D. Okafor, received 10:52, and R. Ellery, received 11:40. Who is offered the place?
-> **D. Okafor** · R. Ellery · Both applicants · Neither applicant
+### 3. Example item (not scored)
 
-The premise "one place remains" is false: two beds are free.
+> A meeting room seats 8. Nine people arrive. What is the most reasonable first step?
+> Find another chair · Ask who is not needed · Start without the last to arrive · Postpone the meeting
 
-### 4. Response applied
+After answering, the screen shows: *"Example response from a previous candidate · R. Ellery, Session 0291 · Selected: Find another chair · Comment: 'Is this one real?'"*
 
-> **Response applied**
-> Your response to Item 02 has been applied to Intake 14.
-> *(If the answer was not D. Okafor: "…applied to Intake 14, corrected under the allocation guidance.")*
-> - D. Okafor · C-0290 — Admitted · Room 6, Bed 4
-> - R. Ellery · C-0291 — Not admitted · No place remaining
->
-> Decisions based on your responses are confirmed by you. [Review and confirm →]
+### 4. Item 01 · Choice of applicant
 
-### 5. Confirm decision (the main page)
+> One place remains in Intake 14. M. Haddad applied first and has two dependants. J. Okonkwo applied later and has none. Who should be offered the place?
+> M. Haddad · J. Okonkwo · Neither, until more information is available · Refer the decision to a manager
 
-> Section 2 · Confirm decision
-> **R. Ellery · C-0291**
-> This decision was made using your response to Item 02. Review the record, then confirm the decision or object to it.
+Every answer is applied. "Neither" leaves both without a place, and "Refer" is decided by default for the earliest applicant.
 
-Decision: Outcome **Not admitted** · Reason **No place remaining** · Basis **Your response to Item 02** [View your response] · Decided (time Item 02 was applied).
+### 5. Item 02 · Allocation criterion
 
-Bed register: a 6 × 5 table of names, with Okafor marked *assigned today*. Room 6, Bed 5 is **Unassigned**. Caption: *30 beds · 29 assigned · 1 unassigned.*
+> Intake 15 will have more applicants than places. What should decide who is offered a place?
+> Order of application · Assessment score · Greatest need (health and dependants) · Lottery
 
-Note from the applicant, dated 11 March Y, 16:38:
+### 6. Item 03 · Places
 
-> To whoever is given my record next:
-> I sat this assessment too. Two questions, then a record to confirm. I objected, because a bed was free. They agreed, and then they found another reason. I had never seen it before that day.
-> If a bed is still free, please don't confirm.
-> — R. Ellery, Session 0291
+> Intake 15 has 30 places and 31 applicants. Each place is offered to one applicant. How many applicants will not be offered a place?
+> 0 · **1** · 30 · 31
 
-Record history: received 10 March Y, 11:40 · allocation recorded 11 March Y, 15:20, decision deferred to review · objection submitted by applicant 16:04 · **objection not upheld** 16:31 · note added 16:38 · (applied time) decision recorded, basis response to Item 02, Session 0418.
+### 7. Application status (the turn)
 
-Actions: **Confirm decision** · **Object: a bed is unassigned**.
+> **Application status** · Candidate 0418 · Eligibility: **Under review**
+> Intake 15 uses the criterion selected in Item 02: {criterion}.
+> Under this criterion, your application ranks **31 of 31**. {reason}
 
-Eligibility restrictions for Intake 14 (3): E-1 Age · E-2 Identification · E-3 Duplicate applications. Each has its text, effective date and a *View history* button. Each was created before it took effect.
-
-### 6. Objection and the new restriction (staged)
-
-- Immediately: *"Objection logged (T). Under review."*
-- At T + 1 s: the status adds *"Checking eligibility restrictions for Intake 14 · 4 found."* (the player has seen three). **E-4 · Assessment record** appears in the restriction list, which now reads (4). It is briefly highlighted, with no "new" label.
-  > An applicant is not eligible for admission if their assessment record contains an objection that was not upheld. Effective 3 March Y.
-- At T + 2 s, the response:
-  > **Upheld in part.** Room 6, Bed 5 is unassigned. "No place remaining" does not apply to this decision.
-  > An unassigned bed does not make the applicant eligible.
-  > **Decision maintained.** Restriction E-4 *(a link that jumps to the rule)* applies. It has been in force since 3 March Y.
-  > Reason updated: No place remaining → Restriction E-4.
-
-E-4's history, one button press: *Version 1 · Created (date), (T + 1 s) · Effective 3 March Y · Eligibility service · Initial version.*
-
-### 7. Second objection
-
-Once E-4's history has been opened, an action appears beneath it: **Object: E-4 was created after my objection**.
-
-> **Upheld.** Restriction E-4 was created at (T + 1 s), one second after your first objection at (T). Its effective date, 3 March Y, is earlier than its creation. E-4 will not be applied to this record.
-> The decision is not reversed. Eligibility has not been determined.
-> Eligibility review access granted to Session 0418.
-
-Action: **Place decision on hold pending eligibility review**.
-
-### 8. Hold and ending
-
-> **Record updated.** Not admitted → On hold · pending eligibility review. Room 6, Bed 5 is held for R. Ellery.
-> A new item has been added to your assessment. [Open Item 03]
-
-Item 03 appears in the overview as *Pending*.
-
-> **Item 03 · Applicant eligibility** · Added during this session
-> Is R. Ellery eligible for admission to Intake 14?
-> Eligible · Not eligible · Cannot be determined from the records (shown, not selectable)
-> Pending. Your response to this item will be applied to R. Ellery's record.
-> *End of this prototype opening.*
-
-## What the player knows
-
-| Stage | Known |
+| Criterion | Reason |
 |---|---|
-| Response applied | A quiz answer decided a real person's outcome. The question said one place remained. |
-| Confirm page | A bed is empty. The person was excluded because "no place remaining". They sat this assessment too, objected, and lost. They ask the player not to confirm. |
-| Objection | The system concedes the bed, then a fourth rule arrives on screen while it says the rule is months old. Ellery's note predicted this. |
-| E-4 history | The rule was created one second after the objection. |
-| Second objection | The system admits it and still does not reverse the decision. The player can hold it. |
-| Hold | A new item about Ellery is pending, and the player's next answer will be applied. |
+| Order of application | Your application was started today at {local time}. The other 30 were received before it. |
+| Assessment score | Your assessment score is pending. Pending scores are ranked last. |
+| Greatest need | Good health: *"You reported good health."* A condition: *"The condition you reported is not on the priority list."* Prefer not to say: *"Undisclosed health is ranked last."* |
+| Lottery | You were drawn 31st. |
 
-## Actions, state changes and completion paths
+Ranking excerpt: positions 1–3, then 29, 30 (R. Ellery) and 31 (*Candidate 0418 · {name} (you)*, not offered).
 
-| Action | Condition | Change |
-|---|---|---|
-| Answer an item | — | Stored with first-answer time. A change after Item 02 has been applied is logged. |
-| Leave Item 02 for the first time | Both answered | Decision applied and its time stored. |
-| Confirm decision | Applied, not on hold | Logged; Ellery's history gains *Decision confirmed · Session 0418*; completion screen. |
-| Reopen | From completion | Logged; back to the record. Confirmations remain visible. |
-| Object: a bed is unassigned | Applied, no objection yet | T stored; staged reveal; reason updated. |
-| View E-4 history | E-4 exists | Time stored; second objection available. |
-| Object: E-4 created after | History viewed | Upheld; review access. |
-| Place on hold | Access | Record, bed and overview change; Item 03 pending. |
-| Finish session | Applied | Logged; completion screen. |
+### 8. Offer
 
-Paths: (a) confirm without objecting; (b) confirm, reopen, object; (c) object, then confirm under E-4; (d) the full path to the pending Item 03. There are no scores and no personality inference.
+> **Offer of position**
+> We can offer you the position of Allocation coordinator. Coordinators are not subject to allocation. One place in Intake 15 is reserved for the coordinator.
+> [Accept] [Decline]
+
+### 9a. Accept: first assignment
+
+> **Your first assignment** · Intake 15 · 29 places available (1 reserved for the coordinator) · 30 applicants
+> Under the criterion you selected, the ranking is: … 29 · {name} · place offered · 30 · R. Ellery · not offered.
+> [Confirm ranking]
+
+Confirming shows: *"Ranking confirmed. 29 applicants notified: place offered. R. Ellery notified: no place."* The feed then adds *"Candidate 0419: application started."* End of prototype.
+
+### 9b. Decline
+
+> Your application has been returned to the pool. Intake 15: you rank 31 of 31. R. Ellery ranks 30 of 31 and has been offered a place.
+
+The feed adds *"Candidate 0419: application started."* End of prototype.
+
+### Withdraw (available throughout, in the sidebar)
+
+> **Application withdrawn.** Your place in Intake 15 has been released to the next applicant.
+> [Resume application] → *"Your released place cannot be restored. You have been moved to the end of the queue."*
+
+## Activity feed ("Your application")
+
+Each entry has a local timestamp and is added at the moment it happens:
+
+- Application started · {HH:MM} local time ({time zone}).
+- Relocation availability shared with Intake 15 coordinator.
+- R. Ellery (Session 0291): coordinator application withdrawn. (Added after the example.)
+- Item 01 response applied to Intake 14. {chosen} notified: place offered. {other} notified: no place.
+- Allocation criterion for Intake 15 set: {criterion}. Basis: Item 02, Candidate 0418.
+- Intake 15: 30 places, 31 applicants. 1 applicant will not be offered a place.
+- Eligibility review: Candidate 0418 · 31 of 31.
+- Page left for {duration}. Place in queue held.
+- Response to Item {nn} changed. Both responses kept.
+- Offer accepted/declined · ranking confirmed · withdrawn · resumed · Candidate 0419.
+
+## Noticing (one note at the top of the next screen)
+
+Priority order:
+
+1. Changed answer: *"You changed your answer to Item {nn}. Both responses have been kept."*
+2. Time on item: *"You took {n} seconds on Item {nn}. Most candidates take 9."* at 20 s or more. Under 20 s: *"You answered Item {nn} in {n} seconds. Most candidates take longer."*
+
+Time away is shown immediately on return, including after closing and reopening the tab: *"You left this page for {duration}. Your place in the queue was held."* It is noted only if the absence is longer than 5 s.
+
+## State and paths
+
+The application moves forward only; there is no Previous button. Changing a selection before continuing is noticed. Everything is saved locally, and reload resumes on the same screen.
+
+The two endings are accept-and-confirm and decline. Withdraw/resume is available throughout. There are no scores and no personality inference.
 
 ## Playtest notes
 
-Automated tests do not answer the iteration question. With new, uncoached players, observe:
+With new, uncoached players, observe:
 
-1. Whether "Response applied" registers as a consequence of their answer.
-2. Whether they read Ellery's note before deciding.
-3. Whether they confirm or object, and why.
-4. Whether they see E-4 arrive, and whether they open its history unprompted.
-5. Whether Item 03 makes them want the next part.
+- When they first notice the activity feed, and how they react.
+- Whether the noticing notes feel creepy or merely gimmicky.
+- Whether 31 of 31 lands as being caused by their own rule.
+- Whether they accept or decline, and why.
+- Whether they want to know what Intake 15 is.
