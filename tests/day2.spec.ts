@@ -366,3 +366,34 @@ test('Day 2 desktop playthrough screenshots', async ({ page }) => {
   await expect(page.locator('#approval')).toHaveText('Approved (auto) · Coordinator 0418');
   await shot('test-results/day2-5-end-desktop.png');
 });
+
+test('on a phone, selecting someone keeps the beds in place and pins their record to the screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await toBoard(page);
+  await card(page, 'A. Moreau').click(); await bed(page, 'C-01').click(); // C-02 is now the first empty bed
+  const bedsTop = () => page.locator('#beds-title').evaluate(el => el.getBoundingClientRect().top + scrollY);
+  const before = await bedsTop();
+  await card(page, 'K. Mbeki').scrollIntoViewIfNeeded();
+  await card(page, 'K. Mbeki').click();
+  expect(await bedsTop()).toBe(before);
+  const tray = page.locator('.record.active');
+  await expect(tray).toContainText("Can I bring my mother's chair? It folds.");
+  const box = (await tray.boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual(844);
+  expect(box.height).toBeLessThanOrEqual(844 * 0.45 + 1);
+  await page.screenshot({ path: 'test-results/day2-board-selected-mobile.png' });
+  await tray.getByRole('button', { name: 'Choose a bed' }).click();
+  await expect(bed(page, 'C-02')).toBeFocused();
+  const target = (await bed(page, 'C-02').boundingBox())!;
+  const trayNow = (await tray.boundingBox())!;
+  expect(target.y + target.height).toBeLessThanOrEqual(trayNow.y); // not hidden behind the tray
+  await page.screenshot({ path: 'test-results/day2-board-to-beds-mobile.png' });
+  await page.keyboard.press('Enter');
+  await expect(bed(page, 'C-02')).toContainText('K. Mbeki');
+  await expect(page.locator('.record.active')).toHaveCount(0);
+  await card(page, 'R. Ellery').click();
+  await page.locator('.record').getByRole('button', { name: 'Deselect' }).click();
+  await expect(card(page, 'R. Ellery')).toHaveAttribute('aria-pressed', 'false');
+  await expect(card(page, 'R. Ellery')).toBeFocused();
+  await expect(page.getByText('Select an applicant to see their record.')).toBeVisible();
+});
