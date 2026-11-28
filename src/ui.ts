@@ -1,0 +1,59 @@
+// Shared rendering helpers for every day: formatting, controls, and the few phrases that depend on the player.
+import { items, declaration, restart, type Photo } from './content';
+import { signatureSvg } from './signature';
+import type { Notice, State } from './state';
+
+export const escape = (v: string) => v.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+export const pad = (n: number) => String(n).padStart(2, '0');
+export const hhmm = (ms: number) => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+export const hhmmss = (ms: number) => `${hhmm(ms)}:${pad(new Date(ms).getSeconds())}`;
+const shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const shortDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+/** A local date such as "Sat 29 Nov". */
+export const shortDate = (ms: number) => { const d = new Date(ms); return `${shortDays[d.getDay()]} ${d.getDate()} ${shortMonths[d.getMonth()]}`; };
+/** Midnight local time on the day of `ms`, moved by `days`. */
+export const localDay = (ms: number, days = 0) => { const d = new Date(ms); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + days); return d.getTime(); };
+/** Feed time: the time alone today, with the date on earlier days. */
+export const feedTime = (ms: number) => { const d = new Date(ms); return d.toDateString() === new Date().toDateString() ? hhmmss(ms) : `${d.getDate()} ${shortMonths[d.getMonth()]} ${hhmm(ms)}`; };
+export const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+export function duration(ms: number) {
+  const s = Math.round(ms / 1000);
+  if (s < 60) return plural(s, 'second');
+  if (s < 3600) return plural(Math.round(s / 60), 'minute');
+  return plural(Math.round(s / 3600), 'hour');
+}
+
+export const nameOf = (s: State) => escape(s.name);
+export const thanks = (s: State) => s.name ? `Thank you, ${nameOf(s)}.` : 'Thank you.';
+export const you = (s: State) => s.name ? `${nameOf(s)} (you)` : 'You';
+/** "Good morning", "Good afternoon" or "Good evening" by local time, with the player's name if given. */
+export function greeting(s: State, now: number) {
+  const h = new Date(now).getHours();
+  const part = h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening';
+  return `Good ${part}${s.name ? `, ${nameOf(s)}` : ''}.`;
+}
+export const itemNumber = (id: string) => items.find(i => i.id === id)!.number;
+/** Matrix options are named by letter; text options are quoted. */
+export const optionName = (id: string, i: number) => { const item = items.find(x => x.id === id)!; return item.matrix ? `option ${String.fromCharCode(65 + i)}` : `'${item.options[i]}'`; };
+
+export const button = (text: string, action: string, primary = false, disabled = false, extra = '') =>
+  `<button type="button" data-action="${action}" class="${primary ? 'primary' : 'secondary'}" ${disabled ? 'disabled' : ''} ${extra}>${text}</button>`;
+export const radios = (name: string, options: string[], selected: number | undefined | null, letters = true) =>
+  `<div class="options">${options.map((o, i) => `<label class="option"><input type="radio" name="${name}" value="${i}" ${selected === i ? 'checked' : ''}/>${letters ? `<span class="option-letter" aria-hidden="true">${String.fromCharCode(65 + i)}</span>` : ''}<span>${o}</span></label>`).join('')}</div>`;
+
+export const approvedBy = (s: State) => s.signature ? `<div class="approved"><span class="approved-label">${declaration.approvedBy}</span>${signatureSvg(s.signature)}</div>` : '';
+export const restartLink = () => `<p class="restart"><button type="button" class="link" data-action="reset">${restart.label}</button></p>`;
+
+/** A location photograph with its caption. The alt text describes it in full. */
+export const photo = (p: Photo) =>
+  `<figure class="location"><img src="${import.meta.env.BASE_URL}${p.src}" alt="${escape(p.alt)}" width="960" height="480" decoding="async"/><figcaption>${p.caption}</figcaption></figure>`;
+
+// ---- Noticing: one note at the top of the next screen ------------------------------------------------
+export function noticeText(n: Notice | null) {
+  if (!n) return '';
+  if (n.kind === 'away') return `You left this page for ${duration(n.duration)}. Your place in the queue was held.`;
+  if (n.kind === 'changed') return `You changed your answer to Item ${itemNumber(n.item)}. Both responses have been kept.`;
+  if (n.kind === 'considered') return `You considered ${optionName(n.item, n.option)} for ${plural(n.seconds, 'second')}.`;
+  return `You took ${n.seconds} seconds on Item ${itemNumber(n.item)}. Most candidates take 9.`;
+}
+export const noticeSlot = (s: State) => `<p id="notice" class="observed" ${s.notice ? '' : 'hidden'}>${noticeText(s.notice)}</p>`;

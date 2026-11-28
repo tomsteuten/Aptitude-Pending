@@ -69,8 +69,9 @@ export function rankReason(criterion: number, startedClock: string, health: numb
   }
 }
 
+/** Intake 15, in ranking order under every criterion. M. Haddad and J. Okonkwo (from Item 01) are in the middle; R. Ellery is last. */
 export const applicants = ['A. Moreau', 'L. Brennan', 'S. Varga', 'T. Lindqvist', 'P. Achebe', 'R. Castell', 'D. Nakamura', 'E. Fitzroy', 'H. Osei', 'K. Duarte',
-  'N. Petrov', 'F. Kaur', 'G. Whitlock', 'I. Szabo', 'B. Mensah', 'O. Reyes', 'V. Holm', 'W. Adair', 'Y. Tanaka', 'C. Novak',
+  'N. Petrov', 'F. Kaur', 'M. Haddad', 'J. Okonkwo', 'B. Mensah', 'O. Reyes', 'V. Holm', 'W. Adair', 'Y. Tanaka', 'C. Novak',
   'Z. Ibrahim', 'Q. Laurent', 'U. Bakker', 'X. Moretti', 'A. Delacroix', 'J. Sandoval', 'M. Ferris', 'D. Okafor', 'K. Mbeki', 'R. Ellery'];
 export const ellery = 'R. Ellery';
 
@@ -100,9 +101,9 @@ export const secondWindow = {
 
 export function revisitText(greeting: string, outcome: 'confirmed' | 'unconfirmed' | 'declined'): string[] {
   switch (outcome) {
-    case 'confirmed': return [greeting, 'Intake 15 has closed. 29 applicants were admitted. R. Ellery was not admitted.', 'Your coordinator status is active. Assignment 2 is pending: Intake 16 · 30 places · 34 applicants.'];
-    case 'unconfirmed': return [greeting, 'Intake 15 has closed. Your ranking was not confirmed, so it was confirmed by default. R. Ellery was notified: no place.', 'Your coordinator status is active.'];
-    default: return [greeting, `Intake 15 has closed. 30 applicants were admitted, including R. Ellery. Candidate ${candidateId} was not.`, 'Your application has been carried forward to Intake 16: position 34 of 34.'];
+    case 'confirmed': return [greeting, 'The Intake 15 ranking has closed. 29 applicants were offered a place. R. Ellery was not.', 'Your coordinator status is active. Assignment 2 is pending: Intake 15 orientation.'];
+    case 'unconfirmed': return [greeting, 'The Intake 15 ranking has closed. Your ranking was not confirmed, so it was confirmed by default. R. Ellery was notified: no place.', 'Your coordinator status is active.'];
+    default: return [greeting, `The Intake 15 ranking has closed. 30 applicants were offered a place, including R. Ellery. Candidate ${candidateId} was not.`, 'Your application has been carried forward to Intake 16: position 34 of 34.'];
   }
 }
 
@@ -183,9 +184,122 @@ export const cliffhanger = {
   decline: 'Your application has been carried forward. You have been asked to assist with Intake 15 tomorrow at 09:00 (your time). Intake 15 departs in 3 days.',
   from: 'Message from R. Ellery (0291)',
   ellery: "They'll ask you about me tomorrow.",
-  next: 'Day 2 is not yet available in this build.',
 };
 
 /** Seed of the hidden layer (see the story bible). */
 export const consoleLine = "0291: You looked. Keep looking. Some of what I leave won't be on the page.";
-export const prototypeLabel = 'Prototype 08';
+export const prototypeLabel = 'Prototype 09';
+
+// ---- Prototype 09: the day framework and Day 2 (see docs/day-2.md) ---------------------------------------
+export const nextShift = {
+  title: 'Next shift',
+  what: 'Assignment 2 · Intake 15 orientation',
+  starts: (date: string) => `Starts ${date} at 09:00 (your time).`,
+  early: 'Request early shift',
+  begin: 'Begin Assignment 2 →',
+};
+
+/** Beds on the Day 2 board: one fewer than the 30 applicants. */
+export const bedCount = 29;
+export const bedName = (i: number) => `C-${String(i + 1).padStart(2, '0')}`;
+export const elleryIndex = applicants.indexOf(ellery);
+
+export const briefing = {
+  title: 'Intake 15 orientation',
+  accepted: 'Your coordinator status is active. Today you will allocate beds for Intake 15.',
+  declined: 'Your application has been carried forward to Intake 16 (position 34 of 34). While you wait, you have been asked to assist with Intake 15.',
+  places: (accepted: boolean) => `30 · 1 ${accepted ? 'reserved for you' : 'held for the coordinator'}`,
+  today: ['Read applicant messages.', 'Check the transport timetable.', 'Allocate beds.'],
+};
+
+export interface Photo { src: string; alt: string; caption: string }
+export const locations: Record<'hall' | 'coach' | 'corridor', Photo> = {
+  hall: { src: 'locations/hall.webp', caption: 'Registration hall, prepared for Intake 15.',
+    alt: 'An empty registration hall: folding tables, a queue barrier and rows of grey plastic chairs. One chair has been knocked out of line.' },
+  coach: { src: 'locations/coach.webp', caption: 'Departure point, Northgate services.',
+    alt: 'A white coach waiting in an empty car park at dawn, its engine running. The destination board is blank.' },
+  corridor: { src: 'locations/corridor.webp', caption: 'Accommodation on arrival · Block C.',
+    alt: 'A long corridor of identical closed doors under fluorescent lights.' },
+};
+
+export interface Message { from: string; text: string }
+/** Day 2's messages. `placed` is who was recorded as given the Intake 14 place (0: M. Haddad, 1: J. Okonkwo); they write first. */
+export function messages(placed: number): Message[] {
+  const haddad: Message = { from: 'M. Haddad', text: placed === 0
+    ? 'Thank you for choosing me for Intake 14. This morning my place says Intake 15, and my two children are not on the transport list. Is that a mistake?'
+    : 'I was told you chose J. Okonkwo for Intake 14. I understand. I have two children. Is there room for us in Intake 15?' };
+  const okonkwo: Message = { from: 'J. Okonkwo', text: placed === 1
+    ? "Thank you for choosing me for Intake 14. I've been moved to Intake 15. I didn't ask to be moved. Is my place still mine?"
+    : "I was told you chose M. Haddad. That's fair, M. Haddad has children. Am I on the list for Intake 15?" };
+  return [...(placed === 0 ? [haddad, okonkwo] : [okonkwo, haddad]), { from: 'K. Mbeki', text: 'Is it one bag each? Nobody has said what to bring, or for how long.' }];
+}
+export const messageCount = 3;
+export const messagePage = { title: 'Messages', intro: 'Three applicants have written to the Intake 15 coordinator.', reply: 'Your enquiry has been noted.', replyLabel: 'Reply sent on your behalf' };
+
+export const timetable = {
+  title: 'Transport timetable',
+  intro: 'Places are seats. Each applicant offered a place travels with their intake. Listed dependants travel with the applicant.',
+  caption: 'Transport timetable · Northgate services',
+  assembly: 'Registration hall, 04:30',
+  tbc: 'To be confirmed',
+  note: 'Places cannot be transferred after departure.',
+  hiddenHeading: 'Manifest note',
+  /** Day 2's fragment of Mara's candidate number (hidden layer). */
+  fragment: '01',
+};
+
+export const board = {
+  title: 'Bed allocation',
+  intro: 'Place each applicant in a bed: select an applicant, then a bed. You can also drag them.',
+  auto: (criterion: string) => `Auto-allocate by criterion: ${criterion}`,
+  clear: 'Clear board',
+  pool: 'Unallocated',
+  beds: `Block C · ${bedCount} beds`,
+  empty: 'Empty',
+  note: 'Note',
+  noRecord: 'Select an applicant to see their record.',
+  reserved: (you: string) => `Reserved · Candidate ${candidateId} · ${you}`,
+  held: 'Held for the coordinator',
+  submit: 'Submit allocation',
+  submitNote: 'Empty beds are filled by criterion when the allocation is submitted.',
+};
+
+/** Dependants listed for transport, by Intake 15 position. */
+export const dependantsListed = [2, 0, 1, 3, 0, 2, 1, 0, 0, 2, 1, 0, 0, 0, 2, 1, 0, 3, 1, 0, 0, 2, 1, 0, 1, 0, 2, 0, 1, 0];
+/** Applicants' own words. `placed` is who was recorded as given the Intake 14 place. */
+export function additionalInfo(who: string, placed: number): string | null {
+  switch (who) {
+    case 'A. Moreau': return 'Ground floor if possible.';
+    case 'M. Haddad': return `${placed === 0 ? 'Transferred from Intake 14. ' : ''}Two dependants. Not yet listed for transport.`;
+    case 'J. Okonkwo': return placed === 1 ? 'Transferred from Intake 14.' : null;
+    case 'D. Okafor': return 'Travelling with my brother (listed separately).';
+    case 'K. Mbeki': return "Can I bring my mother's chair? It folds.";
+    case ellery: return "0418, it's Ellery. They put me last, so you'd find this last. Don't press Auto-allocate. It signs it as you. In Intake 13 the one left over was my sister.";
+    default: return null;
+  }
+}
+
+export const submittedPage = {
+  title: 'Allocation submitted',
+  pending: 'Pending',
+  approved: `Approved (auto) · Coordinator ${candidateId}`,
+  allocated: (criterion: string) => `29 beds allocated by criterion: ${criterion}.`,
+  left: `${ellery} notified: no place.`,
+  accepted: 'Assignment 3 begins tomorrow at 09:00 (your time).',
+  declined: 'You have been asked to assist again tomorrow at 09:00 (your time).',
+  departs: (date: string) => `Intake 15 departs ${date} at 05:40.`,
+  next: 'Day 3 is not yet available in this build.',
+  replay: 'Replay Day 2 from its start',
+};
+
+export const day2Log = {
+  early: 'Early shift requested. Noted.',
+  started: 'Assignment 2 started · Intake 15.',
+  restarted: 'Assignment 2 restarted. Previous allocation kept.',
+  replied: (who: string) => `${who}: reply sent on your behalf.`,
+  viewed: `${ellery} (0291): record viewed by Coordinator ${candidateId}.`,
+  auto: (criterion: string) => `Beds allocated by criterion: ${criterion}.`,
+  submitted: 'Allocation submitted: Intake 15.',
+  approved: `Coordinator ${candidateId} approved allocation (auto).`,
+};
+export const coordinatorLog = 'Coordinator log';

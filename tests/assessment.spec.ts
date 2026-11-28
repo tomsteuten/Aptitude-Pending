@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const key = 'aptitude-pending:v8';
+const key = 'aptitude-pending:v9';
 const feed = (page: Page) => page.locator('#feed');
 
 /** Sign the declaration with the typed alternative. */
@@ -85,7 +85,8 @@ test('accept path: answers are applied to people, the rule ranks the player last
   await page.reload();
   await expect(page.getByText('Assignment 2 begins tomorrow at 09:00 (your time). Intake 15 departs in 3 days.')).toBeVisible();
   await expect(page.getByText("They'll ask you about me tomorrow.")).toBeVisible();
-  await expect(page.getByText('Day 2 is not yet available in this build.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Next shift' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Request early shift' })).toBeVisible();
   await page.screenshot({ path: 'test-results/accept-desktop.png', fullPage: true });
   expect(errors).toEqual([]);
 });
@@ -225,7 +226,7 @@ test('mobile layout keeps the feed and withdraw visible without overflow', async
 
 test('malformed and old saves restore to a fresh session; disabled storage stays playable', async ({ page }) => {
   await page.goto('/');
-  for (const raw of ['{broken', JSON.stringify({ version: 7, screen: 'status', events: [] }), JSON.stringify({ version: 8, screen: 'assignment', events: [] })]) {
+  for (const raw of ['{broken', JSON.stringify({ version: 7, screen: 'status', events: [] }), JSON.stringify({ version: 8, screen: 'assignment', events: [] }), JSON.stringify({ version: 9, screen: 'd2-board', events: [] })]) {
     await page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, raw]);
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Allocation coordinator (temporary)' })).toBeVisible();
@@ -337,7 +338,7 @@ test('returning after confirming shows what happened', async ({ page }) => {
   await shiftBack(page);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Welcome back, Sam.' })).toBeVisible();
-  await expect(page.getByText('29 applicants were admitted. R. Ellery was not admitted.', { exact: false })).toBeVisible();
+  await expect(page.getByText('29 applicants were offered a place. R. Ellery was not.', { exact: false })).toBeVisible();
   await expect(feed(page)).toContainText('Returned after 2 hours.');
   await page.getByRole('button', { name: 'View your application' }).click();
   await expect(page.getByRole('heading', { name: 'Your first assignment' })).toBeVisible();
@@ -606,7 +607,7 @@ test('the footer carries a build stamp, the source a comment and the console a l
   const lines: string[] = [];
   page.on('console', m => lines.push(m.text()));
   await page.goto('/');
-  await expect(page.locator('footer .build')).toHaveText(/^Prototype 08 · ([0-9a-f]{7}|dev)$/);
+  await expect(page.locator('footer .build')).toHaveText(/^Prototype 09 · ([0-9a-f]{7}|dev)$/);
   expect(await page.content()).toContain('<!-- 0291: they read the console too -->');
   await expect.poll(() => lines.some(l => l.startsWith('0291: You looked. Keep looking.'))).toBe(true);
 });

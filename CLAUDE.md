@@ -69,5 +69,6 @@ When Phase 4 adds days, move each day's screens into `src/days/dayN.ts` behind a
 ## Playtest switches
 
 - `?t=revisit` shows the return visit after an ending.
+- `?t=day2` / `?t=day2-declined` open Day 2 straight away, filling in Day 1 if needed.
 - Endings offer "Start a new application".
 - Add a switch for each new timed unlock (for example `?t=day2`), so the owner never has to wait.
