@@ -19,7 +19,7 @@ Contains spoilers. This document fixes Day 2's player-facing wording and logic s
 - **Request early shift** starts Day 2 at once. The log notes it: *"Early shift requested. Noted."*
 - **Replay.** The end of Day 2 offers *Replay Day 2 from its start*. Day 1 is kept. The log keeps the earlier attempt: *"Assignment 2 restarted. Previous allocation kept."* *Start a new application* is still offered and clears everything.
 - **Playtest switches.**
-  - `?t=day2` unlocks Day 2 straight away. With no finished Day 1 in this browser, it first fills one in (offer accepted, ranking confirmed, criterion *Order of application*, signed *Test*).
+  - `?t=day2` opens Day 2 straight away (the briefing), and shows *Begin Assignment 2* on any Day 1 ending. With no finished Day 1 in this browser, it first fills one in (Item 01: M. Haddad, offer accepted, ranking confirmed, criterion *Order of application*, signed *Test*).
   - `?t=day2-declined` does the same with the offer declined.
 - **Withdraw** stays in the sidebar on every Day 2 screen until the allocation is submitted.
 - **The feed** is titled *Coordinator log* from Day 2, on both paths.
@@ -28,7 +28,7 @@ Contains spoilers. This document fixes Day 2's player-facing wording and logic s
 
 Both Day 1 endings lead to the same board: **30 applicant cards and 29 beds.**
 
-- **Accepted:** one place in Intake 15 is reserved for the player. Bed C-30 reads *Reserved · Candidate 0418 ({name}, you)*.
+- **Accepted:** one place in Intake 15 is reserved for the player. Bed C-30 reads *Reserved · Candidate 0418 · {name} (you)* (*· You* with no name).
 - **Declined:** the player was carried forward to Intake 16 and has been asked to assist. One place is still *held for the coordinator*, so there are again only 29 beds, and R. Ellery's place from Day 1 has quietly gone. Bed C-30 reads *Held for the coordinator*.
 
 The Intake 15 list now includes **M. Haddad** and **J. Okonkwo** (in place of G. Whitlock and I. Szabo, who were never shown on Day 1). R. Ellery is still last.
