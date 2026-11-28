@@ -1,8 +1,8 @@
-# Opening sequence — prototype 07
+# Opening sequence — prototype 08
 
 Contains spoilers. This document fixes the player-facing wording and logic so they can be reviewed separately from the code.
 
-Prototype 07 keeps the v4 sequence and the v5 browser behaviours, with [Prototype 06 changes](#prototype-06-changes) and [Prototype 07 changes](#prototype-07-changes) taking precedence.
+Prototype 08 (Day 1 polish, roadmap phase 2) keeps the v4 sequence and the v5 browser behaviours, with [Prototype 06 changes](#prototype-06-changes), [Prototype 07 changes](#prototype-07-changes) and [Prototype 08 changes](#prototype-08-changes) taking precedence.
 
 **Iteration question:** does an ordinary job application that quietly applies the player's answers to other people, and then turns the player's own rule against them, feel creepy enough that they want to know what comes next?
 
@@ -295,3 +295,113 @@ The player's own correct answer, recorded with one person fewer, creates the sho
 - Do players notice the figures becoming people, and when?
 - Do they notice the swapped tile on the receipt, and does it read as deliberate?
 - Do they connect the outline-only card to their own *Not offered* row?
+
+## Prototype 08 changes
+
+Roadmap phase 2, Day 1 polish. The allocation board moves to Day 2.
+
+### Posting hook
+
+Two lines appear under the posting title, before the details:
+
+> Re-advertised (4th time) · Previous appointees: 0291, 0347, 0402
+> Closing tonight, 23:59 (your time)
+
+### Portraits
+
+- **Where:** named applicants get a small head-and-shoulders portrait.
+  - Ranking rows on the status, assignment and returned pages.
+  - The people on the Item 01 receipt.
+  - Ellery's example response.
+- **What they look like:** until real photos exist, each is a plain generated silhouette, varied per person (skin tone, hair, clothing) and the same every time.
+- **Outlined means out:** anyone not offered a place, or notified *no place*, is drawn outline-only and faded. The player's own row keeps their outline-only card.
+- **Accessibility:** portraits are decorative; the name is always beside them.
+
+### Signed declaration (About you)
+
+A **Declaration** section comes after the three questions.
+
+> I confirm that the information I have given is accurate, and I accept that my responses may be applied.
+
+- **Drawing:** a signature pad, labelled *Sign here*, records strokes by mouse, pen or touch.
+  - **Clear** appears once something has been drawn.
+  - **Sign by typing your name** switches to a text field: *Type your name to sign*, with *Draw instead* to switch back.
+- **Continue:** needs the three answers and a signature.
+- **Feed:** *Declaration signed.*
+- **Where the signature reappears:** shown as an image labelled *Your signature*, under **Approved by**.
+  - On the Item 01 receipt, beside the recorded answer.
+  - On the assignment page, once the ranking is confirmed.
+
+### Item 04 annotation (Ellery)
+
+- **The mark:** row 1, column 1 of Item 04's grid has a hand-drawn circle in pen around one figure, with *it's us* written beneath.
+- **Grid description:** *"Annotation on row 1, column 1: a circle drawn around one figure, with the words 'it's us'."*
+
+### Sound
+
+- **What plays:** a quiet office hum; a short printer sound whenever a response is applied; a soft tick for other new feed entries.
+- **Header toggle:** *Sound: on* / *Sound: off*.
+- **When it starts:** with **Start application**, unless the player has turned it off before. The choice is remembered.
+- **Off means silent:** nothing depends on sound.
+
+### Day 1 cliffhangers
+
+These replace *End of this prototype opening*.
+
+- **Accept, after confirming the ranking:**
+
+  > Assignment 2 begins tomorrow at 09:00 (your time). Intake 15 departs in 3 days.
+
+- **Decline:**
+
+  > Your application has been carried forward. You have been asked to assist with Intake 15 tomorrow at 09:00 (your time). Intake 15 departs in 3 days.
+
+- **Both paths then show:**
+
+  > *(Ellery's portrait)* **Message from R. Ellery (0291)** — "They'll ask you about me tomorrow."
+  > *Day 2 is not yet available in this build.* · Start a new application
+
+### Shorter wording (feed and receipts)
+
+The facts are unchanged.
+
+| Before | After |
+|---|---|
+| Application started · {time} local time ({zone}). | Started · {time} local time ({zone}). |
+| Name recorded: {name} (also entered: {draft}). | Name: {name} (also entered: {draft}). |
+| Relocation availability shared with Intake 15 coordinator. | Relocation shared with Intake 15. |
+| Relocation availability recorded: none. Shared with Intake 15 coordinator. | Relocation: none. Shared with Intake 15. |
+| R. Ellery (Session 0291): coordinator application withdrawn. | R. Ellery (0291): coordinator application withdrawn. |
+| Item 01 response applied to Intake 14. | Item 01 applied to Intake 14. |
+| Allocation criterion for Intake 15 set: {criterion}. Basis: Item 02, Candidate 0418. | Intake 15 criterion: {criterion}. Basis: Item 02. |
+| Item 03 response recorded. | Item 03 recorded. |
+| Item 04 response applied to Intake 15. / Places: 31 → 30. Applicants: 31. | Item 04 applied to Intake 15. / Places: 31 → 30 · 31 applicants. |
+| Item 05 response recorded: Candidate 0418 · outline only. | Item 05 recorded: outline only. |
+| Eligibility review: Candidate 0418 · 31 of 31. | Eligibility review: 31 of 31. |
+| Response to Item {nn} changed. Both responses kept. | Item {nn} changed. Both kept. |
+| Page left for {duration}. Place in queue held. | Away {duration}. Place held. |
+| Offer accepted. Candidate 0418: coordinator · not subject to allocation. | Offer accepted. Not subject to allocation. |
+| Offer declined. Candidate 0418 returned to the pool. | Offer declined. Returned to the pool. |
+| Ranking confirmed. 29 applicants notified: place offered. | Ranking confirmed: 29 places offered. |
+| Application withdrawn. Place in Intake 15 released. | Withdrawn. Place released. |
+| Application resumed. Moved to the end of the queue. | Resumed. Moved to end of queue. |
+| A second window on this device was registered as Candidate 0419. | Second window registered as Candidate 0419. |
+| *(receipts)* These are also listed under Your application. | Also listed under Your application. |
+
+Unchanged, because they carry motifs:
+- the *"… notified: place offered / no place."* lines;
+- *"Responses are recorded as applied."*
+
+### Footer and hidden layer
+
+- **Footer:** adds a build stamp, *Prototype 08 · {short commit}*.
+- **Page source:** contains `<!-- 0291: they read the console too -->`.
+- **Console line, once at start-up:**
+
+  > 0291: You looked. Keep looking. Some of what I leave won't be on the page.
+
+### Playtest additions
+
+- Does signing feel like a commitment, and does seeing *Approved by* on the receipt land?
+- Are the portraits enough to make the people feel real, or do they need photos (phase 3)?
+- Does sound add unease, or get turned off straight away?
