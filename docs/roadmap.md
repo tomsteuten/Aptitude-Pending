@@ -25,7 +25,7 @@ Questions come all at once, only when a decision really belongs to the owner.
 | 1 | **Owner reviews the story bible** (laptop recommended). Reply with changes or "approved". | ✅ Approved | Bible approved |
 | 2 | **Day 1 polish** (detail below) | ✅ PR #4 | Merged and deployed |
 | 3 | **Assets**: paste the prompts from `asset-prompts.md` into ChatGPT, then attach the images in chat or drop them in `assets/raw/` | ✅ Portraits done; sounds pending (see `asset-prompts.md` §5) | Images sliced, compressed and wired in |
-| 4 | **Day framework + Day 2**: multi-day save, 09:00 local unlock, "Request early shift", allocation board, timetable, messages | One prompt | Day 2 playable end to end |
+| 4 | **Day framework + Day 2**: multi-day save, 09:00 local unlock, "Request early shift", allocation board, timetable, messages | ✅ Prototype 09 (location photos added) | Day 2 playable end to end |
 | 5 | **Day 3**: audit records, prediction matrices, 0402's unapplied tile | One prompt | Merged |
 | 6 | **Day 4**: deadline change, voicemail (audio + transcript), the two routine tasks | One prompt (+ voice file, see Assets) | Merged |
 | 7 | **Day 5 + endings**: final allocation and the five endings | One prompt | All endings reachable and tested |

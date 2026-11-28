@@ -1,4 +1,4 @@
-# Opening sequence — prototype 08
+# Opening sequence — prototype 08 (Day 1)
 
 Contains spoilers. This document fixes the player-facing wording and logic so they can be reviewed separately from the code.
 
@@ -164,11 +164,11 @@ They escalate in this order:
 | Any time | **A second tab is another candidate.** A second window of the site does not load the application. | Second tab: *"Candidate 0419 · An application is already active on this device as Candidate 0418. This window has been registered as Candidate 0419. Please continue in your existing window."* First tab's feed: *"Candidate 0419: application started in another window on this device."* |
 | After the ending | **Return visit.** Returning an hour or more after an ending shows a welcome-back page before the ending. | See below. |
 
-Return-visit wording (welcome-back pages):
+Return-visit wording (welcome-back pages; revised in prototype 09 so Intake 15 is still open for Day 2):
 
-- **Accepted and confirmed:** *"Welcome back, {name}. Intake 15 has closed. 29 applicants were admitted. R. Ellery was not admitted. Your coordinator status is active. Assignment 2 is pending: Intake 16 · 30 places · 34 applicants."*
-- **Accepted, not confirmed:** *"Welcome back, {name}. Intake 15 has closed. Your ranking was not confirmed, so it was confirmed by default. R. Ellery was notified: no place. Your coordinator status is active."*
-- **Declined:** *"Welcome back, {name}. Intake 15 has closed. 30 applicants were admitted, including R. Ellery. Candidate 0418 was not. Your application has been carried forward to Intake 16: position 34 of 34."*
+- **Accepted and confirmed:** *"Welcome back, {name}. The Intake 15 ranking has closed. 29 applicants were offered a place. R. Ellery was not. Your coordinator status is active. Assignment 2 is pending: Intake 15 orientation."*
+- **Accepted, not confirmed:** *"Welcome back, {name}. The Intake 15 ranking has closed. Your ranking was not confirmed, so it was confirmed by default. R. Ellery was notified: no place. Your coordinator status is active."*
+- **Declined:** *"Welcome back, {name}. The Intake 15 ranking has closed. 30 applicants were offered a place, including R. Ellery. Candidate 0418 was not. Your application has been carried forward to Intake 16: position 34 of 34."*
 
 Each page offers [View your application]. The feed logs *"Returned after {duration}."*
 
@@ -360,6 +360,8 @@ These replace *End of this prototype opening*.
 
   > *(Ellery's portrait)* **Message from R. Ellery (0291)** — "They'll ask you about me tomorrow."
   > *Day 2 is not yet available in this build.* · Start a new application
+
+  Prototype 09 replaces *"Day 2 is not yet available in this build."* with the **Next shift** panel (see [`day-2.md`](day-2.md#the-day-framework)).
 
 ### Shorter wording (feed and receipts)
 

@@ -22,7 +22,9 @@ For sheet B, send the same prompt again and add: *"Make all 16 people different 
 
 > One passport-style ID photo matching the previous sheets exactly (same grey background, lighting, framing, photo-booth softness). A fictional adult in their mid-30s, gender-ambiguous presentation, short practical hair, tired eyes, a plain dark jumper. Neutral expression, but look slightly past the camera, as if about to say something. Square image. No text.
 
-## 3. Locations (for Day 2 onwards; optional)
+## 3. Locations (for Day 2 onwards) — ✅ done
+
+Processed by `scripts/process-locations.py` into `public/locations/{hall,coach,corridor}.webp` (2:1 banners, under 40 KB). Raw files are in `assets/raw/locations/`.
 
 > Three separate square photographs in a muted, slightly overcast documentary style, as if taken for a bland corporate brochure, with no people visible and no text or signage legible:
 > 1. A long, clean residential corridor with identical numbered doors (numbers blurred), fluorescent light, early morning.
