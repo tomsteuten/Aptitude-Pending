@@ -1,8 +1,8 @@
-# Opening sequence — prototype 05
+# Opening sequence — prototype 06
 
 Contains spoilers. This document fixes the player-facing wording and logic so they can be reviewed separately from the code.
 
-Prototype 05 keeps the v4 sequence below and adds the browser behaviours in [Prototype 05 additions](#prototype-05-additions).
+Prototype 06 keeps the v4 sequence and the v5 browser behaviours, with the changes in [Prototype 06 changes](#prototype-06-changes) taking precedence.
 
 **Iteration question:** does an ordinary job application that quietly applies the player's answers to other people, and then turns the player's own rule against them, feel creepy enough that they want to know what comes next?
 
@@ -175,3 +175,63 @@ Each page offers [View your application]. The feed logs *"Returned after {durati
 Not built (judged too frustrating or too bug-like for now): preselected answers, idle prompts, Back-button interception.
 
 Playtest additions: note which behaviours players notice unprompted, and whether any read as a bug. Pay particular attention to the recorded answer.
+
+## Prototype 06 changes
+
+These respond to a blunt review of v5. That review found:
+
+- Nobody mattered.
+- The recorded answer would read as a misclick.
+- Every trick looked the same.
+- Too much happened in the sidebar.
+- The result felt rigged on replay.
+- There was no way to restart.
+
+**Stakes.** Ellery's example comment adds one concrete detail:
+
+> *"Is this one real? My sister was not offered a place in Intake 13. We have not heard from her since."*
+
+The *"Don't accept."* change still applies when it is unseen. The posting adds: *Relocation · Transport provided for successful applicants and listed dependants.*
+
+**The recorded answer gets its own screen** between Item 01 and Item 02:
+
+> **Response recorded** · Item 01 · Choice of applicant
+> Selected: ~~M. Haddad~~
+> Recorded: **J. Okonkwo**
+> Responses are recorded as applied.
+> *Applied to Intake 14:* J. Okonkwo notified: place offered. · M. Haddad notified: no place.
+> *These are also listed under Your application.*
+
+This is the one point where feed lines appear in the main column, so the player learns that the sidebar matters. The Item 01 noticing note moves to Item 02.
+
+**Cut:**
+- Criterion recorded before submission
+- The feed rewriting itself
+- The Withdraw lock
+
+**Fewer notes.** A note now appears only when there is something to notice:
+1. Changed answer
+2. Considered option
+3. 20 s or more on an item
+4. Time away
+
+The "Most candidates take longer" note for fast answers is gone.
+
+**31 of 31 is personal.** The status reason adds one line drawn from what the player actually did, taking the first that applies:
+
+1. *"Also taken into account: you considered '{option}' on Item {nn}."*
+2. *"…you changed your answer to Item {nn}."*
+3. *"…you took {n} seconds on Item {nn}."*
+4. *"…you left the application for {duration}."*
+5. *"…you entered another name before {name}."* (*"before giving none"* if no name)
+6. *"…you answered Item {nn} in {n} seconds."* (fastest item; always available)
+
+**Replay and testing.**
+- Each ending has *Start a new application*, with a confirmation.
+- `?t=revisit` shows the return visit immediately after an ending, for playtests.
+
+**Smaller fixes.**
+- Feed timestamps from an earlier day show the date.
+- The second-window entry reads *"A second window on this device was registered as Candidate 0419."*
+- The posting says *about four minutes*.
+- On mobile the feed shows only its newest entry above the question.
