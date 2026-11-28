@@ -1,11 +1,15 @@
 // Progression rules and the versioned saved state. The event list is the single factual history.
-import { details, example, items, recordedChoice, cardRecorded, type ItemId } from './content';
+import { details, example, items, recordedChoice, cardRecorded, bedCount, applicants, elleryIndex, messageCount, type ItemId } from './content';
 import { validSignature, type Signature } from './signature';
 
-export const saveVersion = 8;
-export const storageKey = 'aptitude-pending:v8';
-export const screens = ['posting', 'about', 'example', 'choice', 'receipt', 'criterion', 'm1', 'm2', 'tile', 'm3', 'status', 'offer', 'assignment', 'returned', 'withdrawn', 'revisit'] as const;
+export const saveVersion = 9;
+export const storageKey = 'aptitude-pending:v9';
+export const day1Screens = ['posting', 'about', 'example', 'choice', 'receipt', 'criterion', 'm1', 'm2', 'tile', 'm3', 'status', 'offer', 'assignment', 'returned', 'withdrawn', 'revisit'] as const;
+export const day2Screens = ['d2-brief', 'd2-messages', 'd2-timetable', 'd2-board', 'd2-end'] as const;
+export const screens = [...day1Screens, ...day2Screens] as const;
 export type Screen = typeof screens[number];
+export type Day2Screen = typeof day2Screens[number];
+export const isDay2Screen = (v: unknown): v is Day2Screen => (day2Screens as readonly unknown[]).includes(v);
 const itemIds = items.map(i => i.id);
 /** Absences shorter than this are not noticed. */
 export const awayThreshold = 5000;
@@ -15,6 +19,8 @@ export const slowSeconds = 20;
 export const consideredMs = 1500;
 /** Returning this long after an ending shows the welcome-back page. */
 export const revisitAfter = 3600_000;
+/** Day 2's approval is recorded this long after the allocation is submitted. */
+export const approvalDelay = 4000;
 
 export type Event =
   | { type: 'started'; at: number; zone: string }
@@ -26,12 +32,18 @@ export type Event =
   | { type: 'away'; at: number; duration: number }
   | { type: 'status' | 'confirmed' | 'withdrawn' | 'resumed' | 'next-candidate' | 'second-window'; at: number }
   | { type: 'revisit'; at: number; away: number }
-  | { type: 'offer'; at: number; accepted: boolean };
+  | { type: 'offer'; at: number; accepted: boolean }
+  // Day 2 (prototype 09). Each day's events follow its 'day' event; a replay adds another.
+  | { type: 'early-shift' | 'auto' | 'approved'; at: number }
+  | { type: 'day'; at: number; day: 2; replay: boolean }
+  | { type: 'read'; at: number; message: number }
+  | { type: 'viewed'; at: number; applicant: number }
+  | { type: 'submitted'; at: number; beds: (number | null)[] };
 
 export type Notice = { kind: 'changed'; item: ItemId } | { kind: 'considered'; item: ItemId; option: number; seconds: number } | { kind: 'timing'; item: ItemId; seconds: number } | { kind: 'away'; duration: number };
 
 export interface State {
-  version: 8;
+  version: 9;
   screen: Screen;
   name: string;
   signature: Signature | null;
@@ -45,11 +57,13 @@ export interface State {
   hiddenAt: number | null;
   notice: Notice | null;
   resumeScreen: Screen | null;
+  /** Day 2's allocation board: an Intake 15 position (index into `applicants`) per bed, or null. Empty before Day 2. */
+  board: (number | null)[];
   events: Event[];
 }
 
 export const initial = (now: number): State => ({
-  version: 8, screen: 'posting', name: '', signature: null, nameDrafts: [], commentChanged: false, revisitFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, events: [],
+  version: 9, screen: 'posting', name: '', signature: null, nameDrafts: [], commentChanged: false, revisitFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], events: [],
 });
 
 export type Action =
@@ -62,7 +76,12 @@ export type Action =
   | { type: 'next'; now: number; considered?: { option: number; ms: number } | null }
   | { type: 'accept' | 'decline' | 'confirm' | 'withdraw' | 'resume' | 'hidden' | 'comment' | 'second-window' | 'leave-revisit'; now: number }
   | { type: 'revisit'; now: number; after?: number }
-  | { type: 'visible'; now: number };
+  | { type: 'visible'; now: number }
+  | { type: 'begin'; now: number; early: boolean; force?: boolean }
+  | { type: 'read'; now: number; message: number }
+  | { type: 'view'; now: number; applicant: number }
+  | { type: 'place'; applicant: number; bed: number | null }
+  | { type: 'auto' | 'clear-board' | 'submit' | 'approve' | 'replay'; now: number };
 
 // ---- Derived facts -------------------------------------------------------------
 const find = <T extends Event['type']>(s: State, type: T) => s.events.find(e => e.type === type) as Extract<Event, { type: T }> | undefined;
@@ -72,8 +91,7 @@ export const criterion = (s: State) => applied(s, 'criterion')?.value ?? null;
 export const confirmed = (s: State) => !!find(s, 'confirmed');
 export const offerOutcome = (s: State) => find(s, 'offer')?.accepted ?? null;
 export const isItem = (screen: Screen): screen is ItemId => (itemIds as string[]).includes(screen);
-export const canWithdraw = (s: State) => !['posting', 'withdrawn', 'returned', 'revisit'].includes(s.screen) && !(s.screen === 'assignment' && confirmed(s));
-export const ended = (s: State) => s.screen === 'returned' || (s.screen === 'assignment' && confirmed(s)) || s.screen === 'revisit';
+export const canWithdraw = (s: State) => !['posting', 'withdrawn', 'returned', 'revisit', 'd2-end'].includes(s.screen) && !(s.screen === 'assignment' && confirmed(s));
 export const lastEventAt = (s: State) => s.events.reduce((m, e) => Math.max(m, e.at), 0);
 /** The longest abandoned name entry that is not simply the start of the final name. */
 export function alsoEntered(drafts: string[], final: string): string | null {
@@ -84,7 +102,37 @@ export function alsoEntered(drafts: string[], final: string): string | null {
 export const canSubmitAbout = (s: State) => details.every(d => s.about[d.id] !== undefined) && s.signature !== null;
 export const cleanName = (v: string) => v.replace(/\s+/g, ' ').trim().slice(0, 40);
 
-const nextScreen: Partial<Record<Screen, Screen>> = { about: 'example', example: 'choice', choice: 'receipt', receipt: 'criterion', criterion: 'm1', m1: 'm2', m2: 'tile', tile: 'm3', m3: 'status', status: 'offer' };
+// ---- Days ---------------------------------------------------------------------------------
+/** When Day 1 ended: the offer declined, or the ranking confirmed. */
+export function dayOneEndedAt(s: State): number | null {
+  const o = find(s, 'offer');
+  if (!o) return null;
+  return o.accepted ? s.events.find(e => e.type === 'confirmed')?.at ?? null : o.at;
+}
+/** The next day opens at 09:00 local time on the calendar day after `endedAt`. */
+export function unlockAt(endedAt: number): number {
+  const d = new Date(endedAt);
+  d.setDate(d.getDate() + 1);
+  d.setHours(9, 0, 0, 0);
+  return d.getTime();
+}
+const lastDayIndex = (s: State) => s.events.map(e => e.type).lastIndexOf('day');
+export const onDay2 = (s: State) => lastDayIndex(s) >= 0;
+/** Events since the current day (or its latest replay) began. */
+export const dayEvents = (s: State): Event[] => { const i = lastDayIndex(s); return i < 0 ? [] : s.events.slice(i); };
+const findToday = <T extends Event['type']>(s: State, type: T) => dayEvents(s).find(e => e.type === type) as Extract<Event, { type: T }> | undefined;
+export const dayStartedAt = (s: State) => findToday(s, 'day')?.at ?? null;
+export const submitted = (s: State) => findToday(s, 'submitted');
+export const approved = (s: State) => !!findToday(s, 'approved');
+export const readMessages = (s: State) => dayEvents(s).flatMap(e => e.type === 'read' ? [e.message] : []);
+/** Who was recorded as given the Intake 14 place on Day 1 (0: M. Haddad, 1: J. Okonkwo). */
+export const intake14Placed = (s: State) => applied(s, 'choice')?.value ?? 1;
+/** The criterion's allocation: C-01 to C-29 in ranking order, which leaves R. Ellery over. */
+export const autoBoard = (): number[] => applicants.map((_, i) => i).filter(i => i !== elleryIndex).slice(0, bedCount);
+const emptyBoard = () => Array<number | null>(bedCount).fill(null);
+const day2Next: Partial<Record<Screen, Screen>> = { 'd2-brief': 'd2-messages', 'd2-messages': 'd2-timetable', 'd2-timetable': 'd2-board' };
+
+const nextScreen: Partial<Record<Screen, Screen>> = { about: 'example', example: 'choice', choice: 'receipt', receipt: 'criterion', criterion: 'm1', m1: 'm2', m2: 'tile', tile: 'm3', m3: 'status', status: 'offer', ...day2Next };
 
 // ---- Reducer -----------------------------------------------------------------------
 export function reduce(s: State, a: Action): State {
@@ -132,6 +180,11 @@ export function reduce(s: State, a: Action): State {
         return { ...base, name: final, events: [...s.events, { type: 'about', at: a.now, relocate: s.about.relocate, alsoEntered: alsoEntered(s.nameDrafts, final) }] };
       }
       if (s.screen === 'example') return s.exampleAnswer === null ? s : { ...base, events: [...s.events, { type: 'example', at: a.now }] };
+      // Messages left unopened are replied to anyway.
+      if (s.screen === 'd2-messages') {
+        const read = readMessages(s);
+        return { ...base, events: [...s.events, ...Array.from({ length: messageCount }, (_, i) => i).filter(i => !read.includes(i)).map(message => ({ type: 'read' as const, at: a.now, message }))] };
+      }
       // An item's note waits on its receipt screen and is shown on the next item.
       if (s.screen === 'receipt' || s.screen === 'tile') return { ...base, notice: s.notice };
       if (isItem(s.screen)) {
@@ -169,6 +222,39 @@ export function reduce(s: State, a: Action): State {
       if (s.screen !== 'withdrawn' || !s.resumeScreen) return s;
       return { ...s, screen: s.resumeScreen, resumeScreen: null, enteredAt: a.now, events: [...s.events, { type: 'resumed', at: a.now }] };
     case 'hidden': return s.screen === 'posting' || s.hiddenAt !== null ? s : { ...s, hiddenAt: a.now };
+    case 'begin': {
+      const end = dayOneEndedAt(s);
+      if (end === null || onDay2(s) || !['assignment', 'returned'].includes(s.screen)) return s;
+      if (!a.early && !a.force && a.now < unlockAt(end)) return s;
+      return { ...s, screen: 'd2-brief', enteredAt: a.now, notice: null, board: emptyBoard(),
+        events: [...s.events, ...(a.early ? [{ type: 'early-shift' as const, at: a.now }] : []), { type: 'day', at: a.now, day: 2, replay: false }] };
+    }
+    case 'replay':
+      if (!isDay2Screen(s.screen)) return s;
+      return { ...s, screen: 'd2-brief', enteredAt: a.now, notice: null, board: emptyBoard(), events: [...s.events, { type: 'day', at: a.now, day: 2, replay: true }] };
+    case 'read':
+      if (s.screen !== 'd2-messages' || !isIndex(a.message, messageCount) || readMessages(s).includes(a.message)) return s;
+      return { ...s, events: [...s.events, { type: 'read', at: a.now, message: a.message }] };
+    case 'view':
+      // Only R. Ellery's record is noticed, once per attempt.
+      if (s.screen !== 'd2-board' || a.applicant !== elleryIndex || dayEvents(s).some(e => e.type === 'viewed')) return s;
+      return { ...s, events: [...s.events, { type: 'viewed', at: a.now, applicant: a.applicant }] };
+    case 'place': {
+      if (s.screen !== 'd2-board' || !isIndex(a.applicant, applicants.length) || !(a.bed === null || isIndex(a.bed, bedCount))) return s;
+      const board = s.board.map(x => x === a.applicant ? null : x);
+      if (a.bed !== null) board[a.bed] = a.applicant; // a displaced occupant returns to Unallocated
+      return { ...s, board };
+    }
+    case 'auto': return s.screen === 'd2-board' ? { ...s, board: autoBoard(), events: [...s.events, { type: 'auto', at: a.now }] } : s;
+    case 'clear-board': return s.screen === 'd2-board' ? { ...s, board: emptyBoard() } : s;
+    case 'submit':
+      if (s.screen !== 'd2-board') return s;
+      return { ...s, screen: 'd2-end', enteredAt: a.now, notice: null, events: [...s.events, { type: 'submitted', at: a.now, beds: [...s.board] }] };
+    case 'approve': {
+      const sub = submitted(s);
+      if (s.screen !== 'd2-end' || !sub || approved(s) || a.now < sub.at + approvalDelay) return s;
+      return { ...s, events: [...s.events, { type: 'approved', at: a.now }] };
+    }
     case 'visible': {
       if (s.hiddenAt === null) return s;
       const duration = a.now - s.hiddenAt;
@@ -182,6 +268,11 @@ export function reduce(s: State, a: Action): State {
 // ---- Restore -----------------------------------------------------------------------------
 const isTime = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
 const isIndex = (v: unknown, n: number) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < n;
+function validBoard(b: unknown): b is (number | null)[] {
+  if (!Array.isArray(b) || b.length !== bedCount || !b.every(x => x === null || isIndex(x, applicants.length))) return false;
+  const placed = b.filter(x => x !== null);
+  return new Set(placed).size === placed.length;
+}
 function validEvent(e: unknown): boolean {
   if (!e || typeof e !== 'object') return false;
   const x = e as Record<string, unknown>;
@@ -197,6 +288,11 @@ function validEvent(e: unknown): boolean {
     case 'away': return typeof x.duration === 'number' && x.duration > 0;
     case 'offer': return typeof x.accepted === 'boolean';
     case 'example': case 'status': case 'confirmed': case 'withdrawn': case 'resumed': case 'next-candidate': case 'second-window': return true;
+    case 'early-shift': case 'auto': case 'approved': return true;
+    case 'day': return x.day === 2 && typeof x.replay === 'boolean';
+    case 'read': return isIndex(x.message, messageCount);
+    case 'viewed': return x.applicant === elleryIndex;
+    case 'submitted': return validBoard(x.beds);
     default: return false;
   }
 }
@@ -242,8 +338,35 @@ export function restore(raw: string | null, now: number): State {
     if (!Array.isArray(s.events) || !s.events.every(validEvent)) return fresh;
     const where = s.screen === 'withdrawn' ? s.resumeScreen : s.screen === 'revisit' ? s.revisitFrom : s.screen;
     if (!where || where === 'withdrawn' || (s.screen === 'withdrawn') !== (s.resumeScreen !== null)) return fresh;
+    if (onDay2(s)) {
+      // Day 2 follows a finished Day 1; its end screen is reached exactly when this attempt was submitted.
+      if (dayOneEndedAt(s) === null || !isDay2Screen(where) || s.revisitFrom !== null || !validBoard(s.board)) return fresh;
+      return (where === 'd2-end') === !!submitted(s) ? s : fresh;
+    }
+    if (isDay2Screen(where) || !Array.isArray(s.board) || s.board.length !== 0) return fresh;
     const target = screens.indexOf(where);
     if (where === 'returned' || where === 'assignment' ? target !== reached(s) : target > reached(s)) return fresh;
     return s;
   } catch { return initial(now); }
+}
+
+/** Playtest switch (`?t=day2`): a finished Day 1 with plain answers, built by replaying the player's actions. */
+export function playtestDay1(now: number, zone: string, accepted: boolean): State {
+  let s = initial(now);
+  const run = (a: Action) => { s = reduce(s, a); };
+  run({ type: 'start', now, zone });
+  details.forEach(d => run({ type: 'about', id: d.id, value: 0 }));
+  run({ type: 'sign', signature: { kind: 'typed', text: 'Test' } });
+  run({ type: 'next', now });
+  run({ type: 'example', value: 0 });
+  run({ type: 'next', now });
+  for (const [id, value] of [['choice', 0], ['criterion', 0], ['m1', 2], ['m2', 2], ['m3', 2]] as const) {
+    run({ type: 'answer', value, now });
+    run({ type: 'next', now });
+    if (id === 'choice' || id === 'm2') run({ type: 'next', now }); // past the receipt
+  }
+  run({ type: 'next', now }); // status → offer
+  run({ type: accepted ? 'accept' : 'decline', now });
+  if (accepted) run({ type: 'confirm', now });
+  return s;
 }

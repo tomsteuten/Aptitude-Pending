@@ -84,13 +84,15 @@ Each day unlocks at 09:00 local time on the next calendar day, or straight away 
   - Ellery: *"They'll ask you about me tomorrow."*
   - If the player declined, Day 2 starts them as a "carried-forward applicant who is also asked to assist". The Service still needs them.
 
-### Day 2 — Orientation
+### Day 2 — Orientation (built in prototype 09; wording in `day-2.md`)
 
 - **New mechanic:** the **allocation board**. Thirty applicant cards and twenty-nine beds. Drag or tap to place each person. You can auto-allocate by your criterion, and then the last card left over is visibly R. Ellery.
-- **Texture:** a transport timetable with a *Departure* column. Short messages from applicants, including Haddad and Okonkwo, asking about their places.
-- **Ellery:** writes in the "Additional information" field of their own record.
+  - On the declined path, one place is still *held for the coordinator*, so there are again 29 beds and Ellery's Day 1 place quietly disappears.
+  - The Intake 15 list includes Haddad and Okonkwo.
+- **Texture:** a transport timetable with a *Departure* column. Short messages from applicants, including Haddad and Okonkwo, asking about their places. Replies are sent on the player's behalf. The person *recorded* as chosen on Day 1 thanks the player for choosing them.
+- **Ellery:** writes in the "Additional information" field of their own record: don't press Auto-allocate, it signs it as you. Viewing the record is logged.
 - **Reveal:** places mean leaving. The departure date is real and close.
-- **Ends on:** a record in the log that you didn't make: *"Coordinator 0418 approved allocation (auto)."*
+- **Ends on:** a record in the log that you didn't make: *"Coordinator 0418 approved allocation (auto)."* It appears whatever the player did, and the recorded allocation is always the criterion's.
 
 ### Day 3 — The audit
 
@@ -128,6 +130,7 @@ Each day unlocks at 09:00 local time on the next calendar day, or straight away 
   - a page-source comment: `<!-- 0291: they read the console too -->`;
   - a console message from Ellery giving a word.
 - **Days 2–4:** each adds one fragment. They appear in matrix tile descriptions (alt text), in an SVG `<title>`, and in the timetable's hidden column.
+  - **Day 2:** the timetable's hidden *Manifest note* column, Intake 13 row: **01**.
 - **The answer:** the fragments spell Mara's candidate number, **0177**.
 - **Accessibility:** the layer must never be required to finish the game. Clues in alt text are also visible as text somewhere for sighted players.
 

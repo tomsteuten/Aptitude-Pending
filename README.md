@@ -22,7 +22,7 @@ npm test
 
 Playwright starts the Vite server when required. Tests use `CHROMIUM_PATH` if provided, otherwise `/usr/bin/chromium` or `/opt/pw-browsers/chromium` when present. On other machines, install Playwright's Chromium with `npx playwright install chromium`; this needs access to Playwright's browser download hosts. The cloud machine already has Chromium, so no browser download is required.
 
-The tests cover the accept and decline endings, every allocation criterion ranking the player last, the recorded Item 01 answer and its receipt screen, the matrix items (text descriptions, the Item 04 tile swap and annotation, Item 05's cards built from the player's answers), the posting hook, the drawn and typed signature and its reappearance, outlined portraits, the sound toggle, the Day 1 cliffhangers, the build stamp and console line, the 31-of-31 reason naming the player's behaviour, the form noticing changed answers, considered options, time taken and time away (including after the tab is reopened), name memory, the self-rewriting comment, tab title and favicon, a second window, return visits after each ending (and the `?t=revisit` switch), restarting from an ending, dated feed entries, withdraw and resume, the first name being treated as text, keyboard completion, mobile layout, old or malformed saves, and unavailable storage. Screenshots are generated in ignored `test-results/`. Validation is Chromium-only; no claim of a full screen-reader or cross-browser audit.
+The tests cover the accept and decline endings, every allocation criterion ranking the player last, the recorded Item 01 answer and its receipt screen, the matrix items (text descriptions, the Item 04 tile swap and annotation, Item 05's cards built from the player's answers), the posting hook, the drawn and typed signature and its reappearance, outlined portraits, the sound toggle, the Day 1 cliffhangers, the build stamp and console line, the 31-of-31 reason naming the player's behaviour, the form noticing changed answers, considered options, time taken and time away (including after the tab is reopened), name memory, the self-rewriting comment, tab title and favicon, a second window, return visits after each ending (and the `?t=revisit` switch), restarting from an ending, dated feed entries, the day framework (09:00 unlock with `page.clock`, early shift, `?t=day2`, replay, multi-day save validation) and Day 2 (briefing, messages and replies sent on the player's behalf, the timetable, the allocation board by tap, drag and keyboard, auto-allocation, Ellery's record, the delayed auto-approval, the declined path, and mobile fit), withdraw and resume, the first name being treated as text, keyboard completion, mobile layout, old or malformed saves, and unavailable storage. Screenshots are generated in ignored `test-results/`. Validation is Chromium-only; no claim of a full screen-reader or cross-browser audit.
 
 ## Playtest (contains spoilers)
 
@@ -52,11 +52,14 @@ Saved data stays in localStorage under `aptitude-pending:v8`, per browser and or
 
 The supplied `raven_assessment_review.pdf` describes 23 photographed questions and two assistant-answer revisions after user challenges. It explicitly states that recorded answers were not independently verified. Its practice/item organisation and the distinction between a recorded assertion and a verified conclusion inform this prototype. The document is not used as an answer key; its photographed question content and personal material are not shipped in this repository. The first inspected practice screenshot appears to be a practice website, so it is not treated as proof of the real assessment platform's design.
 
-All playable questions here are original, simple numerical/verbal items. The narrative opening is replaced per prototype; the current one is prototype 08 (Day 1 polish). Published or copied matrix items, personality scales, additional modules, timing, scoring, and narrative explanations remain outside this deliberately small slice.
+All playable questions here are original, simple numerical/verbal items. The narrative opening is replaced per prototype; the current one is prototype 09 (the day framework and Day 2; wording in [`docs/day-2.md`](docs/day-2.md)). Published or copied matrix items, personality scales, additional modules, timing, scoring, and narrative explanations remain outside this deliberately small slice.
 
 ## Playtest switches
 
 Add `?t=revisit` to the URL after reaching an ending to see the return visit without waiting an hour. Each ending has *Start a new application*.
+
+- `?t=day2` opens Day 2 at once (accepted path), filling in a plain Day 1 first if this browser has none. `?t=day2-declined` does the same for the declined path.
+- The end of Day 2 offers *Replay Day 2 from its start*, which keeps Day 1.
 
 ## Next playtest
 

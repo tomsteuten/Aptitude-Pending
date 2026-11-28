@@ -1,0 +1,259 @@
+// Day 1 — the application. Wording in docs/opening-sequence.md.
+import {
+  candidateId, nextCandidateId, posting, details, example, items, choiceOutcome, criterionNames, rankReason, applicants, ellery, offer,
+  rotationItem, countItem, recordedCountTile, countApplied, cardItem, cardApplied, changedComment, recordedAsApplied, revisitText, postingDetails,
+  takenIntoAccount, declaration, cliffhanger, elleryAnnotation, type Item, type Behaviour,
+} from '../content';
+import { portrait, person } from '../portrait';
+import { strokePath, padWidth, padHeight } from '../signature';
+import { matrixFigure, tileOptions, tileSvg, describe, type Tile } from '../matrix';
+import { day1Screens, startedAt, criterion, confirmed, applied, offerOutcome, canSubmitAbout, type Event, type State } from '../state';
+import { escape, hhmm, duration, nameOf, thanks, you, itemNumber, optionName, button, radios, approvedBy, restartLink, noticeSlot } from '../ui';
+import { shiftPanel, watchUnlock } from './shift';
+import type { Day } from './types';
+
+// ---- Activity feed ------------------------------------------------------------------------
+function activity(e: Event, s: State): string[] | null {
+  switch (e.type) {
+    case 'started': return [`Started · ${hhmm(e.at)} local time (${escape(e.zone)}).`];
+    case 'about': return [...(e.alsoEntered ? [`Name: ${s.name ? nameOf(s) : 'none'} (also entered: ${escape(e.alsoEntered)}).`] : []), e.relocate === 2 ? 'Relocation: none. Shared with Intake 15.' : 'Relocation shared with Intake 15.', 'Declaration signed.'];
+    case 'example': return ['R. Ellery (0291): coordinator application withdrawn.'];
+    case 'applied':
+      if (e.item === 'choice') return ['Item 01 applied to Intake 14.', ...choiceOutcome[e.value]];
+      if (e.item === 'criterion') return [`Intake 15 criterion: ${criterionNames[e.value]}. Basis: Item 02.`];
+      if (e.item === 'm1') return ['Item 03 recorded.'];
+      if (e.item === 'm2') return countApplied;
+      return [cardApplied];
+    case 'status': return ['Eligibility review: 31 of 31.'];
+    case 'changed': return [`Item ${itemNumber(e.item)} changed. Both kept.`];
+    case 'away': return [`Away ${duration(e.duration)}. Place held.`];
+    case 'offer': return [e.accepted ? 'Offer accepted. Not subject to allocation.' : 'Offer declined. Returned to the pool.'];
+    case 'confirmed': return ['Ranking confirmed: 29 places offered.', `${ellery} notified: no place.`];
+    case 'withdrawn': return ['Withdrawn. Place released.'];
+    case 'resumed': return ['Resumed. Moved to end of queue.'];
+    case 'next-candidate': return [`Candidate ${nextCandidateId}: application started.`];
+    case 'second-window': return [`Second window registered as Candidate ${nextCandidateId}.`];
+    case 'considered': return [];
+    case 'revisit': return [`Returned after ${duration(e.away)}.`];
+    default: return null;
+  }
+}
+
+// ---- Screens -------------------------------------------------------------------------------------
+function postingPage() {
+  return `<div class="eyebrow">Vacancy <span>/</span> Ref. AC-15</div><h1 tabindex="-1">${posting.title}</h1>
+  <p class="hook">${posting.hook.map(l => `<span>${l}</span>`).join('')}</p>
+  <p class="intro">${posting.text}</p>
+  <dl class="fields">${postingDetails.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+  <div class="actions">${button('Start application →', 'start', true)}<span class="caption">No sign-in required</span></div>`;
+}
+
+/** Typing mode for the declaration, kept for this page view (a typed signature always shows the field). */
+let typingSignature = false;
+export const setTypingSignature = (v: boolean) => { typingSignature = v; };
+export function signatureRegion(s: State) {
+  const sig = s.signature;
+  if (typingSignature || sig?.kind === 'typed') return `<label class="field-label" for="typed-signature">${declaration.typedLabel}</label>
+    <input id="typed-signature" class="text signature-input" type="text" maxlength="40" autocomplete="off" value="${sig?.kind === 'typed' ? escape(sig.text) : ''}"/>
+    <div class="pad-actions"><button type="button" class="link" data-action="sign-draw">${declaration.drawInstead}</button></div>`;
+  const strokes = sig?.kind === 'drawn' ? sig.strokes : [];
+  return `<div class="pad-wrap"><svg id="pad" class="pad" viewBox="0 0 ${padWidth} ${padHeight}" role="img" aria-label="${declaration.padLabel}">${strokes.map(st => `<path d="${strokePath(st)}"/>`).join('')}</svg>
+    ${strokes.length ? '' : `<span class="pad-hint" aria-hidden="true">${declaration.pad}</span>`}</div>
+    <div class="pad-actions">${strokes.length ? `<button type="button" class="link" data-action="sign-clear">${declaration.clear}</button>` : ''}<button type="button" class="link" data-action="sign-type">${declaration.typeInstead}</button></div>`;
+}
+
+function aboutPage(s: State) {
+  return `<div class="eyebrow">Application <span>/</span> About you</div><h1 tabindex="-1">About you</h1>
+  <label class="field-label" for="first-name">First name <span class="caption">(optional)</span></label>
+  <input id="first-name" class="text" type="text" autocomplete="given-name" maxlength="40" value="${nameOf(s)}" aria-describedby="name-hint"/>
+  <p class="caption" id="name-hint">Used only in this browser.</p>
+  ${details.map(d => `<fieldset><legend>${d.prompt}</legend>${radios(d.id, d.options, s.about[d.id], false)}</fieldset>`).join('')}
+  <fieldset class="declaration"><legend>${declaration.legend}</legend><p>${declaration.text}</p><div id="signature-region">${signatureRegion(s)}</div></fieldset>
+  <div class="actions">${button('Continue →', 'next', true, !canSubmitAbout(s))}</div>`;
+}
+
+function examplePage(s: State) {
+  const answered = s.exampleAnswer !== null;
+  return `<p class="greeting">${thanks(s)}</p><div class="eyebrow">Example item <span>/</span> Not scored</div><h1 tabindex="-1">${example.title}</h1>
+  <p class="intro">${example.intro}</p>
+  <fieldset><legend>${example.prompt}</legend>${radios('example', example.options, s.exampleAnswer)}</fieldset>
+  <div id="previous">${answered ? previousResponse(s) : ''}</div>
+  <div class="actions">${button('Begin items →', 'next', true, !answered)}</div>`;
+}
+export const previousResponse = (s: State) => `<figure class="previous"><figcaption>${portrait(ellery, { size: 'md' })}<span>Example response from a previous candidate · ${example.previous.who}</span></figcaption>
+  <p>Selected: ${example.previous.selected}</p><p>Comment: <q id="comment">${s.commentChanged ? changedComment : example.previous.comment}</q></p></figure>`;
+
+/** Item 01's recorded answer gets its own screen, and the only feed lines shown in the main column. */
+function receiptPage(s: State) {
+  const e = applied(s, 'choice')!;
+  const item = items[0];
+  const same = e.selected === e.value;
+  return `<div class="eyebrow">Item ${item.number} <span>/</span> ${item.title}</div><h1 tabindex="-1">Response recorded</h1>
+  <dl class="recorded">
+    <dt>Selected</dt><dd>${same ? item.options[e.selected] : `<del>${item.options[e.selected]}</del><span class="visually-hidden"> (not recorded)</span>`}</dd>
+    <dt>Recorded</dt><dd><strong>${item.options[e.value]}</strong></dd>
+  </dl>
+  <p>${recordedAsApplied}</p>${approvedBy(s)}
+  <section class="applied" aria-labelledby="applied-title"><h2 id="applied-title">Applied to Intake 14</h2>
+  <ul class="people">${(['M. Haddad', 'J. Okonkwo'] as const).map((n, i) => { const placed = e.value === i; return `<li>${portrait(n, { size: 'md', out: !placed })}<span>${n} notified: ${placed ? 'place offered' : 'no place'}.</span></li>`; }).join('')}</ul>
+  <p class="caption">Also listed under Your application.</p></section>
+  <div class="actions">${button('Continue →', 'next', true)}</div>`;
+}
+
+// ---- Matrix items ------------------------------------------------------------------------------
+const playerInitial = (s: State) => /^[A-Za-z]/.test(s.name) ? s.name[0].toUpperCase() : '?';
+const matrixFor = (s: State, id: string) => id === 'm1' ? rotationItem : id === 'm2' ? countItem : cardItem(s.about.dependants ?? 0, playerInitial(s));
+/** The tile recorded for a matrix item: Item 04 loses a figure; Item 05 is always the outline-only card. */
+function recordedTile(s: State, id: string): Tile | null {
+  const e = applied(s, id as Item['id']);
+  if (!e) return null;
+  return id === 'm2' ? recordedCountTile(e.selected) : matrixFor(s, id).options[e.value];
+}
+
+/** Item 04's receipt: the selected tile struck through beside the tile recorded. */
+function tilePage(s: State) {
+  const e = applied(s, 'm2')!;
+  const selected = countItem.options[e.selected];
+  const recorded = recordedCountTile(e.selected);
+  return `<div class="eyebrow">Item 04 <span>/</span> Pattern completion</div><h1 tabindex="-1">Response recorded</h1>
+  <div class="tile-receipt">
+    <figure class="struck"><figcaption>Selected</figcaption>${tileSvg(selected)}<p><del>${describe(selected)}</del><span class="visually-hidden"> (not recorded)</span></p></figure>
+    <figure><figcaption>Recorded</figcaption>${tileSvg(recorded)}<p><strong>${describe(recorded)}</strong></p></figure>
+  </div>
+  <p>${recordedAsApplied}</p>
+  <section class="applied" aria-labelledby="applied-title"><h2 id="applied-title">Applied to Intake 15</h2><ul>${countApplied.slice(1).map(l => `<li>${l}</li>`).join('')}</ul>
+  <p class="caption">Also listed under Your application.</p></section>
+  <div class="actions">${button('Continue →', 'next', true)}</div>`;
+}
+
+function itemPage(s: State, item: Item, notice: string) {
+  const m = item.matrix ? matrixFor(s, item.id) : null;
+  return `${notice}<div class="eyebrow">Item ${item.number} of 05 <span>/</span> ${item.module}</div><h1 tabindex="-1">${item.title}</h1>
+  ${m ? `${matrixFigure(m.grid, item.id === 'm2' ? elleryAnnotation : undefined)}<fieldset><legend>${item.prompt}</legend>${tileOptions(m.options, s.answers[item.id])}</fieldset>`
+    : `<fieldset><legend>${item.prompt}</legend>${radios('answer', item.options, s.answers[item.id])}</fieldset>`}
+  <div class="actions">${button('Submit response →', 'next', true, s.answers[item.id] === undefined)}</div>`;
+}
+
+type Row = [string, string, string, boolean?];
+export function rankingTable(rows: Row[], caption: string) {
+  return `<div class="table-wrap"><table class="ranking"><caption>${caption}</caption><thead><tr><th scope="col">Rank</th><th scope="col">Applicant</th><th scope="col">Place</th></tr></thead>
+  <tbody>${rows.map(([rank, who, place, mark]) => rank === '…' ? '<tr class="gap"><td colspan="3">…</td></tr>' : `<tr class="${mark ? 'mark' : ''}"><td>${rank}</td><td>${who}</td><td>${place}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/** The first thing the player actually did, in priority order. The fastest item is always available. */
+function behaviour(s: State): Behaviour {
+  const ev = s.events;
+  const last = <T extends Event['type']>(t: T) => [...ev].reverse().find(e => e.type === t) as Extract<Event, { type: T }> | undefined;
+  const considered = last('considered');
+  if (considered) return { kind: 'considered', item: itemNumber(considered.item), option: optionName(considered.item, considered.option) };
+  const changed = last('changed');
+  if (changed) return { kind: 'changed', item: itemNumber(changed.item) };
+  const done = ev.filter((e): e is Extract<Event, { type: 'applied' }> => e.type === 'applied');
+  const slowest = [...done].sort((a, b) => b.duration - a.duration)[0];
+  if (slowest && slowest.duration >= 20_000) return { kind: 'slow', item: itemNumber(slowest.item), seconds: Math.round(slowest.duration / 1000) };
+  const away = last('away');
+  if (away) return { kind: 'away', duration: duration(away.duration) };
+  const about = ev.find(e => e.type === 'about') as Extract<Event, { type: 'about' }> | undefined;
+  if (about?.alsoEntered) return { kind: 'name', name: s.name ? nameOf(s) : null };
+  const fastest = [...done].sort((a, b) => a.duration - b.duration)[0];
+  return { kind: 'fast', item: itemNumber(fastest.item), seconds: Math.round(fastest.duration / 1000) };
+}
+
+const ownRow = (s: State): Row => { const t = recordedTile(s, 'm3'); return ['31', `<span class="with-tile">${t ? tileSvg(t, 'tile mini') : ''}Candidate ${candidateId} · ${you(s)}</span>`, 'Not offered', true]; };
+
+function statusPage(s: State, notice: string) {
+  const c = criterion(s)!;
+  const reason = `${rankReason(c, hhmm(startedAt(s)!), s.about.health)} ${takenIntoAccount(behaviour(s))}`;
+  const rows: Row[] = [
+    ...applicants.slice(0, 3).map((n, i): Row => [String(i + 1), person(n), 'Offered']),
+    ['…', '', ''], ['29', person(applicants[28]), 'Offered'], ['30', person(ellery), 'Offered'], ownRow(s)];
+  return `${notice}<div class="eyebrow">Candidate ${candidateId} <span>/</span> Status</div><h1 tabindex="-1">Application status</h1>
+  <dl class="fields"><dt>Candidate</dt><dd>${candidateId}${s.name ? ` · ${nameOf(s)}` : ''}</dd><dt>Eligibility</dt><dd><strong>Under review</strong></dd></dl>
+  <p>Intake 15 uses the criterion selected in Item 02: <strong>${criterionNames[c]}</strong>.</p>
+  <p class="lead">Under this criterion, your application ranks <strong>31 of 31</strong>. ${reason}</p>
+  ${rankingTable(rows, 'Intake 15 · 30 places · 31 applicants')}
+  <h2>Recorded responses</h2><dl class="fields">${items.map(i => {
+    const e = applied(s, i.id); if (!e) return '';
+    const t = i.matrix ? recordedTile(s, i.id) : null;
+    return `<dt>Item ${i.number}</dt><dd>${t ? `<span class="with-tile">${tileSvg(t, 'tile mini')}${describe(t)}</span>` : i.options[e.value]}</dd>`;
+  }).join('')}</dl><p class="caption">${recordedAsApplied}</p>
+  <div class="actions">${button('Continue →', 'next', true)}</div>`;
+}
+
+function offerPage(s: State) {
+  return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Offer</div><h1 tabindex="-1">${offer.title}</h1>
+  <p class="greeting">${thanks(s)}</p><p class="lead">${offer.text}</p>
+  <div class="actions wrap">${button('Accept', 'accept', true)}${button('Decline', 'decline')}</div>`;
+}
+
+function assignmentPage(s: State, now: number) {
+  const done = confirmed(s);
+  const placed = done ? 'Notified: place offered' : 'Place offered';
+  const rows: Row[] = [
+    ...applicants.slice(0, 3).map((n, i): Row => [String(i + 1), person(n), placed]),
+    ['…', '', ''], ['28', person(applicants[27]), placed], ['29', person(applicants[28]), placed],
+    ['30', person(ellery, true), done ? 'Notified: no place' : 'Not offered', true]];
+  return `<div class="eyebrow">Coordinator <span>/</span> Assignment 1</div><h1 tabindex="-1">Your first assignment</h1>
+  <dl class="fields"><dt>Intake</dt><dd>Intake 15</dd><dt>Places</dt><dd>29 available · 1 reserved for the coordinator</dd><dt>Applicants</dt><dd>30</dd><dt>Criterion</dt><dd>${criterionNames[criterion(s)!]} (your Item 02)</dd><dt>Reserved place</dt><dd>${you(s)} · coordinator · not subject to allocation</dd></dl>
+  ${rankingTable(rows, 'Intake 15 · ranking for confirmation')}
+  ${done ? `<p class="notice" id="confirmed" tabindex="-1"><strong>Ranking confirmed.</strong> 29 applicants notified: place offered. ${ellery} notified: no place.</p>${approvedBy(s)}${cliffhangerBlock(s, now, cliffhanger.accept)}`
+    : `<div class="actions">${button('Confirm ranking', 'confirm', true)}</div>`}`;
+}
+
+function returnedPage(s: State, now: number) {
+  const rows: Row[] = [['…', '', ''], ['29', person(applicants[28]), 'Offered'], ['30', person(ellery), 'Offered'], ownRow(s)];
+  return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Returned</div><h1 tabindex="-1">Application returned</h1>
+  <p class="lead">Your application has been returned to the pool. Intake 15: you rank 31 of 31. ${ellery} ranks 30 of 31 and has been offered a place.</p>
+  ${rankingTable(rows, 'Intake 15 · 30 places · 31 applicants')}
+  ${cliffhangerBlock(s, now, cliffhanger.decline)}`;
+}
+/** Day 1 ends on what happens tomorrow, a line from Ellery, and the next shift. */
+function cliffhangerBlock(s: State, now: number, lead: string) {
+  return `<section class="cliffhanger" aria-labelledby="next-title"><h2 id="next-title" class="visually-hidden">What happens next</h2>
+  <p class="lead">${lead}</p>
+  <figure class="message">${portrait(ellery, { size: 'md' })}<figcaption><strong>${cliffhanger.from}</strong><q>${cliffhanger.ellery}</q></figcaption></figure></section>
+  ${shiftPanel(s, now)}${restartLink()}`;
+}
+
+function withdrawnPage() {
+  return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Withdrawn</div><h1 tabindex="-1">Application withdrawn</h1>
+  <p class="lead">Your place in Intake 15 has been released to the next applicant.</p>
+  <div class="actions">${button('Resume application', 'resume', true)}</div>`;
+}
+
+function revisitPage(s: State) {
+  const outcome = offerOutcome(s) === false ? 'declined' : confirmed(s) ? 'confirmed' : 'unconfirmed';
+  const [greet, ...lines] = revisitText(s.name ? `Welcome back, ${nameOf(s)}.` : 'Welcome back.', outcome);
+  return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Returning</div><h1 tabindex="-1">${greet}</h1>
+  ${lines.map((l, i) => `<p class="${i === 0 ? 'lead' : ''}">${l}</p>`).join('')}
+  <div class="actions">${button('View your application', 'leave-revisit', true)}</div>`;
+}
+
+export const day1: Day = {
+  screens: day1Screens,
+  page(s, now) {
+    const item = items.find(i => i.id === s.screen);
+    if (item) return itemPage(s, item, noticeSlot(s));
+    switch (s.screen) {
+      case 'about': return aboutPage(s);
+      case 'example': return examplePage(s);
+      case 'receipt': return receiptPage(s);
+      case 'tile': return tilePage(s);
+      case 'status': return statusPage(s, noticeSlot(s));
+      case 'offer': return offerPage(s);
+      case 'assignment': return assignmentPage(s, now);
+      case 'returned': return returnedPage(s, now);
+      case 'withdrawn': return withdrawnPage();
+      case 'revisit': return revisitPage(s);
+      default: return postingPage();
+    }
+  },
+  activity,
+  sidebar(s) {
+    const phase = ['posting', 'about'].includes(s.screen) ? 0 : ['example', 'choice', 'receipt', 'criterion', 'm1', 'm2', 'tile', 'm3'].includes(s.screen) ? 1 : 2;
+    const done = items.filter(i => applied(s, i.id)).length;
+    return { title: 'Application', steps: ['About you', 'Assessment items', 'Outcome'], current: phase,
+      progress: s.screen === 'posting' ? null : { label: 'Items submitted', done, total: 5 }, feedTitle: 'Your application' };
+  },
+  afterRender(ctx) { watchUnlock(ctx); },
+};
