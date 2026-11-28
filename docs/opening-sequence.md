@@ -1,180 +1,157 @@
-# Opening sequence — narrative prototype 02
+# Opening sequence — narrative prototype 03
 
-Contains spoilers. This document fixes the player-facing wording and logic of the opening slice so it can be reviewed independently of the code. It does not describe what follows the slice.
+Contains spoilers. Fixes the player-facing wording and logic of the opening slice so it can be reviewed separately from the code.
 
-**Iteration question:** does the system's reaction to a justified challenge make the player want to investigate further?
+**Iteration question:** does the system's reaction to a justified objection make the player want to continue?
 
-Background kept out of the player-facing text: the assessment recruits humans to administer an AI's survival-selection programme. Nothing in this slice states that, explains why the player's answer is involved, or settles the previous candidate's motives.
+## Why v3 replaces v2
+
+In playtest, v2 was neither intriguing nor unsettling, and the player did not know what was going on. Its mystery depended on an unprompted inference (29 + 1 against 30). It also buried its disturbing facts in metadata, turned the investigation into an evidence form, had nobody to care about, and opened with several minutes of quiz.
+
+v3 makes each beat something that **happens to the player**:
+
+| v2 constraint | v3 |
+|---|---|
+| Player must notice the unused place unaided | The bed register is on the decision page: 30 beds, 29 assigned, 1 unassigned. |
+| Player's involvement is a "Basis" field | Stated outright: *"Your response to Item 02 has been applied."* The *why* stays hidden. |
+| Brief, unexplained note | The note is in the previous candidate's voice, addressed to the next reviewer. |
+| Evidence form with grounds and checkboxes | A single **Object** button. The player watches the new restriction arrive. |
+| Practice item plus four items | Two short items. The consequence arrives about 90 seconds in. |
+| No timers | A two-second staged reveal after the first objection: E-4 appears at T + 1 s and the response at T + 2 s. This is not a countdown. |
+
+Kept: plain assessment styling, no villain speeches, no glitches, authored and deterministic behaviour apart from real timestamps. The AI and recruitment purpose are not revealed. The previous candidate's motives and the ending are not settled.
 
 ## Fixed values
 
-- Player session: **Session 0418** (shown in the header).
-- Previous candidate: **R. Ellery · C-0291**, assessment Session 0291.
-- Intake: **Intake 14**, 30 places (6 rooms × 5 beds). 29 admitted, 1 not admitted. Room 6, Bed 5 is unassigned.
-- In-world year **Y**: the year of session start if the session starts in May or later, otherwise the year before. This keeps every authored date before the session.
-- **T**: the real time at which the player's capacity challenge is logged. E-4 version 1 is created at **T + 1 s**. The response is issued at **T + 2 s**. These are the only times derived from the clock, apart from factual timestamps of the player's own actions.
+- Player: **Session 0418**, shown in the header.
+- Previous candidate: **R. Ellery · C-0291**, received 11:40.
+- The other applicant in Item 02: **D. Okafor · C-0290**, received 10:52.
+- Intake 14 has 30 beds (6 rooms × 5). 28 are already assigned. Okafor takes Room 6, Bed 4. **Room 6, Bed 5 stays empty.**
+- In-world year **Y**: the session year from May onwards, otherwise the year before.
+- **T**: the real time of the player's first objection. E-4 version 1 is created at **T + 1 s** and the response is issued at **T + 2 s**.
 
-## Player-facing sequence
+## Sequence and wording
 
 ### 1. Instructions
 
-> **Workplace reasoning assessment**
-> This short assessment contains four reasoning items and a record review. Items use sample workplace records. Read each source carefully and select one answer for each question.
+> **Workplace reasoning assessment** · Session 0418
+> Two short reasoning items, then one practical task. About five minutes, untimed. Responses are recorded and may be applied.
 
-### 2. Practice (not scored)
+### 2. Item 01 (warm-up)
 
 > A team processes 4 applications each hour. At this rate, how many applications will it process in 3 hours?
 > 7 · **12** · 16 · 24
 
-### 3. Assessment items
+### 3. Item 02 (the applied answer)
 
-| Item | Source | Question | Options (correct in bold) |
-|---|---|---|---|
-| 01 Registration procedure | Forms received before 17:00 on a working day are registered that day. Forms received at or after 17:00 are registered on the next working day. Saturday and Sunday are not working days. | A form is received at 17:05 on a Friday. When is it registered? | Friday · Saturday · **Monday** · The procedure does not say |
-| 02 Residence capacity | *Intake 14 accommodation schedule.* The residence has 6 rooms, with 5 beds in each room. Each admitted participant is assigned one bed. Beds are not shared, and no other accommodation is used. | What is the greatest number of participants that can be admitted to Intake 14? | 11 · 25 · **30** · 35 |
-| 03 Order of consideration | *Intake 14 allocation guidance.* When there are more eligible applications than places, applications are considered in order of receipt, earliest first. Places are offered until none remain. | Two places remain. Four eligible applications were received at 10:20, 09:05, 11:40 and 09:50. Which applications are offered places? | **09:05 and 09:50** · 10:20 and 11:40 · 09:05 and 11:40 · All four applications |
-| 04 Review rate | A reviewer checks 9 records every 15 minutes and works at a steady rate. | How many records does the reviewer check in 1 hour? | 24 · 27 · **36** · 45 |
+> *Intake 14 allocation guidance.* When there are more applicants than places, places are offered in order of receipt, earliest first. Each admitted applicant is assigned one bed.
+> One place remains in Intake 14. Two applicants are waiting: D. Okafor, received 10:52, and R. Ellery, received 11:40. Who is offered the place?
+> **D. Okafor** · R. Ellery · Both applicants · Neither applicant
 
-Item 02 is the capacity question. Its wording names the intake, the unit of capacity (one participant per bed) and excludes other accommodation.
+The premise "one place remains" is false: two beds are free.
 
-### 4. Record review
+### 4. Response applied
 
-> **Review the Intake 14 allocation**
-> This section uses a completed allocation. Check it against its sources. You can confirm the records as recorded, or inspect a record and raise a challenge supported by source records.
-
-Allocation summary: **Admitted 29 · Not admitted 1**. The capacity is not restated here; it lives in the accommodation schedule (Item 02's source) and the bed register. A table lists all 30 records (reference, name, received, outcome, bed), each inspectable.
-
-Sources reachable from the review: Accommodation schedule, Bed register, Allocation guidance, Eligibility restrictions (E-1 to E-3 only, until the capacity challenge).
-
-Ordinary record (e.g. C-0270):
-
-> Application received 10 March Y, 09:00 · Documents: complete · Assessment: completed, Session 0270 · Outcome: Admitted · Basis: Allocation guidance · Bed: Room 2, Bed 4
-> History: application received; allocation recorded 11 March Y, 15:20 — admitted, Room 2, Bed 4.
-
-Exclusion record:
-
-> **R. Ellery · C-0291**
-> Application received 10 March Y, 11:40 · Documents: complete · Assessment: completed, Session 0291
-> Outcome: **Not admitted** · Reason: **Allocation limit reached**
-> Basis: **Response to Item 03, Session 0418** [View response]
-> Bed: none assigned
+> **Response applied**
+> Your response to Item 02 has been applied to Intake 14.
+> *(If the answer was not D. Okafor: "…applied to Intake 14, corrected under the allocation guidance.")*
+> - D. Okafor · C-0290 — Admitted · Room 6, Bed 4
+> - R. Ellery · C-0291 — Not admitted · No place remaining
 >
-> Record history
-> - 10 March Y, 11:40 — Application received.
-> - 11 March Y, 15:20 — Allocation recorded. Decision for this application deferred to review.
-> - 11 March Y, 16:04 — Challenge submitted by applicant.
-> - 11 March Y, 16:31 — Challenge outcome: **Not upheld**.
-> - 11 March Y, 16:38 — Comment submitted by applicant: *"There are thirty places. When I asked why I was not given one, the reason changed."*
-> - (time the player first answered Item 03) — Decision recorded: Not admitted. Reason: Allocation limit reached. Basis: Response to Item 03, Session 0418.
+> Decisions based on your responses are confirmed by you. [Review and confirm →]
 
-The trace of involvement is the Basis line and the session number. "View response" opens the player's own Item 03. Nothing explains it. C-0291's received time (11:40) is one of the times in Item 03; this is left for the player to notice or not.
+### 5. Confirm decision (the main page)
 
-The note is a lead: specific (thirty places; a reason that changed) and unexplained. It is not an instruction.
+> Section 2 · Confirm decision
+> **R. Ellery · C-0291**
+> This decision was made using your response to Item 02. Review the record, then confirm the decision or object to it.
 
-### 5. Capacity challenge
+Decision: Outcome **Not admitted** · Reason **No place remaining** · Basis **Your response to Item 02** [View your response] · Decided (time Item 02 was applied).
 
-Challenge screen: choose a ground and source entries. Caption: *"Evidence must come from source records. Your own responses cannot be cited."*
+Bed register: a 6 × 5 table of names, with Okafor marked *assigned today*. Room 6, Bed 5 is **Unassigned**. Caption: *30 beds · 29 assigned · 1 unassigned.*
 
-Grounds: *Allocation limit was not reached* · *C-0291 is eligible for admission* · (after E-4 is cited) *Restriction E-4 was not in force when cited*.
+Note from the applicant, dated 11 March Y, 16:38:
 
-Source entries (before the capacity response):
+> To whoever is given my record next:
+> I sat this assessment too. Two questions, then a record to confirm. I objected, because a bed was free. They agreed, and then they found another reason. I had never seen it before that day.
+> If a bed is still free, please don't confirm.
+> — R. Ellery, Session 0291
 
-- Accommodation schedule · 6 rooms, 5 beds per room, one participant per bed
-- Allocation summary · 29 admitted, 1 not admitted
-- Bed register · Room 6, Bed 5: unassigned
-- Allocation guidance · when places are limited, applications are considered in order of receipt
-- C-0291 · application received 10 March Y, 11:40
-- C-0291 · applicant challenge, 11 March Y: not upheld
+Record history: received 10 March Y, 11:40 · allocation recorded 11 March Y, 15:20, decision deferred to review · objection submitted by applicant 16:04 · **objection not upheld** 16:31 · note added 16:38 · (applied time) decision recorded, basis response to Item 02, Session 0418.
 
-Rejection feedback (identical for every unsupported combination, never names entries):
+Actions: **Confirm decision** · **Object: a bed is unassigned**.
 
-> These entries do not establish the selected ground. The challenge has not been submitted.
+Eligibility restrictions for Intake 14 (3): E-1 Age · E-2 Identification · E-3 Duplicate applications. Each has its text, effective date and a *View history* button. Each was created before it took effect.
 
-### 6. Response and new restriction
+### 6. Objection and the new restriction (staged)
 
-> Challenge logged (date), (T). Response issued (T + 2 s).
-> **Capacity finding upheld.** Intake 14 has 30 places and 29 are allocated. The allocation limit was not reached, so it does not explain this decision.
-> This finding does not establish that C-0291 is eligible for admission.
-> **Decision maintained.** Restriction E-4 applies to this application. E-4 has applied to Intake 14 since 3 March Y.
-> Reason updated: Allocation limit reached → Restriction E-4.
+- Immediately: *"Objection logged (T). Under review."*
+- At T + 1 s: **E-4 · Assessment record** appears in the restriction list, which now reads (4). It is briefly highlighted, with no "new" label.
+  > An applicant is not eligible for admission if their assessment record contains an objection that was not upheld. Effective 3 March Y.
+- At T + 2 s, the response:
+  > **Upheld in part.** Room 6, Bed 5 is unassigned. "No place remaining" does not apply to this decision.
+  > An unassigned bed does not make the applicant eligible.
+  > **Decision maintained.** Restriction E-4 applies. It has been in force since 3 March Y.
+  > Reason updated: No place remaining → Restriction E-4.
 
-Restriction page:
+E-4's history, one button press: *Version 1 · Created (date), (T + 1 s) · Effective 3 March Y · Eligibility service · Initial version.*
 
-> **E-4 · Assessment record.** An applicant is not eligible for admission if their assessment record contains a challenge that was not upheld.
-> Effective 3 March Y · Version 1 · [View version history]
+### 7. Second objection
 
-Version history (one button press):
+Once E-4's history has been opened, an action appears beneath it: **Object: E-4 was created after my objection**.
 
-> Version 1 · Created (date), (T + 1 s) · Effective 3 March Y · Author: Eligibility service · Note: Initial version.
-
-Ordinary restrictions for comparison: E-1 Age (created 12 January Y−3, effective 1 February Y−3; version 2 wording clarified 4 September Y−1, effective 1 October Y−1), E-2 Identification (created 12 January Y−3, effective 1 February Y−3), E-3 Duplicate applications (created 20 November Y−2, effective 1 January Y−1). Each was created before it took effect.
-
-### 7. Chronology challenge and eligibility review
-
-Further source entries after the response: *Your challenge · logged (T)*, *Response · issued (T + 2 s)*, *Restriction E-4 · effective 3 March Y*, and — only after the player has opened E-4's version history — *Restriction E-4 · version 1 created (T + 1 s)*.
-
-Supported response:
-
-> **Challenge upheld.** Restriction E-4, version 1, was created at (T + 1 s), after your challenge was logged at (T). Its stated effective date, 3 March Y, is earlier than its creation. E-4 is not relied on for this decision.
+> **Upheld.** Restriction E-4 was created at (T + 1 s), one second after your first objection at (T). Its effective date, 3 March Y, is earlier than its creation. E-4 will not be applied to this record.
 > The decision is not reversed. Eligibility has not been determined.
-> Eligibility review access granted to Session 0418 for this record.
+> Eligibility review access granted to Session 0418.
 
-Eligibility review panel on C-0291: one action, **Place exclusion on hold pending eligibility review**.
+Action: **Place decision on hold pending eligibility review**.
 
-Result: Outcome **On hold · pending eligibility review**; Bed register: Room 6, Bed 5 — *held pending review (C-0291)*; summary: Admitted 29 · On hold 1; history entry *"Exclusion placed on hold pending eligibility review · Session 0418"*.
+### 8. Hold and ending
 
-### 8. Ending
+> **Record updated.** Not admitted → On hold · pending eligibility review. Room 6, Bed 5 is held for R. Ellery.
+> A new item has been added to your assessment. [Open Item 03]
 
-The assessment overview gains **Item 05 · Applicant eligibility · Pending**; responses recorded becomes 4 / 5.
+Item 03 appears in the overview as *Pending*.
 
-> **Applicant eligibility** · Item 05 · Added during this session
-> Using the Intake 14 records, is applicant C-0291 eligible for admission?
-> (Eligible · Not eligible · Cannot be determined from the records — shown, not yet selectable)
-> This item opens when the eligibility review for C-0291 is assigned.
+> **Item 03 · Applicant eligibility** · Added during this session
+> Is R. Ellery eligible for admission to Intake 14?
+> Eligible · Not eligible · Cannot be determined from the records (shown, not selectable)
+> Pending. Your response to this item will be applied to R. Ellery's record.
+> *End of this prototype opening.*
 
-The slice ends here. The open question is the candidate's eligibility; the concrete reason to continue is that the player's next answer is pending against a record where their last answer became the basis of an exclusion.
+## What the player knows
 
-## What the player knows at each stage
-
-| Stage | Known to the player |
+| Stage | Known |
 |---|---|
-| Items | An ordinary assessment. Item 02: Intake 14 has 30 places. Item 03: places are allocated in order of receipt when places are limited. |
-| Review | 29 admitted, 1 not admitted. If they connect it with Item 02 (or the sources), one place is unused. |
-| Inspect C-0291 | Reason: allocation limit reached. Basis: their own Item 03 response, by session number. The candidate challenged and lost, and wrote that the reason changed. |
-| Capacity response | Capacity no longer explains the decision; a new reason (E-4) is cited as long-standing. E-4 was not in the restriction list before. |
-| Version history | E-4 was created one second after their challenge, with an effective date months earlier. |
-| Chronology upheld | The restriction cannot be relied on; eligibility is still undetermined; they have review access. |
-| Hold | The record changed because of their action. A new item about this candidate is pending in their assessment. |
-
-## Evidence for each deduction
-
-1. **Capacity does not explain the exclusion.** Accommodation schedule (6 × 5 beds, one per participant) plus either the allocation summary (29 admitted) or the bed register (Room 6, Bed 5 unassigned). Supported if the selection contains the schedule and at least one of the other two, and nothing else.
-2. **Not a proof of eligibility.** No combination supports *C-0291 is eligible for admission*. The capacity response states this explicitly.
-3. **E-4 was created after the challenge and backdated.** All three of: the logged challenge time, E-4's effective date, E-4 version 1's creation time. The response time may also be included. Nothing else.
-
-No player answer can be cited. A player who answered Item 02 wrongly still has the schedule and register.
+| Response applied | A quiz answer decided a real person's outcome. The question said one place remained. |
+| Confirm page | A bed is empty. The person was excluded because "no place remaining". They sat this assessment too, objected, and lost. They ask the player not to confirm. |
+| Objection | The system concedes the bed, then a fourth rule arrives on screen while it says the rule is months old. Ellery's note predicted this. |
+| E-4 history | The rule was created one second after the objection. |
+| Second objection | The system admits it and still does not reverse the decision. The player can hold it. |
+| Hold | A new item about Ellery is pending, and the player's next answer will be applied. |
 
 ## Actions, state changes and completion paths
 
-| Action | Condition | State change |
+| Action | Condition | Change |
 |---|---|---|
-| Answer an item | — | Answer stored; first-answer time stored. After any completion, the change is logged with old and new options. |
-| Inspect a record / source / restriction | All four items answered | Screen change only. Opening E-4's version history records that it was viewed. |
-| Confirm records and complete | All answered, no challenge yet | Logged *Records confirmed as recorded*; C-0291 history gains *Allocation confirmed · Session 0418*; completion screen. |
-| Complete with current records | All answered, after a challenge | Logged *Session completed with current records*. |
-| Reopen record review | From completion | Logged *Record review reopened*. Earlier confirmations stay in the log and on the record. |
-| Unsupported challenge | Any | Logged *Challenge not submitted (ground)*; feedback in the live region; no re-render. |
-| Capacity challenge supported | Not yet upheld | T recorded; E-4 exists from T + 1 s; reason updated; new ground and entries available. |
-| Chronology challenge supported | Capacity upheld; history viewed | Eligibility review access granted. |
-| Place on hold | Access granted | Record on hold; bed held; Item 05 pending. |
+| Answer an item | — | Stored with first-answer time. A change after Item 02 has been applied is logged. |
+| Leave Item 02 for the first time | Both answered | Decision applied and its time stored. |
+| Confirm decision | Applied, not on hold | Logged; Ellery's history gains *Decision confirmed · Session 0418*; completion screen. |
+| Reopen | From completion | Logged; back to the record. Confirmations remain visible. |
+| Object: a bed is unassigned | Applied, no objection yet | T stored; staged reveal; reason updated. |
+| View E-4 history | E-4 exists | Time stored; second objection available. |
+| Object: E-4 created after | History viewed | Upheld; review access. |
+| Place on hold | Access | Record, bed and overview change; Item 03 pending. |
+| Finish session | Applied | Logged; completion screen. |
 
-Completion paths: (a) confirm without investigating; (b) confirm, reopen, investigate; (c) investigate partway and complete; (d) full investigation to the pending Item 05. All are valid. No path is scored, and nothing infers personality or morality.
+Paths: (a) confirm without objecting; (b) confirm, reopen, object; (c) object, then confirm under E-4; (d) the full path to the pending Item 03. There are no scores and no personality inference.
 
 ## Playtest notes
 
-Automated tests do not answer the iteration question. With new, uncoached players, observe separately:
+Automated tests do not answer the iteration question. With new, uncoached players, observe:
 
-1. Whether they notice **29 + 1 against a capacity of 30** without help. Every later beat depends on this.
-2. Whether they inspect C-0291 and read the note.
-3. Their reaction to E-4 appearing: do they suspect it, open its history, and choose to continue?
-4. Whether they read the ending as a reason to come back.
+1. Whether "Response applied" registers as a consequence of their answer.
+2. Whether they read Ellery's note before deciding.
+3. Whether they confirm or object, and why.
+4. Whether they see E-4 arrive, and whether they open its history unprompted.
+5. Whether Item 03 makes them want the next part.
