@@ -59,3 +59,22 @@ table.ranking{font-size:13px}table.ranking th,table.ranking td{padding:8px 12px;
 .applied{margin:28px 0 0;padding:16px 20px;background:#f4f5f1;border-left:2px solid #9aa79c}.applied h2{font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:#53705e;margin:0 0 8px}.applied ul{margin:0;padding-left:18px;font-size:14px}.applied li{padding:3px 0}
 .restart{margin-top:24px}.restart .link{font-size:13px;font-weight:400}
 @media(max-width:700px){.feed li:nth-child(n+2){display:none}.feed{padding-top:12px}.feed ol{margin-top:6px}.withdraw{margin-top:10px}.withdraw button{min-height:36px;padding:6px 12px}.recorded{grid-template-columns:100px minmax(0,1fr);font-size:19px}}
+/* ---- Matrix items ---- */
+svg.tile{display:block;width:100%;height:auto;color:#24322e}
+.matrix{display:grid;grid-template-columns:repeat(3,minmax(0,104px));gap:6px;margin:24px 0 8px;padding:10px;background:#f7f8f4;border:1px solid #dce2db;width:max-content;max-width:100%}
+.matrix .cell{background:#fff;border:1px solid #d6dfd6;aspect-ratio:1;padding:8px;display:grid;place-items:center}
+.matrix .cell.missing{border:2px dashed #9aa79c;color:#7a877e;font:28px Georgia,serif}
+.options.tiles{grid-template-columns:repeat(3,minmax(0,150px));gap:10px}
+.tile-option{flex-direction:column;align-items:stretch;gap:6px;min-height:0;padding:10px;position:relative}
+.tile-option input{position:absolute;top:10px;left:10px}
+.tile-option .option-letter{position:absolute;top:8px;right:10px;padding:0}
+.tile-option svg.tile{width:78%;margin:14px auto 0}
+.tile-receipt{display:flex;flex-wrap:wrap;gap:18px;margin:26px 0 14px}
+.tile-receipt figure{margin:0;width:170px;padding:12px;border:1px solid #dce2db;background:#fafbf8}
+.tile-receipt figcaption{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#64736a;margin-bottom:6px}
+.tile-receipt p{margin:8px 0 0;font-size:13px}
+.tile-receipt .struck{position:relative}.tile-receipt .struck svg{opacity:.45}
+.tile-receipt .struck::after{content:'';position:absolute;left:12px;right:12px;top:52%;border-top:2px solid #8a948c;transform:rotate(-24deg)}
+.tile-receipt del{color:#7a857d}
+.with-tile{display:inline-flex;align-items:center;gap:8px}svg.tile.mini{width:30px;flex-shrink:0}
+@media(max-width:700px){.matrix{grid-template-columns:repeat(3,minmax(0,84px));padding:6px;gap:4px}.matrix .cell{padding:5px}.options.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tile-option{padding:8px}.tile-receipt figure{width:140px}}

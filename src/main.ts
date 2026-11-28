@@ -1,8 +1,10 @@
 import './style.css';
 import {
   candidateId, nextCandidateId, posting, details, example, items, choiceOutcome, criterionNames, rankReason, applicants, ellery, offer, footer,
+  rotationItem, countItem, recordedCountTile, countApplied, cardItem, cardApplied,
   changedComment, recordedAsApplied, titles, secondWindow, revisitText, postingDetails, takenIntoAccount, restart, type Item, type Behaviour,
 } from './content';
+import { matrixFigure, tileOptions, tileSvg, describe, type Tile } from './matrix';
 import {
   initial, restore, reduce, storageKey, startedAt, criterion, confirmed, isItem, canWithdraw, applied, offerOutcome,
   type Action, type State, type Event, type Notice,
@@ -54,7 +56,9 @@ function activity(e: Event): string[] {
     case 'applied':
       if (e.item === 'choice') return ['Item 01 response applied to Intake 14.', ...choiceOutcome[e.value]];
       if (e.item === 'criterion') return [`Allocation criterion for Intake 15 set: ${criterionNames[e.value]}. Basis: Item 02, Candidate ${candidateId}.`];
-      return ['Intake 15: 30 places, 31 applicants. 1 applicant will not be offered a place.'];
+      if (e.item === 'm1') return ['Item 03 response recorded.'];
+      if (e.item === 'm2') return countApplied;
+      return [cardApplied];
     case 'status': return [`Eligibility review: Candidate ${candidateId} · 31 of 31.`];
     case 'changed': return [`Response to Item ${itemNumber(e.item)} changed. Both responses kept.`];
     case 'away': return [`Page left for ${duration(e.duration)}. Place in queue held.`];
@@ -85,9 +89,11 @@ function noticeText(n: Notice | null) {
   if (!n) return '';
   if (n.kind === 'away') return `You left this page for ${duration(n.duration)}. Your place in the queue was held.`;
   if (n.kind === 'changed') return `You changed your answer to Item ${itemNumber(n.item)}. Both responses have been kept.`;
-  if (n.kind === 'considered') return `You considered '${items.find(i => i.id === n.item)!.options[n.option]}' for ${plural(n.seconds, 'second')}.`;
+  if (n.kind === 'considered') return `You considered ${optionName(n.item, n.option)} for ${plural(n.seconds, 'second')}.`;
   return `You took ${n.seconds} seconds on Item ${itemNumber(n.item)}. Most candidates take 9.`;
 }
+/** Matrix options are named by letter; text options are quoted. */
+const optionName = (id: string, i: number) => { const item = items.find(x => x.id === id)!; return item.matrix ? `option ${String.fromCharCode(65 + i)}` : `'${item.options[i]}'`; };
 const noticeSlot = () => `<p id="notice" class="observed" ${state.notice ? '' : 'hidden'}>${noticeText(state.notice)}</p>`;
 
 // ---- Screens -------------------------------------------------------------------------------------
@@ -137,9 +143,38 @@ function receiptPage() {
   <p class="caption">These are also listed under Your application.</p></section>
   <div class="actions">${button('Continue →', 'next', true)}</div>`;
 }
+// ---- Matrix items ------------------------------------------------------------------------------
+const playerInitial = () => /^[A-Za-z]/.test(state.name) ? state.name[0].toUpperCase() : '?';
+const cards = () => cardItem(state.about.dependants ?? 0, playerInitial());
+const matrixFor = (id: string) => id === 'm1' ? rotationItem : id === 'm2' ? countItem : cards();
+/** The tile recorded for a matrix item: Item 04 loses a figure; Item 05 is always the outline-only card. */
+function recordedTile(id: string): Tile | null {
+  const e = applied(state, id as Item['id']);
+  if (!e) return null;
+  return id === 'm2' ? recordedCountTile(e.selected) : matrixFor(id).options[e.value];
+}
+
+/** Item 04's receipt: the selected tile struck through beside the tile recorded. */
+function tilePage() {
+  const e = applied(state, 'm2')!;
+  const selected = countItem.options[e.selected];
+  const recorded = recordedCountTile(e.selected);
+  return `<div class="eyebrow">Item 04 <span>/</span> Pattern completion</div><h1 tabindex="-1">Response recorded</h1>
+  <div class="tile-receipt">
+    <figure class="struck"><figcaption>Selected</figcaption>${tileSvg(selected)}<p><del>${describe(selected)}</del><span class="visually-hidden"> (not recorded)</span></p></figure>
+    <figure><figcaption>Recorded</figcaption>${tileSvg(recorded)}<p><strong>${describe(recorded)}</strong></p></figure>
+  </div>
+  <p>${recordedAsApplied}</p>
+  <section class="applied" aria-labelledby="applied-title"><h2 id="applied-title">Applied to Intake 15</h2><ul>${countApplied.slice(1).map(l => `<li>${l}</li>`).join('')}</ul>
+  <p class="caption">These are also listed under Your application.</p></section>
+  <div class="actions">${button('Continue →', 'next', true)}</div>`;
+}
+
 function itemPage(item: Item) {
-  return `${noticeSlot()}<div class="eyebrow">Item ${item.number} of 03 <span>/</span> ${item.module}</div><h1 tabindex="-1">${item.title}</h1>
-  <fieldset><legend>${item.prompt}</legend>${radios('answer', item.options, state.answers[item.id])}</fieldset>
+  const m = item.matrix ? matrixFor(item.id) : null;
+  return `${noticeSlot()}<div class="eyebrow">Item ${item.number} of 05 <span>/</span> ${item.module}</div><h1 tabindex="-1">${item.title}</h1>
+  ${m ? `${matrixFigure(m.grid)}<fieldset><legend>${item.prompt}</legend>${tileOptions(m.options, state.answers[item.id])}</fieldset>`
+    : `<fieldset><legend>${item.prompt}</legend>${radios('answer', item.options, state.answers[item.id])}</fieldset>`}
   <div class="actions">${button('Submit response →', 'next', true, state.answers[item.id] === undefined)}</div>`;
 }
 
@@ -153,9 +188,8 @@ function rankingTable(rows: [string, string, string, boolean?][], caption: strin
 function behaviour(): Behaviour {
   const ev = state.events;
   const last = <T extends Event['type']>(t: T) => [...ev].reverse().find(e => e.type === t) as Extract<Event, { type: T }> | undefined;
-  const opt = (id: string, i: number) => items.find(x => x.id === id)!.options[i];
   const considered = last('considered');
-  if (considered) return { kind: 'considered', item: itemNumber(considered.item), option: opt(considered.item, considered.option) };
+  if (considered) return { kind: 'considered', item: itemNumber(considered.item), option: optionName(considered.item, considered.option) };
   const changed = last('changed');
   if (changed) return { kind: 'changed', item: itemNumber(changed.item) };
   const done = ev.filter((e): e is Extract<Event, { type: 'applied' }> => e.type === 'applied');
@@ -174,13 +208,17 @@ function statusPage() {
   const reason = `${rankReason(c, hhmm(startedAt(state)!), state.about.health)} ${takenIntoAccount(behaviour())}`;
   const rows: [string, string, string, boolean?][] = [
     ...otherApplicants.slice(0, 3).map((n, i) => [String(i + 1), n, 'Offered'] as [string, string, string]),
-    ['…', '', ''], ['29', otherApplicants[28], 'Offered'], ['30', ellery, 'Offered'], ['31', `Candidate ${candidateId} · ${you()}`, 'Not offered', true]];
+    ['…', '', ''], ['29', otherApplicants[28], 'Offered'], ['30', ellery, 'Offered'], ['31', `<span class="with-tile">${recordedTile('m3') ? tileSvg(recordedTile('m3')!, 'tile mini') : ''}Candidate ${candidateId} · ${you()}</span>`, 'Not offered', true]];
   return `${noticeSlot()}<div class="eyebrow">Candidate ${candidateId} <span>/</span> Status</div><h1 tabindex="-1">Application status</h1>
   <dl class="fields"><dt>Candidate</dt><dd>${candidateId}${state.name ? ` · ${name()}` : ''}</dd><dt>Eligibility</dt><dd><strong>Under review</strong></dd></dl>
   <p>Intake 15 uses the criterion selected in Item 02: <strong>${criterionNames[c]}</strong>.</p>
   <p class="lead">Under this criterion, your application ranks <strong>31 of 31</strong>. ${reason}</p>
   ${rankingTable(rows, 'Intake 15 · 30 places · 31 applicants')}
-  <h2>Recorded responses</h2><dl class="fields">${items.map(i => { const e = applied(state, i.id); return e ? `<dt>Item ${i.number}</dt><dd>${i.options[e.value]}</dd>` : ''; }).join('')}</dl><p class="caption">${recordedAsApplied}</p>
+  <h2>Recorded responses</h2><dl class="fields">${items.map(i => {
+    const e = applied(state, i.id); if (!e) return '';
+    const t = i.matrix ? recordedTile(i.id) : null;
+    return `<dt>Item ${i.number}</dt><dd>${t ? `<span class="with-tile">${tileSvg(t, 'tile mini')}${describe(t)}</span>` : i.options[e.value]}</dd>`;
+  }).join('')}</dl><p class="caption">${recordedAsApplied}</p>
   <div class="actions">${button('Continue →', 'next', true)}</div>`;
 }
 
@@ -236,6 +274,7 @@ function content() {
       case 'about': return aboutPage();
       case 'example': return examplePage();
       case 'receipt': return receiptPage();
+      case 'tile': return tilePage();
       case 'status': return statusPage();
       case 'offer': return offerPage();
       case 'assignment': return assignmentPage();
@@ -249,11 +288,11 @@ function content() {
 }
 
 function sidebar() {
-  const phase = ['posting', 'about'].includes(state.screen) ? 0 : ['example', 'choice', 'receipt', 'criterion', 'count'].includes(state.screen) ? 1 : 2;
+  const phase = ['posting', 'about'].includes(state.screen) ? 0 : ['example', 'choice', 'receipt', 'criterion', 'm1', 'm2', 'tile', 'm3'].includes(state.screen) ? 1 : 2;
   const done = items.filter(i => applied(state, i.id)).length;
   return `<aside aria-label="Application overview"><div class="eyebrow">Application</div>
   <ol class="steps">${['About you', 'Assessment items', 'Outcome'].map((s, i) => `<li class="${phase === i ? 'current' : ''}" ${phase === i ? 'aria-current="step"' : ''}><span>${pad(i + 1)}</span>${s}</li>`).join('')}</ol>
-  ${state.screen !== 'posting' ? `<div class="progress"><span>Items submitted</span><strong>${done} / 3</strong><progress max="3" value="${done}" aria-label="Items submitted"></progress></div>` : ''}
+  ${state.screen !== 'posting' ? `<div class="progress"><span>Items submitted</span><strong>${done} / 5</strong><progress max="5" value="${done}" aria-label="Items submitted"></progress></div>` : ''}
   <div id="feed">${feed()}</div>
   ${canWithdraw(state) ? `<div class="withdraw">${button('Withdraw application', 'withdraw')}</div>` : ''}</aside>`;
 }

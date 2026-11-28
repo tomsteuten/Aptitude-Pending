@@ -1,11 +1,12 @@
-// Narrative content only: wording, people and lists. Progression lives in state.ts.
+// Narrative content only: wording, people, lists and matrix specifications. Progression lives in state.ts.
+import type { Grid, Tile } from './matrix';
 
 export const candidateId = '0418';
 export const nextCandidateId = '0419';
 
 export const posting = {
   title: 'Allocation coordinator (temporary)',
-  text: 'Thank you for your interest in this position. The application takes about four minutes. Responses are recorded and may be applied.',
+  text: 'Thank you for your interest in this position. The application takes about five minutes. Responses are recorded and may be applied.',
 };
 
 export interface Question { id: string; prompt: string; options: string[] }
@@ -23,8 +24,8 @@ export const example = {
   previous: { who: 'R. Ellery, Session 0291', selected: 'Find another chair', comment: 'Is this one real? My sister was not offered a place in Intake 13. We have not heard from her since.' },
 };
 
-export type ItemId = 'choice' | 'criterion' | 'count';
-export interface Item extends Question { id: ItemId; number: string; title: string; module: string }
+export type ItemId = 'choice' | 'criterion' | 'm1' | 'm2' | 'm3';
+export interface Item extends Question { id: ItemId; number: string; title: string; module: string; matrix?: boolean }
 export const items: Item[] = [
   { id: 'choice', number: '01', title: 'Choice of applicant', module: 'Situational judgement',
     prompt: 'One place remains in Intake 14. M. Haddad applied first and has two dependants. J. Okonkwo applied later and has none. Who should be offered the place?',
@@ -32,9 +33,8 @@ export const items: Item[] = [
   { id: 'criterion', number: '02', title: 'Allocation criterion', module: 'Situational judgement',
     prompt: 'Intake 15 will have more applicants than places. What should decide who is offered a place?',
     options: ['Order of application', 'Assessment score', 'Greatest need (health and dependants)', 'Lottery'] },
-  { id: 'count', number: '03', title: 'Places', module: 'Numerical reasoning',
-    prompt: 'Intake 15 has 30 places and 31 applicants. Each place is offered to one applicant. How many applicants will not be offered a place?',
-    options: ['0', '1', '30', '31'] },
+  ...(['m1', 'm2', 'm3'] as const).map((id, i) => ({ id, number: `0${i + 3}`, title: 'Pattern completion', module: 'Abstract reasoning', matrix: true,
+    prompt: 'Which tile completes the pattern?', options: ['A', 'B', 'C', 'D', 'E', 'F'].map(l => `Option ${l}`) })),
 ];
 
 /** Activity wording for Item 01, by option. */
@@ -110,7 +110,7 @@ export type Behaviour =
 export function takenIntoAccount(b: Behaviour): string {
   const lead = 'Also taken into account:';
   switch (b.kind) {
-    case 'considered': return `${lead} you considered '${b.option}' on Item ${b.item}.`;
+    case 'considered': return `${lead} you considered ${b.option} on Item ${b.item}.`; // option arrives quoted, or as "option B"
     case 'changed': return `${lead} you changed your answer to Item ${b.item}.`;
     case 'slow': return `${lead} you took ${b.seconds} seconds on Item ${b.item}.`;
     case 'away': return `${lead} you left the application for ${b.duration}.`;
@@ -120,3 +120,43 @@ export function takenIntoAccount(b: Behaviour): string {
 }
 
 export const restart = { label: 'Start a new application', confirm: 'Start a new application? This clears everything saved in this browser.' };
+
+// ---- Prototype 07: matrix items ----------------------------------------------------------
+// The rules never change across the three items; the pieces turn from shapes into people into applicants.
+
+const sq = (rot: number, extra: Partial<Extract<Tile, { kind: 'square' }>> = {}): Tile => ({ kind: 'square', rot, ...extra });
+const ppl = (count: number, outlined = 0): Tile => ({ kind: 'people', count, outlined });
+
+/** Item 03: a marked square rotates 45° per column; rows start at 0°, 90° and 180°. Answer: C (270°). */
+export const rotationItem: { grid: Grid; options: Tile[] } = {
+  grid: [[sq(0), sq(45), sq(90)], [sq(90), sq(135), sq(180)], [sq(180), sq(225), null]],
+  options: [sq(225), sq(315), sq(270), sq(90), sq(270, { reflect: true }), sq(270, { hollow: true })],
+};
+
+/** Item 04: one figure fewer per column. Answer: C (4 figures). */
+export const countItem: { grid: Grid; options: Tile[] } = {
+  grid: [[ppl(4), ppl(3), ppl(2)], [ppl(5), ppl(4), ppl(3)], [ppl(6), ppl(5), null]],
+  options: [ppl(5), ppl(3), ppl(4), ppl(6), ppl(4, 1), ppl(2)],
+};
+/** Item 04 is recorded with one figure fewer than the tile selected. */
+export function recordedCountTile(selected: number): Tile {
+  const t = countItem.options[selected] as Extract<Tile, { kind: 'people' }>;
+  return ppl(Math.max(1, t.count - 1));
+}
+export const countApplied = ['Item 04 response applied to Intake 15.', 'Places: 31 → 30. Applicants: 31.'];
+
+/** Item 05: applicant cards. Shading is constant in a row; dots are constant in a column, column 3 using the player's dependants. Answer: C. */
+export function cardItem(dependants: number, letter: string): { grid: Grid; options: Tile[] } {
+  const cols = [(dependants + 1) % 4, (dependants + 2) % 4, dependants];
+  const shades = ['solid', 'mid', 'hollow'] as const;
+  const letters = [['A', 'L', 'S'], ['T', 'P', 'R'], ['D', 'E', null]];
+  const card = (shade: typeof shades[number], dots: number, l: string): Tile => ({ kind: 'card', shade, dots, letter: l });
+  return {
+    grid: shades.map((shade, r) => cols.map((dots, c) => letters[r][c] === null ? null : card(shade, dots, letters[r][c]!))),
+    options: [card('mid', dependants, letter), card('hollow', cols[0], letter), card('hollow', dependants, letter),
+      card('solid', dependants, letter), card('hollow', cols[1], letter), card('mid', cols[0], letter)],
+  };
+}
+/** Item 05 is always recorded as the outline-only card, whatever was selected. */
+export const cardRecorded = 2;
+export const cardApplied = `Item 05 response recorded: Candidate ${candidateId} · outline only.`;
