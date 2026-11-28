@@ -36,3 +36,33 @@ For sheet B, send the same prompt again and add: *"Make all 16 people different 
 Script (about 20 seconds). The voice should be calm, tired, mid-30s, with a slight room tone. Don't make it theatrical.
 
 > "It's Ellery. Zero-two-nine-one. If you're hearing this, they've moved it to tomorrow. Don't confirm anything tonight. The answer they can't use — draw it yourself. It doesn't have to be right. It just can't be theirs. …I have to go."
+
+## 5. Sound pack (ChatGPT, ideally with ElevenLabs connected)
+
+Paste this into ChatGPT as one message. Download the zip it returns, then either attach the files to a Claude Code message, or on GitHub use **Add file → Upload files** into `assets/raw/sound/`. Claude compresses them, fixes any loop seams and swaps them in for the current synthesised sounds.
+
+> I'm making a quiet, unsettling browser game set inside a bland corporate job-application portal. I need a small **sound pack**. Subtle, realistic, nothing musical, nothing horror-cliché (no drones, stingers, whispers or reverb swells). The unease comes from things sounding ordinary.
+>
+> **Method:**
+> 1. If you can use my ElevenLabs account, generate each sound with **ElevenLabs Sound Effects** (text-to-sound). Use the prompt and duration given. Set high prompt influence. Use the looping option where marked, if available.
+> 2. If ElevenLabs isn't available, or a result is poor, find a replacement on **Freesound.org licensed CC0 only** (no attribution-required or non-commercial licences).
+> 3. If neither works, **synthesise it yourself in Python** (numpy/scipy, filtered noise and oscillators).
+>
+> For every file, tell me which method you used. For Freesound, give the URL and the licence.
+>
+> **Deliver:** mono WAV, 44.1 kHz, 16-bit, no fade-in on one-shots, and tightly trimmed silence. Loops must start and end at zero crossings with matching ambience, so they repeat seamlessly. Peak about −3 dBFS for one-shots. Ambience quiet, around −24 LUFS. Return everything in one zip with a `CREDITS.txt`.
+>
+> | File | What | Length |
+> |---|---|---|
+> | `hum-loop.wav` | Open-plan office at night, empty: ventilation (HVAC) hum, faint fluorescent-light buzz, very distant traffic. No voices, no keyboards. **Seamless loop.** | 30 s |
+> | `print.wav` | A small thermal receipt printer printing one short slip, ending with the paper-cutter snip. | 1.5–2 s |
+> | `tick.wav` | A soft, dry user-interface tick, like a quiet mechanical counter advancing once. Very short, not a beep. | 0.1 s |
+> | `stamp.wav` | A rubber approval stamp pressed once onto paper on a wooden desk: a muffled thunk. | 0.4 s |
+> | `notice.wav` | A muted two-note system chime, as an old intranet might use. Low, polite, slightly flat, not cheerful. | 0.8 s |
+> | `coach-idle-loop.wav` | A diesel coach idling outside a building, heard through a window at dawn, with a faint bird or two. **Seamless loop.** | 20 s |
+> | `room-tone-loop.wav` | Empty institutional corridor room tone: air handling, a distant door closing once near the middle. **Seamless loop.** | 30 s |
+> | `phone-buzz.wav` | A mobile phone vibrating twice on a hard desk. | 1.5 s |
+>
+> Finally, using ElevenLabs **text-to-speech**, if available, record this voicemail as `voicemail.wav`. The voice: calm, tired, mid-30s, gender-ambiguous, natural pauses, recorded on a phone in a quiet room (slight room tone), not theatrical:
+> *"It's Ellery. Zero-two-nine-one. If you're hearing this, they've moved it to tomorrow. Don't confirm anything tonight. The answer they can't use — draw it yourself. It doesn't have to be right. It just can't be theirs. …I have to go."*
+> If TTS isn't available, skip the voicemail and say so.

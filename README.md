@@ -43,6 +43,7 @@ Saved data stays in localStorage under `aptitude-pending:v8`, per browser and or
 - `src/portrait.ts`: generated applicant silhouettes (outlined when excluded); swaps in `public/applicants/<slug>.webp` once photos exist.
 - `src/signature.ts`: the signed declaration (drawn strokes or typed name) and its rendering.
 - `src/sound.ts`: procedural Web Audio hum, printer and tick; the player's on/off choice is remembered.
+- `scripts/slice-faces.py`: slices the AI-generated portrait contact sheets in `assets/raw/` into `public/applicants/` (photo plus outline drawing per person); the cast list lives in the script.
 - `src/main.ts`: accessible DOM rendering and input handling.
 - `src/style.css`: responsive assessment presentation.
 - `tests/assessment.spec.ts`: browser-level player journeys.
