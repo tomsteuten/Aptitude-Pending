@@ -341,9 +341,9 @@ A **Declaration** section comes after the three questions.
 
 ### Sound
 
-- **What plays:** a quiet office hum; a short printer sound whenever a response is applied; a soft tick for other new feed entries.
-- **Header toggle:** *Sound: on* / *Sound: off*.
-- **When it starts:** with **Start application**, unless the player has turned it off before. The choice is remembered.
+- **What plays:** a very quiet office hum; a short printer sound whenever a response is applied; a soft tick for other new feed entries; a chime with each toast. Full list in [`sound.md`](sound.md).
+- **Header toggle:** an icon button named *Sound on* / *Sound off* (in **Details** on a phone).
+- **When it starts:** with **Start application**, unless the player has turned it off before. The choice is remembered (prototype 13; prototype 12 had it off by default).
 - **Off means silent:** nothing depends on sound.
 
 ### Day 1 cliffhangers
@@ -536,6 +536,8 @@ These are not noticing notes and are unaffected: a long absence that brings the 
 
 Sound is **off by default**. *Start application* no longer turns it on; only the player does, with the sound button (header on desktop, **Details** on a phone). The choice is remembered.
 
+*Reversed in prototype 13:* see [Prototype 13 changes](#prototype-13-changes-sound).
+
 ### End of Stage 1
 
 After *Confirm ranking* (or *Decline*), the departure move is its own card before *"Assignment 2 begins now"*:
@@ -545,3 +547,14 @@ After *Confirm ranking* (or *Decline*), the departure move is its own card befor
 > [Continue]
 
 Then the cliffhanger, Ellery's message and *Begin Assignment 2 →*, as before.
+
+## Prototype 13 changes: sound
+
+The synthesised hum, printer and tick are replaced by the recorded sound pack, and sound is **on by default** again. Detail in [`sound.md`](sound.md).
+
+- **Start application** starts sound (browsers allow none before a click). Nothing is loaded before it.
+- On that first start, one small toast:
+  > **Sound is on.** You can turn it off at any time. [Turn sound off]
+  It appears once, and never if the player has already turned sound off.
+- The sound button (header on desktop, **Details** on a phone) turns it off. An "off" choice is remembered and always respected.
+- In Stage 1: the hum, very quiet, under everything; the printer when a response is applied (Items 03 and 08); the chime with their toasts; a soft tick for other log entries; the split-flap clack when the departure card appears at the end of Stage 1.
