@@ -1,0 +1,212 @@
+[
+  {
+    "file": "hum-loop.wav",
+    "purpose": "Empty nighttime office ventilation ambience",
+    "loop": true,
+    "durationSeconds": 29.84,
+    "loudness": {
+      "integratedLUFS": -30.43,
+      "peakDBFS": -14.44,
+      "truePeakDBTP": -14.4
+    },
+    "method": "elevenlabs-sfx",
+    "source": "https://elevenlabs.io/app/flows/iGEbvGFjyNvjJNQAL7FL",
+    "licence": "ElevenLabs terms applicable to generation; distribution rights confirmed by repository owner"
+  },
+  {
+    "file": "print.wav",
+    "purpose": "Thermal receipt printer and cutter",
+    "loop": false,
+    "durationSeconds": 1.7994,
+    "loudness": {
+      "integratedLUFS": -21.26,
+      "peakDBFS": -3.0,
+      "truePeakDBTP": -2.64
+    },
+    "method": "elevenlabs-sfx",
+    "source": "https://elevenlabs.io/app/flows/iGEbvGFjyNvjJNQAL7FL",
+    "licence": "ElevenLabs terms applicable to generation; distribution rights confirmed by repository owner"
+  },
+  {
+    "file": "tick.wav",
+    "purpose": "Single dry mechanical UI click",
+    "loop": false,
+    "durationSeconds": 0.2846,
+    "loudness": {
+      "integratedLUFS": null,
+      "peakDBFS": -3.0,
+      "truePeakDBTP": -2.64
+    },
+    "method": "elevenlabs-sfx",
+    "source": "https://elevenlabs.io/app/flows/iGEbvGFjyNvjJNQAL7FL",
+    "licence": "ElevenLabs terms applicable to generation; distribution rights confirmed by repository owner"
+  },
+  {
+    "file": "stamp.wav",
+    "purpose": "Rubber stamp on a wooden desk",
+    "loop": false,
+    "durationSeconds": 0.48,
+    "loudness": {
+      "integratedLUFS": -25.75,
+      "peakDBFS": -3.0,
+      "truePeakDBTP": -3.0
+    },
+    "method": "elevenlabs-sfx",
+    "source": "https://elevenlabs.io/app/flows/iGEbvGFjyNvjJNQAL7FL",
+    "licence": "ElevenLabs terms applicable to generation; distribution rights confirmed by repository owner"
+  },
+  {
+    "file": "notice.wav",
+    "purpose": "Two-note web notification",
+    "loop": false,
+    "durationSeconds": 0.6726,
+    "loudness": {
+      "integratedLUFS": -17.86,
+      "peakDBFS": -3.0,
+      "truePeakDBTP": -3.0
+    },
+    "method": "elevenlabs-sfx",
+    "source": "https://elevenlabs.io/app/flows/iGEbvGFjyNvjJNQAL7FL",
+    "licence": "ElevenLabs terms applicable to generation; distribution rights confirmed by repository owner"
+  },
+  {
+    "file": "joined.wav",
+    "purpose": "Workplace presence chime",
+    "loop": false,
+    "durationSeconds": 0.6,
+    "loudness": {
+      "integratedLUFS": -14.56,
+      "peakDBFS": -3.0,
+      "truePeakDBTP": -2.98
+    },
+    "method": "elevenlabs-sfx",
+    "source": "https://elevenlabs.io/app/flows/iGEbvGFjyNvjJNQAL7FL",
+    "licence": "ElevenLabs terms applicable to generation; distribution rights confirmed by repository owner"
+  },
+  {
+    "file": "typing-loop.wav",
+    "purpose": "Distant irregular laptop typing",
+    "loop": true,
+    "durationSeconds": 5.84,
+    "loudness": {
+      "integratedLUFS": -30.03,
+      "peakDBFS": -1.47,
+      "truePeakDBTP": -1.05
+    },
+    "method": "elevenlabs-sfx",
+    "source": "https://elevenlabs.io/app/flows/iGEbvGFjyNvjJNQAL7FL",
+    "licence": "ElevenLabs terms applicable to generation; distribution rights confirmed by repository owner"
+  },
+  {
+    "file": "flap.wav",
+    "purpose": "Single split-flap character clack",
+    "loop": false,
+    "durationSeconds": 0.3414,
+    "loudness": {
+      "integratedLUFS": null,
+      "peakDBFS": -3.0,
+      "truePeakDBTP": -2.89
+    },
+    "method": "elevenlabs-sfx",
+    "source": "https://elevenlabs.io/app/flows/iGEbvGFjyNvjJNQAL7FL",
+    "licence": "ElevenLabs terms applicable to generation; distribution rights confirmed by repository owner"
+  },
+  {
+    "file": "phone-buzz.wav",
+    "purpose": "Two phone vibration pulses",
+    "loop": false,
+    "durationSeconds": 1.2762,
+    "loudness": {
+      "integratedLUFS": -10.27,
+      "peakDBFS": -3.0,
+      "truePeakDBTP": -2.99
+    },
+    "method": "elevenlabs-sfx",
+    "source": "https://elevenlabs.io/app/flows/iGEbvGFjyNvjJNQAL7FL",
+    "licence": "ElevenLabs terms applicable to generation; distribution rights confirmed by repository owner"
+  },
+  {
+    "file": "coach-idle-loop.wav",
+    "purpose": "Distant diesel coach idling at night",
+    "loop": true,
+    "durationSeconds": 24.8402,
+    "loudness": {
+      "integratedLUFS": -30.0,
+      "peakDBFS": -14.71,
+      "truePeakDBTP": -14.71
+    },
+    "method": "elevenlabs-sfx",
+    "source": "https://elevenlabs.io/app/flows/iGEbvGFjyNvjJNQAL7FL",
+    "licence": "ElevenLabs terms applicable to generation; distribution rights confirmed by repository owner"
+  },
+  {
+    "file": "operator-new-message.wav",
+    "purpose": "Voicemail system opening",
+    "loop": false,
+    "durationSeconds": 2.2492,
+    "loudness": {
+      "integratedLUFS": -16.04,
+      "peakDBFS": -1.08,
+      "truePeakDBTP": -1.05
+    },
+    "method": "elevenlabs-tts",
+    "source": "https://elevenlabs.io/app/flows/iGEbvGFjyNvjJNQAL7FL",
+    "licence": "ElevenLabs terms applicable to generation; distribution rights confirmed by repository owner"
+  },
+  {
+    "file": "operator-end-of-message.wav",
+    "purpose": "Voicemail system closing",
+    "loop": false,
+    "durationSeconds": 1.44,
+    "loudness": {
+      "integratedLUFS": -21.3,
+      "peakDBFS": -1.05,
+      "truePeakDBTP": -1.05
+    },
+    "method": "elevenlabs-tts",
+    "source": "https://elevenlabs.io/app/flows/iGEbvGFjyNvjJNQAL7FL",
+    "licence": "ElevenLabs terms applicable to generation; distribution rights confirmed by repository owner"
+  },
+  {
+    "file": "station-announcement.wav",
+    "purpose": "Distant boarding announcement",
+    "loop": false,
+    "durationSeconds": 6.6279,
+    "loudness": {
+      "integratedLUFS": -17.72,
+      "peakDBFS": -1.08,
+      "truePeakDBTP": -1.05
+    },
+    "method": "elevenlabs-tts",
+    "source": "https://elevenlabs.io/app/flows/iGEbvGFjyNvjJNQAL7FL",
+    "licence": "ElevenLabs terms applicable to generation; distribution rights confirmed by repository owner"
+  },
+  {
+    "file": "voicemail-ellery.wav",
+    "purpose": "Ellery phone message",
+    "loop": false,
+    "durationSeconds": 13.4655,
+    "loudness": {
+      "integratedLUFS": -22.79,
+      "peakDBFS": -1.05,
+      "truePeakDBTP": -1.05
+    },
+    "method": "elevenlabs-tts",
+    "source": "https://elevenlabs.io/app/flows/iGEbvGFjyNvjJNQAL7FL",
+    "licence": "ElevenLabs terms applicable to generation; distribution rights confirmed by repository owner"
+  },
+  {
+    "file": "voicemail-mix.wav",
+    "purpose": "Full voicemail with faint boarding announcement",
+    "loop": false,
+    "durationSeconds": 18.5547,
+    "loudness": {
+      "integratedLUFS": -20.9,
+      "peakDBFS": -1.06,
+      "truePeakDBTP": -1.05
+    },
+    "method": "python",
+    "source": "https://elevenlabs.io/app/flows/iGEbvGFjyNvjJNQAL7FL",
+    "licence": "ElevenLabs terms applicable to generation; distribution rights confirmed by repository owner"
+  }
+]
