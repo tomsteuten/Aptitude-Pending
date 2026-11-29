@@ -1,79 +1,135 @@
-// Procedural sound: a quiet office hum, a printer burst when a response is applied, and a tick for other feed entries.
-// No audio files. Nothing in the game depends on sound. The player's choice is remembered in localStorage.
+// Sound: the recorded sound pack in public/sound/ (see docs/sound.md). On by default; it starts at the player's first
+// click (Start application) and nothing is fetched before that, or while sound is off. An "off" choice is remembered
+// and always respected. Nothing in the game depends on sound: every cue has an on-screen equivalent.
 
 const prefKey = 'aptitude-pending:sound';
 type Ctor = typeof AudioContext;
 const AudioCtor: Ctor | undefined = typeof window !== 'undefined'
   ? (window.AudioContext ?? (window as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext) : undefined;
 
+export type Cue = 'print' | 'tick' | 'stamp' | 'notice' | 'joined' | 'flap';
+type Loop = 'hum' | 'typing';
+type Name = Cue | Loop;
+const files: Record<Name, string> = {
+  hum: 'hum-loop', typing: 'typing-loop', print: 'print', tick: 'tick', stamp: 'stamp', notice: 'notice', joined: 'joined', flap: 'flap',
+};
+/** Playback levels. The hum sits well below every one-off sound. */
+const levels: Record<Name, number> = { hum: 0.14, typing: 0.2, print: 0.42, tick: 0.3, stamp: 0.55, notice: 0.42, joined: 0.36, flap: 0.45 };
+export const soundUrl = (name: string) => `${import.meta.env.BASE_URL}sound/${name}.mp3`;
+
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
-let hum: AudioNode[] = [];
-let on = false;
+const buffers = new Map<Name, Promise<AudioBuffer | null>>();
+const loaded = new Map<Name, AudioBuffer>();
+const running = new Map<Loop, AudioBufferSourceNode>();
+const wanted: Record<Loop, boolean> = { hum: false, typing: false };
+let unlocked = false;
+let hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
 
+/** The player's remembered choice: null until they (or the first start) set one. */
 export function preference(): 'on' | 'off' | null {
   try { const v = localStorage.getItem(prefKey); return v === 'on' || v === 'off' ? v : null; } catch { return null; }
 }
-export const isOn = () => on;
+function remember(v: 'on' | 'off') { try { localStorage.setItem(prefKey, v); } catch { /* storage unavailable */ } }
+/** Sound is on unless the player turned it off. */
+export const isOn = () => preference() !== 'off' && (offThisPage === null ? true : !offThisPage);
+/** Without storage the choice still holds for this page. */
+let offThisPage: boolean | null = null;
+/** Sound is actually playing: on, allowed by a click, and supported. */
+const playing = () => unlocked && isOn() && !!AudioCtor;
 
 function context(): AudioContext | null {
   if (!AudioCtor) return null;
   try {
-    if (!ctx) { ctx = new AudioCtor(); master = ctx.createGain(); master.gain.value = 0.6; master.connect(ctx.destination); }
-    if (ctx.state === 'suspended') void ctx.resume();
+    if (!ctx) { ctx = new AudioCtor(); master = ctx.createGain(); master.gain.value = 1; master.connect(ctx.destination); }
+    if (ctx.state === 'suspended' && !hidden) void ctx.resume();
     return ctx;
   } catch { return null; }
 }
-
-function noiseBuffer(c: AudioContext, seconds: number): AudioBuffer {
-  const buf = c.createBuffer(1, Math.floor(c.sampleRate * seconds), c.sampleRate);
-  const data = buf.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-  return buf;
+/** Fetch and decode a file once, only while sound is playing. */
+function load(name: Name): Promise<AudioBuffer | null> {
+  let p = buffers.get(name);
+  if (!p) {
+    const c = context();
+    if (!c) return Promise.resolve(null);
+    p = fetch(soundUrl(files[name])).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))
+      .then(b => c.decodeAudioData(b)).then(buf => { loaded.set(name, buf); return buf; })
+      .catch(() => { buffers.delete(name); return null; });
+    buffers.set(name, p);
+  }
+  return p;
+}
+/** The one-off sounds played so far on this page, in order (for tests). */
+const played: Name[] = [];
+function source(name: Name, buf: AudioBuffer, loop: boolean, when = 0) {
+  if (!loop) played.push(name);
+  const c = ctx!, g = c.createGain();
+  g.gain.value = levels[name]; g.connect(master!);
+  const s = c.createBufferSource(); s.buffer = buf; s.loop = loop; s.connect(g);
+  s.onended = () => { s.disconnect(); g.disconnect(); };
+  s.start(when ? c.currentTime + when / 1000 : 0);
+  return s;
 }
 
-function startHum() {
-  const c = context(); if (!c || !master || hum.length) return;
-  const gain = c.createGain(); gain.gain.value = 0.018; gain.connect(master);
-  const oscs = [50, 100, 150].map((f, i) => { const o = c.createOscillator(); o.frequency.value = f; const g = c.createGain(); g.gain.value = [1, 0.45, 0.15][i]; o.connect(g).connect(gain); o.start(); return [o, g]; }).flat();
-  const air = c.createBufferSource(); air.buffer = noiseBuffer(c, 2); air.loop = true;
-  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380;
-  const airGain = c.createGain(); airGain.gain.value = 0.35;
-  air.connect(lp).connect(airGain).connect(gain); air.start();
-  hum = [gain, ...oscs, air, lp, airGain];
-}
-function stopHum() {
-  for (const n of hum) { try { (n as AudioScheduledSourceNode).stop?.(); } catch { /* already stopped */ } n.disconnect(); }
-  hum = [];
-}
-
-/** Turn sound on or off and remember the choice. */
-export function setSound(value: boolean, remember = true) {
-  on = value && !!AudioCtor;
-  if (remember) { try { localStorage.setItem(prefKey, value ? 'on' : 'off'); } catch { /* storage unavailable */ } }
-  if (on) startHum(); else stopHum();
-}
-
-/** A dot-matrix printer burst. */
-export function printer() {
-  if (!on) return;
-  const c = context(); if (!c || !master) return;
-  const buf = noiseBuffer(c, 0.05);
-  for (let i = 0; i < 9; i++) {
-    const t = c.currentTime + i * 0.065;
-    const src = c.createBufferSource(); src.buffer = buf;
-    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2200 + (i % 3) * 400; bp.Q.value = 4;
-    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
-    src.connect(bp).connect(g).connect(master); src.start(t); src.stop(t + 0.05);
+/** Start or stop the loops to match what the page wants. A loop stops at once, without a fade. */
+function syncLoops() {
+  for (const name of ['hum', 'typing'] as Loop[]) {
+    const on = playing() && wanted[name];
+    const s = running.get(name);
+    if (!on && s) { try { s.stop(); } catch { /* already stopped */ } running.delete(name); }
+    if (on && !s) {
+      void load(name).then(buf => {
+        if (!buf || running.has(name) || !playing() || !wanted[name]) return;
+        running.set(name, source(name, buf, true));
+      });
+    }
   }
 }
 
-/** A soft notification tick. */
-export function tick() {
-  if (!on) return;
-  const c = context(); if (!c || !master) return;
-  const t = c.currentTime;
-  const o = c.createOscillator(); o.frequency.value = 1320;
-  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-  o.connect(g).connect(master); o.start(t); o.stop(t + 0.1);
+/** The player's first click (or, for a returning player, first gesture): sound may now start. */
+export function unlock() {
+  if (unlocked) return;
+  unlocked = true;
+  if (!playing()) return;
+  context();
+  for (const n of Object.keys(files) as Name[]) void load(n);
+  syncLoops();
 }
+export const isUnlocked = () => unlocked;
+
+/** Turn sound on or off and remember the choice. Off stops everything at once and fetches nothing more. */
+export function setSound(value: boolean) {
+  remember(value ? 'on' : 'off');
+  offThisPage = !value;
+  if (value && unlocked) { context(); for (const n of Object.keys(files) as Name[]) void load(n); }
+  if (!value && ctx && ctx.state === 'running') void ctx.suspend();
+  syncLoops();
+}
+/** Record "on" as the remembered choice without changing anything else (the first start). */
+export const rememberOn = () => remember('on');
+
+/** Which loops the page wants: the hum, and the typing while a typing indicator is on screen. */
+export function setLoops(want: Partial<Record<Loop, boolean>>) {
+  Object.assign(wanted, want);
+  syncLoops();
+}
+
+/** Play a one-off sound, optionally after a delay. Dropped if it is not ready within a second. */
+export function cue(name: Cue, delayMs = 0) {
+  if (!playing() || hidden) return;
+  const c = context(); if (!c || !master) return;
+  const buf = loaded.get(name);
+  if (buf) { source(name, buf, false, delayMs); return; }
+  const asked = performance.now();
+  void load(name).then(b => { if (b && playing() && performance.now() - asked < 1000 + delayMs) source(name, b, false, Math.max(0, delayMs - (performance.now() - asked))); });
+}
+
+/** Everything pauses while the tab is hidden and resumes on return. */
+export function setHidden(value: boolean) {
+  hidden = value;
+  if (!ctx) return;
+  if (value) { if (ctx.state === 'running') void ctx.suspend(); }
+  else if (playing() && ctx.state === 'suspended') void ctx.resume();
+}
+/** For tests: what is playing now. */
+export const soundState = () => ({ unlocked, on: isOn(), playing: playing(), loops: [...running.keys()], context: ctx?.state ?? 'none', played: [...played] });

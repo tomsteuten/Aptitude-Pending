@@ -33,7 +33,8 @@ Playwright uses `CHROMIUM_PATH`, `/usr/bin/chromium` or `/opt/pw-browsers/chromi
 - `src/ui/`: the portal's shared interface components (wording in `docs/ui.md`): `notify.ts` (bell and toasts), `presence.ts` (coordinators online, 0347's chip and pointer), `tracker.ts` (approval tracker, Sign here tags, skeletons), `departure.ts` (header departure board), `changes.ts` (tracked changes, banner, version history), `strike.ts` (the sting strikethrough), `dialog.ts` (attachments and "View changes").
 - `src/style.css`: a credible, modern HR system, built on design tokens (CSS custom properties) at the top of the file.
 - `tests/assessment.spec.ts`, `tests/stage2.spec.ts`: player journeys. `tests/ui.spec.ts`: the interface components, and axe checks on each stage's main screens.
-- `docs/`: the story bible, the roadmap, per-stage wording (`opening-sequence.md` for Stage 1, `stage-N.md` for later stages), the shared interface (`ui.md`), and asset prompts.
+- `src/sound.ts`: the sound files (`public/sound/`), loaded only once sound is playing; the player's on/off choice.
+- `docs/`: the story bible, the roadmap, per-stage wording (`opening-sequence.md` for Stage 1, `stage-N.md` for later stages), the shared interface (`ui.md`), sound (`sound.md`), and asset prompts.
 
 Each new stage gets its own `src/stages/stageN.ts` and `docs/stage-N.md`. Keep `content.ts` and `state.ts` as the shared core.
 
@@ -57,7 +58,7 @@ Each new stage gets its own `src/stages/stageN.ts` and `docs/stage-N.md`. Keep `
    - At most one deliberately open question per stage. Outlined portraits are the one standing unexplained motif.
    - One new thing per screen, and point at it. Each piece of information appears in one place.
    - At most one noticing note on screen per stage; the rest are recorded silently.
-   - Sound is off by default; only the player turns it on.
+   - Sound is on by default and starts at the player's first click (Start application); nothing is loaded before it. The sound button turns it off, and an "off" choice is remembered and always respected. Every sound has an on-screen equivalent (see `docs/sound.md`).
 7. **Tone** (see the bible):
    - Plain, deliberate and polite. Nothing that reads as a bug, no glitch effects, no villain speeches.
    - The Service never says "I".

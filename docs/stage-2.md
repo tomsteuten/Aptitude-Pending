@@ -214,6 +214,16 @@ Whatever the player placed, the recorded allocation is the criterion's, and R. E
 - **Declined:** *"You have been asked to assist with Assignment 3 now."*
 - *Assignment 3 is not yet available in this build.* · Replay Assignment 2 from its start · Start a new application
 
+## Prototype 13: sound
+
+What Stage 2 sounds like (full rules in [`sound.md`](sound.md)):
+
+- **Messages:** quiet distant typing while *"{name} is typing…"* is on screen; it stops when the message arrives.
+- **The board:** a soft presence chime when Coordinator 0347's *"viewing"* chip appears.
+- **Submit:** the printer.
+- **Approved (auto):** the hum **cuts to silence**, then, a beat later, the stamp. The office stays silent for the rest of the attempt (until *Replay* or the next stage).
+- **The departure card:** the split-flap clack.
+
 ## Prototype 12: the clarity pass
 
 - **Since your application.** The briefing opens with a two-line recap of facts the player has already seen, in the Service's voice:

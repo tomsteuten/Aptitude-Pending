@@ -198,7 +198,7 @@ export const cliffhanger = {
 
 /** Seed of the hidden layer (see the story bible). */
 export const consoleLine = "0291: You looked. Keep looking. Some of what I leave won't be on the page.";
-export const prototypeLabel = 'Prototype 12';
+export const prototypeLabel = 'Prototype 13';
 
 // ---- Prototype 10: one evening in stages (see docs/stage-2.md) -------------------------------------------
 /** Intake 15's departure, always in the header, labelled in words (see docs/ui.md#departure). */
@@ -420,5 +420,7 @@ export const ui = {
   details: 'Details',
   soundOff: 'Sound off',
   soundOn: 'Sound on',
+  /** The first-start toast (docs/sound.md). Shown once; the off switch is inside it. */
+  soundToast: { title: 'Sound is on.', line: 'You can turn it off at any time.', off: 'Turn sound off' },
   storage: 'Browser storage unavailable · keep this tab open',
 };

@@ -306,7 +306,7 @@ test('on a phone a status row replaces the sidebar; Details opens it and Withdra
   await expect(details).toHaveAttribute('aria-expanded', 'true');
   await expect(feed(page).locator('li').first()).toBeVisible();
   await expect(page.locator('#details .online')).toHaveText('Coordinators online: 3');
-  await expect(page.locator('#details').getByRole('button', { name: 'Sound off' })).toBeVisible();
+  await expect(page.locator('#details').getByRole('button', { name: 'Sound on' })).toBeVisible();
   await expect(page.locator('header .sound-toggle')).toBeHidden();
   await expect(page.locator('#dep-board .dep-short').first()).toBeVisible();
   await expect(page.locator('#dep-board .dep-long').first()).toBeHidden();
@@ -626,24 +626,22 @@ test("Ellery's circle on Item 08 is drawn and described", async ({ page }) => {
   await expect(page.locator('.matrix .cell').first().locator('.annotation')).toContainText("it's us");
 });
 
-test('sound is off by default, only the player turns it on, and the choice is remembered', async ({ page }) => {
+test('sound is on by default from Start application, the player can turn it off, and the choice is remembered', async ({ page }) => {
   await page.goto('/');
   const toggle = () => page.locator('header .sound-toggle');
-  await expect(toggle()).toHaveAccessibleName('Sound off');
-  // Start application no longer turns it on.
+  await expect(toggle()).toHaveAccessibleName('Sound on');
   await page.getByRole('button', { name: 'Start application' }).click();
-  await expect(toggle()).toHaveAccessibleName('Sound off');
-  await toggle().click();
   await expect(toggle()).toHaveAccessibleName('Sound on');
+  await toggle().click();
+  await expect(toggle()).toHaveAccessibleName('Sound off');
   await expect(toggle()).toBeFocused();
-  // Turned on: it resumes at the next gesture after a reload.
-  await page.reload();
-  await page.mouse.click(5, 300);
-  await expect(toggle()).toHaveAccessibleName('Sound on');
-  await toggle().click();
   await page.reload();
   await page.mouse.click(5, 300);
   await expect(toggle()).toHaveAccessibleName('Sound off');
+  await toggle().click();
+  await page.reload();
+  await page.mouse.click(5, 300);
+  await expect(toggle()).toHaveAccessibleName('Sound on');
 });
 
 test('declining ends Day 1 on the carried-forward cliffhanger', async ({ page }) => {
@@ -664,7 +662,7 @@ test('no footer, only a build stamp; the source carries a comment and the consol
   await page.goto('/');
   await expect(page.locator('footer')).toHaveCount(0);
   await expect(page.getByText('nothing is sent anywhere', { exact: false })).toHaveCount(0);
-  await expect(page.locator('.build')).toHaveText(/^Prototype 12 · ([0-9a-f]{7}|dev)$/);
+  await expect(page.locator('.build')).toHaveText(/^Prototype 13 · ([0-9a-f]{7}|dev)$/);
   expect(await page.content()).toContain('<!-- 0291: they read the console too -->');
   await expect.poll(() => lines.some(l => l.startsWith('0291: You looked. Keep looking.'))).toBe(true);
 });

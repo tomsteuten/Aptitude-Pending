@@ -1,0 +1,57 @@
+# Sound (prototype 13)
+
+Contains spoilers. This document fixes what the game sounds like, when each sound plays, and the rules that keep sound optional. The files come from the sound pack in `assets/raw/sound/` (credits in `CREDITS.txt`), shipped as compressed MP3s in `public/sound/`. The shared interface is in [`ui.md`](ui.md); the story is in [`story-bible.md`](story-bible.md).
+
+**The aim.** The portal sounds like an ordinary office system late at night: a ventilation hum, a printer, a polite chime. Nothing musical, nothing that reads as horror. The one designed moment is the silence before the Stage 2 stamp.
+
+## On by default (reverses prototype 12)
+
+- **Sound is on by default.** It starts at the player's first click, **Start application**. Browsers allow no sound before a click, and nothing is loaded before it.
+- **One toast on first start**, polite and small, with the off switch inside it so it is reachable straight away on every screen size:
+  > **Sound is on.** You can turn it off at any time. [Turn sound off]
+  It appears once per browser: never again after the first start, and never if the player has already turned sound off.
+- **The sound button still turns it off**: the header icon button (*"Sound on"* / *"Sound off"* as its name) on desktop, **Details** on a phone.
+- **An "off" choice is remembered and always respected**, across reloads, restarts and new applications. Turning it back on is remembered too.
+- **A returning player** (a reload mid-application) hears sound again from their first click or key press on the page, unless they turned it off.
+- A second window registered as the next candidate is always silent.
+
+## What plays
+
+| File | When | Level |
+|---|---|---|
+| `hum-loop` | Empty office ventilation, looping, from **Start application** onwards. | Very quiet: below every one-off sound. |
+| `print` | A response is applied (the Stage 1 receipts), and the Stage 2 allocation is submitted. | One-off |
+| `tick` | Any other new log entry. | One-off, soft |
+| `notice` | A toast appears (stings, and the first-start toast). | One-off |
+| `joined` | Coordinator 0347's *"viewing"* chip appears. | One-off, soft |
+| `typing-loop` | While a Stage 2 typing indicator (*"{name} is typing…"*) is on screen; it stops when the message arrives. | Quiet loop |
+| `stamp` | **Approved (auto)**: the Stage 2 allocation is approved in the player's number. | One-off |
+| `flap` | A departure-move card appears (*"Intake 15's departure has been brought forward."*). | One-off |
+
+**The Stage 2 approval.** At the moment the allocation is approved, the hum **cuts to silence**: no fade. A beat later (about 0.7 s), the stamp. The office stays silent for the rest of that attempt; the hum returns when the next stage begins, or on *Replay*.
+
+The next-morning epilogue is silent: the office is empty and the night is over.
+
+## Rules
+
+- **Nothing depends on sound.** Every sound has an on-screen equivalent: the toast, the chip, the typing indicator, the tracker's *Approved (auto)*, the departure card, the log entry. The game is complete with sound off.
+- **Load only when playing.** No sound file is requested before Start application (or, for a returning player, their first click), and none after the player turns sound off. Files are fetched once, then reused.
+- **Loops stop when the tab is hidden** and resume when the player returns.
+- **No network beyond the game's own files.** Sounds are served with the game, like the images.
+- **Levels.** One-off sounds peak around −3 dBFS in the masters and play at about half volume; the hum plays well below them (about a quarter of their level). Nothing is ever louder than the notice chime.
+
+## Deferred (planned, not yet built)
+
+### Phase 6 — Stage 4: the voicemail
+
+- `phone-buzz`: two vibration pulses when the voicemail arrives. On screen: a missed-call notification.
+- `voicemail-mix`: Ellery's message, with the operator's opening and closing and a faint boarding announcement behind it (mixed from `operator-new-message`, `voicemail-ellery`, `operator-end-of-message` and `station-announcement`).
+  - Played in a **native audio player** (`<audio controls>`), so the player starts, pauses and scrubs it themselves.
+  - The **transcript is always visible** beside it, not behind a disclosure. It matches the recording (`assets/raw/sound/voicemail-transcript.txt`: *"…they've moved it again…"*), including the faint announcement, labelled as background.
+  - **Playable even if game sound is off.** It is the player's own choice to press Play; the game-sound switch governs only the portal's ambient and interface sounds.
+  - It is never autoplayed, and nothing in Stage 4 requires listening to it.
+
+### Phase 7 — Stage 5: the coach
+
+- `coach-idle-loop`: a diesel coach idling outside. It fades in at the start of Stage 5, under the hum, and **rises gradually** as the stage goes on (by the player's steps, never by a timer), reaching the hum's level by the final allocation. It stops at the ending.
+- On screen: the departure pill already carries the meaning; the coach adds nothing the player must hear.

@@ -41,6 +41,14 @@ Script (about 20 seconds). The voice should be calm, tired, mid-30s, with a slig
 
 ## 5. Sound pack (ChatGPT, ideally with ElevenLabs connected)
 
+**Status: delivered (PR #12).** Generated with ElevenLabs Sound Effects and text-to-speech; credits in `assets/raw/sound/CREDITS.txt`, levels in `manifest.json`. What arrived differs slightly from the request below:
+
+- Added: `joined` (presence chime), `typing-loop` (distant typing), `flap` (one split-flap clack), and the voicemail as stems (`operator-new-message`, `voicemail-ellery`, `operator-end-of-message`, `station-announcement`) plus the finished `voicemail-mix`, with `voicemail-transcript.txt`. The recorded line is *"…they've moved it again…"*, not *"…moved it to tomorrow…"*; the transcript follows the recording.
+- Not made: `room-tone-loop`.
+- Wired in (prototype 13): hum, print, tick, stamp, notice, joined, typing, flap. Planned: `phone-buzz` and `voicemail-mix` in phase 6, `coach-idle-loop` in phase 7. Where each plays: [`sound.md`](sound.md).
+
+The original prompt, kept for reference:
+
 Paste this into ChatGPT as one message. Download the zip it returns, then either attach the files to a Claude Code message, or on GitHub use **Add file → Upload files** into `assets/raw/sound/`. Claude compresses them, fixes any loop seams and swaps them in for the current synthesised sounds.
 
 > I'm making a quiet, unsettling browser game set inside a bland corporate job-application portal. I need a small **sound pack**. Subtle, realistic, nothing musical, nothing horror-cliché (no drones, stingers, whispers or reverb swells). The unease comes from things sounding ordinary.

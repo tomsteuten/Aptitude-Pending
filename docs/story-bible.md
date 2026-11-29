@@ -170,4 +170,4 @@ Until Stage 5 is built, the end of the last built stage counts as an ending, as 
 - No gore, no depiction of what happens to excluded people, no villain monologues, no real organisations.
 - Faces are AI-generated fictional people only.
 - Browser signals stay local and nothing is sent anywhere (no network requests at runtime). The page no longer says so in a footer; it simply stays true.
-- Accessible throughout: keyboard, screen readers, reduced motion. Sound is off by default and only ever turned on by the player.
+- Accessible throughout: keyboard, screen readers, reduced motion. Sound is on by default from the first click (Start application), says so once in a small toast, and the player can turn it off at any time; an "off" choice is always respected. Nothing depends on sound (see `sound.md`).

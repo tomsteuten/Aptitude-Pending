@@ -33,7 +33,7 @@ Playtesters felt the game's confusion as frustration ("I must have missed someth
 > **ap** APTITUDE PENDING · Candidate 0418 · *(departure)* · *(bell)* · *(sound)*
 
 - The departure is shown **only here** (not in the sidebar). The log keeps its history.
-- Sound is an icon button (*"Sound off"* / *"Sound on"* as its name). It is **off by default** and only the player turns it on.
+- Sound is an icon button (*"Sound off"* / *"Sound on"* as its name). It is **on by default** from *Start application* (prototype 13); the button turns it off, and an "off" choice is remembered and always respected. On first start one toast says so: *"Sound is on. You can turn it off at any time."*, with a *Turn sound off* button inside it. What plays, and when: [`sound.md`](sound.md).
 - On a phone the header keeps the brand mark, the departure and the bell; the sound button moves into **Details**.
 
 ### Departure
@@ -99,6 +99,7 @@ The footer is removed: no *"Fictional assessment · Runs entirely in your browse
 - It stays about 6 seconds, pauses while it is hovered or focused, and has a close button (*"Dismiss notification"*).
 - Each toast is announced through a polite live region: *"{title}. {line}"*.
 - Toasts appear only when the event happens. A reload never replays them; the bell keeps them.
+- A toast plays the *notice* chime when sound is on (see [`sound.md`](sound.md)). The first-start sound toast is the only toast not kept in the bell.
 
 ### What notifies
 

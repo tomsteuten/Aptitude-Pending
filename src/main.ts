@@ -2,10 +2,10 @@ import './style.css';
 import '@fontsource-variable/inter';
 import { candidateId, nextCandidateId, titles, secondWindow, restart, consoleLine, prototypeLabel, changedComment, locations, ui } from './content';
 import { strokePath, pointCount, maxStrokes, maxPoints, padWidth, padHeight } from './signature';
-import { setSound, isOn, preference, printer, tick } from './sound';
+import { setSound, isOn, preference, unlock, isUnlocked, setLoops, setHidden, cue, rememberOn, soundState } from './sound';
 import {
   initial, restore, reduce, storageKey, startedAt, isItem, canWithdraw, canSubmitAbout, dayOneEndedAt, onStage2, playtestDay1, playtestEnding,
-  departureAt, departedAt, endedAt, epilogueSeen, onlineCount, freshMove, type Action, type State, type Event,
+  departureAt, departedAt, endedAt, epilogueSeen, onlineCount, freshMove, approved, type Action, type State, type Event,
 } from './state';
 import { pad, feedTime, noticeText, clock, hhmm, attachmentView } from './ui';
 import { bell, refreshBell, toggleBell, bellOpen, notifications, toast } from './ui/notify';
@@ -45,9 +45,13 @@ function send(action: Action, redraw = true) {
   const online = onlineCount(state);
   if (added.length || online !== onlineBefore) {
     announceEvents(added, online !== onlineBefore ? `${ui.online(online)}.` : '');
-    if (added.some(e => e.type === 'applied' || e.type === 'submitted' || e.type === 'approved')) printer(); else if (added.some(e => activity(e).length)) tick();
+    // The Stage 2 approval: the hum has just cut to silence (it is no longer wanted), then the stamp.
+    if (added.some(e => e.type === 'approved')) cue('stamp', stampAfterMs);
+    else if (added.some(e => e.type === 'applied' || e.type === 'submitted')) cue('print');
+    else if (added.some(e => activity(e).length)) cue('tick');
   }
 }
+const stampAfterMs = 700;
 const announce = (text: string) => { const el = document.querySelector('#announce'); if (el) el.textContent = text; };
 function markRead(ids: string[]) {
   const was = state.read.length;
@@ -105,11 +109,37 @@ function statusRow() {
 }
 
 const speaker = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/>';
-/** Sound is off by default; only the player turns it on. Its name says its state. */
+/** Sound is on by default (from Start application); the player can turn it off. Its name says its state. */
 const soundToggle = (text = false) => `<button type="button" class="sound-toggle${text ? ' with-text' : ''}" data-action="sound" ${text ? '' : `aria-label="${isOn() ? ui.soundOn : ui.soundOff}"`}>${speaker}${isOn()
   ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
   : '<path d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'}</svg>${text ? `<span>${isOn() ? ui.soundOn : ui.soundOff}</span>` : ''}</button>`;
-function refreshSound() { document.querySelectorAll('.sound-toggle').forEach(b => { b.outerHTML = soundToggle(b.classList.contains('with-text')); }); }
+function refreshSound() { document.querySelectorAll('.sound-toggle').forEach(b => { b.outerHTML = soundToggle(b.classList.contains('with-text')); }); syncSound(); }
+/** Focus the sound button the player can see: the header's on desktop, the one in Details on a phone (or Details itself). */
+function focusSoundToggle() {
+  const visible = (sel: string) => { const el = document.querySelector<HTMLElement>(sel); return el && el.getClientRects().length ? el : null; };
+  (visible('.header-sound .sound-toggle') ?? visible('.sound-toggle.with-text') ?? visible('[data-action="details"]'))?.focus();
+}
+
+// ---- Sound: what the page wants to hear, derived from the state and what is on screen (docs/sound.md) ------------
+let chipShown = false, cardShown = false;
+function syncSound() {
+  // The hum plays from Start application, cuts to silence at the Stage 2 approval, and is silent the next morning.
+  setLoops({ hum: !secondary && startedAt(state) !== null && !approved(state) && state.screen !== 'epilogue', typing: !!app.querySelector('.mail.typing') });
+  const chip = !!app.querySelector('.viewing'), card = !!app.querySelector('.dep-card .actions');
+  if (chip && !chipShown) cue('joined');
+  if (card && !cardShown) cue('flap');
+  chipShown = chip; cardShown = card;
+}
+new MutationObserver(() => syncSound()).observe(app, { childList: true, subtree: true });
+/** The first start: sound begins with this click. The first time ever, one toast says so, with the off switch in it. */
+function startSound() {
+  const first = preference() === null;
+  unlock();
+  if (!first || !isOn()) return;
+  rememberOn();
+  toast({ id: 'sound-on', at: Date.now(), title: ui.soundToast.title, line: ui.soundToast.line, toast: true }, () => undefined,
+    { label: ui.soundToast.off, run: () => { setSound(false); refreshSound(); focusSoundToggle(); } });
+}
 
 /** The header's departure pill: labelled in words, the old time struck through until the next stage begins. */
 function pillText(): DepartureText {
@@ -186,10 +216,10 @@ app.addEventListener('click', e => {
     return;
   }
   if (action === 'continue-departure') { send({ type: 'continue-departure', now }); document.querySelector<HTMLElement>('#cliffhanger')?.focus(); return; }
-  if (action === 'start') send({ type: 'start', now, zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone' });
+  if (action === 'start') { startSound(); send({ type: 'start', now, zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone' }); }
   else if (action === 'sound') {
     const inDetails = el.classList.contains('with-text');
-    setSound(!isOn()); refreshSound();
+    setSound(!isOn()); if (startedAt(state) !== null) unlock(); refreshSound();
     document.querySelector<HTMLElement>(inDetails ? '.sound-toggle.with-text' : '.header-sound .sound-toggle')?.focus();
   }
   else if (action === 'sign-type') { setTypingSignature(true); state = reduce(state, { type: 'sign', signature: null }); save(); refreshSignature('#typed-signature'); }
@@ -213,8 +243,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
     if (state.screen === 'example' && state.exampleAnswer !== null) changeComment();
     send({ type: 'hidden', now: Date.now() }, false);
-    awayTitle(true);
-  } else { send({ type: 'visible', now: Date.now() }, false); awayTitle(false); morning(); }
+    awayTitle(true); setHidden(true);
+  } else { setHidden(false); send({ type: 'visible', now: Date.now() }, false); awayTitle(false); morning(); }
 });
 addEventListener('pagehide', () => { if (secondary) return; state = reduce(state, { type: 'hidden', now: Date.now() }); save(); });
 
@@ -287,6 +317,7 @@ if (channel) {
 }
 function becomeSecondary() {
   secondary = true;
+  setLoops({ hum: false, typing: false });
   document.title = `Candidate ${nextCandidateId} · Application`;
   app.innerHTML = `<header><span class="brand"><span class="brand-mark" aria-hidden="true">a<span>p</span></span><span>APTITUDE<span class="brand-light">PENDING</span></span></span><span class="header-label">Candidate portal <span class="dot"></span> <span class="header-session">Candidate ${nextCandidateId}</span></span></header>
   <div class="layout single"><main id="main" tabindex="-1"><div class="eyebrow">Candidate ${nextCandidateId}</div><h1 tabindex="-1">${secondWindow.heading}</h1><p class="lead">${secondWindow.text}</p></main></div>
@@ -331,10 +362,16 @@ function endStroke() {
 app.addEventListener('pointerup', endStroke);
 app.addEventListener('pointercancel', endStroke);
 
-/** Sound is off by default. It can only start after a gesture: resume the player's remembered "on" at the first one. */
-function resumeSound() { if (!isOn() && preference() === 'on' && !secondary) { setSound(true, false); refreshSound(); } }
-addEventListener('pointerdown', resumeSound, { once: true });
-addEventListener('keydown', resumeSound, { once: true });
+/** A returning player (already started) hears sound again from their first gesture, unless they turned it off.
+ * A new player's sound starts with Start application itself, so nothing is fetched before that click. */
+function resumeSound() {
+  if (secondary || isUnlocked() || startedAt(state) === null) return;
+  unlock(); syncSound();
+  removeEventListener('pointerdown', resumeSound); removeEventListener('keydown', resumeSound);
+}
+addEventListener('pointerdown', resumeSound);
+addEventListener('keydown', resumeSound);
+if (import.meta.env.DEV) (window as unknown as { __sound: typeof soundState }).__sound = soundState;
 
 console.info(consoleLine);
 document.title = titles.normal;
