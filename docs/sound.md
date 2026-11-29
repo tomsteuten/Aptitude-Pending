@@ -1,4 +1,4 @@
-# Sound (prototype 13)
+# Sound (prototype 13; Stage 4's voicemail in prototype 16)
 
 Contains spoilers. This document fixes what the game sounds like, when each sound plays, and the rules that keep sound optional. The files come from the sound pack in `assets/raw/sound/` (credits in `CREDITS.txt`), shipped as compressed MP3s in `public/sound/`. The shared interface is in [`ui.md`](ui.md); the story is in [`story-bible.md`](story-bible.md).
 
@@ -20,13 +20,15 @@ Contains spoilers. This document fixes what the game sounds like, when each soun
 | File | When | Level |
 |---|---|---|
 | `hum-loop` | Empty office ventilation, looping, from **Start application** onwards. | Very quiet: below every one-off sound. |
-| `print` | A response is applied (the Stage 1 receipts), the Stage 2 allocation is submitted, and each Stage 3 prediction item is submitted. | One-off |
+| `print` | A response is applied (the Stage 1 receipts), the Stage 2 allocation is submitted, each Stage 3 prediction item is submitted, and each Stage 4 record check and *Save item*. | One-off |
 | `tick` | Any other new log entry. | One-off, soft |
 | `notice` | A toast appears (stings, and the first-start toast). | One-off |
 | `joined` | Coordinator 0347's *"viewing"* chip appears. | One-off, soft |
 | `typing-loop` | While a Stage 2 typing indicator (*"{name} is typing…"*) is on screen; it stops when the message arrives. | Quiet loop |
 | `stamp` | **Approved (auto)**: the Stage 2 allocation is approved in the player's number. | One-off |
 | `flap` | A departure-move card appears (*"Intake 15's departure has been brought forward."*). | One-off |
+| `phone-buzz` | Stage 4: the missed call from R. Ellery arrives (two vibration pulses). | One-off |
+| `voicemail-mix` | Stage 4: only when the player presses Play in the voicemail's own player. Not a game sound (see below). | The player's own volume |
 
 **The Stage 2 approval.** At the moment the allocation is approved, the hum **cuts to silence**: no fade. A beat later (about 0.7 s), the stamp. The office stays silent for the rest of that attempt; the hum returns when the next stage begins (Assignment 3), or on *Replay*.
 
@@ -40,16 +42,16 @@ The next-morning epilogue is silent: the office is empty and the night is over.
 - **No network beyond the game's own files.** Sounds are served with the game, like the images.
 - **Levels.** One-off sounds peak around −3 dBFS in the masters and play at about half volume; the hum plays well below them (about a quarter of their level). Nothing is ever louder than the notice chime.
 
-## Deferred (planned, not yet built)
-
-### Phase 6 — Stage 4: the voicemail
+## The voicemail (Stage 4, built in prototype 16)
 
 - `phone-buzz`: two vibration pulses when the voicemail arrives. On screen: a missed-call notification.
 - `voicemail-mix`: Ellery's message, with the operator's opening and closing and a faint boarding announcement behind it (mixed from `operator-new-message`, `voicemail-ellery`, `operator-end-of-message` and `station-announcement`).
   - Played in a **native audio player** (`<audio controls>`), so the player starts, pauses and scrubs it themselves.
   - The **transcript is always visible** beside it, not behind a disclosure. It matches the recording (`assets/raw/sound/voicemail-transcript.txt`: *"…they've moved it again…"*), including the faint announcement, labelled as background.
   - **Playable even if game sound is off.** It is the player's own choice to press Play; the game-sound switch governs only the portal's ambient and interface sounds.
-  - It is never autoplayed, and nothing in Stage 4 requires listening to it.
+  - It is never autoplayed, and nothing in Stage 4 requires listening to it. It uses `preload="none"`, so nothing is fetched until Play.
+
+## Deferred (planned, not yet built)
 
 ### Phase 7 — Stage 5: the coach
 

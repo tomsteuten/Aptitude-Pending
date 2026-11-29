@@ -32,7 +32,7 @@ Questions come all at once, only when a decision really belongs to the owner.
 | 4e | **Sound**: the recorded sound pack replaces the synthesised hum, printer and tick; sound **on by default** from Start application, with one first-start toast and an "off" choice always respected; toasts, 0347's chip, typing, the approval stamp (after the hum cuts to silence) and the departure card each have a sound (detail in `sound.md`) | ✅ Prototype 13 | Merged |
 | 5 | **Stage 3**: audit records, prediction matrices, 0402's unapplied tile, its sting (detail in `stage-3.md`) | ✅ Prototype 14 | Merged |
 | 5b | **Review polish** (outside review of prototype 14): one fixed Intake 14 departure time everywhere; the audit's rows follow the offer outcome; messages cannot be skipped while someone is typing; Auto-allocate says it replaces placements; the Stage 2 comparison leads with the overruled placement and tells *Changed* from *Filled by criterion*; 0402's closed record points at *Could not be applied*; Stage 3 ends on 0347's message with a temporary build note | ✅ Prototype 15 | Merged |
-| 6 | **Stage 4**: departure brought forward sharply, voicemail (audio + transcript), the two routine tasks. Sound: `phone-buzz` when the voicemail arrives; `voicemail-mix` in a native audio player with the transcript always visible, playable even if game sound is off (see `sound.md`) | One prompt (voice file already in the sound pack) | Merged |
+| 6 | **Stage 4**: departure brought forward sharply, voicemail (audio + transcript), the two routine tasks. Sound: `phone-buzz` when the voicemail arrives; `voicemail-mix` in a native audio player with the transcript always visible, playable even if game sound is off (see `sound.md`) | ✅ Prototype 16 (detail in `stage-4.md`) | Merged |
 | 7 | **Stage 5 + endings**: final allocation, the five endings, and their epilogue lines. The Unapplied ending carries the game's only glitch: a frozen progress bar and a spinner that never resolves (~2 s; static under reduced motion), then *"Response could not be applied."* (see `ui.md`). Sound: `coach-idle-loop` fades in and rises through Stage 5, by the player's steps (see `sound.md`) | One prompt | All endings and epilogues reachable and tested |
 | 8 | **Hidden layer + referral link** | One prompt | Clue chain and referral tested |
 | 9 | **Playtest kit + itch.io build**: observation sheet, questions, zip for itch.io | One prompt | Kit in `docs/`, zip attached to a release |
@@ -77,7 +77,7 @@ The allocation board moves to Day 2, where it is the main mechanic.
 | 3 location photos (Stage 2+, shown as attachments) | ChatGPT, or **Midjourney** if available | Midjourney tends to do moodier photography. |
 | Faded "outline" portrait variants | Generated in code (CSS/SVG filters) | Cheaper and consistent; no extra images needed. |
 | Sound pack: hum, print, tick, stamp, notice, joined, typing, flap (wired in, prototype 13); phone buzz, coach idle (phases 6–7) | **ElevenLabs** Sound Effects | ✅ Done (PR #12). MP3s in `public/sound/`, masters and credits in `assets/raw/sound/`. See `sound.md`. |
-| Stage 4 voicemail (~25 s, with operator and a faint boarding announcement) | **ElevenLabs** text-to-speech | ✅ Done (PR #12): `voicemail-mix`, with its stems and transcript. Wired in phase 6. |
+| Stage 4 voicemail (~19 s, with operator and a faint boarding announcement) | **ElevenLabs** text-to-speech | ✅ Done (PR #12): `voicemail-mix`, with its stems and transcript. Wired in phase 6. |
 
 Prompts are in [`asset-prompts.md`](asset-prompts.md).
 

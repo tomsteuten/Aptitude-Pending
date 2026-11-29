@@ -8,7 +8,7 @@ async function pastMessages(page: Page) {
 }
 
 // Stage 3, the audit (prototype 14), and the epilogue that now follows it. Wording in docs/stage-3.md.
-const key = 'aptitude-pending:v13';
+const key = 'aptitude-pending:v14';
 const feed = (page: Page) => page.locator('#feed');
 const departure = (page: Page) => page.locator('#dep-board');
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -198,9 +198,10 @@ test('the sting: responses beside predictions, signed before the player answered
   const meta = (await message.locator('.caption').textContent())!;
   const [, sent, left] = /^Sent (\d{2}:\d{2}) · Allocated · departed with Intake 14 at (\d{2}:\d{2})$/.exec(meta)!;
   expect(sent < left).toBe(true);
-  // The stage ends on 0347's message, then a temporary note that the build stops here.
-  await expect(page.locator('.build-end')).toHaveText('This build ends here. Your progress is saved. The overnight record opens after 09:00, your time.');
-  await expect(page.getByText('Assignment 4 begins now.')).toHaveCount(0);
+  // Since prototype 16, Assignment 4 follows 0347's message straight away.
+  await expect(page.locator('.build-end')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Assignment 4 begins now' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Begin Assignment 4' })).toBeVisible();
   await expect(departure(page)).toContainText('brought forward');
   await expect(page.locator('#bell')).toHaveAccessibleName('Notifications'); // listed, already read
   await page.locator('#bell').click();
@@ -243,22 +244,11 @@ test('Withdraw is not offered once the audit result is acknowledged', async ({ p
 
 // ---- The epilogue: it now follows Stage 3 -----------------------------------------------------------------
 
-test('after Stage 3, returning from 09:00 the next morning shows what happened overnight', async ({ page }) => {
+test('acknowledging the audit result is no longer an ending (prototype 16)', async ({ page }) => {
   await page.clock.install({ time: evening(21, 0) });
   await finishAudit(page);
-  await away(page, 11 * 3600_000); // 08:0x: not yet
+  await away(page, 13 * 3600_000);
   await heading(page, 'Audit result');
-  await away(page, 3600_000); // past 09:00
-  await heading(page, 'Overnight');
-  await expect(page.getByText('Intake 15 departed at 05:40 · Sun 29 Nov. It was held for the boarding list. 29 boarded.')).toBeVisible();
-  await expect(page.getByText('Candidate 0419 started the assessment at 06:12.')).toBeVisible();
-  await expect(page.locator('.message q')).toHaveText("I wasn't on it. Neither were you. 0419 started at six.");
-  await expect(feed(page).locator('strong').first()).toHaveText('Intake 15 departed 05:40 · 29 boarded.');
-  await expect(departure(page).locator('.visually-hidden')).toHaveText('Intake 15 departed 05:40.');
-  await page.getByRole('button', { name: 'View your application' }).click();
-  await heading(page, 'Audit result');
-  await page.reload();
-  await heading(page, 'Audit result'); // shown once
 });
 
 test('acknowledging Stage 2 is no longer an ending', async ({ page }) => {
@@ -272,15 +262,6 @@ test('acknowledging Stage 2 is no longer an ending', async ({ page }) => {
   await page.getByRole('button', { name: 'Acknowledge' }).click();
   await away(page, 13 * 3600_000);
   await heading(page, 'Allocation submitted');
-});
-
-test('?t=epilogue shows the next morning straight away, filling in a finished Stage 3', async ({ page }) => {
-  await page.goto('/?t=epilogue');
-  await heading(page, 'Overnight');
-  await page.getByRole('button', { name: 'View your application' }).click();
-  await heading(page, 'Audit result');
-  await expect(page.locator('#acknowledged')).toBeVisible();
-  await expect(page.locator('#cliffhanger .message')).toContainText('Message from Coordinator 0347');
 });
 
 test('withdrawing is an ending: the next morning, Ellery has the place, and it cannot be resumed', async ({ page }) => {

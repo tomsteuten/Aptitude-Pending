@@ -36,9 +36,9 @@ test('sound is on by default but nothing is requested before Start application; 
   await page.getByRole('button', { name: 'Start application' }).click();
   await expect.poll(() => urls.length).toBeGreaterThan(0);
   await expect.poll(() => urls.includes('hum-loop.mp3')).toBe(true);
-  for (const f of ['notice', 'print', 'tick', 'stamp', 'joined', 'flap', 'typing-loop']) await expect.poll(() => urls.includes(`${f}.mp3`)).toBe(true);
-  // Nothing from the deferred set is loaded yet.
-  expect(urls.some(u => /voicemail|phone-buzz|coach-idle|station|operator/.test(u))).toBe(false);
+  for (const f of ['notice', 'print', 'tick', 'stamp', 'joined', 'flap', 'typing-loop', 'phone-buzz']) await expect.poll(() => urls.includes(`${f}.mp3`)).toBe(true);
+  // The voicemail waits for its own Play button; the coach and the stems are not loaded.
+  expect(urls.some(u => /voicemail|coach-idle|station|operator/.test(u))).toBe(false);
   await expect.poll(async () => (await sound(page)).loops).toContain('hum');
   expect((await sound(page)).context).toBe('running');
 });
@@ -53,7 +53,7 @@ test('the first-start toast appears once, with the off switch inside it', async 
   await page.reload();
   await page.mouse.click(5, 300);
   await expect(soundToast(page)).toHaveCount(0);
-  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v13')); // a new application; the sound choice stays
+  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v14')); // a new application; the sound choice stays
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await heading(page, 'About you');
@@ -95,7 +95,7 @@ test("an 'off' choice survives reload and a new application, and turning it back
   await page.reload();
   await page.mouse.click(5, 300);
   await expect(toggle(page)).toHaveAccessibleName('Sound off');
-  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v13')); // a new application; the sound choice stays
+  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v14')); // a new application; the sound choice stays
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await expect(toggle(page)).toHaveAccessibleName('Sound off');

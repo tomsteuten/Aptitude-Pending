@@ -187,12 +187,14 @@ The prediction column fades in once (as above).
 - **The open question.** The message was sent **before** 0347 departed: its time is 12 minutes before the earlier of the player's application start and Intake 14's departure. Both times are on the message; nothing explains them. (It is Stage 3's one open question.)
 - It is listed in the bell, already read (*Message from Coordinator 0347* · *"It's fine here. You'll see. Accept."*). Nothing is logged.
 
-Then (since prototype 15 the stage ends on 0347's message; *"Assignment 4 begins now"* returns when Stage 4 is built):
+Then (since prototype 16; in prototype 15 the build ended here):
 
-> *This build ends here. Your progress is saved. The overnight record opens after 09:00, your time.*
+> **Assignment 4 begins now**
+> Pre-departure checks
+> [Begin Assignment 4 →]
 > Replay Assignment 3 from its start · Start a new application
 
-The build note is temporary: it goes once Stage 5's endings exist, so the epilogue is not announced in the finished game.
+Acknowledging the audit result is no longer an ending; Stage 4 is in [`stage-4.md`](stage-4.md).
 
 **Replay** returns to the briefing. Stages 1 and 2 are kept, the log adds *"Assignment 3 restarted. Previous audit kept."*, the predictions are recorded afresh (at the replay's start), and the departure is not brought forward again.
 

@@ -1,13 +1,13 @@
 // Stage 3 — The audit: previous coordinators' records, two prediction items, and the matched result (its sting). Wording in docs/stage-3.md.
 import {
   audit, recap, coordinatorRecords, recordsPage, predictionPage, predictionRows, leftOverItem, coordinatorItem, auditResult, watcherMessage, stage3Log,
-  coordinatorLog, recordedAsApplied,
+  coordinatorLog, recordedAsApplied, nextStage4,
 } from '../content';
 import { portrait } from '../portrait';
 import { matrixFigure, tileOptions, tileSvg, describe, type Grid, type Tile } from '../matrix';
 import {
   stage3Screens, offerOutcome, stageStartedAt, departureAtStageStart, audited, auditedCount, predictions, predictedAt, auditAcknowledged, intake14Placed,
-  intake14DepartedAt, watcherSentAt, stageMove, departureNoted, predictionCount, recordCount, releasedRecord, type Event, type State,
+  intake14DepartedAt, watcherSentAt, stageMove, departureNoted, predictionCount, recordCount, releasedRecord, currentStage, type Event, type State,
 } from '../state';
 import { button, greeting, hhmm, hhmmss, clock, noticeSlot, departureCard, restartLink } from '../ui';
 import { signTag } from '../ui/tracker';
@@ -125,7 +125,9 @@ function acknowledgement(s: State, now: number) {
   return `<p class="notice" id="acknowledged" tabindex="-1"><strong>${auditResult.acknowledged(hhmm(ack.at))}</strong></p>
   ${move ? departureCard(move.from, move.to, noted) : ''}${noted ? `<section class="cliffhanger" id="cliffhanger" tabindex="-1" aria-labelledby="next-title"><h2 id="next-title" class="visually-hidden">What happens next</h2>
   ${watcherNote(s, now)}</section>
-  <p class="build-end">${auditResult.buildEnd}</p>
+  ${currentStage(s) === 3 ? `<section class="shift" id="shift" aria-labelledby="shift-title"><h2 id="shift-title">${nextStage4.title}</h2>
+  <p><strong>${nextStage4.what}</strong></p>
+  <div class="actions">${button(nextStage4.begin, 'begin', true)}</div></section>` : ''}
   <p class="restart"><button type="button" class="link" data-action="replay">${auditResult.replay}</button></p>${restartLink()}` : ''}`;
 }
 function endPage(s: State, now: number) {
