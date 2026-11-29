@@ -14,8 +14,8 @@ export function notifications(s: State): Note[] {
     const note = (kind: string, n: Omit<Note, 'id' | 'at'>) => out.push({ id: `${kind}-${e.at}`, at: e.at, ...n });
     if (e.type === 'withdrawn') lastEnd = 'withdrawn';
     if (e.type === 'acknowledged' || e.type === 'resumed') lastEnd = 'stage';
-    if (e.type === 'applied' && e.item === 'choice') note('r01', { ...ui.notes.r01, toast: true });
-    else if (e.type === 'applied' && e.item === 'm2') note('r04', { ...ui.notes.r04, toast: true });
+    if (e.type === 'applied' && e.item === 'choice') note('r03', { ...ui.notes.r03, toast: true });
+    else if (e.type === 'applied' && e.item === 'm2') note('r08', { ...ui.notes.r08, toast: true });
     else if (e.type === 'next-candidate' && !out.some(n => n.id.startsWith('e1-'))) note('e1', { title: cliffhanger.from, line: cliffhanger.ellery, toast: false });
     else if (e.type === 'delivered') note(`m${e.from}`, { title: ui.notes.message(senderNames[e.from]), line: ui.notes.applicant, toast: false });
     else if (e.type === 'approved') note('ok', { ...ui.notes.approved, toast: true });

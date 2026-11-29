@@ -71,3 +71,9 @@ export function noticeText(n: Notice | null) {
   return `You took ${n.seconds} seconds on Item ${itemNumber(n.item)}. Most candidates take 9.`;
 }
 export const noticeSlot = (s: State) => `<p id="notice" class="observed" ${s.notice ? '' : 'hidden'}>${noticeText(s.notice)}</p>`;
+
+/** The card in the click path at the end of a stage: the departure has been brought forward. The player continues past it. */
+export const departureCard = (from: number, to: number, noted: boolean) => `<section class="dep-card" id="dep-card" aria-labelledby="dep-card-title"${noted ? '' : ' tabindex="-1"'}>
+  <h2 id="dep-card-title">${deadline.movedTitle}</h2>
+  <p class="dep-card-change"><del>${clock(from, from)}</del><span class="visually-hidden"> (was)</span> <span aria-hidden="true">→</span><span class="visually-hidden"> now</span> <strong>${clock(to, from)}</strong></p>
+  ${noted ? '' : `<div class="actions">${button(deadline.continue, 'continue-departure', true)}</div>`}</section>`;
