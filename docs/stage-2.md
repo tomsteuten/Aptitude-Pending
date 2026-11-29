@@ -210,7 +210,7 @@ Four seconds later, without highlight, the log adds **"Coordinator 0418 approved
   The line above the table leads with the specific overruling, then counts:
 
   - If the player placed R. Ellery: **"Your placement of R. Ellery in {bed} was not recorded."**
-  - *"{n} of your other placements recorded differently."* (*"1 other placement…"*; left out when none)
+  - *"{n} of your other placements recorded differently."* (left out when none)
   - *"{e} empty beds filled by criterion."* (left out when none)
   - *"Recorded as submitted."* when nothing differs.
 - *Responses are recorded as applied.*
