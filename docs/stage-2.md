@@ -115,6 +115,8 @@ Log: *"{Sender}: enquiry noted."* Replying is optional; an unanswered message st
 
 [Continue →]
 
+**Nobody skips the messages (prototype 15).** Pressing *Continue* while someone is still typing delivers both messages at once (each with its *Seen* time), moves focus to the first, and says *"Both messages have arrived."* The next press continues. Replies stay optional.
+
 ### 3. Transport timetable (the reveal)
 
 > Assignment 2 / Timetable
@@ -130,7 +132,7 @@ Attachment: the coach.
 | 15 | Registration hall | **Today, {current departure}** | 30 | Boarding list pending allocation |
 | 16 | To be confirmed | To be confirmed | 30 | Applications open |
 
-Intake 14 left while the player was still applying, a few minutes after Item 03 was applied to it. Its empty seat is the person who was moved to Intake 15. Intake 15's departure is the header's, so it is earlier every time the player looks. Dates are real local dates (*"Mon 1 Dec"*); *Today* when it is today.
+Intake 14 left while the player was still applying, a few minutes after Item 03 was applied to it (4 minutes after, or when Assignment 2 began if that was sooner; prototype 15 fixes it to that one time, shown the same everywhere). Its empty seat is the person who was moved to Intake 15. Intake 15's departure is the header's, so it is earlier every time the player looks. Dates are real local dates (*"Mon 1 Dec"*); *Today* when it is today.
 
 > Places cannot be transferred after departure.
 > [Continue to allocation →]
@@ -146,6 +148,7 @@ Attachment: the corridor.
 
 > Place each applicant in a bed: select an applicant, then a bed. You can also drag them.
 > [Auto-allocate by criterion: {criterion}] [Clear board]
+> *Auto-allocate replaces your placements.* (prototype 15: a caption beside the buttons, also the button's description)
 
 - **Unallocated ({n})**: the 30 applicant cards, each a button with portrait and name. Cards with something in *Additional information* carry a small *Note* tag.
 - **Record**: shows the selected applicant. It sits below the beds, so selecting someone never pushes the beds out of view.
@@ -199,7 +202,17 @@ Four seconds later, without highlight, the log adds **"Coordinator 0418 approved
   | … | | |
   | Not placed | {the player's leftovers, or —} | *(outlined portrait)* R. Ellery |
 
-  Rows where the two differ are marked *"Changed"* (in text, not only colour). A line above the table counts them: *"{n} of 29 beds recorded differently."* (*"Recorded as submitted."* when none differ.)
+  Since prototype 15 the table says who changed what:
+
+  - A bed the player filled that was recorded differently: their choice struck through, and *"Changed"* (in text, not only colour).
+  - A bed the player left empty: *Empty* (not struck through), and *"Filled by criterion"*.
+
+  The line above the table leads with the specific overruling, then counts:
+
+  - If the player placed R. Ellery: **"Your placement of R. Ellery in {bed} was not recorded."**
+  - *"{n} of your other placements recorded differently."* (*"1 other placement…"*; left out when none)
+  - *"{e} empty beds filled by criterion."* (left out when none)
+  - *"Recorded as submitted."* when nothing differs.
 - *Responses are recorded as applied.*
 - *Approved by:* the player's signature.
 - **[Acknowledge]**
