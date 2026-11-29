@@ -1,16 +1,15 @@
-// Day 1 — the application. Wording in docs/opening-sequence.md.
+// Stage 1 (Day 1) — the application. Wording in docs/opening-sequence.md.
 import {
   candidateId, nextCandidateId, posting, details, example, items, choiceOutcome, criterionNames, rankReason, applicants, ellery, offer,
-  rotationItem, countItem, recordedCountTile, countApplied, cardItem, cardApplied, changedComment, recordedAsApplied, revisitText, postingDetails,
+  rotationItem, countItem, recordedCountTile, countApplied, cardItem, cardApplied, changedComment, recordedAsApplied, postingDetails, nextStage, deadline,
   takenIntoAccount, declaration, cliffhanger, elleryAnnotation, type Item, type Behaviour,
 } from '../content';
 import { portrait, person } from '../portrait';
 import { strokePath, padWidth, padHeight } from '../signature';
 import { matrixFigure, tileOptions, tileSvg, describe, type Tile } from '../matrix';
-import { day1Screens, startedAt, criterion, confirmed, applied, offerOutcome, canSubmitAbout, type Event, type State } from '../state';
-import { escape, hhmm, duration, nameOf, thanks, you, itemNumber, optionName, button, radios, approvedBy, restartLink, noticeSlot } from '../ui';
-import { shiftPanel, watchUnlock } from './shift';
-import type { Day } from './types';
+import { stage1Screens, startedAt, criterion, confirmed, applied, canSubmitAbout, dayOneEndedAt, onStage2, epilogueSeen, type Event, type State } from '../state';
+import { escape, hhmm, duration, nameOf, thanks, you, itemNumber, optionName, button, radios, approvedBy, restartLink, noticeSlot, departureChange } from '../ui';
+import type { Stage } from './types';
 
 // ---- Activity feed ------------------------------------------------------------------------
 function activity(e: Event, s: State): string[] | null {
@@ -26,15 +25,16 @@ function activity(e: Event, s: State): string[] | null {
       return [cardApplied];
     case 'status': return ['Eligibility review: 31 of 31.'];
     case 'changed': return [`Item ${itemNumber(e.item)} changed. Both kept.`];
-    case 'away': return [`Away ${duration(e.duration)}. Place held.`];
+    // A long absence that moved departure is followed by its departure event.
+    case 'away': return [s.events.some(d => d.type === 'departure' && d.reason === 'away' && d.at === e.at) ? deadline.away(duration(e.duration)) : `Away ${duration(e.duration)}. Place held.`];
+    case 'departure': return [`<strong>${departureChange(e.from, e.to)}.</strong>`];
     case 'offer': return [e.accepted ? 'Offer accepted. Not subject to allocation.' : 'Offer declined. Returned to the pool.'];
-    case 'confirmed': return ['Ranking confirmed: 29 places offered.', `${ellery} notified: no place.`];
+    case 'confirmed': return ['Ranking confirmed: 29 places offered.', `<strong>${ellery} notified: no place.</strong>`];
     case 'withdrawn': return ['Withdrawn. Place released.'];
     case 'resumed': return ['Resumed. Moved to end of queue.'];
     case 'next-candidate': return [`Candidate ${nextCandidateId}: application started.`];
     case 'second-window': return [`Second window registered as Candidate ${nextCandidateId}.`];
     case 'considered': return [];
-    case 'revisit': return [`Returned after ${duration(e.away)}.`];
     default: return null;
   }
 }
@@ -186,7 +186,7 @@ function offerPage(s: State) {
   <div class="actions wrap">${button('Accept', 'accept', true)}${button('Decline', 'decline')}</div>`;
 }
 
-function assignmentPage(s: State, now: number) {
+function assignmentPage(s: State) {
   const done = confirmed(s);
   const placed = done ? 'Notified: place offered' : 'Place offered';
   const rows: Row[] = [
@@ -196,41 +196,38 @@ function assignmentPage(s: State, now: number) {
   return `<div class="eyebrow">Coordinator <span>/</span> Assignment 1</div><h1 tabindex="-1">Your first assignment</h1>
   <dl class="fields"><dt>Intake</dt><dd>Intake 15</dd><dt>Places</dt><dd>29 available · 1 reserved for the coordinator</dd><dt>Applicants</dt><dd>30</dd><dt>Criterion</dt><dd>${criterionNames[criterion(s)!]} (your Item 02)</dd><dt>Reserved place</dt><dd>${you(s)} · coordinator · not subject to allocation</dd></dl>
   ${rankingTable(rows, 'Intake 15 · ranking for confirmation')}
-  ${done ? `<p class="notice" id="confirmed" tabindex="-1"><strong>Ranking confirmed.</strong> 29 applicants notified: place offered. ${ellery} notified: no place.</p>${approvedBy(s)}${cliffhangerBlock(s, now, cliffhanger.accept)}`
+  ${done ? `<p class="notice" id="confirmed" tabindex="-1"><strong>Ranking confirmed.</strong> 29 applicants notified: place offered. ${ellery} notified: no place.</p>${approvedBy(s)}${cliffhangerBlock(s, cliffhanger.accept)}`
     : `<div class="actions">${button('Confirm ranking', 'confirm', true)}</div>`}`;
 }
 
-function returnedPage(s: State, now: number) {
+function returnedPage(s: State) {
   const rows: Row[] = [['…', '', ''], ['29', person(applicants[28]), 'Offered'], ['30', person(ellery), 'Offered'], ownRow(s)];
   return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Returned</div><h1 tabindex="-1">Application returned</h1>
   <p class="lead">Your application has been returned to the pool. Intake 15: you rank 31 of 31. ${ellery} ranks 30 of 31 and has been offered a place.</p>
   ${rankingTable(rows, 'Intake 15 · 30 places · 31 applicants')}
-  ${cliffhangerBlock(s, now, cliffhanger.decline)}`;
+  ${cliffhangerBlock(s, cliffhanger.decline)}`;
 }
-/** Day 1 ends on what happens tomorrow, a line from Ellery, and the next shift. */
-function cliffhangerBlock(s: State, now: number, lead: string) {
+/** The change that ending Stage 1 made to Intake 15's departure. */
+const stageMove = (s: State) => s.events.find((e): e is Extract<Event, { type: 'departure' }> => e.type === 'departure' && e.reason === 'stage' && e.stage === 1);
+/** Stage 1 ends on what happens next, a line from Ellery, and Assignment 2, which begins straight away. */
+function cliffhangerBlock(s: State, lead: string) {
+  const move = stageMove(s);
   return `<section class="cliffhanger" aria-labelledby="next-title"><h2 id="next-title" class="visually-hidden">What happens next</h2>
   <p class="lead">${lead}</p>
   <figure class="message">${portrait(ellery, { size: 'md' })}<figcaption><strong>${cliffhanger.from}</strong><q>${cliffhanger.ellery}</q></figcaption></figure></section>
-  ${shiftPanel(s, now)}${restartLink()}`;
+  ${dayOneEndedAt(s) !== null && !onStage2(s) ? `<section class="shift" id="shift" aria-labelledby="shift-title"><h2 id="shift-title">${nextStage.title}</h2>
+  <p><strong>${nextStage.what}</strong>${move ? `<br/><span class="departure-change">${departureChange(move.from, move.to)}</span>` : ''}</p>
+  <div class="actions">${button(nextStage.begin, 'begin', true)}</div></section>` : ''}${restartLink()}`;
 }
 
-function withdrawnPage() {
+function withdrawnPage(s: State) {
   return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Withdrawn</div><h1 tabindex="-1">Application withdrawn</h1>
   <p class="lead">Your place in Intake 15 has been released to the next applicant.</p>
-  <div class="actions">${button('Resume application', 'resume', true)}</div>`;
+  ${epilogueSeen(s) ? restartLink() : `<div class="actions">${button('Resume application', 'resume', true)}</div>`}`;
 }
 
-function revisitPage(s: State) {
-  const outcome = offerOutcome(s) === false ? 'declined' : confirmed(s) ? 'confirmed' : 'unconfirmed';
-  const [greet, ...lines] = revisitText(s.name ? `Welcome back, ${nameOf(s)}.` : 'Welcome back.', outcome);
-  return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Returning</div><h1 tabindex="-1">${greet}</h1>
-  ${lines.map((l, i) => `<p class="${i === 0 ? 'lead' : ''}">${l}</p>`).join('')}
-  <div class="actions">${button('View your application', 'leave-revisit', true)}</div>`;
-}
-
-export const day1: Day = {
-  screens: day1Screens,
+export const stage1: Stage = {
+  screens: stage1Screens,
   page(s, now) {
     const item = items.find(i => i.id === s.screen);
     if (item) return itemPage(s, item, noticeSlot(s));
@@ -241,10 +238,9 @@ export const day1: Day = {
       case 'tile': return tilePage(s);
       case 'status': return statusPage(s, noticeSlot(s));
       case 'offer': return offerPage(s);
-      case 'assignment': return assignmentPage(s, now);
-      case 'returned': return returnedPage(s, now);
-      case 'withdrawn': return withdrawnPage();
-      case 'revisit': return revisitPage(s);
+      case 'assignment': return assignmentPage(s);
+      case 'returned': return returnedPage(s);
+      case 'withdrawn': return withdrawnPage(s);
       default: return postingPage();
     }
   },
@@ -255,5 +251,4 @@ export const day1: Day = {
     return { title: 'Application', steps: ['About you', 'Assessment items', 'Outcome'], current: phase,
       progress: s.screen === 'posting' ? null : { label: 'Items submitted', done, total: 5 }, feedTitle: 'Your application' };
   },
-  afterRender(ctx) { watchUnlock(ctx); },
 };

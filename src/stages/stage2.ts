@@ -1,35 +1,34 @@
-// Day 2 — Orientation: messages, the transport timetable and the allocation board. Wording in docs/day-2.md.
+// Stage 2 — Orientation: messages, the transport timetable, the allocation board and its sting. Wording in docs/stage-2.md.
 import {
-  applicants, ellery, elleryIndex, criterionNames, bedCount, bedName, briefing, locations, messages, messagePage, timetable, board as boardText,
-  dependantsListed, additionalInfo, submittedPage, day2Log, coordinatorLog, recordedAsApplied, candidateId,
+  applicants, ellery, elleryIndex, criterionNames, bedCount, bedName, briefing, locations, messages, messagePage, senderNames, timetable, board as boardText,
+  dependantsListed, additionalInfo, submittedPage, stage2Log, coordinatorLog, recordedAsApplied, candidateId, items,
 } from '../content';
 import { portrait } from '../portrait';
+import { signatureSvg } from '../signature';
 import {
-  day2Screens, criterion, offerOutcome, dayOneEndedAt, dayStartedAt, readMessages, intake14Placed, submitted, approved, approvalDelay,
-  type Event, type State,
+  stage2Screens, criterion, offerOutcome, dayOneEndedAt, stageStartedAt, replies, intake14Placed, submitted, approved, acknowledged, approvalDelay,
+  autoBoard, applied, departureAt, type Event, type State,
 } from '../state';
-import { button, greeting, photo, shortDate, hhmm, localDay, approvedBy, restartLink, noticeSlot, you, plural } from '../ui';
-import type { Context, Day } from './types';
+import { button, greeting, attachment, shortDate, hhmm, localDay, approvedBy, restartLink, noticeSlot, you, plural, departureChange } from '../ui';
+import type { Context, Stage } from './types';
 
 const criterionName = (s: State) => criterionNames[criterion(s) ?? 0];
 const accepted = (s: State) => offerOutcome(s) === true;
 const eyebrow = (part: string) => `<div class="eyebrow">Assignment 2 <span>/</span> ${part}</div>`;
 /** 05:40 local time on the day `days` after `ms`. */
 const at0540 = (ms: number, days = 0) => { const d = new Date(localDay(ms, days)); d.setHours(5, 40, 0, 0); return d.getTime(); };
-/** The first Day 2 start fixes the dates; a replay does not move them. */
-const firstStart = (s: State) => s.events.find(e => e.type === 'day')?.at ?? Date.now();
-export const departure = (s: State) => at0540(firstStart(s), 2);
+/** Intake 14 left a few minutes after Item 01 was applied to it, while the player was still applying. */
+const intake14Gap = 4 * 60_000;
 
 // ---- Activity feed ---------------------------------------------------------------------------------
-function activity(e: Event, s: State): string[] | null {
+function activity(e: Event): string[] | null {
   switch (e.type) {
-    case 'early-shift': return [day2Log.early];
-    case 'day': return [e.replay ? day2Log.restarted : day2Log.started];
-    case 'read': return [day2Log.replied(messages(intake14Placed(s))[e.message].from)];
-    case 'viewed': return [day2Log.viewed];
-    case 'auto': return [day2Log.auto(criterionName(s))];
-    case 'submitted': return [day2Log.submitted];
-    case 'approved': return [day2Log.approved];
+    case 'stage': return [e.replay ? stage2Log.restarted : stage2Log.started];
+    case 'replied': return [stage2Log.replied(senderNames[e.from])];
+    case 'viewed': return [stage2Log.viewed];
+    case 'auto': case 'submitted': return [];
+    case 'approved': return [`<strong>${stage2Log.approved}</strong>`, `<strong>${submittedPage.left}</strong>`];
+    case 'acknowledged': return [stage2Log.acknowledged];
     default: return null;
   }
 }
@@ -38,55 +37,52 @@ function activity(e: Event, s: State): string[] | null {
 function briefPage(s: State, now: number) {
   const ok = accepted(s);
   return `${noticeSlot(s)}${eyebrow('Briefing')}<h1 tabindex="-1">${briefing.title}</h1>
-  <p class="greeting">${greeting(s, dayStartedAt(s) ?? now)}</p>
+  <p class="greeting">${greeting(s, stageStartedAt(s) ?? now)}</p>
   <p class="lead">${ok ? briefing.accepted : briefing.declined}</p>
   <dl class="fields"><dt>Places</dt><dd>${briefing.places(ok)}</dd><dt>Beds to allocate</dt><dd>${bedCount}</dd><dt>Applicants</dt><dd>${applicants.length}</dd><dt>Criterion</dt><dd>${criterionName(s)} (your Item 02)</dd></dl>
-  ${photo(locations.hall)}
-  <h2>Today</h2><ol class="today">${briefing.today.map(t => `<li>${t}</li>`).join('')}</ol>
+  ${attachment(locations.hall)}
+  <h2>${briefing.todayTitle}</h2><ol class="today">${briefing.today.map(t => `<li>${t}</li>`).join('')}</ol>
   <div class="actions">${button('Begin →', 'next', true)}</div>`;
 }
 
-// ---- 2. Messages -------------------------------------------------------------------------------------
-const replyLine = (at: number) => `<p class="reply"><span class="reply-label">${messagePage.replyLabel} · ${hhmm(at)}:</span> “${messagePage.reply}”</p>`;
-const readAt = (s: State, i: number) => (s.events.slice(s.events.map(e => e.type).lastIndexOf('day')).find(e => e.type === 'read' && e.message === i))?.at ?? null;
+// ---- 2. Messages: each quotes the Item 01 record; the player's reply is noted ---------------------------------
+const choiceItem = items.find(i => i.id === 'choice')!;
+function quotedRecord(s: State) {
+  const e = applied(s, 'choice');
+  if (!e) return '';
+  return `<blockquote class="quoted-record"><span class="quoted-label">${messagePage.record}</span>
+  <span>Selected: ${choiceItem.options[e.selected]} · Recorded: <strong>${choiceItem.options[e.value]}</strong></span>${s.signature ? signatureSvg(s.signature, 'signature small') : ''}</blockquote>`;
+}
+function replySlot(s: State, sender: number) {
+  const r = replies(s).find(x => x.from === sender);
+  if (!r) return `<div class="actions wrap reply-actions">${button(messagePage.chose, 'reply', false, false, `data-sender="${sender}" data-chose="1"`)}${button(messagePage.didNot, 'reply', false, false, `data-sender="${sender}" data-chose="0"`)}</div>`;
+  return `<p class="reply mine"><span class="reply-label">${messagePage.you}:</span> “${r.chose ? messagePage.chose : messagePage.didNot}.”</p>
+  <p class="reply" id="noted-${sender}" tabindex="-1"><span class="reply-label">${messagePage.recorded} · ${hhmm(r.at)}:</span> “${messagePage.reply}”</p>`;
+}
 function messagesPage(s: State) {
-  const read = readMessages(s);
   return `${noticeSlot(s)}${eyebrow('Messages')}<h1 tabindex="-1">${messagePage.title}</h1>
   <p class="intro">${messagePage.intro}</p>
-  <div class="inbox">${messages(intake14Placed(s)).map((m, i) => `<details class="mail" data-message="${i}">
-    <summary>${portrait(m.from, { size: 'md' })}<span class="mail-from"><strong>${m.from}</strong><span class="caption">Intake 15 applicant</span></span><span class="tag" ${read.includes(i) ? '' : 'hidden'}>Replied</span></summary>
-    <div class="mail-body"><p>${m.text}</p><div class="reply-slot">${read.includes(i) ? replyLine(readAt(s, i)!) : ''}</div></div></details>`).join('')}</div>
+  <div class="inbox">${messages(intake14Placed(s)).map(m => `<article class="mail" aria-labelledby="mail-${m.sender}">
+    <div class="mail-head">${portrait(m.from, { size: 'md' })}<span class="mail-from"><strong id="mail-${m.sender}">${m.from}</strong><span class="caption">Intake 15 applicant</span></span></div>
+    <div class="mail-body"><p>${m.text}</p>${quotedRecord(s)}<div class="reply-slot" id="reply-${m.sender}">${replySlot(s, m.sender)}</div></div></article>`).join('')}</div>
   <div class="actions">${button('Continue →', 'next', true)}</div>`;
 }
-/** Opening a message sends the reply on the player's behalf. */
-function onToggle(e: Event_, ctx: Context) {
-  const d = e.target as HTMLDetailsElement;
-  if (!d.matches?.('details.mail') || !d.open || ctx.state().screen !== 'd2-messages') return;
-  const i = Number(d.dataset.message);
-  if (readMessages(ctx.state()).includes(i)) return;
-  ctx.send({ type: 'read', now: ctx.now(), message: i }, false);
-  const at = readAt(ctx.state(), i);
-  if (at === null) return;
-  d.querySelector('.reply-slot')!.innerHTML = replyLine(at);
-  d.querySelector<HTMLElement>('.tag')!.hidden = false;
-}
-type Event_ = globalThis.Event;
 
 // ---- 3. Timetable ------------------------------------------------------------------------------------
-function timetablePage(s: State) {
-  const start = firstStart(s);
-  const today = at0540(start);
-  const intake14 = start >= today ? `Today, 05:40` : `${shortDate(at0540(start, -1))}, 05:40`;
+function timetablePage(s: State, now: number) {
+  const start = stageStartedAt(s) ?? now;
+  const day = (ms: number) => new Date(ms).toDateString() === new Date(now).toDateString() ? `${timetable.today}, ${hhmm(ms)}` : `${shortDate(ms)}, ${hhmm(ms)}`;
+  const item01 = applied(s, 'choice')?.at ?? start;
   const intake13 = `${shortDate(at0540(dayOneEndedAt(s) ?? start, -7))}, 05:40`;
   const rows: [string, string, string, string, string, string][] = [
     ['13', timetable.assembly, intake13, '30', 'Departed', timetable.fragment],
-    ['14', timetable.assembly, intake14, '30', 'Departed · 29 boarded', ''],
-    ['15', timetable.assembly, `<strong>${shortDate(departure(s))}, 05:40</strong>`, '30', 'Boarding list pending allocation', ''],
+    ['14', timetable.hall, day(Math.min(item01 + intake14Gap, now)), '30', 'Departed · 29 boarded', ''],
+    ['15', timetable.hall, `<strong>${day(departureAt(s, now))}</strong>`, '30', 'Boarding list pending allocation', ''],
     ['16', timetable.tbc, timetable.tbc, '30', 'Applications open', ''],
   ];
   return `${noticeSlot(s)}${eyebrow('Timetable')}<h1 tabindex="-1">${timetable.title}</h1>
   <p class="lead">${timetable.intro}</p>
-  ${photo(locations.coach)}
+  ${attachment(locations.coach)}
   <div class="table-wrap"><table class="timetable"><caption>${timetable.caption}</caption>
   <thead><tr><th scope="col">Intake</th><th scope="col">Assembly</th><th scope="col">Departure</th><th scope="col">Seats</th><th scope="col">Status</th><th scope="col" class="manifest" hidden>${timetable.hiddenHeading}</th></tr></thead>
   <tbody>${rows.map(([n, a, d, seats, status, ref]) => `<tr class="${n === '15' ? 'mark' : ''}"><th scope="row">Intake ${n}</th><td>${a}</td><td>${d}</td><td>${seats}</td><td>${status}</td><td class="manifest" hidden>${ref}</td></tr>`).join('')}</tbody></table></div>
@@ -129,7 +125,7 @@ function boardRegion(s: State) {
 
 function boardPage(s: State) {
   return `${noticeSlot(s)}${eyebrow('Allocation')}<h1 tabindex="-1">${boardText.title}</h1>
-  ${photo(locations.corridor)}
+  ${attachment(locations.corridor)}
   <p class="intro">${boardText.intro}</p>
   <div class="actions wrap board-tools">${button(boardText.auto(criterionName(s)), 'auto')}${button(boardText.clear, 'clear-board')}</div>
   <div id="board-region">${boardRegion(s)}</div>
@@ -159,17 +155,36 @@ function select(ctx: Context, i: number) {
   ctx.send({ type: 'view', now: ctx.now(), applicant: i }, false);
 }
 
-// ---- 5. Submitted ------------------------------------------------------------------------------------
-function result(s: State) {
-  const ok = accepted(s);
-  return `<section class="applied" aria-labelledby="applied-title"><h2 id="applied-title">Applied to Intake 15</h2>
-  <ul class="people"><li>${submittedPage.allocated(criterionName(s))}</li><li>${portrait(ellery, { size: 'md', out: true })}<span>${submittedPage.left}</span></li></ul></section>
-  <p>${recordedAsApplied}</p>${approvedBy(s)}
+// ---- 5. Submitted: the player's allocation beside the recorded one (the sting) -----------------------------
+function comparison(s: State) {
+  const mine = submitted(s)!.beds, recorded = autoBoard();
+  const differ = mine.filter((x, b) => x !== recorded[b]).length;
+  const leftOver = applicants.map((_, i) => i).filter(i => !mine.includes(i));
+  const row = (b: number) => {
+    const changed = mine[b] !== recorded[b];
+    return `<tr class="${changed ? 'differs' : ''}"><th scope="row">${bedName(b)}</th><td>${mine[b] === null ? `<span class="muted">${boardText.empty}</span>` : applicants[mine[b]!]}</td>
+    <td>${applicants[recorded[b]]}${changed ? ` <span class="tag">${submittedPage.changed}</span>` : ''}</td></tr>`;
+  };
+  return `<p class="lead" id="differ">${submittedPage.differ(differ)}</p>
+  <div class="table-wrap"><table class="compare"><caption>${submittedPage.caption}</caption>
+  <thead><tr><th scope="col">Bed</th><th scope="col">${submittedPage.yours}</th><th scope="col">${submittedPage.recorded}</th></tr></thead>
+  <tbody>${mine.map((_, b) => row(b)).join('')}
+  <tr class="left-over"><th scope="row">${submittedPage.notPlaced}</th><td>${leftOver.length ? leftOver.map(i => applicants[i]).join(', ') : '—'}</td>
+  <td><span class="person">${portrait(ellery, { out: true })}<span>${ellery}</span></span></td></tr></tbody></table></div>
+  <p>${submittedPage.left}</p>
+  <p class="caption">${recordedAsApplied}</p>${approvedBy(s)}`;
+}
+function acknowledgement(s: State) {
+  const ack = acknowledged(s);
+  if (!ack) return `<div class="actions">${button(submittedPage.acknowledge, 'acknowledge', true)}</div>`;
+  const move = s.events.find((e): e is Extract<Event, { type: 'departure' }> => e.type === 'departure' && e.reason === 'stage' && e.stage === 2);
+  return `<p class="notice" id="acknowledged" tabindex="-1"><strong>${submittedPage.acknowledged(hhmm(ack.at))}</strong>${move ? `<span class="departure-change">${departureChange(move.from, move.to)}</span>` : ''}</p>
   <section class="cliffhanger" aria-labelledby="next-title"><h2 id="next-title" class="visually-hidden">What happens next</h2>
-  <p class="lead">${ok ? submittedPage.accepted : submittedPage.declined} ${submittedPage.departs(shortDate(departure(s)))}</p>
+  <p class="lead">${accepted(s) ? submittedPage.accepted : submittedPage.declined}</p>
   <p class="caption">${submittedPage.next}</p></section>
   <p class="restart"><button type="button" class="link" data-action="replay">${submittedPage.replay}</button></p>${restartLink()}`;
 }
+const result = (s: State) => `${comparison(s)}<div id="acknowledgement">${acknowledgement(s)}</div>`;
 const approvalText = (s: State) => approved(s) ? `<strong>${submittedPage.approved}</strong>` : submittedPage.pending;
 function endPage(s: State) {
   const sub = submitted(s)!;
@@ -183,7 +198,7 @@ let approvalTimer = 0;
 function watchApproval(ctx: Context) {
   clearTimeout(approvalTimer);
   const s = ctx.state(), sub = submitted(s);
-  if (s.screen !== 'd2-end' || !sub || approved(s)) return;
+  if (s.screen !== 's2-end' || !sub || approved(s)) return;
   approvalTimer = window.setTimeout(() => {
     ctx.send({ type: 'approve', now: ctx.now() }, false);
     const now = ctx.state();
@@ -193,29 +208,29 @@ function watchApproval(ctx: Context) {
   }, Math.max(0, sub.at + approvalDelay - ctx.now()));
 }
 
-// ---- Day -----------------------------------------------------------------------------------------------
+// ---- Stage -----------------------------------------------------------------------------------------------
 const progressHtml = (s: State) => {
-  const done = s.screen === 'd2-end' ? bedCount : placedCount(s);
+  const done = s.screen === 's2-end' ? bedCount : placedCount(s);
   return `<span>Beds allocated</span><strong>${done} / ${bedCount}</strong><progress max="${bedCount}" value="${done}" aria-label="Beds allocated"></progress>`;
 };
 
-export const day2: Day = {
-  screens: day2Screens,
+export const stage2: Stage = {
+  screens: stage2Screens,
   page(s, now) {
-    if (s.screen !== 'd2-board') selected = null;
+    if (s.screen !== 's2-board') selected = null;
     switch (s.screen) {
-      case 'd2-messages': return messagesPage(s);
-      case 'd2-timetable': return timetablePage(s);
-      case 'd2-board': return boardPage(s);
-      case 'd2-end': return endPage(s);
+      case 's2-messages': return messagesPage(s);
+      case 's2-timetable': return timetablePage(s, now);
+      case 's2-board': return boardPage(s);
+      case 's2-end': return endPage(s);
       default: return briefPage(s, now);
     }
   },
   activity,
   sidebar(s) {
-    const current = Math.min(3, day2Screens.indexOf(s.screen as typeof day2Screens[number]));
+    const current = Math.min(3, stage2Screens.indexOf(s.screen as typeof stage2Screens[number]));
     return { title: 'Assignment 2', steps: ['Briefing', 'Messages', 'Timetable', 'Allocation'], current: Math.max(0, current),
-      progress: s.screen === 'd2-board' || s.screen === 'd2-end' ? { label: 'Beds allocated', done: s.screen === 'd2-end' ? bedCount : placedCount(s), total: bedCount } : null,
+      progress: s.screen === 's2-board' || s.screen === 's2-end' ? { label: 'Beds allocated', done: s.screen === 's2-end' ? bedCount : placedCount(s), total: bedCount } : null,
       feedTitle: coordinatorLog };
   },
   click(action, el, ctx) {
@@ -249,6 +264,19 @@ export const day2: Day = {
         refreshBoard(ctx, was === null ? undefined : `.pool [data-card="${was}"]`);
         return true;
       }
+      case 'reply': {
+        const sender = Number(el.dataset.sender);
+        ctx.send({ type: 'reply', now: ctx.now(), from: sender, chose: el.dataset.chose === '1' }, false);
+        const slot = document.querySelector(`#reply-${sender}`);
+        if (slot) slot.innerHTML = replySlot(ctx.state(), sender);
+        document.querySelector<HTMLElement>(`#noted-${sender}`)?.focus();
+        return true;
+      }
+      case 'acknowledge': {
+        ctx.send({ type: 'acknowledge', now: ctx.now() });
+        document.querySelector<HTMLElement>('#acknowledged')?.focus();
+        return true;
+      }
       case 'auto': selected = null; ctx.send({ type: 'auto', now: ctx.now() }, false); ctx.announce(`${plural(bedCount, 'bed')} allocated by criterion. ${ellery} is unallocated.`); refreshBoard(ctx, '[data-action="auto"]'); return true;
       case 'clear-board': selected = null; ctx.send({ type: 'clear-board', now: ctx.now() }, false); ctx.announce('Board cleared.'); refreshBoard(ctx, '[data-action="clear-board"]'); return true;
       case 'submit': selected = null; ctx.send({ type: 'submit', now: ctx.now() }); scrollTo(0, 0); return true;
@@ -259,20 +287,19 @@ export const day2: Day = {
   afterRender(ctx) { watchApproval(ctx); },
 };
 
-/** Listeners that live for the page: message toggles and drag-and-drop on the board. */
-export function bindDay2(app: HTMLElement, ctx: Context) {
-  app.addEventListener('toggle', e => onToggle(e, ctx), true);
+/** Listeners that live for the page: drag-and-drop on the board. */
+export function bindStage2(app: HTMLElement, ctx: Context) {
   const target = (t: EventTarget | null) => (t as HTMLElement | null)?.closest?.<HTMLElement>('[data-bed], [data-drop="pool"]') ?? null;
   const clearOver = () => app.querySelectorAll('.over').forEach(x => x.classList.remove('over'));
   app.addEventListener('dragstart', e => {
     const el = (e.target as HTMLElement).closest?.<HTMLElement>('[data-card]');
-    if (!el || ctx.state().screen !== 'd2-board' || !e.dataTransfer) return;
+    if (!el || ctx.state().screen !== 's2-board' || !e.dataTransfer) return;
     e.dataTransfer.setData('text/plain', el.dataset.card!);
     e.dataTransfer.effectAllowed = 'move';
   });
   app.addEventListener('dragover', e => {
     const t = target(e.target);
-    if (!t || ctx.state().screen !== 'd2-board') return;
+    if (!t || ctx.state().screen !== 's2-board') return;
     e.preventDefault();
     if (!t.classList.contains('over')) { clearOver(); t.classList.add('over'); }
   });
@@ -280,7 +307,7 @@ export function bindDay2(app: HTMLElement, ctx: Context) {
   app.addEventListener('drop', e => {
     const t = target(e.target);
     clearOver();
-    if (!t || ctx.state().screen !== 'd2-board') return;
+    if (!t || ctx.state().screen !== 's2-board') return;
     e.preventDefault();
     const raw = e.dataTransfer?.getData('text/plain') ?? '';
     const i = Number(raw);

@@ -1,5 +1,5 @@
 // Shared rendering helpers for every day: formatting, controls, and the few phrases that depend on the player.
-import { items, declaration, restart, type Photo } from './content';
+import { items, declaration, restart, deadline, type Photo } from './content';
 import { signatureSvg } from './signature';
 import type { Notice, State } from './state';
 
@@ -13,6 +13,10 @@ const shortDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const shortDate = (ms: number) => { const d = new Date(ms); return `${shortDays[d.getDay()]} ${d.getDate()} ${shortMonths[d.getMonth()]}`; };
 /** Midnight local time on the day of `ms`, moved by `days`. */
 export const localDay = (ms: number, days = 0) => { const d = new Date(ms); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + days); return d.getTime(); };
+/** A clock time, with the date when it is not on the same calendar day as `now`: "23:40", "Sun 30 Nov, 00:20". */
+export const clock = (ms: number, now: number) => new Date(ms).toDateString() === new Date(now).toDateString() ? hhmm(ms) : `${shortDate(ms)}, ${hhmm(ms)}`;
+/** "Intake 15 departure: 23:40 → 22:55" */
+export const departureChange = (from: number, to: number) => deadline.change(clock(from, from), clock(to, from));
 /** Feed time: the time alone today, with the date on earlier days. */
 export const feedTime = (ms: number) => { const d = new Date(ms); return d.toDateString() === new Date().toDateString() ? hhmmss(ms) : `${d.getDate()} ${shortMonths[d.getMonth()]} ${hhmm(ms)}`; };
 export const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
@@ -44,14 +48,18 @@ export const radios = (name: string, options: string[], selected: number | undef
 export const approvedBy = (s: State) => s.signature ? `<div class="approved"><span class="approved-label">${declaration.approvedBy}</span>${signatureSvg(s.signature)}</div>` : '';
 export const restartLink = () => `<p class="restart"><button type="button" class="link" data-action="reset">${restart.label}</button></p>`;
 
-/** A location photograph with its caption. The alt text describes it in full. */
-export const photo = (p: Photo) =>
-  `<figure class="location"><img src="${import.meta.env.BASE_URL}${p.src}" alt="${escape(p.alt)}" width="960" height="480" decoding="async"/><figcaption>${p.caption}</figcaption></figure>`;
+/** A site photograph as an attachment: a labelled thumbnail, opened on request. The thumbnail is decorative (the label names it);
+ * the opened photograph carries the full alt text. */
+export const attachment = (p: Photo) => {
+  const src = `${import.meta.env.BASE_URL}${p.src}`;
+  return `<details class="attachment"><summary><img class="thumb" src="${src}" alt="" width="72" height="36" decoding="async"/><span class="attachment-text"><span class="attachment-label">${p.label}</span><span class="caption">${p.caption}</span></span></summary>
+  <figure class="location"><img src="${src}" alt="${escape(p.alt)}" width="960" height="480" decoding="async"/><figcaption>${p.caption}</figcaption></figure></details>`;
+};
 
 // ---- Noticing: one note at the top of the next screen ------------------------------------------------
 export function noticeText(n: Notice | null) {
   if (!n) return '';
-  if (n.kind === 'away') return `You left this page for ${duration(n.duration)}. Your place in the queue was held.`;
+  if (n.kind === 'away') return n.moved ? `${deadline.away(duration(n.duration))} ${departureChange(...n.moved)}.` : `You left this page for ${duration(n.duration)}. Your place in the queue was held.`;
   if (n.kind === 'changed') return `You changed your answer to Item ${itemNumber(n.item)}. Both responses have been kept.`;
   if (n.kind === 'considered') return `You considered ${optionName(n.item, n.option)} for ${plural(n.seconds, 'second')}.`;
   return `You took ${n.seconds} seconds on Item ${itemNumber(n.item)}. Most candidates take 9.`;
