@@ -19,7 +19,7 @@ export function departurePill(d: DepartureText) {
   const note = d.departed ? '' : d.held
     ? `<span class="dep-held"><span class="dep-long">· ${deadline.held}</span><span class="dep-short">· ${deadline.heldShort}</span></span>`
     : d.from ? `<span class="dep-note dep-long">· ${deadline.broughtForward}</span>` : '';
-  return `<p class="dep${d.from && !d.departed ? ' moved' : ''}" id="dep-board" data-key="${escape(key)}"><span class="visually-hidden">${escape(spoken)}</span>
+  return `<p class="dep${d.from && !d.departed ? ' moved' : ''}${d.held && !d.departed ? ' held' : ''}" id="dep-board" data-key="${escape(key)}"><span class="visually-hidden">${escape(spoken)}</span>
   <span class="dep-visual" aria-hidden="true">${coach}${label}${from}<strong class="dep-time">${escape(d.time)}</strong>${note}</span></p>`;
 }
 

@@ -7,14 +7,14 @@ type Ctor = typeof AudioContext;
 const AudioCtor: Ctor | undefined = typeof window !== 'undefined'
   ? (window.AudioContext ?? (window as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext) : undefined;
 
-export type Cue = 'print' | 'tick' | 'stamp' | 'notice' | 'joined' | 'flap';
+export type Cue = 'print' | 'tick' | 'stamp' | 'notice' | 'joined' | 'flap' | 'buzz';
 type Loop = 'hum' | 'typing';
 type Name = Cue | Loop;
 const files: Record<Name, string> = {
-  hum: 'hum-loop', typing: 'typing-loop', print: 'print', tick: 'tick', stamp: 'stamp', notice: 'notice', joined: 'joined', flap: 'flap',
+  hum: 'hum-loop', typing: 'typing-loop', print: 'print', tick: 'tick', stamp: 'stamp', notice: 'notice', joined: 'joined', flap: 'flap', buzz: 'phone-buzz',
 };
 /** Playback levels. The hum sits well below every one-off sound. */
-const levels: Record<Name, number> = { hum: 0.14, typing: 0.2, print: 0.42, tick: 0.3, stamp: 0.55, notice: 0.42, joined: 0.36, flap: 0.45 };
+const levels: Record<Name, number> = { hum: 0.14, typing: 0.2, print: 0.42, tick: 0.3, stamp: 0.55, notice: 0.42, joined: 0.36, flap: 0.45, buzz: 0.45 };
 export const soundUrl = (name: string) => `${import.meta.env.BASE_URL}sound/${name}.mp3`;
 
 let ctx: AudioContext | null = null;
