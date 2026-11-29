@@ -27,9 +27,10 @@ Questions come all at once, only when a decision really belongs to the owner.
 | 3 | **Assets**: paste the prompts from `asset-prompts.md` into ChatGPT, then attach the images in chat or drop them in `assets/raw/` | ✅ Portraits done; sounds pending (see `asset-prompts.md` §5) | Images sliced, compressed and wired in |
 | 4 | **Day framework + Day 2**: multi-day save, allocation board, timetable, messages | ✅ Prototype 09 (location photos added) | Day 2 playable end to end |
 | 4b | **One-evening restructure**: days become stages played in one sitting; the moving Intake 15 departure in the sidebar; time away noted; the next-morning epilogue; photos as attachments; one sting per stage; Stage 2 messages quote the Item 01 record (detail in `stage-2.md`) | ✅ Prototype 10 | Stage 2 follows Stage 1 straight away; epilogue tested |
+| 4c | **Interface pass**: a credible, modern HR system — Inter, design tokens, bell and toasts, presence and 0347's move, approval tracker, header departure board, tracked changes, strikethroughs, chat, Sign here tags, attachment dialogs (detail in `ui.md`) | ✅ Prototype 11 | Merged |
 | 5 | **Stage 3**: audit records, prediction matrices, 0402's unapplied tile, its sting | One prompt | Merged |
 | 6 | **Stage 4**: departure brought forward sharply, voicemail (audio + transcript), the two routine tasks | One prompt (+ voice file, see Assets) | Merged |
-| 7 | **Stage 5 + endings**: final allocation, the five endings, and their epilogue lines | One prompt | All endings and epilogues reachable and tested |
+| 7 | **Stage 5 + endings**: final allocation, the five endings, and their epilogue lines. The Unapplied ending carries the game's only glitch: a frozen progress bar and a spinner that never resolves (~2 s; static under reduced motion), then *"Response could not be applied."* (see `ui.md`) | One prompt | All endings and epilogues reachable and tested |
 | 8 | **Hidden layer + referral link** | One prompt | Clue chain and referral tested |
 | 9 | **Playtest kit + itch.io build**: observation sheet, questions, zip for itch.io | One prompt | Kit in `docs/`, zip attached to a release |
 

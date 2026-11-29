@@ -2,8 +2,8 @@
 import { details, example, items, recordedChoice, cardRecorded, bedCount, applicants, elleryIndex, type ItemId } from './content';
 import { validSignature, type Signature } from './signature';
 
-export const saveVersion = 10;
-export const storageKey = 'aptitude-pending:v10';
+export const saveVersion = 11;
+export const storageKey = 'aptitude-pending:v11';
 export const stage1Screens = ['posting', 'about', 'example', 'choice', 'receipt', 'criterion', 'm1', 'm2', 'tile', 'm3', 'status', 'offer', 'assignment', 'returned', 'withdrawn'] as const;
 export const stage2Screens = ['s2-brief', 's2-messages', 's2-timetable', 's2-board', 's2-end'] as const;
 export const epilogueScreens = ['epilogue'] as const;
@@ -28,6 +28,14 @@ export const stageCut: Record<number, number> = { 1: 19, 2: 45, 3: 50, 4: 55 };
 export const lastStage = 2;
 /** The people who write in Stage 2: M. Haddad and J. Okonkwo (as in Item 01). */
 export const senders = 2;
+/** Coordinator 0347 moves R. Ellery back to Unallocated this long after the player puts Ellery in a bed. */
+export const moveDelay = 4000;
+/** The Stage 2 approval shows "Under review" this long after submission. */
+export const reviewDelay = 1500;
+/** A sting's strikethrough, once played, is shown finished. Ids: the receipts, the quoted record per sender, and each submitted allocation. */
+export const strikeId = /^(r01|r04|quote-[01]|alloc-\d{1,15})$/;
+/** Notification ids: a kind and the time of the event that raised it. */
+export const noteId = /^[a-z0-9]{1,4}-\d{1,15}$/;
 
 export type Event =
   | { type: 'started'; at: number; zone: string }
@@ -45,15 +53,23 @@ export type Event =
   | { type: 'auto' | 'approved' | 'epilogue'; at: number }
   | { type: 'acknowledged'; at: number }
   | { type: 'stage'; at: number; stage: 2; replay: boolean }
-  | { type: 'replied'; at: number; from: number; chose: boolean }
+  /** `seenAt`: when the player first pointed at or focused a reply button; the applicant saw the reply from then. */
+  | { type: 'replied'; at: number; from: number; chose: boolean; seenAt: number }
   | { type: 'viewed'; at: number; applicant: number }
-  | { type: 'submitted'; at: number; beds: (number | null)[] };
+  | { type: 'submitted'; at: number; beds: (number | null)[] }
+  // Prototype 11: the interface.
+  /** An applicant's message appeared on screen (and was seen). */
+  | { type: 'delivered'; at: number; from: number }
+  /** The player put R. Ellery in a bed. Only Ellery's placements are recorded. */
+  | { type: 'placed'; at: number; applicant: number; bed: number }
+  /** Coordinator 0347 moved R. Ellery from a bed back to Unallocated. */
+  | { type: 'moved'; at: number; applicant: number; bed: number };
 
 export type Notice = { kind: 'changed'; item: ItemId } | { kind: 'considered'; item: ItemId; option: number; seconds: number } | { kind: 'timing'; item: ItemId; seconds: number }
   | { kind: 'away'; duration: number; moved: [number, number] | null };
 
 export interface State {
-  version: 10;
+  version: 11;
   screen: Screen;
   name: string;
   signature: Signature | null;
@@ -70,11 +86,15 @@ export interface State {
   resumeScreen: Screen | null;
   /** Stage 2's allocation board: an Intake 15 position (index into `applicants`) per bed, or null. Empty before Stage 2. */
   board: (number | null)[];
+  /** Notifications the player has read (by id). */
+  read: string[];
+  /** Sting strikethroughs already played (by id). */
+  played: string[];
   events: Event[];
 }
 
 export const initial = (now: number): State => ({
-  version: 10, screen: 'posting', name: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], events: [],
+  version: 11, screen: 'posting', name: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], events: [],
 });
 
 export type Action =
@@ -88,9 +108,13 @@ export type Action =
   | { type: 'accept' | 'decline' | 'confirm' | 'withdraw' | 'resume' | 'hidden' | 'comment' | 'second-window' | 'leave-epilogue' | 'begin'; now: number }
   | { type: 'epilogue'; now: number; force?: boolean }
   | { type: 'visible'; now: number }
-  | { type: 'reply'; now: number; from: number; chose: boolean }
+  | { type: 'reply'; now: number; from: number; chose: boolean; seenAt?: number }
   | { type: 'view'; now: number; applicant: number }
-  | { type: 'place'; applicant: number; bed: number | null }
+  | { type: 'place'; applicant: number; bed: number | null; now: number }
+  | { type: 'deliver'; now: number; from: number }
+  | { type: 'move-back'; now: number }
+  | { type: 'read'; ids: string[] }
+  | { type: 'played'; id: string }
   | { type: 'auto' | 'clear-board' | 'submit' | 'approve' | 'acknowledge' | 'replay'; now: number };
 
 // ---- Derived facts -------------------------------------------------------------
@@ -134,6 +158,18 @@ export const replies = (s: State) => stageEvents(s).filter((e): e is Extract<Eve
 export const intake14Placed = (s: State) => applied(s, 'choice')?.value ?? 1;
 /** The criterion's allocation: C-01 to C-29 in ranking order, which leaves R. Ellery over. */
 export const autoBoard = (): number[] => applicants.map((_, i) => i).filter(i => i !== elleryIndex).slice(0, bedCount);
+/** This attempt's delivered messages, by sender. */
+export const delivered = (s: State, from: number) => stageEvents(s).find((e): e is Extract<Event, { type: 'delivered' }> => e.type === 'delivered' && e.from === from);
+/** Coordinator 0347's move of R. Ellery in this attempt, if it happened. */
+export const moved = (s: State) => findNow(s, 'moved');
+/** When 0347 will move R. Ellery out of their bed: 4 s after the latest placement, once per attempt, while Ellery is still in a bed. */
+export function moveDueAt(s: State): number | null {
+  if (s.screen !== 's2-board' || moved(s) || !s.board.includes(elleryIndex)) return null;
+  const last = [...stageEvents(s)].reverse().find(e => e.type === 'placed');
+  return last ? last.at + moveDelay : null;
+}
+/** Coordinators online: 3 during Stage 1, 2 from Assignment 2, 1 (the player) once its allocation is approved. */
+export const onlineCount = (s: State) => s.screen === 'epilogue' || approved(s) ? 1 : onStage2(s) ? 2 : 3;
 const emptyBoard = () => Array<number | null>(bedCount).fill(null);
 const stage2Next: Partial<Record<Screen, Screen>> = { 's2-brief': 's2-messages', 's2-messages': 's2-timetable', 's2-timetable': 's2-board' };
 
@@ -268,8 +304,11 @@ export function reduce(s: State, a: Action): State {
       if (!isStage2Screen(s.screen)) return s;
       return { ...s, screen: 's2-brief', enteredAt: a.now, notice: null, board: emptyBoard(), events: [...s.events, { type: 'stage', at: a.now, stage: 2, replay: true }] };
     case 'reply':
-      if (s.screen !== 's2-messages' || !isIndex(a.from, senders) || typeof a.chose !== 'boolean' || replies(s).some(r => r.from === a.from)) return s;
-      return { ...s, events: [...s.events, { type: 'replied', at: a.now, from: a.from, chose: a.chose }] };
+      if (s.screen !== 's2-messages' || !isIndex(a.from, senders) || typeof a.chose !== 'boolean' || !delivered(s, a.from) || replies(s).some(r => r.from === a.from)) return s;
+      return { ...s, events: [...s.events, { type: 'replied', at: a.now, from: a.from, chose: a.chose, seenAt: Math.min(a.now, Math.max(delivered(s, a.from)!.at, a.seenAt ?? a.now)) }] };
+    case 'deliver':
+      if (s.screen !== 's2-messages' || !isIndex(a.from, senders) || delivered(s, a.from)) return s;
+      return { ...s, events: [...s.events, { type: 'delivered', at: a.now, from: a.from }] };
     case 'view':
       // Only R. Ellery's record is noticed, once per attempt.
       if (s.screen !== 's2-board' || a.applicant !== elleryIndex || stageEvents(s).some(e => e.type === 'viewed')) return s;
@@ -278,8 +317,21 @@ export function reduce(s: State, a: Action): State {
       if (s.screen !== 's2-board' || !isIndex(a.applicant, applicants.length) || !(a.bed === null || isIndex(a.bed, bedCount))) return s;
       const board = s.board.map(x => x === a.applicant ? null : x);
       if (a.bed !== null) board[a.bed] = a.applicant; // a displaced occupant returns to Unallocated
-      return { ...s, board };
+      // R. Ellery's placements are recorded until 0347 has moved them once.
+      const noted = a.applicant === elleryIndex && a.bed !== null && !moved(s) && isTime(a.now);
+      return { ...s, board, events: noted ? [...s.events, { type: 'placed', at: a.now, applicant: a.applicant, bed: a.bed! }] : s.events };
     }
+    case 'move-back': {
+      const due = moveDueAt(s);
+      if (due === null || a.now < due) return s;
+      const bed = s.board.indexOf(elleryIndex);
+      return { ...s, board: s.board.map(x => x === elleryIndex ? null : x), events: [...s.events, { type: 'moved', at: a.now, applicant: elleryIndex, bed }] };
+    }
+    case 'read': {
+      const ids = a.ids.filter(id => typeof id === 'string' && noteId.test(id) && !s.read.includes(id));
+      return ids.length ? { ...s, read: [...s.read, ...ids].slice(-200) } : s;
+    }
+    case 'played': return strikeId.test(a.id) && !s.played.includes(a.id) ? { ...s, played: [...s.played, a.id].slice(-50) } : s;
     case 'auto': return s.screen === 's2-board' ? { ...s, board: autoBoard(), events: [...s.events, { type: 'auto', at: a.now }] } : s;
     case 'clear-board': return s.screen === 's2-board' ? { ...s, board: emptyBoard() } : s;
     case 'submit':
@@ -331,7 +383,9 @@ function validEvent(e: unknown): boolean {
     case 'auto': case 'approved': case 'acknowledged': case 'epilogue': return true;
     case 'departure': return isTime(x.from) && isTime(x.to) && (x.to as number) < (x.from as number) && (x.reason === 'stage' ? isIndex(x.stage, 6) : x.reason === 'away' && x.stage === null);
     case 'stage': return x.stage === 2 && typeof x.replay === 'boolean';
-    case 'replied': return isIndex(x.from, senders) && typeof x.chose === 'boolean';
+    case 'replied': return isIndex(x.from, senders) && typeof x.chose === 'boolean' && isTime(x.seenAt) && (x.seenAt as number) <= (x.at as number);
+    case 'delivered': return isIndex(x.from, senders);
+    case 'placed': case 'moved': return x.applicant === elleryIndex && isIndex(x.bed, bedCount);
     case 'viewed': return x.applicant === elleryIndex;
     case 'submitted': return validBoard(x.beds);
     default: return false;
@@ -377,6 +431,8 @@ export function restore(raw: string | null, now: number): State {
     if (!isTime(s.enteredAt) || !(s.hiddenAt === null || isTime(s.hiddenAt)) || !validNotice(s.notice)) return fresh;
     if (!(s.resumeScreen === null || screens.includes(s.resumeScreen))) return fresh;
     if (!Array.isArray(s.events) || !s.events.every(validEvent)) return fresh;
+    if (!Array.isArray(s.read) || s.read.length > 200 || !s.read.every(id => typeof id === 'string' && noteId.test(id))) return fresh;
+    if (!Array.isArray(s.played) || s.played.length > 50 || !s.played.every(id => typeof id === 'string' && strikeId.test(id))) return fresh;
     const base = s.screen === 'epilogue' ? s.epilogueFrom : s.screen;
     const where = base === 'withdrawn' ? s.resumeScreen : base;
     if (!where || where === 'withdrawn' || where === 'epilogue' || (base === 'withdrawn') !== (s.resumeScreen !== null)) return fresh;

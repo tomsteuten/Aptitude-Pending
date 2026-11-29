@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 // One evening in stages, Stage 2 and the epilogue (prototype 10). Wording in docs/stage-2.md.
-const key = 'aptitude-pending:v10';
+const key = 'aptitude-pending:v11';
 const feed = (page: Page) => page.locator('#feed');
 const departure = (page: Page) => page.locator('#departure');
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -160,24 +160,32 @@ test('a long absence is noted on return and brings departure forward, but the ga
 
 // ---- Attachments -----------------------------------------------------------------------------------------
 
-test('site photos are attachments, opened on request, with alt text', async ({ page }) => {
+test('site photos are attachments, opened on request in a dialog, with alt text', async ({ page }) => {
   await page.goto('/?t=stage2');
-  const hall = page.locator('details.attachment');
-  await expect(hall.locator('summary')).toContainText('Site record · uploaded by Facilities');
-  await expect(hall.locator('summary')).toContainText('Registration hall, prepared for Intake 15.');
+  const hall = page.getByRole('button', { name: /Site record · Registration hall · uploaded by Facilities/ });
+  await expect(hall).toContainText('Registration hall, prepared for Intake 15.');
   const full = page.getByRole('img', { name: /registration hall.*One chair has been knocked out of line/ });
-  await expect(full).toBeHidden();
-  await hall.locator('summary').focus();
+  await expect(full).toHaveCount(0);
+  await hall.focus();
   await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Site record · Registration hall · uploaded by Facilities' });
+  await expect(dialog).toBeVisible();
   await expect(full).toBeVisible();
   expect(await full.evaluate((img: HTMLImageElement) => img.decode().then(() => img.naturalWidth))).toBeGreaterThan(0);
+  await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
+  await page.keyboard.press('Tab'); // focus stays inside the dialog
+  expect(await page.evaluate(() => !!document.activeElement?.closest('dialog'))).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(hall).toBeFocused();
   await page.getByRole('button', { name: 'Begin' }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.locator('details.attachment summary')).toContainText('Site record · uploaded by Transport');
-  await page.locator('details.attachment summary').click();
+  await page.getByRole('button', { name: /Site record · Departure point · uploaded by Transport/ }).click();
   await expect(page.getByRole('img', { name: /white coach.*destination board is blank/ })).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
   await page.getByRole('button', { name: 'Continue to allocation' }).click();
-  await expect(page.locator('details.attachment summary')).toContainText('Site record · uploaded by Accommodation');
+  await expect(page.getByRole('button', { name: /Site record · Block C · uploaded by Accommodation/ })).toBeVisible();
 });
 
 // ---- Messages --------------------------------------------------------------------------------------------
@@ -193,7 +201,7 @@ test('messages quote the Item 01 record, and the player\'s reply is noted', asyn
   await expect(first).toContainText('J. Okonkwo');
   await expect(first).toContainText("Thank you for choosing me for Intake 14. Tonight I've been moved to Intake 15.");
   await expect(first.locator('.quoted-record')).toContainText('Item 01 record');
-  await expect(first.locator('.quoted-record')).toContainText('Selected: M. Haddad · Recorded: J. Okonkwo');
+  await expect(first.locator('.quoted-record')).toContainText('Selected: M. Haddad (not recorded) · Recorded: J. Okonkwo');
   await expect(first.locator('.quoted-record svg.signature')).toHaveCount(1);
   await expect(mails.nth(1)).toContainText('I was told you chose J. Okonkwo for Intake 14.');
   await first.getByRole('button', { name: 'I chose you' }).focus();
@@ -218,7 +226,7 @@ test('messages follow the recorded Intake 14 choice, not the selected one', asyn
   const first = page.locator('.mail').first();
   await expect(first).toContainText('M. Haddad');
   await expect(first).toContainText('Thank you for choosing me for Intake 14. Tonight my place says Intake 15');
-  await expect(first.locator('.quoted-record')).toContainText('Selected: J. Okonkwo · Recorded: M. Haddad');
+  await expect(first.locator('.quoted-record')).toContainText('Selected: J. Okonkwo (not recorded) · Recorded: M. Haddad');
 });
 
 // ---- Timetable ------------------------------------------------------------------------------------------
@@ -338,8 +346,8 @@ test('the sting: your allocation beside the recorded one, approved in your name,
   const table = page.getByRole('table', { name: 'Intake 15 · Block C' });
   await expect(table.getByRole('columnheader', { name: 'Your allocation' })).toBeVisible();
   await expect(table.getByRole('columnheader', { name: 'Recorded allocation' })).toBeVisible();
-  await expect(table.getByRole('row', { name: /^C-01 R\. Ellery A\. Moreau Changed$/ })).toBeVisible();
-  await expect(table.getByRole('row', { name: /^C-02 Empty L\. Brennan Changed$/ })).toBeVisible();
+  await expect(table.getByRole('row', { name: /^C-01 R\. Ellery \(not recorded\) A\. Moreau Changed$/ })).toBeVisible();
+  await expect(table.getByRole('row', { name: /^C-02 Empty \(not recorded\) L\. Brennan Changed$/ })).toBeVisible();
   await expect(page.locator('#differ')).toHaveText('29 of 29 beds recorded differently.');
   const left = table.getByRole('row', { name: /^Not placed/ });
   await expect(left).toContainText('R. Ellery');
@@ -495,10 +503,13 @@ test('Stage 2 screens fit on a phone', async ({ page }) => {
     await page.screenshot({ path: `test-results/stage2-${name}-mobile.png`, fullPage: true });
   };
   await expect(departure(page)).toBeVisible();
-  await page.locator('details.attachment summary').click();
+  await page.locator('.attachment').click();
   await fits('brief');
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
   await page.getByRole('button', { name: 'Begin' }).click();
+  await page.clock.runFor(3000); // both applicants type, then write
   await page.locator('.mail').first().getByRole('button', { name: 'I chose you' }).click();
+  await page.clock.runFor(1500);
   await fits('messages');
   await page.getByRole('button', { name: 'Continue' }).click();
   await fits('timetable');
@@ -524,10 +535,13 @@ test('desktop playthrough screenshots', async ({ page }) => {
   await playDay1(page, { name: 'Sam' });
   await shot('test-results/stage2-0-stage1-end-desktop.png');
   await page.getByRole('button', { name: 'Begin Assignment 2' }).click();
-  await page.locator('details.attachment summary').click();
+  await page.locator('.attachment').click();
   await shot('test-results/stage2-1-brief-desktop.png');
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
   await page.getByRole('button', { name: 'Begin' }).click();
+  await page.clock.runFor(3000);
   await page.locator('.mail').first().getByRole('button', { name: 'I chose you' }).click();
+  await page.clock.runFor(1500);
   await shot('test-results/stage2-2-messages-desktop.png');
   await page.getByRole('button', { name: 'Continue' }).click();
   await shot('test-results/stage2-3-timetable-desktop.png');

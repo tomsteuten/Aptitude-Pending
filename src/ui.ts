@@ -1,5 +1,5 @@
 // Shared rendering helpers for every day: formatting, controls, and the few phrases that depend on the player.
-import { items, declaration, restart, deadline, type Photo } from './content';
+import { items, declaration, restart, deadline, locations, ui } from './content';
 import { signatureSvg } from './signature';
 import type { Notice, State } from './state';
 
@@ -48,12 +48,18 @@ export const radios = (name: string, options: string[], selected: number | undef
 export const approvedBy = (s: State) => s.signature ? `<div class="approved"><span class="approved-label">${declaration.approvedBy}</span>${signatureSvg(s.signature)}</div>` : '';
 export const restartLink = () => `<p class="restart"><button type="button" class="link" data-action="reset">${restart.label}</button></p>`;
 
-/** A site photograph as an attachment: a labelled thumbnail, opened on request. The thumbnail is decorative (the label names it);
- * the opened photograph carries the full alt text. */
-export const attachment = (p: Photo) => {
+/** A site photograph as an attachment: a labelled thumbnail button that opens the photograph in a dialog.
+ * The thumbnail is decorative (the label names it); the opened photograph carries the full alt text. */
+export const attachment = (key: keyof typeof locations) => {
+  const p = locations[key];
   const src = `${import.meta.env.BASE_URL}${p.src}`;
-  return `<details class="attachment"><summary><img class="thumb" src="${src}" alt="" width="72" height="36" decoding="async"/><span class="attachment-text"><span class="attachment-label">${p.label}</span><span class="caption">${p.caption}</span></span></summary>
-  <figure class="location"><img src="${src}" alt="${escape(p.alt)}" width="960" height="480" decoding="async"/><figcaption>${p.caption}</figcaption></figure></details>`;
+  return `<button type="button" class="attachment" data-action="attachment" data-photo="${key}" aria-haspopup="dialog"><img class="thumb" src="${src}" alt="" width="72" height="48" decoding="async"/>
+  <span class="attachment-text"><span class="attachment-label">${p.label}</span><span class="caption">${p.caption}</span></span><span class="attachment-open" aria-hidden="true">${ui.openAttachment.split(' ')[0]}</span></button>`;
+};
+/** The opened attachment, for the dialog. */
+export const attachmentView = (key: keyof typeof locations) => {
+  const p = locations[key];
+  return `<figure class="location"><img src="${import.meta.env.BASE_URL}${p.src}" alt="${escape(p.alt)}" width="960" height="480" decoding="async"/><figcaption>${p.caption}</figcaption></figure>`;
 };
 
 // ---- Noticing: one note at the top of the next screen ------------------------------------------------

@@ -53,13 +53,13 @@ The Intake 15 list includes **M. Haddad** and **J. Okonkwo** (in place of G. Whi
 
 ## Attachments
 
-The player never leaves the portal. Location photographs are **attachments** on the page, not banners: a small thumbnail with a label, opened on request (a native disclosure), showing the full photograph with its caption. The full photograph has alt text; the thumbnail is decorative, because the label names it.
+The player never leaves the portal. Location photographs are **attachments** on the page, not banners: a small thumbnail with a label, opened on request in a dialog (since prototype 11; see [`ui.md`](ui.md#attachments)), showing the full photograph with its caption. The full photograph has alt text; the thumbnail is decorative, because the label names it.
 
 | Where | Label | Caption | Alt text |
 |---|---|---|---|
-| Briefing | Site record · uploaded by Facilities | Registration hall, prepared for Intake 15. | An empty registration hall: folding tables, a queue barrier and rows of grey plastic chairs. One chair has been knocked out of line. |
-| Timetable | Site record · uploaded by Transport | Departure point, Northgate services. | A white coach waiting in an empty car park at dawn, its engine running. The destination board is blank. |
-| Allocation | Site record · uploaded by Accommodation | Accommodation on arrival · Block C. | A long corridor of identical closed doors under fluorescent lights. |
+| Briefing | Site record · Registration hall · uploaded by Facilities | Registration hall, prepared for Intake 15. | An empty registration hall: folding tables, a queue barrier and rows of grey plastic chairs. One chair has been knocked out of line. |
+| Timetable | Site record · Departure point · uploaded by Transport | Departure point, Northgate services. | A white coach waiting in an empty car park at dawn, its engine running. The destination board is blank. |
+| Allocation | Site record · Block C · uploaded by Accommodation | Accommodation on arrival · Block C. | A long corridor of identical closed doors under fluorescent lights. |
 
 ## Sequence and wording
 
@@ -213,6 +213,40 @@ Whatever the player placed, the recorded allocation is the criterion's, and R. E
 - **Accepted:** *"Assignment 3 begins now."*
 - **Declined:** *"You have been asked to assist with Assignment 3 now."*
 - *Assignment 3 is not yet available in this build.* · Replay Assignment 2 from its start · Start a new application
+
+## Prototype 11: the interface
+
+The portal's shared components are specified in [`ui.md`](ui.md). In Stage 2 they do this:
+
+### Messages (chat)
+
+- On opening Messages, the first sender's conversation shows *"{name} is typing…"* for 1.6 seconds, then the message appears. The second follows 1.2 seconds later in the same way.
+- Each message, once it has appeared on screen, shows *"Seen {HH:MM}"* underneath. It is logged nowhere; the applicant simply knows.
+- The player's reply shows *"Seen {HH:MM}"*, timed from when they first pointed at or focused a reply button, before *"Reply recorded · {HH:MM}: “Your enquiry has been noted.”"*.
+- The quoted *Item 01 record* plays the strikethrough: *Selected: {selected}* is struck through, then *Recorded: {recorded}* fades in.
+- Each delivered message is listed in the bell, already read.
+
+### The allocation board
+
+- The board's heading carries the chip *"Coordinator 0347 is viewing this board"*. R. Ellery's record in the tray carries *"Coordinator 0347 is viewing this record"*.
+- **0347 moves Ellery.** If the player places R. Ellery in a bed, about 4 seconds later a labelled pointer, *"Coordinator 0347"*, moves Ellery's card from the bed back to Unallocated.
+  - The bed shows the tracked change: ~~R. Ellery~~ *Empty*, with *"Updated just now"*. Ellery's card in Unallocated is highlighted, with *"Moved by Coordinator 0347"*.
+  - Log (bold): **"Coordinator 0347 moved R. Ellery to Unallocated."** It is announced politely.
+  - It happens once per attempt. The player can move Ellery back, and it does not repeat. If the player takes Ellery out of the bed first, nothing happens.
+  - A reload during the 4 seconds still makes the move. Under reduced motion the card simply moves, with the highlight and the log line.
+  - Nobody explains it.
+
+### Allocation submitted
+
+- *Approval* becomes an approval tracker: *Submitted · {HH:MM}* → *Under review* (1.5 seconds) → *Approved* (4 seconds), with *"Reviewer: Coordinator 0418 (auto)"* beside a **Signed** tag already filled with the player's signature.
+- While pending: *"Coordinator 0347 is viewing this allocation"* and skeleton rows where the result will be.
+- On approval: the toast **"Your allocation was approved."** · *Intake 15 · Approved (auto) · Coordinator 0418*; *Coordinators online* drops to *1 · you*; the chip goes.
+- If any bed differs, a banner: *"This record was updated by Coordinator 0418 (auto). View changes"*. The dialog lists each changed bed (~~yours~~ → recorded) and the version history: *3 versions · You · 0347 · auto*.
+- *Your allocation* beside *Recorded allocation* plays the strikethrough: the beds that differ are struck through in *Your allocation*, then the recorded column fades in.
+
+### Presence
+
+*Coordinators online: 2* from the start of Assignment 2; *1 · you* from the approval.
 
 ## Epilogue
 

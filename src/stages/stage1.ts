@@ -2,7 +2,7 @@
 import {
   candidateId, nextCandidateId, posting, details, example, items, choiceOutcome, criterionNames, rankReason, applicants, ellery, offer,
   rotationItem, countItem, recordedCountTile, countApplied, cardItem, cardApplied, changedComment, recordedAsApplied, postingDetails, nextStage, deadline,
-  takenIntoAccount, declaration, cliffhanger, elleryAnnotation, type Item, type Behaviour,
+  takenIntoAccount, declaration, cliffhanger, elleryAnnotation, ui, type Item, type Behaviour,
 } from '../content';
 import { portrait, person } from '../portrait';
 import { strokePath, padWidth, padHeight } from '../signature';
@@ -10,6 +10,10 @@ import { matrixFigure, tileOptions, tileSvg, describe, type Tile } from '../matr
 import { stage1Screens, startedAt, criterion, confirmed, applied, canSubmitAbout, dayOneEndedAt, onStage2, epilogueSeen, type Event, type State } from '../state';
 import { escape, hhmm, duration, nameOf, thanks, you, itemNumber, optionName, button, radios, approvedBy, restartLink, noticeSlot, departureChange } from '../ui';
 import type { Stage } from './types';
+import { viewing } from '../ui/presence';
+import { strikeAttrs } from '../ui/strike';
+import { versionHistory } from '../ui/changes';
+import { signTag } from '../ui/tracker';
 
 // ---- Activity feed ------------------------------------------------------------------------
 function activity(e: Event, s: State): string[] | null {
@@ -53,11 +57,11 @@ let typingSignature = false;
 export const setTypingSignature = (v: boolean) => { typingSignature = v; };
 export function signatureRegion(s: State) {
   const sig = s.signature;
-  if (typingSignature || sig?.kind === 'typed') return `<label class="field-label" for="typed-signature">${declaration.typedLabel}</label>
+  if (typingSignature || sig?.kind === 'typed') return `${signTag(null, !!(sig?.kind === 'typed' && sig.text.trim()))}<label class="field-label" for="typed-signature">${declaration.typedLabel}</label>
     <input id="typed-signature" class="text signature-input" type="text" maxlength="40" autocomplete="off" value="${sig?.kind === 'typed' ? escape(sig.text) : ''}"/>
     <div class="pad-actions"><button type="button" class="link" data-action="sign-draw">${declaration.drawInstead}</button></div>`;
   const strokes = sig?.kind === 'drawn' ? sig.strokes : [];
-  return `<div class="pad-wrap"><svg id="pad" class="pad" viewBox="0 0 ${padWidth} ${padHeight}" role="img" aria-label="${declaration.padLabel}">${strokes.map(st => `<path d="${strokePath(st)}"/>`).join('')}</svg>
+  return `${signTag(sig, strokes.length > 0)}<div class="pad-wrap"><svg id="pad" class="pad" viewBox="0 0 ${padWidth} ${padHeight}" role="img" aria-label="${declaration.padLabel}">${strokes.map(st => `<path d="${strokePath(st)}"/>`).join('')}</svg>
     ${strokes.length ? '' : `<span class="pad-hint" aria-hidden="true">${declaration.pad}</span>`}</div>
     <div class="pad-actions">${strokes.length ? `<button type="button" class="link" data-action="sign-clear">${declaration.clear}</button>` : ''}<button type="button" class="link" data-action="sign-type">${declaration.typeInstead}</button></div>`;
 }
@@ -89,10 +93,12 @@ function receiptPage(s: State) {
   const item = items[0];
   const same = e.selected === e.value;
   return `<div class="eyebrow">Item ${item.number} <span>/</span> ${item.title}</div><h1 tabindex="-1">Response recorded</h1>
-  <dl class="recorded">
+  <div class="record-meta">${viewing(s, 'record')}</div>
+  <dl ${strikeAttrs('r01', s.played, 'recorded')}>
     <dt>Selected</dt><dd>${same ? item.options[e.selected] : `<del>${item.options[e.selected]}</del><span class="visually-hidden"> (not recorded)</span>`}</dd>
-    <dt>Recorded</dt><dd><strong>${item.options[e.value]}</strong></dd>
+    <dt>Recorded</dt><dd class="recorded-value"><strong>${item.options[e.value]}</strong></dd>
   </dl>
+  ${versionHistory([{ who: ui.you, what: `Selected: ${item.options[e.selected]}`, at: e.at }, { who: ui.tracker.auto, what: `Recorded: ${item.options[e.value]}`, at: e.at }], [ui.you, 'auto'])}
   <p>${recordedAsApplied}</p>${approvedBy(s)}
   <section class="applied" aria-labelledby="applied-title"><h2 id="applied-title">Applied to Intake 14</h2>
   <ul class="people">${(['M. Haddad', 'J. Okonkwo'] as const).map((n, i) => { const placed = e.value === i; return `<li>${portrait(n, { size: 'md', out: !placed })}<span>${n} notified: ${placed ? 'place offered' : 'no place'}.</span></li>`; }).join('')}</ul>
@@ -116,9 +122,9 @@ function tilePage(s: State) {
   const selected = countItem.options[e.selected];
   const recorded = recordedCountTile(e.selected);
   return `<div class="eyebrow">Item 04 <span>/</span> Pattern completion</div><h1 tabindex="-1">Response recorded</h1>
-  <div class="tile-receipt">
+  <div ${strikeAttrs('r04', s.played, 'tile-receipt')}>
     <figure class="struck"><figcaption>Selected</figcaption>${tileSvg(selected)}<p><del>${describe(selected)}</del><span class="visually-hidden"> (not recorded)</span></p></figure>
-    <figure><figcaption>Recorded</figcaption>${tileSvg(recorded)}<p><strong>${describe(recorded)}</strong></p></figure>
+    <figure class="recorded-value"><figcaption>Recorded</figcaption>${tileSvg(recorded)}<p><strong>${describe(recorded)}</strong></p></figure>
   </div>
   <p>${recordedAsApplied}</p>
   <section class="applied" aria-labelledby="applied-title"><h2 id="applied-title">Applied to Intake 15</h2><ul>${countApplied.slice(1).map(l => `<li>${l}</li>`).join('')}</ul>

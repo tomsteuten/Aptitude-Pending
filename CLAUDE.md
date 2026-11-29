@@ -30,9 +30,10 @@ Playwright uses `CHROMIUM_PATH`, `/usr/bin/chromium` or `/opt/pw-browsers/chromi
 - `src/matrix.ts`: SVG tiles drawn from rules, with text descriptions.
 - `src/stages/stageN.ts`: each stage's screens behind the shared `Stage` interface in `src/stages/types.ts`. `stage1.ts` is the application; `epilogue.ts` is the next-morning page.
 - `src/main.ts`: rendering and input, and the sidebar (steps, Intake 15 departure, log). It re-renders the page on navigation and updates regions in place otherwise.
+- `src/ui/`: the portal's shared interface components (wording in `docs/ui.md`): `notify.ts` (bell and toasts), `presence.ts` (coordinators online, 0347's chip and pointer), `tracker.ts` (approval tracker, Sign here tags, skeletons), `departure.ts` (header departure board), `changes.ts` (tracked changes, banner, version history), `strike.ts` (the sting strikethrough), `dialog.ts` (attachments and "View changes").
 - `src/style.css`: plain corporate-portal styling.
-- `tests/assessment.spec.ts`: player journeys.
-- `docs/`: the story bible, the roadmap, per-stage wording (`opening-sequence.md` for Stage 1, `stage-N.md` for later stages), and asset prompts.
+- `tests/assessment.spec.ts`, `tests/stage2.spec.ts`: player journeys. `tests/ui.spec.ts`: the interface components, and axe checks on each stage's main screens.
+- `docs/`: the story bible, the roadmap, per-stage wording (`opening-sequence.md` for Stage 1, `stage-N.md` for later stages), the shared interface (`ui.md`), and asset prompts.
 
 Each new stage gets its own `src/stages/stageN.ts` and `docs/stage-N.md`. Keep `content.ts` and `state.ts` as the shared core.
 

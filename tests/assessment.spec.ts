@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const key = 'aptitude-pending:v10';
+const key = 'aptitude-pending:v11';
 const feed = (page: Page) => page.locator('#feed');
 
 /** Sign the declaration with the typed alternative. */
@@ -212,7 +212,12 @@ test('keyboard completes the application', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.getByText('Thank you, Ada.')).toBeVisible();
   for (const label of ['Find another chair', 'M. Haddad', 'Order of application', 'Option C: Square rotated 270°', 'Option C: 4 figures', 'Option C: Card A, outline only, 0 dots']) {
-    if (label === 'Order of application' || label.startsWith('Option C: Card')) { await expect(page.getByRole('heading', { name: 'Response recorded' })).toBeFocused(); await page.keyboard.press('Tab'); await page.keyboard.press('Enter'); }
+    if (label === 'Order of application' || label.startsWith('Option C: Card')) {
+      await expect(page.getByRole('heading', { name: 'Response recorded' })).toBeFocused();
+      // Item 01's receipt has its version history before Continue.
+      if (label === 'Order of application') await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
+    }
     await page.getByRole('radio', { name: label, exact: true }).focus();
     await page.keyboard.press('Space');
     await page.keyboard.press('Tab');
@@ -471,6 +476,7 @@ test('a drawn signature is required, can be cleared, and reappears as Approved b
   await expect(go).toBeDisabled();
   const pad = page.getByRole('img', { name: /Signature pad/ });
   const draw = async () => {
+    await pad.scrollIntoViewIfNeeded();
     const box = (await pad.boundingBox())!;
     await page.mouse.move(box.x + box.width * 0.1, box.y + box.height * 0.6);
     await page.mouse.down();
@@ -569,7 +575,7 @@ test('the footer carries a build stamp, the source a comment and the console a l
   const lines: string[] = [];
   page.on('console', m => lines.push(m.text()));
   await page.goto('/');
-  await expect(page.locator('footer .build')).toHaveText(/^Prototype 10 · ([0-9a-f]{7}|dev)$/);
+  await expect(page.locator('footer .build')).toHaveText(/^Prototype 11 · ([0-9a-f]{7}|dev)$/);
   expect(await page.content()).toContain('<!-- 0291: they read the console too -->');
   await expect.poll(() => lines.some(l => l.startsWith('0291: You looked. Keep looking.'))).toBe(true);
 });

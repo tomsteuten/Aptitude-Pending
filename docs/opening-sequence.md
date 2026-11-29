@@ -446,3 +446,18 @@ Absences shorter than 15 minutes keep *"Away {duration}. Place held."* and the n
 ### Removed
 
 - The return-visit (welcome-back) pages and `?t=revisit`. Coming back late is now time away; the next-morning page is the epilogue (`?t=epilogue`).
+
+## Prototype 11 changes
+
+The portal's shared components are in [`ui.md`](ui.md). In Stage 1:
+
+- **Header:** the departure board *"Intake 15 · Departs 23:59"* and the bell. Ending Stage 1 flips it to 23:40.
+- **Coordinators online: 3** in the sidebar throughout Stage 1.
+- **About you:** the declaration's pad carries an amber **Sign here** tag, which reads **Signed** once signed.
+- **Item 01's receipt:**
+  - the toast **"Response recorded"** · *Item 01 was applied to Intake 14.*;
+  - the chip *"Coordinator 0347 is viewing this record"*;
+  - the strikethrough: *Selected* is struck through, then *Recorded* fades in;
+  - version history: *2 versions · You · auto* (*Version 2 · Coordinator 0418 (auto) · Recorded: {recorded}*, *Version 1 · You · Selected: {selected}*).
+- **Item 04's receipt:** the toast **"Response recorded"** · *Item 04 was applied to Intake 15.*, and the strikethrough across the selected tile, then the recorded tile fades in.
+- **Ending Stage 1:** Ellery's *"They'll ask you about me next."* is listed in the bell, already read.
