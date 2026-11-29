@@ -1,6 +1,5 @@
 APTITUDE PENDING — raw sound pack
 Selected ElevenLabs exports supplied by the user; Python post-processing.
-Workspace: https://elevenlabs.io/app/flows/iGEbvGFjyNvjJNQAL7FL
 OPERATOR: Penelope – Smooth & Sophisticated RP (d4qSO7iUHJlgeOqVMeIf).
 ELLERY: Ale’s Voice (xn3hYurOKUjCFRGaVW0b).
 The repository owner confirmed rights to distribute these recordings. ElevenLabs terms applicable at generation govern the audio.
