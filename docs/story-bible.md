@@ -11,7 +11,7 @@ A job application for an "Allocation coordinator" quietly uses your answers to d
 - **Complicity, not jump scares.** The horror is that you did it, through a polite form.
 - **Plain on the surface.** The interface is a credible, modern HR system: friendly, polished and live (notifications, presence, approvals, tracked changes; see `ui.md`). Nothing is broken; it works as designed, and the player did it. Nothing glitches, with one exception: the Unapplied ending. Everything is deliberate.
 - **Felt before understood.** Each stage leaves the player with one clear question and one thing they wish they hadn't done.
-- **The interface explains itself; only the story withholds.** A player should never wonder what a control, number or label is, only *why* it says what it says. At most **one open question per stage** is left deliberately unexplained (Stage 1: why Item 03 was recorded differently; Stage 2: who Coordinator 0347 is; Stage 3: how 0347's message was sent before 0347 left). Outlined portraits are the one standing motif that is never explained. Unsettling comes from facts the player understood; frustration comes from feeling they missed something.
+- **The interface explains itself; only the story withholds.** A player should never wonder what a control, number or label is, only *why* it says what it says. At most **one open question per stage** is left deliberately unexplained (Stage 1: why Item 03 was recorded differently; Stage 2: who Coordinator 0347 is; Stage 3: how 0347's message was sent before 0347 left; Stage 4: why a candidate can assign the player a task). Outlined portraits are the one standing motif that is never explained. Unsettling comes from facts the player understood; frustration comes from feeling they missed something.
 - **One sitting.** The whole game is played in one evening: five stages of 6–10 minutes, about 40 minutes in all, played straight on. The only thing that waits for the next day is the epilogue.
 - **The player never leaves the portal.** Everything arrives as something a portal would show: records, messages, attachments. Photographs are attachments the player opens, never banners.
 
@@ -85,7 +85,7 @@ Stage 1 is the application (built as "Day 1"). Stages 2–5 are assignments, pla
 ### The deadline
 
 - **Anchor.** The posting says *"Closing tonight, 23:59 (your time)"*. Intake 15's departure starts at that same 23:59.
-- **Earlier with every stage.** Completing a stage brings it earlier (Stage 1 by 19 minutes, Stage 2 by 45, Stage 3 by 50, Stage 4 by 55), shown and logged as *"Intake 15 departure: 23:40 → 22:55"*.
+- **Earlier with every stage.** Completing a stage brings it earlier (Stage 1 by 19 minutes, Stage 2 by 45, Stage 3 by 50, Stage 4 by 55), and once, mid-Stage 4, it is brought forward sharply to within the hour, shown and logged as *"Intake 15 departure: 23:40 → 22:55"*.
 - **Always visible** in the header as a labelled local clock time. **Never a ticking countdown**, and nothing fails on a timer. If the time passes before the allocation is final, the departure is *"held for the boarding list"*: the Service cannot send a coach without a human basis.
 - **Time away.** Leaving for 15 minutes or more is noted on return (*"Away 2 hours. Departure did not wait."*) and brings departure forward by a third of the time away (5 to 60 minutes). It never ends the game.
 
@@ -116,14 +116,15 @@ Stage 1 is the application (built as "Day 1"). Stages 2–5 are assignments, pla
 - **The sting:** the player's answers beside the predictions, *Matched*, *Predicted by Coordinator 0418 (auto)* with the player's signature, to acknowledge. This time nothing differs.
 - **Ends on:** 0347's message, *"It's fine here. You'll see. Accept."*, sent before 0347 departed with Intake 14 (both times shown). Stage 3's one open question.
 
-### Stage 4 — The deadline moves
+### Stage 4 — Pre-departure checks: the deadline moves (built in prototype 16; wording in `stage-4.md`)
 
-- **What happens:** departure is brought forward sharply, to within the hour.
-- **The voicemail:** a short audio file with a transcript, in Ellery's voice. It asks the player to submit a response the Service can't apply.
+- **What happens:** after the first task, departure is brought forward sharply, to within the hour (a move of its own, besides the one for completing the stage).
+- **The voicemail:** a short audio file with a transcript always visible, in Ellery's voice, arriving as a missed call straight after that move (*"…they've moved it again."*). It asks the player to submit a response the Service can't apply: *"draw it yourself"*.
 - **Two routine-looking tasks:**
-  - the Service asks the player to *"Confirm accuracy of Candidate 0291's record"*, which would report Ellery;
-  - Ellery asks them to *"Leave Item 09 of Intake 16's assessment blank"*.
-- **The player's own status** is reconsidered: *"Coordinator reservation under review."*
+  - the Service asks the player to *"Confirm accuracy of Candidate 0291's record"*, which would report Ellery (its lines are all things the player saw);
+  - Ellery asks them to *"Leave Item 09 of Intake 16's assessment blank"*. A blank is filled: *"Recorded response: Outline only (auto)"*. Only a drawn answer cannot be.
+- This time the player's answers are kept as given. Nothing is recorded differently.
+- **The sting:** the same record check, about the player: *"Confirm accuracy of Candidate 0418's record"*, listing their own contact with Ellery, with the reservation struck through: *"Coordinator reservation under review."* If they confirmed Ellery's record, that confirmation is the basis.
 - **Ends on:** *"Final allocation: now."*
 
 ### Stage 5 — Departure (endings)
@@ -147,7 +148,7 @@ After an ending, returning from **09:00 the next morning** shows what happened o
 - *"Candidate 0419 started the assessment at 06:12."*
 - One line from Ellery, by ending.
 
-Until Stage 5 is built, the end of the last built stage (now Stage 3) counts as an ending, as does withdrawing.
+Until Stage 5 is built, the end of the last built stage (now Stage 4) counts as an ending, as does withdrawing.
 
 ## Hidden layer (for curious players)
 

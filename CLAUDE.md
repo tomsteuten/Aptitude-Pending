@@ -34,7 +34,7 @@ Playwright uses `CHROMIUM_PATH`, `/usr/bin/chromium` or `/opt/pw-browsers/chromi
 - `src/style.css`: a credible, modern HR system, built on design tokens (CSS custom properties) at the top of the file.
 - `tests/assessment.spec.ts`, `tests/stage2.spec.ts`: player journeys. `tests/ui.spec.ts`: the interface components, and axe checks on each stage's main screens.
 - `src/sound.ts`: the sound files (`public/sound/`), loaded only once sound is playing; the player's on/off choice.
-- `tests/stage3.spec.ts`: Stage 3 journeys.
+- `tests/stage3.spec.ts`, `tests/stage4.spec.ts`: Stage 3 and Stage 4 journeys.
 - `docs/`: the story bible, the roadmap, per-stage wording (`opening-sequence.md` for Stage 1, `stage-N.md` for later stages), the shared interface (`ui.md`), sound (`sound.md`), and asset prompts.
 
 Each new stage gets its own `src/stages/stageN.ts` and `docs/stage-N.md`. Keep `content.ts` and `state.ts` as the shared core.
@@ -84,7 +84,7 @@ Each new stage gets its own `src/stages/stageN.ts` and `docs/stage-N.md`. Keep `
 
 ## Playtest switches
 
-- `?t=stage2` / `?t=stage2-declined` open Stage 2 straight away, filling in Stage 1 (accepted or declined) if needed. `?t=stage3` / `?t=stage3-declined` open Stage 3, filling in Stages 1 and 2. Each new stage adds `?t=stageN`, which fills in every earlier stage.
+- `?t=stage2` / `?t=stage2-declined` open Stage 2 straight away, filling in Stage 1 (accepted or declined) if needed. `?t=stage3` / `?t=stage3-declined` open Stage 3, filling in Stages 1 and 2. `?t=stage4` / `?t=stage4-declined` open Stage 4, filling in Stages 1 to 3. Each new stage adds `?t=stageN`, which fills in every earlier stage.
 - `?t=epilogue` shows the next-morning epilogue straight away, filling in an ending if needed.
 - Endings offer "Start a new application".
 - Anything that waits on the clock gets a switch, so the owner never has to wait.
