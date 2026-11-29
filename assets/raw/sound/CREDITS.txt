@@ -1,0 +1,23 @@
+APTITUDE PENDING — raw sound pack
+Selected ElevenLabs exports supplied by the user; Python post-processing.
+OPERATOR: Penelope – Smooth & Sophisticated RP (d4qSO7iUHJlgeOqVMeIf).
+ELLERY: Ale’s Voice (xn3hYurOKUjCFRGaVW0b).
+The repository owner confirmed rights to distribute these recordings. ElevenLabs terms applicable at generation govern the audio.
+No Freesound recordings used.
+
+hum-loop.wav: elevenlabs-sfx; Empty nighttime office ventilation ambience; generation ID 71yutXZv1wFet6LDMXMx
+print.wav: elevenlabs-sfx; Thermal receipt printer and cutter; generation ID 8wtFsifUZnUnitixdkQD
+tick.wav: elevenlabs-sfx; Single dry mechanical UI click; generation ID XM9TRdvi1njTdmuMcRr7
+stamp.wav: elevenlabs-sfx; Rubber stamp on a wooden desk; generation ID v68eWEcqj93jEg3VX6ov
+notice.wav: elevenlabs-sfx; Two-note web notification; generation ID xptYNAHSjDtGvMifDV3z
+joined.wav: elevenlabs-sfx; Workplace presence chime; generation ID H8kjfrVCrHQQUnkIlNlx
+typing-loop.wav: elevenlabs-sfx; Distant irregular laptop typing; generation ID WcvNIUAePREKyuJk28aB
+flap.wav: elevenlabs-sfx; Single split-flap character clack; generation ID iowZtuK0ETiwYqyVjYb4
+phone-buzz.wav: elevenlabs-sfx; Two phone vibration pulses; generation ID DXuY0vr3vzWd37EQlyt7
+coach-idle-loop.wav: elevenlabs-sfx; Distant diesel coach idling at night; generation ID u44qZaQ2FNt6AHUJLvSn
+operator-new-message.wav: elevenlabs-tts; Voicemail system opening; generation ID BYXrYxukJUmnktmuBVwU
+operator-end-of-message.wav: elevenlabs-tts; Voicemail system closing; generation ID wq2wOrdvhl285siByn3t
+station-announcement.wav: elevenlabs-tts; Distant boarding announcement; generation ID i4ORjyQ7hzNDcV5BfnEn
+voicemail-ellery.wav: elevenlabs-tts; Ellery phone message; generation ID qIJCfBlxQtwokfS3qREv
+voicemail-mix.wav: python; Full voicemail with faint boarding announcement
+voicemail-mix.wav combines the four credited speech stems above.
