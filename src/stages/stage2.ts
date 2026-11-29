@@ -1,15 +1,15 @@
 // Stage 2 — Orientation: messages, the transport timetable, the allocation board and its sting. Wording in docs/stage-2.md.
 import {
   applicants, ellery, elleryIndex, criterionNames, bedCount, bedName, briefing, locations, messages, messagePage, senderNames, timetable, board as boardText,
-  dependantsListed, additionalInfo, submittedPage, stage2Log, coordinatorLog, recordedAsApplied, candidateId, items, ui, watcher,
+  dependantsListed, additionalInfo, submittedPage, stage2Log, coordinatorLog, recordedAsApplied, candidateId, items, ui, watcher, recap,
 } from '../content';
 import { portrait } from '../portrait';
 import { signatureSvg } from '../signature';
 import {
   stage2Screens, stageEvents, criterion, offerOutcome, dayOneEndedAt, stageStartedAt, replies, intake14Placed, submitted, approved, acknowledged, approvalDelay,
-  autoBoard, applied, departureAt, delivered, moved, moveDueAt, reviewDelay, type Event, type State,
+  autoBoard, applied, departureAt, delivered, moved, moveDueAt, reviewDelay, departureAtStageStart, stageMove, departureNoted, type Event, type State,
 } from '../state';
-import { button, greeting, attachment, shortDate, hhmm, localDay, approvedBy, restartLink, noticeSlot, you, plural, departureChange } from '../ui';
+import { button, greeting, attachment, shortDate, hhmm, localDay, approvedBy, restartLink, noticeSlot, you, plural, departureCard, clock } from '../ui';
 import { viewing, animateMove } from '../ui/presence';
 import { tracker, skeleton } from '../ui/tracker';
 import { tracked, updated, versionHistory, banner, type Version } from '../ui/changes';
@@ -22,7 +22,7 @@ const accepted = (s: State) => offerOutcome(s) === true;
 const eyebrow = (part: string) => `<div class="eyebrow">Assignment 2 <span>/</span> ${part}</div>`;
 /** 05:40 local time on the day `days` after `ms`. */
 const at0540 = (ms: number, days = 0) => { const d = new Date(localDay(ms, days)); d.setHours(5, 40, 0, 0); return d.getTime(); };
-/** Intake 14 left a few minutes after Item 01 was applied to it, while the player was still applying. */
+/** Intake 14 left a few minutes after Item 03 was applied to it, while the player was still applying. */
 const intake14Gap = 4 * 60_000;
 
 // ---- Activity feed ---------------------------------------------------------------------------------
@@ -44,17 +44,19 @@ function activity(e: Event): string[] | null {
 function briefPage(s: State, now: number) {
   const ok = accepted(s);
   return `${noticeSlot(s)}${eyebrow('Briefing')}<h1 tabindex="-1">${briefing.title}</h1>
+  <section class="recap" aria-labelledby="recap-title"><h2 id="recap-title">${recap.first}</h2>
+  <ul><li>${ok ? recap.noPlace : recap.returned}</li><li>${recap.departure(clock(departureAtStageStart(s, now), now))}</li></ul></section>
   <p class="greeting">${greeting(s, stageStartedAt(s) ?? now)}</p>
   <p class="lead">${ok ? briefing.accepted : briefing.declined}</p>
-  <dl class="fields"><dt>Places</dt><dd>${briefing.places(ok)}</dd><dt>Beds to allocate</dt><dd>${bedCount}</dd><dt>Applicants</dt><dd>${applicants.length}</dd><dt>Criterion</dt><dd>${criterionName(s)} (your Item 02)</dd></dl>
+  <dl class="fields"><dt>Places</dt><dd>${briefing.places(ok)}</dd><dt>Beds to allocate</dt><dd>${bedCount}</dd><dt>Applicants</dt><dd>${applicants.length}</dd><dt>Criterion</dt><dd>${criterionName(s)} (your Item 05)</dd></dl>
   ${attachment('hall')}
   <h2>${briefing.todayTitle}</h2><ol class="today">${briefing.today.map(t => `<li>${t}</li>`).join('')}</ol>
   <div class="actions">${button('Begin →', 'next', true)}</div>`;
 }
 
-// ---- 2. Messages: each quotes the Item 01 record; the player's reply is noted ---------------------------------
+// ---- 2. Messages: each quotes the Item 03 record; the player's reply is noted ---------------------------------
 const choiceItem = items.find(i => i.id === 'choice')!;
-/** The Item 01 record, quoted: what the player selected struck through, then what was recorded fades in. */
+/** The Item 03 record, quoted: what the player selected struck through, then what was recorded fades in. */
 function quotedRecord(s: State, sender: number) {
   const e = applied(s, 'choice');
   if (!e) return '';
@@ -171,17 +173,24 @@ function boardPage(s: State) {
   return `${noticeSlot(s)}${eyebrow('Allocation')}<h1 tabindex="-1">${boardText.title}</h1>
   ${attachment('corridor')}
   <p class="intro">${boardText.intro}</p>
-  <div class="board-meta">${viewing(s, 'board')}</div>
+  <div class="board-meta" id="board-meta">${boardViewing(s)}</div>
   <div class="actions wrap board-tools">${button(boardText.auto(criterionName(s)), 'auto')}${button(boardText.clear, 'clear-board')}</div>
   <div id="board-region">${boardRegion(s)}</div>
   <div class="actions">${button(boardText.submit, 'submit', true)}</div><p class="caption">${boardText.submitNote}</p>`;
 }
 
+/** 0347 views the board only from the moment R. Ellery is put in a bed until the move. */
+const boardViewing = (s: State) => s.board.includes(elleryIndex) && !moved(s) ? viewing(s, 'board') : '';
 function refreshBoard(ctx: Context, focus?: string) {
+  const s = ctx.state();
   const r = document.querySelector('#board-region');
-  if (r) r.innerHTML = boardRegion(ctx.state());
+  if (r) r.innerHTML = boardRegion(s);
   const p = document.querySelector('#progress');
-  if (p) p.innerHTML = progressHtml(ctx.state());
+  if (p) p.innerHTML = progressHtml(s);
+  const m = document.querySelector('#board-meta');
+  if (m) m.innerHTML = boardViewing(s);
+  const row = document.querySelector('#status-progress');
+  if (row) row.textContent = `${placedCount(s)} / ${bedCount}`;
   if (focus) document.querySelector<HTMLElement>(focus)?.focus();
 }
 
@@ -255,12 +264,13 @@ function changesView(s: State) {
 function acknowledgement(s: State) {
   const ack = acknowledged(s);
   if (!ack) return `<div class="actions">${button(submittedPage.acknowledge, 'acknowledge', true)}</div>`;
-  const move = s.events.find((e): e is Extract<Event, { type: 'departure' }> => e.type === 'departure' && e.reason === 'stage' && e.stage === 2);
-  return `<p class="notice" id="acknowledged" tabindex="-1"><strong>${submittedPage.acknowledged(hhmm(ack.at))}</strong>${move ? `<span class="departure-change">${departureChange(move.from, move.to)}</span>` : ''}</p>
-  <section class="cliffhanger" aria-labelledby="next-title"><h2 id="next-title" class="visually-hidden">What happens next</h2>
+  const move = stageMove(s, 2);
+  const noted = !move || departureNoted(s, 2);
+  return `<p class="notice" id="acknowledged" tabindex="-1"><strong>${submittedPage.acknowledged(hhmm(ack.at))}</strong></p>
+  ${move ? departureCard(move.from, move.to, noted) : ''}${noted ? `<section class="cliffhanger" id="cliffhanger" tabindex="-1" aria-labelledby="next-title"><h2 id="next-title" class="visually-hidden">What happens next</h2>
   <p class="lead">${accepted(s) ? submittedPage.accepted : submittedPage.declined}</p>
   <p class="caption">${submittedPage.next}</p></section>
-  <p class="restart"><button type="button" class="link" data-action="replay">${submittedPage.replay}</button></p>${restartLink()}`;
+  <p class="restart"><button type="button" class="link" data-action="replay">${submittedPage.replay}</button></p>${restartLink()}` : ''}`;
 }
 const result = (s: State) => approved(s) ? `${comparison(s)}<div id="acknowledgement">${acknowledgement(s)}</div>` : skeleton(6, ui.tracker.awaiting);
 const approvalText = (s: State) => approved(s) ? `<strong>${submittedPage.approved}</strong>` : submittedPage.pending;
@@ -269,7 +279,6 @@ const trackerHtml = (s: State, now: number) => tracker(submitted(s)!.at, step(s,
 function endPage(s: State, now: number) {
   const sub = submitted(s)!;
   return `${eyebrow('Submitted')}<h1 tabindex="-1">${submittedPage.title}</h1>
-  <div id="end-viewing">${approved(s) ? '' : viewing(s, 'allocation')}</div>
   <dl class="fields"><dt>Intake</dt><dd>15</dd><dt>Submitted</dt><dd>${hhmm(sub.at)} · Coordinator ${candidateId}</dd><dt>Approval</dt><dd id="approval">${approvalText(s)}</dd></dl>
   <div id="tracker-slot">${trackerHtml(s, now)}</div>
   <div id="result">${result(s)}</div>`;
@@ -288,7 +297,6 @@ function watchApproval(ctx: Context) {
     const now = ctx.state();
     if (!approved(now) || now.screen !== 's2-end') return;
     document.querySelector('#approval')!.innerHTML = approvalText(now);
-    document.querySelector('#end-viewing')!.innerHTML = '';
     slot()!.innerHTML = trackerHtml(now, ctx.now());
     document.querySelector('#result')!.innerHTML = result(now);
     ctx.strikes(document.querySelector('#result')!);

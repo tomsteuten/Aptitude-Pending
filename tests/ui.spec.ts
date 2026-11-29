@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 // The portal's interface (prototype 11). Wording in docs/ui.md.
-const key = 'aptitude-pending:v11';
+const key = 'aptitude-pending:v12';
 const feed = (page: Page) => page.locator('#feed');
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 const toasts = (page: Page) => page.locator('#toasts .toast');
@@ -11,7 +11,7 @@ const card = (page: Page, name: string) => page.locator('.pool').getByRole('butt
 const bed = (page: Page, n: string) => page.locator('.bed-grid').getByRole('button', { name: new RegExp(`^${n}`) });
 const evening = (h = 19, m = 0) => new Date(2026, 10, 28, h, m);
 
-/** About you and the example, then Item 01 (M. Haddad selected), landing on its receipt. */
+/** About you, the example and the two ordinary items, then Item 03 (M. Haddad selected), landing on its receipt. */
 async function toReceipt(page: Page, onAbout?: () => Promise<void>) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
@@ -24,8 +24,10 @@ async function toReceipt(page: Page, onAbout?: () => Promise<void>) {
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('radio', { name: 'Find another chair' }).check();
   await page.getByRole('button', { name: 'Begin items' }).click();
-  await page.getByRole('radio', { name: 'M. Haddad', exact: true }).check();
-  await page.getByRole('button', { name: 'Submit response' }).click();
+  for (const option of ['Immediately', 'Tell your manager', 'M. Haddad']) {
+    await page.getByRole('radio', { name: option, exact: true }).check();
+    await page.getByRole('button', { name: 'Submit response' }).click();
+  }
   await heading(page, 'Response recorded');
 }
 /** From the briefing (via ?t=stage2) to the allocation board. Messages are delivered first. */
@@ -54,29 +56,28 @@ test('the portal uses its own Inter font and makes no request off the page', asy
   expect(await page.evaluate(() => document.fonts.check('16px "Inter Variable"'))).toBe(true);
   await page.getByRole('button', { name: 'Begin' }).click();
   expect(outside).toEqual([]);
-  await expect(page.locator('footer')).toContainText('nothing is sent anywhere');
 });
 
 // ---- Departure board ------------------------------------------------------------------------------------
 
-test('the header departure board shows the departure and flips when a stage brings it earlier', async ({ page }) => {
+test('the header departure pill is labelled in words and plays a move once: struck through, then the new time', async ({ page }) => {
   await page.clock.install({ time: evening(19) });
   await page.goto('/?t=stage2');
-  const board = page.locator('#dep-board');
-  await expect(board).toHaveText(/Intake 15 · Departs 23:40/);
-  await expect(board.locator('.flip')).toHaveCount(0); // nothing flips on load
+  const pill = page.locator('#dep-board');
+  await expect(pill.locator('.dep-long').first()).toHaveText('Intake 15 coach departs');
+  await expect(pill.locator('.dep-time')).toHaveText('23:40');
+  await expect(pill.locator('.flap')).toHaveCount(0); // no clock-style digit tiles
+  await expect(pill).not.toHaveClass(/playing/);
   await toBoardFromBrief(page);
   await submitAndApprove(page);
   await page.getByRole('button', { name: 'Acknowledge' }).click();
-  await expect(page.locator('#dep-board')).toHaveText(/Departs 22:55/);
-  // 23:40 → 22:55: the three changed digits flip, in order; the colon does not.
-  await expect(page.locator('#dep-board .flap.flip')).toHaveCount(3);
-  await expect(page.locator('#dep-board')).toHaveClass(/changed/);
-  await page.clock.runFor(2500);
-  await expect(page.locator('#dep-board')).not.toHaveClass(/changed/);
+  await expect(pill.locator('del')).toHaveText('23:40');
+  await expect(pill.locator('.dep-time')).toHaveText('22:55');
+  await expect(pill).toHaveClass(/playing/);
+  await expect(pill).toContainText('brought forward');
   await page.reload();
-  await expect(page.locator('#dep-board .flap.flip')).toHaveCount(0);
-  await expect(page.locator('#dep-board')).toHaveText(/Departs 22:55/);
+  await expect(page.locator('#dep-board')).not.toHaveClass(/playing/); // a reload shows the finished change
+  await expect(page.locator('#dep-board del')).toHaveText('23:40');
 });
 async function toBoardFromBrief(page: Page) {
   await page.getByRole('button', { name: 'Begin' }).click();
@@ -85,27 +86,28 @@ async function toBoardFromBrief(page: Page) {
   await page.getByRole('button', { name: 'Continue to allocation' }).click();
 }
 
-test('under reduced motion the departure changes at once, with the highlight only', async ({ page }) => {
+test('under reduced motion the departure change is shown at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.install({ time: evening(19) });
   await page.goto('/?t=stage2');
   await toBoardFromBrief(page);
   await submitAndApprove(page);
   await page.getByRole('button', { name: 'Acknowledge' }).click();
-  await expect(page.locator('#dep-board')).toHaveText(/Departs 22:55/);
-  await expect(page.locator('#dep-board .flap.flip')).toHaveCount(0);
-  await expect(page.locator('#dep-board')).toHaveClass(/changed/);
+  await expect(page.locator('#dep-board .dep-time')).toHaveText('22:55');
+  await expect(page.locator('#dep-board .dep-time')).toHaveCSS('opacity', '1');
+  expect(await page.locator('#dep-board .dep-from').evaluate(el => getComputedStyle(el, '::after').animationName)).toBe('none');
 });
 
-test('on a phone the departure board collapses to the time, keeping the full wording for screen readers', async ({ page }) => {
+test('on a phone the departure pill shortens to "Departs", keeping the full wording for screen readers', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.install({ time: evening(19) });
   await page.goto('/?t=stage2');
-  const board = page.locator('#dep-board');
-  await expect(board.locator('.dep-label')).toHaveCSS('position', 'absolute'); // visually hidden
-  await expect(board.locator('.visually-hidden')).toHaveText('Intake 15 · Departs 23:40');
-  const box = (await board.boundingBox())!;
-  expect(box.width).toBeLessThan(110);
+  const pill = page.locator('#dep-board');
+  await expect(pill.locator('.dep-short').first()).toHaveText('Departs');
+  await expect(pill.locator('.dep-long').first()).toBeHidden();
+  await expect(pill.locator('.visually-hidden')).toHaveText('Intake 15 coach departs 23:40.');
+  const box = (await pill.boundingBox())!;
+  expect(box.width).toBeLessThan(150);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -116,21 +118,21 @@ test('a sting arrives as a toast and in the bell; it stays about 6 s, pausing wh
   await toReceipt(page);
   await expect(toasts(page)).toHaveCount(1);
   await expect(toasts(page)).toContainText('Response recorded');
-  await expect(toasts(page)).toContainText('Item 01 was applied to Intake 14.');
+  await expect(toasts(page)).toContainText('Item 03 was applied to Intake 14.');
   await expect(page.locator('#toasts')).toHaveAttribute('aria-live', 'polite');
-  await expect(bellButton(page)).toHaveAccessibleName('Notifications, 1 unread');
-  await expect(page.locator('.bell-count')).toHaveText('1');
+  // Seen on its page, so it is already read: the count only means something not yet seen.
+  await expect(bellButton(page)).toHaveAccessibleName('Notifications');
+  await expect(page.locator('.bell-count')).toBeHidden();
   await toasts(page).hover();
   await page.clock.runFor(9000);
   await expect(toasts(page)).toHaveCount(1); // paused while hovered
   await page.mouse.move(5, 5);
   await page.clock.runFor(6500);
   await expect(toasts(page)).toHaveCount(0);
-  // Timing out leaves it unread.
-  await expect(bellButton(page)).toHaveAccessibleName('Notifications, 1 unread');
+  await expect(bellButton(page)).toHaveAccessibleName('Notifications');
 });
 
-test('a toast pauses while focused and its close button marks it read', async ({ page }) => {
+test('a toast pauses while focused and its close button dismisses it', async ({ page }) => {
   await page.clock.install({ time: evening() });
   await toReceipt(page);
   const close = toasts(page).getByRole('button', { name: 'Dismiss notification' });
@@ -146,20 +148,20 @@ test('a toast pauses while focused and its close button marks it read', async ({
   await expect(bellButton(page)).toHaveAccessibleName('Notifications');
 });
 
-test('the bell lists notifications, marks them read, and keeps that across a reload; keyboard and Esc', async ({ page }) => {
+test('the bell lists notifications, already read once seen, across a reload; keyboard and Esc', async ({ page }) => {
   await page.clock.install({ time: evening() });
   await toReceipt(page);
   await page.reload();
   await expect(toasts(page)).toHaveCount(0); // a reload never replays a toast
-  await expect(bellButton(page)).toHaveAccessibleName('Notifications, 1 unread');
+  await expect(bellButton(page)).toHaveAccessibleName('Notifications');
   await bellButton(page).focus();
   await page.keyboard.press('Enter');
   await expect(bellButton(page)).toHaveAttribute('aria-expanded', 'true');
   const panel = page.getByRole('region', { name: 'Notifications' });
   await expect(panel.getByRole('listitem')).toHaveCount(1);
-  await expect(panel).toContainText('Response recorded Unread');
-  await expect(panel).toContainText('Item 01 was applied to Intake 14.');
-  await expect(bellButton(page)).toHaveAccessibleName('Notifications');
+  await expect(panel).toContainText('Response recorded');
+  await expect(panel).not.toContainText('Unread');
+  await expect(panel).toContainText('Item 03 was applied to Intake 14.');
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(bellButton(page)).toBeFocused();
@@ -228,15 +230,19 @@ test('Coordinator 0347 is seen viewing records and the board, until it goes', as
   await expect(page.locator('main .viewing')).toHaveText('47Coordinator 0347 is viewing this record');
   await expect(page.locator('main .viewing .avatar')).toHaveAttribute('aria-hidden', 'true');
   await toBoard(page);
-  await expect(page.locator('.board-meta')).toHaveText('47Coordinator 0347 is viewing this board');
+  // Only at its moments: not on the board until R. Ellery is in a bed.
+  await expect(page.locator('.board-meta .viewing')).toHaveCount(0);
   await card(page, 'R. Ellery').click();
   await expect(page.locator('.record.active .viewing')).toContainText('Coordinator 0347 is viewing this record');
   await card(page, 'A. Moreau').click();
   await expect(page.locator('.record.active .viewing')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Submit allocation' }).click();
-  await expect(page.locator('#end-viewing')).toContainText('Coordinator 0347 is viewing this allocation');
+  await card(page, 'R. Ellery').click();
+  await bed(page, 'C-02').click();
+  await expect(page.locator('.board-meta')).toHaveText('47Coordinator 0347 is viewing this board');
   await page.clock.runFor(4100);
-  await expect(page.locator('#end-viewing .viewing')).toHaveCount(0);
+  await expect(page.locator('.board-meta .viewing')).toHaveCount(0); // gone with the move
+  await page.getByRole('button', { name: 'Submit allocation' }).click();
+  await expect(page.locator('main .viewing')).toHaveCount(0);
 });
 
 test('Coordinator 0347 moves R. Ellery back to Unallocated once, 4 s after the player places them', async ({ page }) => {
@@ -361,7 +367,7 @@ test('the player\'s allocation carries a banner, a before-and-after view and ver
   await expect(view).toBeFocused();
 });
 
-test('Item 01\'s receipt shows its two versions: the player\'s and the auto one in their number', async ({ page }) => {
+test('Item 03\'s receipt shows its two versions: the player\'s and the auto one in their number', async ({ page }) => {
   await page.clock.install({ time: evening(20, 5) });
   await toReceipt(page);
   const versions = page.locator('details.versions');
@@ -380,7 +386,7 @@ test('a sting strikethrough waits, draws once, then reveals the recorded value; 
   await page.clock.install({ time: evening() });
   await toReceipt(page);
   const record = page.locator('dl.recorded');
-  await expect(record).toHaveAttribute('data-strike', 'r01');
+  await expect(record).toHaveAttribute('data-strike', 'r03');
   await expect(record).not.toHaveClass(/striking/);
   await page.clock.runFor(400);
   await expect(record).not.toHaveClass(/striking/); // the 500 ms pause
@@ -404,7 +410,7 @@ test('under reduced motion the strikethrough is instant', async ({ page }) => {
   await expect(page.locator('dl.recorded')).toHaveClass(/strike-done/);
 });
 
-test('the quoted Item 01 record and the Stage 2 allocation play the strikethrough too', async ({ page }) => {
+test('the quoted Item 03 record and the Stage 2 allocation play the strikethrough too', async ({ page }) => {
   await page.clock.install({ time: evening() });
   await page.goto('/?t=stage2');
   await page.getByRole('button', { name: 'Begin' }).click();
@@ -516,10 +522,15 @@ test('Stage 1 screens have no serious or critical axe violations', async ({ page
   await axe(page, 'bell');
   await bellButton(page).click();
   await page.getByRole('button', { name: 'Continue' }).click();
+  await axe(page, 'rota');
+  await page.getByRole('radio', { name: '4', exact: true }).check();
+  await page.getByRole('button', { name: 'Submit response' }).click();
   await axe(page, 'criterion');
   await page.getByRole('radio', { name: 'Order of application', exact: true }).check();
   await page.getByRole('button', { name: 'Submit response' }).click();
   await page.getByRole('radio', { name: /^Option C:/ }).check();
+  await page.getByRole('button', { name: 'Submit response' }).click();
+  await page.getByRole('radio', { name: 'Agreed with the team', exact: true }).check();
   await page.getByRole('button', { name: 'Submit response' }).click();
   await page.getByRole('radio', { name: /^Option C:/ }).check();
   await page.getByRole('button', { name: 'Submit response' }).click();
@@ -531,7 +542,12 @@ test('Stage 1 screens have no serious or critical axe violations', async ({ page
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Accept' }).click();
   await page.getByRole('button', { name: 'Confirm ranking' }).click();
+  await axe(page, 'departure card');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await axe(page, 'stage 1 end');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Details' }).click();
+  await axe(page, 'phone details');
 });
 
 test('Stage 2 screens and the epilogue have no serious or critical axe violations', async ({ page }) => {
@@ -562,6 +578,8 @@ test('Stage 2 screens and the epilogue have no serious or critical axe violation
   await axe(page, 'changes dialog');
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Acknowledge' }).click();
+  await axe(page, 'stage 2 departure card');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await axe(page, 'stage 2 end');
   await page.goto('/?t=epilogue');
   await heading(page, 'Overnight');
@@ -579,7 +597,7 @@ test('on a phone the header, toasts, bell list and dialogs fit with no sideways 
   const toast = (await toasts(page).first().boundingBox())!;
   expect(toast.x).toBeGreaterThanOrEqual(0);
   expect(toast.x + toast.width).toBeLessThanOrEqual(390);
-  for (const el of ['.brand-mark', '#dep-board', '#bell', '.sound-toggle']) {
+  for (const el of ['.brand-mark', '#dep-board', '#bell', '.details-toggle']) {
     const b = (await page.locator(el).boundingBox())!;
     expect(b.x + b.width, el).toBeLessThanOrEqual(390);
     expect(b.height, el).toBeGreaterThanOrEqual(el === '.brand-mark' ? 30 : 44);

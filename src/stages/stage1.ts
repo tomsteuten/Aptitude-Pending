@@ -2,13 +2,13 @@
 import {
   candidateId, nextCandidateId, posting, details, example, items, choiceOutcome, criterionNames, rankReason, applicants, ellery, offer,
   rotationItem, countItem, recordedCountTile, countApplied, cardItem, cardApplied, changedComment, recordedAsApplied, postingDetails, nextStage, deadline,
-  takenIntoAccount, declaration, cliffhanger, elleryAnnotation, ui, type Item, type Behaviour,
+  takenIntoAccount, declaration, cliffhanger, elleryAnnotation, ui, itemCount, recordedLine, availabilityShared, type Item, type Behaviour,
 } from '../content';
 import { portrait, person } from '../portrait';
 import { strokePath, padWidth, padHeight } from '../signature';
 import { matrixFigure, tileOptions, tileSvg, describe, type Tile } from '../matrix';
-import { stage1Screens, startedAt, criterion, confirmed, applied, canSubmitAbout, dayOneEndedAt, onStage2, epilogueSeen, type Event, type State } from '../state';
-import { escape, hhmm, duration, nameOf, thanks, you, itemNumber, optionName, button, radios, approvedBy, restartLink, noticeSlot, departureChange } from '../ui';
+import { stage1Screens, startedAt, criterion, confirmed, applied, canSubmitAbout, dayOneEndedAt, onStage2, epilogueSeen, stageMove, departureNoted, type Event, type State } from '../state';
+import { escape, hhmm, duration, nameOf, thanks, you, itemNumber, optionName, button, radios, approvedBy, restartLink, noticeSlot, departureChange, departureCard, pad } from '../ui';
 import type { Stage } from './types';
 import { viewing } from '../ui/presence';
 import { strikeAttrs } from '../ui/strike';
@@ -22,9 +22,9 @@ function activity(e: Event, s: State): string[] | null {
     case 'about': return [...(e.alsoEntered ? [`Name: ${s.name ? nameOf(s) : 'none'} (also entered: ${escape(e.alsoEntered)}).`] : []), e.relocate === 2 ? 'Relocation: none. Shared with Intake 15.' : 'Relocation shared with Intake 15.', 'Declaration signed.'];
     case 'example': return ['R. Ellery (0291): coordinator application withdrawn.'];
     case 'applied':
-      if (e.item === 'choice') return ['Item 01 applied to Intake 14.', ...choiceOutcome[e.value]];
-      if (e.item === 'criterion') return [`Intake 15 criterion: ${criterionNames[e.value]}. Basis: Item 02.`];
-      if (e.item === 'm1') return ['Item 03 recorded.'];
+      if (e.item === 'choice') return ['Item 03 applied to Intake 14.', ...choiceOutcome[e.value]];
+      if (e.item === 'criterion') return [`Intake 15 criterion: ${criterionNames[e.value]}. Basis: Item 05.`, availabilityShared];
+      if (e.item === 'm1' || items.find(i => i.id === e.item)?.ordinary) return [recordedLine(itemNumber(e.item))];
       if (e.item === 'm2') return countApplied;
       return [cardApplied];
     case 'status': return ['Eligibility review: 31 of 31.'];
@@ -87,14 +87,14 @@ function examplePage(s: State) {
 export const previousResponse = (s: State) => `<figure class="previous"><figcaption>${portrait(ellery, { size: 'md' })}<span>Example response from a previous candidate · ${example.previous.who}</span></figcaption>
   <p>Selected: ${example.previous.selected}</p><p>Comment: <q id="comment">${s.commentChanged ? changedComment : example.previous.comment}</q></p></figure>`;
 
-/** Item 01's recorded answer gets its own screen, and the only feed lines shown in the main column. */
+/** Item 03's recorded answer gets its own screen, and the only feed lines shown in the main column. */
 function receiptPage(s: State) {
   const e = applied(s, 'choice')!;
-  const item = items[0];
+  const item = items.find(i => i.id === 'choice')!;
   const same = e.selected === e.value;
   return `<div class="eyebrow">Item ${item.number} <span>/</span> ${item.title}</div><h1 tabindex="-1">Response recorded</h1>
   <div class="record-meta">${viewing(s, 'record')}</div>
-  <dl ${strikeAttrs('r01', s.played, 'recorded')}>
+  <dl ${strikeAttrs('r03', s.played, 'recorded')}>
     <dt>Selected</dt><dd>${same ? item.options[e.selected] : `<del>${item.options[e.selected]}</del><span class="visually-hidden"> (not recorded)</span>`}</dd>
     <dt>Recorded</dt><dd class="recorded-value"><strong>${item.options[e.value]}</strong></dd>
   </dl>
@@ -109,20 +109,20 @@ function receiptPage(s: State) {
 // ---- Matrix items ------------------------------------------------------------------------------
 const playerInitial = (s: State) => /^[A-Za-z]/.test(s.name) ? s.name[0].toUpperCase() : '?';
 const matrixFor = (s: State, id: string) => id === 'm1' ? rotationItem : id === 'm2' ? countItem : cardItem(s.about.dependants ?? 0, playerInitial(s));
-/** The tile recorded for a matrix item: Item 04 loses a figure; Item 05 is always the outline-only card. */
+/** The tile recorded for a matrix item: Item 08 loses a figure; Item 09 is always the outline-only card. */
 function recordedTile(s: State, id: string): Tile | null {
   const e = applied(s, id as Item['id']);
   if (!e) return null;
   return id === 'm2' ? recordedCountTile(e.selected) : matrixFor(s, id).options[e.value];
 }
 
-/** Item 04's receipt: the selected tile struck through beside the tile recorded. */
+/** Item 08's receipt: the selected tile struck through beside the tile recorded. */
 function tilePage(s: State) {
   const e = applied(s, 'm2')!;
   const selected = countItem.options[e.selected];
   const recorded = recordedCountTile(e.selected);
-  return `<div class="eyebrow">Item 04 <span>/</span> Pattern completion</div><h1 tabindex="-1">Response recorded</h1>
-  <div ${strikeAttrs('r04', s.played, 'tile-receipt')}>
+  return `<div class="eyebrow">Item 08 <span>/</span> Pattern completion</div><h1 tabindex="-1">Response recorded</h1>
+  <div ${strikeAttrs('r08', s.played, 'tile-receipt')}>
     <figure class="struck"><figcaption>Selected</figcaption>${tileSvg(selected)}<p><del>${describe(selected)}</del><span class="visually-hidden"> (not recorded)</span></p></figure>
     <figure class="recorded-value"><figcaption>Recorded</figcaption>${tileSvg(recorded)}<p><strong>${describe(recorded)}</strong></p></figure>
   </div>
@@ -134,7 +134,7 @@ function tilePage(s: State) {
 
 function itemPage(s: State, item: Item, notice: string) {
   const m = item.matrix ? matrixFor(s, item.id) : null;
-  return `${notice}<div class="eyebrow">Item ${item.number} of 05 <span>/</span> ${item.module}</div><h1 tabindex="-1">${item.title}</h1>
+  return `${notice}<div class="eyebrow">Item ${item.number} of ${pad(itemCount)} <span>/</span> ${item.module}</div><h1 tabindex="-1">${item.title}</h1>
   ${m ? `${matrixFigure(m.grid, item.id === 'm2' ? elleryAnnotation : undefined)}<fieldset><legend>${item.prompt}</legend>${tileOptions(m.options, s.answers[item.id])}</fieldset>`
     : `<fieldset><legend>${item.prompt}</legend>${radios('answer', item.options, s.answers[item.id])}</fieldset>`}
   <div class="actions">${button('Submit response →', 'next', true, s.answers[item.id] === undefined)}</div>`;
@@ -175,7 +175,7 @@ function statusPage(s: State, notice: string) {
     ['…', '', ''], ['29', person(applicants[28]), 'Offered'], ['30', person(ellery), 'Offered'], ownRow(s)];
   return `${notice}<div class="eyebrow">Candidate ${candidateId} <span>/</span> Status</div><h1 tabindex="-1">Application status</h1>
   <dl class="fields"><dt>Candidate</dt><dd>${candidateId}${s.name ? ` · ${nameOf(s)}` : ''}</dd><dt>Eligibility</dt><dd><strong>Under review</strong></dd></dl>
-  <p>Intake 15 uses the criterion selected in Item 02: <strong>${criterionNames[c]}</strong>.</p>
+  <p>Intake 15 uses the criterion selected in Item 05: <strong>${criterionNames[c]}</strong>.</p>
   <p class="lead">Under this criterion, your application ranks <strong>31 of 31</strong>. ${reason}</p>
   ${rankingTable(rows, 'Intake 15 · 30 places · 31 applicants')}
   <h2>Recorded responses</h2><dl class="fields">${items.map(i => {
@@ -200,9 +200,9 @@ function assignmentPage(s: State) {
     ['…', '', ''], ['28', person(applicants[27]), placed], ['29', person(applicants[28]), placed],
     ['30', person(ellery, true), done ? 'Notified: no place' : 'Not offered', true]];
   return `<div class="eyebrow">Coordinator <span>/</span> Assignment 1</div><h1 tabindex="-1">Your first assignment</h1>
-  <dl class="fields"><dt>Intake</dt><dd>Intake 15</dd><dt>Places</dt><dd>29 available · 1 reserved for the coordinator</dd><dt>Applicants</dt><dd>30</dd><dt>Criterion</dt><dd>${criterionNames[criterion(s)!]} (your Item 02)</dd><dt>Reserved place</dt><dd>${you(s)} · coordinator · not subject to allocation</dd></dl>
+  <dl class="fields"><dt>Intake</dt><dd>Intake 15</dd><dt>Places</dt><dd>29 available · 1 reserved for the coordinator</dd><dt>Applicants</dt><dd>30</dd><dt>Criterion</dt><dd>${criterionNames[criterion(s)!]} (your Item 05)</dd><dt>Reserved place</dt><dd>${you(s)} · coordinator · not subject to allocation</dd></dl>
   ${rankingTable(rows, 'Intake 15 · ranking for confirmation')}
-  ${done ? `<p class="notice" id="confirmed" tabindex="-1"><strong>Ranking confirmed.</strong> 29 applicants notified: place offered. ${ellery} notified: no place.</p>${approvedBy(s)}${cliffhangerBlock(s, cliffhanger.accept)}`
+  ${done ? `<p class="notice" id="confirmed" tabindex="-1"><strong>Ranking confirmed.</strong> 29 applicants notified: place offered. ${ellery} notified: no place.</p>${approvedBy(s)}${stageEnd(s, cliffhanger.accept)}`
     : `<div class="actions">${button('Confirm ranking', 'confirm', true)}</div>`}`;
 }
 
@@ -211,18 +211,21 @@ function returnedPage(s: State) {
   return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Returned</div><h1 tabindex="-1">Application returned</h1>
   <p class="lead">Your application has been returned to the pool. Intake 15: you rank 31 of 31. ${ellery} ranks 30 of 31 and has been offered a place.</p>
   ${rankingTable(rows, 'Intake 15 · 30 places · 31 applicants')}
-  ${cliffhangerBlock(s, cliffhanger.decline)}`;
+  ${stageEnd(s, cliffhanger.decline)}`;
 }
-/** The change that ending Stage 1 made to Intake 15's departure. */
-const stageMove = (s: State) => s.events.find((e): e is Extract<Event, { type: 'departure' }> => e.type === 'departure' && e.reason === 'stage' && e.stage === 1);
-/** Stage 1 ends on what happens next, a line from Ellery, and Assignment 2, which begins straight away. */
+/** Stage 1 ends on the departure move, a card the player continues past; then what happens next, a line from Ellery,
+ * and Assignment 2, which begins straight away. */
+function stageEnd(s: State, lead: string) {
+  const move = stageMove(s, 1);
+  const noted = !move || departureNoted(s, 1);
+  return `${move ? departureCard(move.from, move.to, noted) : ''}${noted ? cliffhangerBlock(s, lead) : ''}`;
+}
 function cliffhangerBlock(s: State, lead: string) {
-  const move = stageMove(s);
-  return `<section class="cliffhanger" aria-labelledby="next-title"><h2 id="next-title" class="visually-hidden">What happens next</h2>
+  return `<section class="cliffhanger" id="cliffhanger" tabindex="-1" aria-labelledby="next-title"><h2 id="next-title" class="visually-hidden">What happens next</h2>
   <p class="lead">${lead}</p>
   <figure class="message">${portrait(ellery, { size: 'md' })}<figcaption><strong>${cliffhanger.from}</strong><q>${cliffhanger.ellery}</q></figcaption></figure></section>
   ${dayOneEndedAt(s) !== null && !onStage2(s) ? `<section class="shift" id="shift" aria-labelledby="shift-title"><h2 id="shift-title">${nextStage.title}</h2>
-  <p><strong>${nextStage.what}</strong>${move ? `<br/><span class="departure-change">${departureChange(move.from, move.to)}</span>` : ''}</p>
+  <p><strong>${nextStage.what}</strong></p>
   <div class="actions">${button(nextStage.begin, 'begin', true)}</div></section>` : ''}${restartLink()}`;
 }
 
@@ -252,9 +255,9 @@ export const stage1: Stage = {
   },
   activity,
   sidebar(s) {
-    const phase = ['posting', 'about'].includes(s.screen) ? 0 : ['example', 'choice', 'receipt', 'criterion', 'm1', 'm2', 'tile', 'm3'].includes(s.screen) ? 1 : 2;
+    const phase = ['posting', 'about'].includes(s.screen) ? 0 : s.screen === 'example' || s.screen === 'receipt' || s.screen === 'tile' || items.some(i => i.id === s.screen) ? 1 : 2;
     const done = items.filter(i => applied(s, i.id)).length;
     return { title: 'Application', steps: ['About you', 'Assessment items', 'Outcome'], current: phase,
-      progress: s.screen === 'posting' ? null : { label: 'Items submitted', done, total: 5 }, feedTitle: 'Your application' };
+      progress: s.screen === 'posting' ? null : { label: 'Items submitted', done, total: itemCount }, feedTitle: 'Your application' };
   },
 };

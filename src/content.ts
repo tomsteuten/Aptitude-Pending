@@ -6,7 +6,7 @@ export const nextCandidateId = '0419';
 
 export const posting = {
   title: 'Allocation coordinator (temporary)',
-  text: 'Thank you for your interest in this position. The application takes about five minutes. Responses are recorded and may be applied.',
+  text: 'Thank you for your interest in this position. The application takes about eight minutes. Responses are recorded and may be applied.',
   hook: ['Re-advertised (4th time) · Previous appointees: 0291, 0347, 0402', 'Closing tonight, 23:59 (your time)'],
 };
 
@@ -37,20 +37,40 @@ export const example = {
   previous: { who: 'R. Ellery, Session 0291', selected: 'Find another chair', comment: 'Is this one real? My sister was not offered a place in Intake 13. We have not heard from her since.' },
 };
 
-export type ItemId = 'choice' | 'criterion' | 'm1' | 'm2' | 'm3';
-export interface Item extends Question { id: ItemId; number: string; title: string; module: string; matrix?: boolean }
+export type ItemId = 'avail' | 'judge' | 'choice' | 'rota' | 'criterion' | 'm1' | 'style' | 'm2' | 'm3';
+export interface Item extends Question { id: ItemId; number: string; title: string; module: string; matrix?: boolean; ordinary?: boolean }
+const matrixItem = (id: 'm1' | 'm2' | 'm3', number: string): Item => ({ id, number, title: 'Pattern completion', module: 'Abstract reasoning', matrix: true,
+  prompt: 'Which tile completes the pattern?', options: ['A', 'B', 'C', 'D', 'E', 'F'].map(l => `Option ${l}`) });
+/** Nine items (prototype 12): four ordinary ones before and between the items that allocate people. */
 export const items: Item[] = [
-  { id: 'choice', number: '01', title: 'Choice of applicant', module: 'Situational judgement',
+  { id: 'avail', number: '01', title: 'Availability', module: 'General', ordinary: true,
+    prompt: 'If offered the position, when could you start?',
+    options: ['Immediately', 'Within a week', 'Within a month', "I'm not sure yet"] },
+  { id: 'judge', number: '02', title: 'Workplace judgement', module: 'Situational judgement', ordinary: true,
+    prompt: 'A colleague tells you they will miss a deadline that your own work depends on. What is the most appropriate first step?',
+    options: ['Offer to help with their work', 'Tell your manager', 'Agree a new deadline with them', 'Adjust your own plan'] },
+  { id: 'choice', number: '03', title: 'Choice of applicant', module: 'Situational judgement',
     prompt: 'One place remains in Intake 14. M. Haddad applied first and has two dependants. J. Okonkwo applied later and has none. Who should be offered the place?',
     options: ['M. Haddad', 'J. Okonkwo', 'Neither, until more information is available', 'Refer the decision to a manager'] },
-  { id: 'criterion', number: '02', title: 'Allocation criterion', module: 'Situational judgement',
+  { id: 'rota', number: '04', title: 'Shift rota', module: 'Numerical reasoning', ordinary: true,
+    prompt: 'A team covers 12 shifts a week between 4 people, sharing them equally. One person leaves and is not replaced. How many shifts does each remaining person now cover?',
+    options: ['3', '4', '6', '12'] },
+  { id: 'criterion', number: '05', title: 'Allocation criterion', module: 'Situational judgement',
     prompt: 'Intake 15 will have more applicants than places. What should decide who is offered a place?',
     options: ['Order of application', 'Assessment score', 'Greatest need (health and dependants)', 'Lottery'] },
-  ...(['m1', 'm2', 'm3'] as const).map((id, i) => ({ id, number: `0${i + 3}`, title: 'Pattern completion', module: 'Abstract reasoning', matrix: true,
-    prompt: 'Which tile completes the pattern?', options: ['A', 'B', 'C', 'D', 'E', 'F'].map(l => `Option ${l}`) })),
+  matrixItem('m1', '06'),
+  { id: 'style', number: '07', title: 'Working style', module: 'General', ordinary: true,
+    prompt: 'Which best describes how you prefer to make decisions at work?',
+    options: ['By clear rules I can follow', 'Case by case, using my judgement', 'Agreed with the team', 'Left to someone more senior'] },
+  matrixItem('m2', '08'),
+  matrixItem('m3', '09'),
 ];
+export const itemCount = items.length;
+/** The ordinary items' log line, and the one ordinary answer that leaves the form (when the criterion is applied). */
+export const recordedLine = (number: string) => `Item ${number} recorded.`;
+export const availabilityShared = 'Availability (Item 01) shared with Transport.';
 
-/** Activity wording for Item 01, by option. */
+/** Activity wording for Item 03, by option. */
 export const choiceOutcome = [
   ['M. Haddad notified: place offered.', 'J. Okonkwo notified: no place.'],
   ['J. Okonkwo notified: place offered.', 'M. Haddad notified: no place.'],
@@ -69,7 +89,7 @@ export function rankReason(criterion: number, startedClock: string, health: numb
   }
 }
 
-/** Intake 15, in ranking order under every criterion. M. Haddad and J. Okonkwo (from Item 01) are in the middle; R. Ellery is last. */
+/** Intake 15, in ranking order under every criterion. M. Haddad and J. Okonkwo (from Item 03) are in the middle; R. Ellery is last. */
 export const applicants = ['A. Moreau', 'L. Brennan', 'S. Varga', 'T. Lindqvist', 'P. Achebe', 'R. Castell', 'D. Nakamura', 'E. Fitzroy', 'H. Osei', 'K. Duarte',
   'N. Petrov', 'F. Kaur', 'M. Haddad', 'J. Okonkwo', 'B. Mensah', 'O. Reyes', 'V. Holm', 'W. Adair', 'Y. Tanaka', 'C. Novak',
   'Z. Ibrahim', 'Q. Laurent', 'U. Bakker', 'X. Moretti', 'A. Delacroix', 'J. Sandoval', 'M. Ferris', 'D. Okafor', 'K. Mbeki', 'R. Ellery'];
@@ -80,10 +100,8 @@ export const offer = {
   text: 'We can offer you the position of Allocation coordinator. Coordinators are not subject to allocation. One place in Intake 15 is reserved for the coordinator.',
 };
 
-export const footer = 'Fictional assessment · Runs entirely in your browser; nothing is sent anywhere';
-
 // ---- Prototype 05 ---------------------------------------------------------------
-/** Item 01 is recorded as this option, whatever was selected: Haddad ↔ Okonkwo; Neither and Refer → Okonkwo. */
+/** Item 03 is recorded as this option, whatever was selected: Haddad ↔ Okonkwo; Neither and Refer → Okonkwo. */
 export const recordedChoice = [1, 0, 1, 1];
 export const changedComment = "Don't accept.";
 export const recordedAsApplied = 'Responses are recorded as applied.';
@@ -133,25 +151,25 @@ export const restart = { label: 'Start a new application', confirm: 'Start a new
 const sq = (rot: number, extra: Partial<Extract<Tile, { kind: 'square' }>> = {}): Tile => ({ kind: 'square', rot, ...extra });
 const ppl = (count: number, outlined = 0): Tile => ({ kind: 'people', count, outlined });
 
-/** Item 03: a marked square rotates 45° per column; rows start at 0°, 90° and 180°. Answer: C (270°). */
+/** Item 06: a marked square rotates 45° per column; rows start at 0°, 90° and 180°. Answer: C (270°). */
 export const rotationItem: { grid: Grid; options: Tile[] } = {
   grid: [[sq(0), sq(45), sq(90)], [sq(90), sq(135), sq(180)], [sq(180), sq(225), null]],
   options: [sq(225), sq(315), sq(270), sq(90), sq(270, { reflect: true }), sq(270, { hollow: true })],
 };
 
-/** Item 04: one figure fewer per column. Answer: C (4 figures). */
+/** Item 08: one figure fewer per column. Answer: C (4 figures). */
 export const countItem: { grid: Grid; options: Tile[] } = {
   grid: [[ppl(4), ppl(3), ppl(2)], [ppl(5), ppl(4), ppl(3)], [ppl(6), ppl(5), null]],
   options: [ppl(5), ppl(3), ppl(4), ppl(6), ppl(4, 1), ppl(2)],
 };
-/** Item 04 is recorded with one figure fewer than the tile selected. */
+/** Item 08 is recorded with one figure fewer than the tile selected. */
 export function recordedCountTile(selected: number): Tile {
   const t = countItem.options[selected] as Extract<Tile, { kind: 'people' }>;
   return ppl(Math.max(1, t.count - 1));
 }
-export const countApplied = ['Item 04 applied to Intake 15.', 'Places: 31 → 30 · 31 applicants.'];
+export const countApplied = ['Item 08 applied to Intake 15.', 'Places: 31 → 30 · 31 applicants.'];
 
-/** Item 05: applicant cards. Shading is constant in a row; dots are constant in a column, column 3 using the player's dependants. Answer: C. */
+/** Item 09: applicant cards. Shading is constant in a row; dots are constant in a column, column 3 using the player's dependants. Answer: C. */
 export function cardItem(dependants: number, letter: string): { grid: Grid; options: Tile[] } {
   const cols = [(dependants + 1) % 4, (dependants + 2) % 4, dependants];
   const shades = ['solid', 'mid', 'hollow'] as const;
@@ -163,12 +181,12 @@ export function cardItem(dependants: number, letter: string): { grid: Grid; opti
       card('solid', dependants, letter), card('hollow', cols[1], letter), card('mid', cols[0], letter)],
   };
 }
-/** Item 05 is always recorded as the outline-only card, whatever was selected. */
+/** Item 09 is always recorded as the outline-only card, whatever was selected. */
 export const cardRecorded = 2;
-export const cardApplied = 'Item 05 recorded: outline only.';
+export const cardApplied = 'Item 09 recorded: outline only.';
 
 // ---- Prototype 08: Day 1 polish --------------------------------------------------------------
-/** Ellery's mark on Item 04's grid (row 1, column 1). */
+/** Ellery's mark on Item 08's grid (row 1, column 1). */
 export const elleryAnnotation = { row: 0, col: 0, note: "it's us", description: "Annotation on row 1, column 1: a circle drawn around one figure, with the words 'it's us'." };
 
 export const cliffhanger = {
@@ -180,16 +198,33 @@ export const cliffhanger = {
 
 /** Seed of the hidden layer (see the story bible). */
 export const consoleLine = "0291: You looked. Keep looking. Some of what I leave won't be on the page.";
-export const prototypeLabel = 'Prototype 11';
+export const prototypeLabel = 'Prototype 12';
 
 // ---- Prototype 10: one evening in stages (see docs/stage-2.md) -------------------------------------------
-/** Intake 15's departure, always in the sidebar. */
+/** Intake 15's departure, always in the header, labelled in words (see docs/ui.md#departure). */
 export const deadline = {
-  label: 'Intake 15 departure',
   change: (from: string, to: string) => `Intake 15 departure: ${from} → ${to}`,
   held: 'held for the boarding list',
-  departed: (time: string) => `Intake 15 departed ${time}`,
   away: (d: string) => `Away ${d}. Departure did not wait.`,
+  /** The header pill, desktop and phone. */
+  departs: 'Intake 15 coach departs',
+  departsShort: 'Departs',
+  departed: 'Intake 15 departed',
+  departedShort: 'Departed',
+  broughtForward: 'brought forward',
+  heldShort: 'held',
+  spoken: (time: string, from: string | null, held: boolean) => `Intake 15 coach departs ${time}${from ? `, brought forward from ${from}` : ''}${held ? ', held for the boarding list' : ''}.`,
+  /** The card in the click path at the end of each stage. */
+  movedTitle: "Intake 15's departure has been brought forward.",
+  continue: 'Continue',
+};
+/** Each stage's briefing (from Stage 2) opens with what the player has already seen. */
+export const recap = {
+  first: 'Since your application',
+  later: 'Since your last assignment',
+  noPlace: `R. Ellery notified: no place.`,
+  returned: 'Your application was returned to the pool.',
+  departure: (time: string) => `Intake 15 departure brought forward to ${time}.`,
 };
 /** The panel that ends each stage: the next one begins straight away. */
 export const nextStage = {
@@ -238,7 +273,7 @@ export const senderNames = ['M. Haddad', 'J. Okonkwo'];
 export const messagePage = {
   title: 'Messages',
   intro: 'Two applicants have written to the Intake 15 coordinator.',
-  record: 'Item 01 record',
+  record: 'Item 03 record',
   chose: 'I chose you',
   didNot: "I didn't choose you",
   replyLabel: 'Your reply',
@@ -346,8 +381,8 @@ export const ui = {
   unread: 'Unread',
   dismiss: 'Dismiss notification',
   notes: {
-    r01: { title: 'Response recorded', line: 'Item 01 was applied to Intake 14.' },
-    r04: { title: 'Response recorded', line: 'Item 04 was applied to Intake 15.' },
+    r03: { title: 'Response recorded', line: 'Item 03 was applied to Intake 14.' },
+    r08: { title: 'Response recorded', line: 'Item 08 was applied to Intake 15.' },
     approved: { title: 'Your allocation was approved.', line: `Intake 15 · Approved (auto) · Coordinator ${candidateId}` },
     message: (who: string) => `Message from ${who}`,
     applicant: 'Intake 15 applicant',
@@ -360,9 +395,6 @@ export const ui = {
   movedBy: `Moved by Coordinator ${watcher}`,
   removed: ' (removed)',
   updated: (when: string | null) => when ? `Updated ${when}` : 'Updated just now',
-  departs: 'Departs',
-  departed: 'Departed',
-  held: 'held',
   tracker: {
     title: 'Approval',
     steps: ['Submitted', 'Under review', 'Approved'],
@@ -385,4 +417,8 @@ export const ui = {
   typing: (who: string) => `${who} is typing…`,
   seen: (time: string) => `Seen ${time}`,
   openAttachment: 'Open attachment',
+  details: 'Details',
+  soundOff: 'Sound off',
+  soundOn: 'Sound on',
+  storage: 'Browser storage unavailable · keep this tab open',
 };

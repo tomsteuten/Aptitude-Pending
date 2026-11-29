@@ -2,9 +2,9 @@
 import { details, example, items, recordedChoice, cardRecorded, bedCount, applicants, elleryIndex, type ItemId } from './content';
 import { validSignature, type Signature } from './signature';
 
-export const saveVersion = 11;
-export const storageKey = 'aptitude-pending:v11';
-export const stage1Screens = ['posting', 'about', 'example', 'choice', 'receipt', 'criterion', 'm1', 'm2', 'tile', 'm3', 'status', 'offer', 'assignment', 'returned', 'withdrawn'] as const;
+export const saveVersion = 12;
+export const storageKey = 'aptitude-pending:v12';
+export const stage1Screens = ['posting', 'about', 'example', 'avail', 'judge', 'choice', 'receipt', 'rota', 'criterion', 'm1', 'style', 'm2', 'tile', 'm3', 'status', 'offer', 'assignment', 'returned', 'withdrawn'] as const;
 export const stage2Screens = ['s2-brief', 's2-messages', 's2-timetable', 's2-board', 's2-end'] as const;
 export const epilogueScreens = ['epilogue'] as const;
 export const screens = [...stage1Screens, ...stage2Screens, ...epilogueScreens] as const;
@@ -26,14 +26,14 @@ export const longAway = 15 * 60_000;
 export const stageCut: Record<number, number> = { 1: 19, 2: 45, 3: 50, 4: 55 };
 /** The last stage in this build. Acknowledging its end is an ending. */
 export const lastStage = 2;
-/** The people who write in Stage 2: M. Haddad and J. Okonkwo (as in Item 01). */
+/** The people who write in Stage 2: M. Haddad and J. Okonkwo (as in Item 03). */
 export const senders = 2;
 /** Coordinator 0347 moves R. Ellery back to Unallocated this long after the player puts Ellery in a bed. */
 export const moveDelay = 4000;
 /** The Stage 2 approval shows "Under review" this long after submission. */
 export const reviewDelay = 1500;
 /** A sting's strikethrough, once played, is shown finished. Ids: the receipts, the quoted record per sender, and each submitted allocation. */
-export const strikeId = /^(r01|r04|quote-[01]|alloc-\d{1,15})$/;
+export const strikeId = /^(r03|r08|quote-[01]|alloc-\d{1,15})$/;
 /** Notification ids: a kind and the time of the event that raised it. */
 export const noteId = /^[a-z0-9]{1,4}-\d{1,15}$/;
 
@@ -63,13 +63,16 @@ export type Event =
   /** The player put R. Ellery in a bed. Only Ellery's placements are recorded. */
   | { type: 'placed'; at: number; applicant: number; bed: number }
   /** Coordinator 0347 moved R. Ellery from a bed back to Unallocated. */
-  | { type: 'moved'; at: number; applicant: number; bed: number };
+  | { type: 'moved'; at: number; applicant: number; bed: number }
+  // Prototype 12: the clarity pass.
+  /** The player continued past the card announcing that completing `stage` brought the departure forward. */
+  | { type: 'departure-noted'; at: number; stage: number };
 
 export type Notice = { kind: 'changed'; item: ItemId } | { kind: 'considered'; item: ItemId; option: number; seconds: number } | { kind: 'timing'; item: ItemId; seconds: number }
   | { kind: 'away'; duration: number; moved: [number, number] | null };
 
 export interface State {
-  version: 11;
+  version: 12;
   screen: Screen;
   name: string;
   signature: Signature | null;
@@ -90,11 +93,13 @@ export interface State {
   read: string[];
   /** Sting strikethroughs already played (by id). */
   played: string[];
+  /** Stages in which a noticing note has been shown: at most one per stage (prototype 12). */
+  noticed: number[];
   events: Event[];
 }
 
 export const initial = (now: number): State => ({
-  version: 11, screen: 'posting', name: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], events: [],
+  version: 12, screen: 'posting', name: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], noticed: [], events: [],
 });
 
 export type Action =
@@ -115,7 +120,7 @@ export type Action =
   | { type: 'move-back'; now: number }
   | { type: 'read'; ids: string[] }
   | { type: 'played'; id: string }
-  | { type: 'auto' | 'clear-board' | 'submit' | 'approve' | 'acknowledge' | 'replay'; now: number };
+  | { type: 'auto' | 'clear-board' | 'submit' | 'approve' | 'acknowledge' | 'replay' | 'continue-departure'; now: number };
 
 // ---- Derived facts -------------------------------------------------------------
 const find = <T extends Event['type']>(s: State, type: T) => s.events.find(e => e.type === type) as Extract<Event, { type: T }> | undefined;
@@ -168,6 +173,13 @@ export function moveDueAt(s: State): number | null {
   const last = [...stageEvents(s)].reverse().find(e => e.type === 'placed');
   return last ? last.at + moveDelay : null;
 }
+/** The stage the player is in: 1 (the application) until Assignment 2 begins. */
+export const currentStage = (s: State) => onStage2(s) ? 2 : 1;
+/** At most one noticing note per stage: a note is shown only if none has been shown in this stage yet. */
+const noticeOnce = (s: State, n: Notice | null): Pick<State, 'notice' | 'noticed'> => {
+  const stage = currentStage(s);
+  return n && !s.noticed.includes(stage) ? { notice: n, noticed: [...s.noticed, stage] } : { notice: null, noticed: s.noticed };
+};
 /** Coordinators online: 3 during Stage 1, 2 from Assignment 2, 1 (the player) once its allocation is approved. */
 export const onlineCount = (s: State) => s.screen === 'epilogue' || approved(s) ? 1 : onStage2(s) ? 2 : 3;
 const emptyBoard = () => Array<number | null>(bedCount).fill(null);
@@ -188,6 +200,22 @@ const moveDeparture = (s: State, now: number, minutes: number, reason: 'stage' |
   const from = departureAt(s, now);
   return { type: 'departure', at: now, from, to: from - minutes * 60_000, reason, stage };
 };
+type Departure = Extract<Event, { type: 'departure' }>;
+/** The move that completing `stage` made, if any. */
+export const stageMove = (s: State, stage: number) => s.events.find((e): e is Departure => e.type === 'departure' && e.reason === 'stage' && e.stage === stage);
+/** The player has continued past the card announcing that move. */
+export const departureNoted = (s: State, stage: number) => s.events.some(e => e.type === 'departure-noted' && e.stage === stage);
+/** The latest move, while it is still "brought forward": from when it happened until the next stage (or a replay) begins. */
+export function freshMove(s: State): Departure | null {
+  const i = s.events.map(e => e.type).lastIndexOf('departure');
+  return i >= 0 && i > lastStageIndex(s) ? s.events[i] as Departure : null;
+}
+/** Intake 15's departure as it stood when the current stage began. */
+export function departureAtStageStart(s: State, now: number): number {
+  const i = lastStageIndex(s);
+  const moves = s.events.slice(0, i < 0 ? s.events.length : i).filter((e): e is Departure => e.type === 'departure');
+  return moves.length ? moves[moves.length - 1].to : departureAt(s, now);
+}
 /** Completing a stage brings departure forward once, however often the stage is replayed. */
 const completeStage = (s: State, now: number, stage: number): Event[] =>
   s.events.some(e => e.type === 'departure' && e.reason === 'stage' && e.stage === stage) ? [] : [moveDeparture(s, now, stageCut[stage], 'stage', stage)];
@@ -210,7 +238,7 @@ export function epilogueSeen(s: State): boolean {
   return end !== null && s.events.some(e => e.type === 'epilogue' && e.at >= end);
 }
 
-const nextScreen: Partial<Record<Screen, Screen>> = { about: 'example', example: 'choice', choice: 'receipt', receipt: 'criterion', criterion: 'm1', m1: 'm2', m2: 'tile', tile: 'm3', m3: 'status', status: 'offer', ...stage2Next };
+const nextScreen: Partial<Record<Screen, Screen>> = { about: 'example', example: 'avail', avail: 'judge', judge: 'choice', choice: 'receipt', receipt: 'rota', rota: 'criterion', criterion: 'm1', m1: 'style', style: 'm2', m2: 'tile', tile: 'm3', m3: 'status', status: 'offer', ...stage2Next };
 
 // ---- Reducer -----------------------------------------------------------------------
 export function reduce(s: State, a: Action): State {
@@ -251,7 +279,7 @@ export function reduce(s: State, a: Action): State {
     case 'next': {
       const to = nextScreen[s.screen];
       if (!to) return s;
-      const base = { ...s, screen: to, enteredAt: a.now, notice: null as Notice | null };
+      const base: State = { ...s, screen: to, enteredAt: a.now, notice: null };
       if (s.screen === 'about') {
         if (!canSubmitAbout(s)) return s;
         const final = cleanName(s.name);
@@ -266,8 +294,8 @@ export function reduce(s: State, a: Action): State {
         if (selected === undefined) return s;
         const duration = Math.max(0, a.now - s.enteredAt);
         const changed = s.events.some(e => e.type === 'changed' && e.item === item);
-        // Item 01 is recorded differently from what was selected; Item 05 is always recorded as the outline-only card.
-        // (Item 04's recorded tile, one figure fewer, is derived from the selection.)
+        // Item 03 is recorded differently from what was selected; Item 09 is always recorded as the outline-only card.
+        // (Item 08's recorded tile, one figure fewer, is derived from the selection.)
         const value = item === 'choice' ? recordedChoice[selected] : item === 'm3' ? cardRecorded : selected;
         const considered = a.considered && a.considered.option !== selected && a.considered.ms >= consideredMs ? a.considered : null;
         const events: Event[] = [...s.events, ...(considered ? [{ type: 'considered' as const, at: a.now, item, option: considered.option, ms: considered.ms }] : []),
@@ -277,7 +305,7 @@ export function reduce(s: State, a: Action): State {
         const notice: Notice | null = changed ? { kind: 'changed', item }
           : considered ? { kind: 'considered', item, option: considered.option, seconds: Math.round(considered.ms / 1000) }
           : seconds >= slowSeconds ? { kind: 'timing', item, seconds } : null;
-        return { ...base, events, notice };
+        return { ...base, events, ...noticeOnce(s, notice) };
       }
       return base;
     }
@@ -345,14 +373,23 @@ export function reduce(s: State, a: Action): State {
     case 'acknowledge':
       if (s.screen !== 's2-end' || !approved(s) || acknowledged(s)) return s;
       return { ...s, events: [...s.events, { type: 'acknowledged', at: a.now }, ...completeStage(s, a.now, 2)] };
+    case 'continue-departure': {
+      const stage = currentStage(s);
+      const here = stage === 1 ? ['assignment', 'returned'].includes(s.screen) : s.screen === 's2-end';
+      if (!here || !stageMove(s, stage) || departureNoted(s, stage)) return s;
+      return { ...s, events: [...s.events, { type: 'departure-noted', at: a.now, stage }] };
+    }
     case 'visible': {
       if (s.hiddenAt === null) return s;
       const duration = a.now - s.hiddenAt;
       if (duration <= awayThreshold) return { ...s, hiddenAt: null };
       // A long absence before an ending brings departure forward. It never ends the game.
       const move = duration >= longAway && startedAt(s) !== null && endedAt(s) === null ? moveDeparture(s, a.now, awayCut(duration), 'away', null) : null;
-      // Time away does not count towards time spent on an item.
-      return { ...s, hiddenAt: null, enteredAt: s.enteredAt + duration, notice: { kind: 'away', duration, moved: move && move.type === 'departure' ? [move.from, move.to] : null },
+      // Time away does not count towards time spent on an item. A move of the departure is always shown;
+      // a plain absence is a noticing note, so it is shown only if this stage has not had one.
+      const note: Notice = { kind: 'away', duration, moved: move && move.type === 'departure' ? [move.from, move.to] : null };
+      const shown = move ? { notice: note, noticed: s.noticed } : noticeOnce(s, note);
+      return { ...s, hiddenAt: null, enteredAt: s.enteredAt + duration, notice: shown.notice ?? s.notice, noticed: shown.noticed,
         events: [...s.events, { type: 'away', at: a.now, duration }, ...(move ? [move] : [])] };
     }
   }
@@ -383,6 +420,7 @@ function validEvent(e: unknown): boolean {
     case 'auto': case 'approved': case 'acknowledged': case 'epilogue': return true;
     case 'departure': return isTime(x.from) && isTime(x.to) && (x.to as number) < (x.from as number) && (x.reason === 'stage' ? isIndex(x.stage, 6) : x.reason === 'away' && x.stage === null);
     case 'stage': return x.stage === 2 && typeof x.replay === 'boolean';
+    case 'departure-noted': return isIndex(x.stage, 6) && (x.stage as number) > 0;
     case 'replied': return isIndex(x.from, senders) && typeof x.chose === 'boolean' && isTime(x.seenAt) && (x.seenAt as number) <= (x.at as number);
     case 'delivered': return isIndex(x.from, senders);
     case 'placed': case 'moved': return x.applicant === elleryIndex && isIndex(x.bed, bedCount);
@@ -405,10 +443,14 @@ function reached(s: State): number {
   if (has('offer')) return screens.indexOf(offerOutcome(s) ? 'assignment' : 'returned');
   if (has('status')) return screens.indexOf('offer');
   if (applied(s, 'm2')) return screens.indexOf('m3'); // includes the tile receipt
-  if (applied(s, 'm1')) return screens.indexOf('m2');
+  if (applied(s, 'style')) return screens.indexOf('m2');
+  if (applied(s, 'm1')) return screens.indexOf('style');
   if (applied(s, 'criterion')) return screens.indexOf('m1');
-  if (applied(s, 'choice')) return screens.indexOf('criterion'); // includes the receipt screen
-  if (has('example')) return screens.indexOf('choice');
+  if (applied(s, 'rota')) return screens.indexOf('criterion');
+  if (applied(s, 'choice')) return screens.indexOf('rota'); // includes the receipt screen
+  if (applied(s, 'judge')) return screens.indexOf('choice');
+  if (applied(s, 'avail')) return screens.indexOf('judge');
+  if (has('example')) return screens.indexOf('avail');
   if (has('about')) return screens.indexOf('example');
   if (has('started')) return screens.indexOf('about');
   return 0;
@@ -433,6 +475,7 @@ export function restore(raw: string | null, now: number): State {
     if (!Array.isArray(s.events) || !s.events.every(validEvent)) return fresh;
     if (!Array.isArray(s.read) || s.read.length > 200 || !s.read.every(id => typeof id === 'string' && noteId.test(id))) return fresh;
     if (!Array.isArray(s.played) || s.played.length > 50 || !s.played.every(id => typeof id === 'string' && strikeId.test(id))) return fresh;
+    if (!Array.isArray(s.noticed) || s.noticed.length > 5 || !s.noticed.every(n => isIndex(n, 6) && n > 0) || new Set(s.noticed).size !== s.noticed.length) return fresh;
     const base = s.screen === 'epilogue' ? s.epilogueFrom : s.screen;
     const where = base === 'withdrawn' ? s.resumeScreen : base;
     if (!where || where === 'withdrawn' || where === 'epilogue' || (base === 'withdrawn') !== (s.resumeScreen !== null)) return fresh;
@@ -461,7 +504,7 @@ export function playtestDay1(now: number, zone: string, accepted: boolean): Stat
   run({ type: 'next', now });
   run({ type: 'example', value: 0 });
   run({ type: 'next', now });
-  for (const [id, value] of [['choice', 0], ['criterion', 0], ['m1', 2], ['m2', 2], ['m3', 2]] as const) {
+  for (const [id, value] of [['avail', 0], ['judge', 2], ['choice', 0], ['rota', 1], ['criterion', 0], ['m1', 2], ['style', 0], ['m2', 2], ['m3', 2]] as const) {
     run({ type: 'answer', value, now });
     run({ type: 'next', now });
     if (id === 'choice' || id === 'm2') run({ type: 'next', now }); // past the receipt
@@ -469,6 +512,7 @@ export function playtestDay1(now: number, zone: string, accepted: boolean): Stat
   run({ type: 'next', now }); // status → offer
   run({ type: accepted ? 'accept' : 'decline', now });
   if (accepted) run({ type: 'confirm', now });
+  run({ type: 'continue-departure', now });
   return s;
 }
 
@@ -482,5 +526,6 @@ export function playtestEnding(now: number, zone: string): State {
   run({ type: 'submit', now: t });
   run({ type: 'approve', now: t + approvalDelay });
   run({ type: 'acknowledge', now: t + approvalDelay });
+  run({ type: 'continue-departure', now: t + approvalDelay });
   return s;
 }

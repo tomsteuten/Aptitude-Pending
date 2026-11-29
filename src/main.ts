@@ -1,15 +1,15 @@
 import './style.css';
 import '@fontsource-variable/inter';
-import { candidateId, nextCandidateId, footer, titles, secondWindow, restart, consoleLine, prototypeLabel, changedComment, deadline, locations, ui } from './content';
+import { candidateId, nextCandidateId, titles, secondWindow, restart, consoleLine, prototypeLabel, changedComment, locations, ui } from './content';
 import { strokePath, pointCount, maxStrokes, maxPoints, padWidth, padHeight } from './signature';
 import { setSound, isOn, preference, printer, tick } from './sound';
 import {
   initial, restore, reduce, storageKey, startedAt, isItem, canWithdraw, canSubmitAbout, dayOneEndedAt, onStage2, playtestDay1, playtestEnding,
-  departureAt, departedAt, endedAt, epilogueSeen, onlineCount, type Action, type State, type Event,
+  departureAt, departedAt, endedAt, epilogueSeen, onlineCount, freshMove, type Action, type State, type Event,
 } from './state';
 import { pad, feedTime, noticeText, clock, hhmm, attachmentView } from './ui';
 import { bell, refreshBell, toggleBell, bellOpen, notifications, toast } from './ui/notify';
-import { departureBoard, syncDeparture, type BoardText } from './ui/departure';
+import { departurePill, syncDeparture, type DepartureText } from './ui/departure';
 import { onlineLine } from './ui/presence';
 import { playStrikes, resetStrikes } from './ui/strike';
 import { openDialog } from './ui/dialog';
@@ -40,7 +40,8 @@ function send(action: Action, redraw = true) {
   if (redraw) render(); else refreshChrome();
   const added = state.events.slice(before);
   // Stings arrive as toasts when they happen; a reload never replays them, but the bell keeps them.
-  for (const n of notifications(state).reverse()) if (!notesBefore.has(n.id) && n.toast && !state.read.includes(n.id)) toast(n, () => markRead([n.id]));
+  // A sting's toast is read as soon as its page has been shown: the count only ever means something not yet seen.
+  for (const n of notifications(state).reverse()) if (!notesBefore.has(n.id) && n.toast && !state.read.includes(n.id)) { toast(n, () => undefined); markRead([n.id]); }
   const online = onlineCount(state);
   if (added.length || online !== onlineBefore) {
     announceEvents(added, online !== onlineBefore ? `${ui.online(online)}.` : '');
@@ -68,8 +69,7 @@ function feed() {
   const earlier = rows.slice(feedShown);
   return `<section class="feed" aria-labelledby="feed-title"><div class="eyebrow" id="feed-title">${stageOf(state).sidebar(state).feedTitle}</div>
   <ol>${rows.slice(0, feedShown).map(li).join('')}</ol>
-  ${earlier.length ? `<details class="feed-earlier"${feedOpen ? ' open' : ''}><summary>${ui.feedEarlier(earlier.length)}</summary><ol>${earlier.map(li).join('')}</ol></details>` : ''}
-  ${rows.length > 1 ? `<p class="feed-more">${rows.length - 1} earlier</p>` : ''}</section>`;
+  ${earlier.length ? `<details class="feed-earlier"${feedOpen ? ' open' : ''}><summary>${ui.feedEarlier(earlier.length)}</summary><ol>${earlier.map(li).join('')}</ol></details>` : ''}</section>`;
 }
 let feedOpen = false;
 function announceEvents(events: Event[], extra = '') { announce([events.flatMap(activity).join(' ').replace(/<[^>]+>/g, ''), extra].filter(Boolean).join(' ')); }
@@ -83,42 +83,48 @@ function content() {
 }
 
 const progress = (p: NonNullable<ReturnType<Stage['sidebar']>['progress']>) => `<span>${p.label}</span><strong>${p.done} / ${p.total}</strong><progress max="${p.total}" value="${p.done}" aria-label="${p.label}"></progress>`;
-/** Intake 15's departure: a clock time, never a countdown. */
-function departure() {
-  const now = Date.now();
-  const end = endedAt(state);
-  if (end !== null && epilogueSeen(state)) return `<span>${deadline.departed(hhmm(departedAt(end)))}</span>`;
-  const at = departureAt(state, now);
-  return `<span>${deadline.label}</span><strong>${clock(at, now)}</strong>${now >= at ? `<span class="held">${deadline.held}</span>` : ''}`;
-}
+/** The sidebar. On a phone it is the Details panel under the status row. */
+let detailsOpen = false;
 function sidebar() {
   const sb = stageOf(state).sidebar(state);
-  return `<aside aria-label="${sb.title} overview"><div class="eyebrow">${sb.title}</div>
+  return `<aside id="details" class="${detailsOpen ? 'open' : ''}" aria-label="${sb.title} overview"><div class="eyebrow">${sb.title}</div>
   ${sb.steps.length ? `<ol class="steps">${sb.steps.map((s, i) => `<li class="${sb.current === i ? 'current' : ''}" ${sb.current === i ? 'aria-current="step"' : ''}><span>${pad(i + 1)}</span>${s}</li>`).join('')}</ol>` : ''}
   ${sb.progress ? `<div class="progress" id="progress">${progress(sb.progress)}</div>` : ''}
-  <p class="departure" id="departure">${departure()}</p>
   ${onlineLine(state)}
   <div id="feed">${feed()}</div>
+  <div class="details-sound">${soundToggle(true)}</div>
   ${canWithdraw(state) ? `<div class="withdraw">${button('Withdraw application', 'withdraw')}</div>` : ''}</aside>`;
 }
+/** On a phone: one status row above the page, with Details, and Withdraw kept visible under it. */
+function statusRow() {
+  const sb = stageOf(state).sidebar(state);
+  const parts = [sb.title, sb.steps[sb.current], sb.progress ? `<span id="status-progress">${sb.progress.done} / ${sb.progress.total}</span>` : ''].filter(Boolean);
+  return `<div class="status-row" id="status-row"><p class="status-text">${parts.join(' · ')}</p>
+  <button type="button" class="details-toggle" data-action="details" aria-expanded="${detailsOpen}" aria-controls="details">${ui.details}</button></div>
+  ${canWithdraw(state) ? `<p class="status-withdraw"><button type="button" class="link" data-action="withdraw">Withdraw application</button></p>` : ''}`;
+}
 
-const soundToggle = () => `<button type="button" class="sound-toggle" data-action="sound" aria-pressed="${isOn()}">Sound: ${isOn() ? 'on' : 'off'}</button>`;
-function refreshSound() { const b = document.querySelector('.sound-toggle'); if (b) b.outerHTML = soundToggle(); }
+const speaker = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/>';
+/** Sound is off by default; only the player turns it on. Its name says its state. */
+const soundToggle = (text = false) => `<button type="button" class="sound-toggle${text ? ' with-text' : ''}" data-action="sound" ${text ? '' : `aria-label="${isOn() ? ui.soundOn : ui.soundOff}"`}>${speaker}${isOn()
+  ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+  : '<path d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'}</svg>${text ? `<span>${isOn() ? ui.soundOn : ui.soundOff}</span>` : ''}</button>`;
+function refreshSound() { document.querySelectorAll('.sound-toggle').forEach(b => { b.outerHTML = soundToggle(b.classList.contains('with-text')); }); }
 
-/** The header's departure board. */
-function boardText(): BoardText {
+/** The header's departure pill: labelled in words, the old time struck through until the next stage begins. */
+function pillText(): DepartureText {
   const now = Date.now();
   const end = endedAt(state);
-  if (end !== null && epilogueSeen(state)) return { verb: ui.departed, time: hhmm(departedAt(end)), held: false };
+  if (end !== null && epilogueSeen(state)) return { departed: true, time: hhmm(departedAt(end)), from: null, held: false };
   const at = departureAt(state, now);
-  return { verb: ui.departs, time: clock(at, now), held: now >= at };
+  const move = freshMove(state);
+  return { departed: false, time: clock(at, now), from: move ? clock(move.from, now) : null, held: now >= at };
 }
 function refreshChrome() {
   const f = document.querySelector('#feed'); if (f) f.innerHTML = feed();
-  const d = document.querySelector('#departure'); if (d) d.innerHTML = departure();
   const o = document.querySelector('#online'); if (o) o.outerHTML = onlineLine(state);
   const b = document.querySelector<HTMLElement>('#dep-board');
-  const next = departureBoard(boardText());
+  const next = departurePill(pillText());
   if (b && b.dataset.key !== /data-key="([^"]*)"/.exec(next)?.[1]) { b.outerHTML = next; syncDeparture(); }
   refreshBell(state);
   const n = document.querySelector<HTMLElement>('#notice');
@@ -128,10 +134,10 @@ function refreshChrome() {
 function render(focus: string | null = 'h1') {
   resetStrikes();
   app.innerHTML = `<header><span class="brand"><span class="brand-mark" aria-hidden="true">a<span>p</span></span><span class="brand-name">APTITUDE<span class="brand-light">PENDING</span></span></span>
-  <span class="header-label"><span class="header-portal">Candidate portal <span class="dot"></span> <span class="header-session">Candidate ${candidateId}</span></span>${departureBoard(boardText())}${bell(state)}${soundToggle()}</span></header>
-  <div class="layout">${sidebar()}<main id="main" tabindex="-1">${content()}</main></div>
+  <span class="header-label"><span class="header-portal">Candidate portal <span class="dot"></span> <span class="header-session">Candidate ${candidateId}</span></span>${departurePill(pillText())}${bell(state)}<span class="header-sound">${soundToggle()}</span></span></header>
+  <div class="layout">${statusRow()}${sidebar()}<main id="main" tabindex="-1">${storageAvailable ? '' : `<p class="observed storage">${ui.storage}</p>`}${content()}</main></div>
   <p id="announce" class="visually-hidden" role="status" aria-live="polite"></p>
-  <footer><span>${footer}</span><span id="save-status">${storageAvailable ? 'Progress saved on this browser' : 'Browser storage unavailable · keep this tab open'}</span><span class="build">${prototypeLabel} · ${__BUILD__}</span></footer>`;
+  <p class="build">${prototypeLabel} · ${__BUILD__}</p>`;
   if (focus) document.querySelector<HTMLElement>(focus)?.focus();
   syncDeparture();
   afterRender();
@@ -173,8 +179,19 @@ app.addEventListener('click', e => {
   if (stageOf(state).click?.(action, el, ctx)) return;
   if (action === 'bell') { toggleBell(state, markRead); if (bellOpen()) document.querySelector<HTMLElement>('#bell-panel .bell-title')?.setAttribute('tabindex', '-1'); return; }
   if (action === 'attachment') { const key = el.dataset.photo as keyof typeof locations; if (locations[key]) openDialog(locations[key].label, attachmentView(key), el); return; }
-  if (action === 'start') { if (preference() !== 'off') setSound(true, false); send({ type: 'start', now, zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone' }); }
-  else if (action === 'sound') { setSound(!isOn()); refreshSound(); document.querySelector<HTMLElement>('.sound-toggle')?.focus(); }
+  if (action === 'details') {
+    detailsOpen = !detailsOpen;
+    el.setAttribute('aria-expanded', String(detailsOpen));
+    document.querySelector('#details')?.classList.toggle('open', detailsOpen);
+    return;
+  }
+  if (action === 'continue-departure') { send({ type: 'continue-departure', now }); document.querySelector<HTMLElement>('#cliffhanger')?.focus(); return; }
+  if (action === 'start') send({ type: 'start', now, zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone' });
+  else if (action === 'sound') {
+    const inDetails = el.classList.contains('with-text');
+    setSound(!isOn()); refreshSound();
+    document.querySelector<HTMLElement>(inDetails ? '.sound-toggle.with-text' : '.header-sound .sound-toggle')?.focus();
+  }
   else if (action === 'sign-type') { setTypingSignature(true); state = reduce(state, { type: 'sign', signature: null }); save(); refreshSignature('#typed-signature'); }
   else if (action === 'sign-draw') { setTypingSignature(false); state = reduce(state, { type: 'sign', signature: null }); save(); refreshSignature('[data-action="sign-type"]'); }
   else if (action === 'sign-clear') { state = reduce(state, { type: 'sign', signature: null }); save(); refreshSignature('[data-action="sign-type"]'); }
@@ -273,7 +290,7 @@ function becomeSecondary() {
   document.title = `Candidate ${nextCandidateId} · Application`;
   app.innerHTML = `<header><span class="brand"><span class="brand-mark" aria-hidden="true">a<span>p</span></span><span>APTITUDE<span class="brand-light">PENDING</span></span></span><span class="header-label">Candidate portal <span class="dot"></span> <span class="header-session">Candidate ${nextCandidateId}</span></span></header>
   <div class="layout single"><main id="main" tabindex="-1"><div class="eyebrow">Candidate ${nextCandidateId}</div><h1 tabindex="-1">${secondWindow.heading}</h1><p class="lead">${secondWindow.text}</p></main></div>
-  <footer><span>${footer}</span></footer>`;
+`;
 }
 
 /** Signature pad: pointer, pen or touch strokes in viewBox units. */
@@ -314,8 +331,8 @@ function endStroke() {
 app.addEventListener('pointerup', endStroke);
 app.addEventListener('pointercancel', endStroke);
 
-/** Sound can only start after a gesture: resume a remembered or automatic "on" at the first one. */
-function resumeSound() { if (!isOn() && preference() !== 'off' && state.screen !== 'posting' && !secondary) { setSound(true, false); refreshSound(); } }
+/** Sound is off by default. It can only start after a gesture: resume the player's remembered "on" at the first one. */
+function resumeSound() { if (!isOn() && preference() === 'on' && !secondary) { setSound(true, false); refreshSound(); } }
 addEventListener('pointerdown', resumeSound, { once: true });
 addEventListener('keydown', resumeSound, { once: true });
 
@@ -338,6 +355,8 @@ if (switches === 'stage2' || switches === 'stage2-declined') {
 }
 /** `?t=epilogue` shows the next morning straight away, filling in an ending first if needed. */
 if (switches === 'epilogue' && endedAt(state) === null) { state = playtestEnding(Date.now(), zone()); save(); }
+/** Playtest switches that fill in earlier stages leave nothing unread. */
+if (switches) { state = reduce(state, { type: 'read', ids: notifications(state).map(n => n.id) }); save(); }
 /** The epilogue opens from 09:00 the morning after an ending, on load or on returning to the tab. */
 function morning() {
   const landed = state.screen;
