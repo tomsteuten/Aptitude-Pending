@@ -11,6 +11,7 @@ A job application for an "Allocation coordinator" quietly uses your answers to d
 - **Complicity, not jump scares.** The horror is that you did it, through a polite form.
 - **Plain on the surface.** The interface is a credible, modern HR system: friendly, polished and live (notifications, presence, approvals, tracked changes; see `ui.md`). Nothing is broken; it works as designed, and the player did it. Nothing glitches, with one exception: the Unapplied ending. Everything is deliberate.
 - **Felt before understood.** Each stage leaves the player with one clear question and one thing they wish they hadn't done.
+- **The interface explains itself; only the story withholds.** A player should never wonder what a control, number or label is, only *why* it says what it says. At most **one open question per stage** is left deliberately unexplained (Stage 1: why Item 03 was recorded differently; Stage 2: who Coordinator 0347 is). Outlined portraits are the one standing motif that is never explained. Unsettling comes from facts the player understood; frustration comes from feeling they missed something.
 - **One sitting.** The whole game is played in one evening: five stages of 6–10 minutes, about 40 minutes in all, played straight on. The only thing that waits for the next day is the epilogue.
 - **The player never leaves the portal.** Everything arrives as something a portal would show: records, messages, attachments. Photographs are attachments the player opens, never banners.
 
@@ -21,9 +22,9 @@ A job application for an "Allocation coordinator" quietly uses your answers to d
 - **Presence.** Other coordinators are online at first (*Coordinators online: 3*), then fewer, until it is only the player. Coordinator 0347, who accepted and was allocated, is seen viewing records and once moves R. Ellery's card back to Unallocated. Never explained.
 - **Candidate numbers.** The player is 0418. Ellery is 0291. The previous coordinators are 0347 and 0402. The next person is 0419.
 - **Local time.** The game uses the player's real clock and time zone: the posting closes *tonight, 23:59*, Intake 15's departure is a real clock time, and the epilogue waits for 09:00 the next morning.
-- **The deadline.** Intake 15's departure is always visible in the sidebar and only ever moves earlier. It is never a countdown and nothing fails on it.
+- **The deadline.** Intake 15's departure is always visible in the header, labelled in words (*"Coach departs 22:55"*), and only ever moves earlier. Each move is shown as old → new, struck through like a sting, and announced in the click path. It is never a countdown and nothing fails on it.
 - **The feed.** "Your application", later "Coordinator log", records consequences in a passive voice: *"notified: no place."* It stays short, so the key lines stand out; those are set in bold.
-- **The sting.** Each stage has one, in the main column and in the click path: the player's own input shown side by side with what was recorded, with their signature, and an action they must take (Acknowledge, or a reply that comes back *"Your enquiry has been noted."*).
+- **The sting.** Each stage has one, in the main column and in the click path, that the player must act on. Its shape varies by stage so it does not become a pattern; Stages 1 and 2 use the player's own input beside what was recorded (with their signature, which later stages may leave out), and an action they must take (Acknowledge, or a reply that comes back *"Your enquiry has been noted."*).
 
 ## The truth (never stated outright before Stage 5, and only partly then)
 
@@ -45,7 +46,7 @@ A job application for an "Allocation coordinator" quietly uses your answers to d
 - **How they speak:** short, practical sentences. Frightened but not hysterical. They never explain the Service, because they only partly understand it.
 - **Where they appear, in order:**
   1. **Stage 1:** the example comment *("Is this one real? My sister…")*, which becomes *"Don't accept."* while unseen.
-  2. **Stage 1:** a circle drawn on Item 04's matrix around one figure, with *"it's us"*.
+  2. **Stage 1:** a circle drawn on Item 08's matrix around one figure, with *"it's us"*.
   3. **Stage 2:** notes left in record fields ("Additional information").
   4. **Stage 3:** their old coordinator-offer record, showing they declined.
   5. **Stage 4:** the voicemail.
@@ -65,7 +66,7 @@ A job application for an "Allocation coordinator" quietly uses your answers to d
 
 ### M. Haddad and J. Okonkwo
 
-The two people from Item 01 (Intake 14). Intake 14 departs while the player is still applying, without the one who was moved; both reappear in Stage 2 as applicants for Intake 15 and send messages quoting the Item 01 record (*"Selected: … · Recorded: …"*, with the player's signature). The player can reply *"I chose you"* or *"I didn't choose you"*; either reply is recorded as *"Your enquiry has been noted."*
+The two people from Item 03 (Intake 14). Intake 14 departs while the player is still applying, without the one who was moved; both reappear in Stage 2 as applicants for Intake 15 and send messages quoting the Item 03 record (*"Selected: … · Recorded: …"*, with the player's signature). The player can reply *"I chose you"* or *"I didn't choose you"*; either reply is recorded as *"Your enquiry has been noted."*
 
 ### Candidate 0419
 
@@ -85,13 +86,13 @@ Stage 1 is the application (built as "Day 1"). Stages 2–5 are assignments, pla
 
 - **Anchor.** The posting says *"Closing tonight, 23:59 (your time)"*. Intake 15's departure starts at that same 23:59.
 - **Earlier with every stage.** Completing a stage brings it earlier (Stage 1 by 19 minutes, Stage 2 by 45, Stage 3 by 50, Stage 4 by 55), shown and logged as *"Intake 15 departure: 23:40 → 22:55"*.
-- **Always visible** in the sidebar as a local clock time. **Never a ticking countdown**, and nothing fails on a timer. If the time passes before the allocation is final, the departure is *"held for the boarding list"*: the Service cannot send a coach without a human basis.
+- **Always visible** in the header as a labelled local clock time. **Never a ticking countdown**, and nothing fails on a timer. If the time passes before the allocation is final, the departure is *"held for the boarding list"*: the Service cannot send a coach without a human basis.
 - **Time away.** Leaving for 15 minutes or more is noted on return (*"Away 2 hours. Departure did not wait."*) and brings departure forward by a third of the time away (5 to 60 minutes). It never ends the game.
 
 ### Stage 1 — The application (built; wording in `opening-sequence.md`)
 
-- **What happens:** the posting, About you with a signed declaration, the example, Item 01 with its receipt, the criterion, three matrix items (shapes, then figures, then cards), 31 of 31, the offer, accept or decline.
-- **The sting:** Item 01's receipt, *Selected* struck through beside *Recorded*.
+- **What happens:** the posting, About you with a signed declaration, the example, two ordinary items (availability, a workplace judgement), Item 03 with its receipt, an ordinary rota item, the criterion, three matrix items (shapes, then figures, then cards) with an ordinary working-style item between the first two, 31 of 31, the offer, accept or decline.
+- **The sting:** Item 03's receipt, *Selected* struck through beside *Recorded*.
 - **Ends on:**
   - *"Assignment 2 begins now."*
   - Ellery: *"They'll ask you about me next."*
@@ -102,7 +103,7 @@ Stage 1 is the application (built as "Day 1"). Stages 2–5 are assignments, pla
 - **New mechanic:** the **allocation board**. Thirty applicant cards and twenty-nine beds. Drag or tap to place each person. You can auto-allocate by your criterion, and then the last card left over is visibly R. Ellery.
   - On the declined path, one place is still *held for the coordinator*, so there are again 29 beds and Ellery's Stage 1 place quietly disappears.
   - The Intake 15 list includes Haddad and Okonkwo.
-- **Texture:** a transport timetable with a *Departure* column, where Intake 14 left minutes after Item 01 and Intake 15's departure is tonight. Messages from Haddad and Okonkwo quoting the Item 01 record; the player replies *"I chose you"* or *"I didn't choose you"*, and it is noted.
+- **Texture:** a transport timetable with a *Departure* column, where Intake 14 left minutes after Item 03 and Intake 15's departure is tonight. Messages from Haddad and Okonkwo quoting the Item 03 record; the player replies *"I chose you"* or *"I didn't choose you"*, and it is noted.
 - **Ellery:** writes in the "Additional information" field of their own record: don't press Auto-allocate, it signs it as you. Viewing the record is logged.
 - **Reveal:** places mean leaving. The departure is tonight.
 - **The sting:** after submitting, *"Your allocation"* beside *"Recorded allocation"* (Ellery outlined), *"Approved (auto)"* and the player's signature, and an **Acknowledge** button. The recorded allocation is always the criterion's, whatever the player did.
@@ -121,7 +122,7 @@ Stage 1 is the application (built as "Day 1"). Stages 2–5 are assignments, pla
 - **The voicemail:** a short audio file with a transcript, in Ellery's voice. It asks the player to submit a response the Service can't apply.
 - **Two routine-looking tasks:**
   - the Service asks the player to *"Confirm accuracy of Candidate 0291's record"*, which would report Ellery;
-  - Ellery asks them to *"Leave Item 05 of Intake 16's assessment blank"*.
+  - Ellery asks them to *"Leave Item 09 of Intake 16's assessment blank"*.
 - **The player's own status** is reconsidered: *"Coordinator reservation under review."*
 - **Ends on:** *"Final allocation: now."*
 
@@ -162,11 +163,11 @@ Until Stage 5 is built, the end of the last built stage counts as an ending, as 
 
 - After Stage 1, the player can copy a link.
 - **How it works:** the URL carries their initial, their chosen criterion and their candidate number, encoded and without a server.
-- **What the friend sees:** they play as Candidate 0419, *"Referred by Candidate 0418 (S.)"*. Their Item 02 is preset with a note, *"Criterion set by referring coordinator."* Their 31-of-31 reason cites the referrer.
+- **What the friend sees:** they play as Candidate 0419, *"Referred by Candidate 0418 (S.)"*. Their Item 05 is preset with a note, *"Criterion set by referring coordinator."* Their 31-of-31 reason cites the referrer.
 
 ## Content rules
 
 - No gore, no depiction of what happens to excluded people, no villain monologues, no real organisations.
 - Faces are AI-generated fictional people only.
-- Browser signals stay local. The footer keeps *"nothing is sent anywhere"* and it must stay true.
-- Accessible throughout: keyboard, screen readers, reduced motion, sound off by default after first visit if the player muted it.
+- Browser signals stay local and nothing is sent anywhere (no network requests at runtime). The page no longer says so in a footer; it simply stays true.
+- Accessible throughout: keyboard, screen readers, reduced motion. Sound is off by default and only ever turned on by the player.

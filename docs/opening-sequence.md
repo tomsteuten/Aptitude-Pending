@@ -1,8 +1,10 @@
-# Opening sequence — Stage 1 (Day 1), prototype 10
+# Opening sequence — Stage 1 (Day 1), prototype 12
 
 Contains spoilers. This document fixes the player-facing wording and logic so they can be reviewed separately from the code.
 
-Prototype 08 (Day 1 polish, roadmap phase 2) keeps the v4 sequence and the v5 browser behaviours, with [Prototype 06 changes](#prototype-06-changes), [Prototype 07 changes](#prototype-07-changes), [Prototype 08 changes](#prototype-08-changes) and [Prototype 10 changes](#prototype-10-changes) taking precedence (later ones win).
+Prototype 08 (Day 1 polish, roadmap phase 2) keeps the v4 sequence and the v5 browser behaviours, with [Prototype 06 changes](#prototype-06-changes), [Prototype 07 changes](#prototype-07-changes), [Prototype 08 changes](#prototype-08-changes) [Prototype 10 changes](#prototype-10-changes), [Prototype 11 changes](#prototype-11-changes) and [Prototype 12 changes](#prototype-12-changes) taking precedence (later ones win).
+
+**Item numbers.** Prototype 12 adds four ordinary items and renumbers the rest. Sections before [Prototype 12 changes](#prototype-12-changes) use the old numbers; see the table there.
 
 **Iteration question:** does an ordinary job application that quietly applies the player's answers to other people, and then turns the player's own rule against them, feel creepy enough that they want to know what comes next?
 
@@ -22,7 +24,7 @@ The interface stays plain: no glitches and no villain. The AI, the purpose of th
 - Player: **Candidate 0418**.
 - Previous candidate: **R. Ellery, Session 0291**.
 - Intake 15: 30 places and 31 applicants, including the player.
-- The footer reads: *"Fictional assessment · Runs entirely in your browser; nothing is sent anywhere."*
+- ~~The footer reads: *"Fictional assessment · Runs entirely in your browser; nothing is sent anywhere."*~~ Removed in prototype 12 (see [`ui.md`](ui.md#footer)).
 
 ## Sequence and wording
 
@@ -461,3 +463,85 @@ The portal's shared components are in [`ui.md`](ui.md). In Stage 1:
   - version history: *2 versions · You · auto* (*Version 2 · Coordinator 0418 (auto) · Recorded: {recorded}*, *Version 1 · You · Selected: {selected}*).
 - **Item 04's receipt:** the toast **"Response recorded"** · *Item 04 was applied to Intake 15.*, and the strikethrough across the selected tile, then the recorded tile fades in.
 - **Ending Stage 1:** Ellery's *"They'll ask you about me next."* is listed in the bell, already read.
+
+## Prototype 12 changes
+
+The clarity pass (roadmap phase 4d). Playtesters felt the confusion as frustration, and the application went to allocation too quickly. Interface changes are in [`ui.md`](ui.md#clarity-first-prototype-12).
+
+### Ordinary items first, and in between
+
+Four ordinary employment items are added, so the application reads as a normal job application before, and between, the items that allocate people. They are answered, recorded and logged like any other item; none of them is applied to anyone. The allocation items arrive as something odd among the normal ones.
+
+| New | Was | Item | Kind |
+|---|---|---|---|
+| **Item 01** | — | Availability | ordinary |
+| **Item 02** | — | Workplace judgement | ordinary |
+| **Item 03** | Item 01 | Choice of applicant (Haddad / Okonkwo) — **the sting** | allocation |
+| **Item 04** | — | Shift rota | ordinary (numerical) |
+| **Item 05** | Item 02 | Allocation criterion | allocation |
+| **Item 06** | Item 03 | Pattern completion (squares) | matrix |
+| **Item 07** | — | Working style | ordinary |
+| **Item 08** | Item 04 | Pattern completion (figures) — Ellery's *"it's us"*, the tile swap | matrix |
+| **Item 09** | Item 05 | Pattern completion (cards) — recorded outline only | matrix |
+
+Everything that quoted the old numbers follows: the *Item 03 record* in Stage 2's messages, *"your Item 05"* for the criterion, *"Basis: Item 05"* in the log, Item 08's receipt and annotation. The sidebar counts *Items submitted {n} / 9*. The posting reads *"The application takes about eight minutes."*
+
+#### Item 01 · Availability
+
+> **Availability** · General
+> If offered the position, when could you start?
+> Immediately · Within a week · Within a month · I'm not sure yet
+
+Log: *"Item 01 recorded."*
+
+#### Item 02 · Workplace judgement
+
+> **Workplace judgement** · Situational judgement
+> A colleague tells you they will miss a deadline that your own work depends on. What is the most appropriate first step?
+> Offer to help with their work · Tell your manager · Agree a new deadline with them · Adjust your own plan
+
+Log: *"Item 02 recorded."*
+
+#### Item 03 · Choice of applicant
+
+Unchanged apart from its number (was Item 01). It is still the stage's sting.
+
+#### Item 04 · Shift rota
+
+> **Shift rota** · Numerical reasoning
+> A team covers 12 shifts a week between 4 people, sharing them equally. One person leaves and is not replaced. How many shifts does each remaining person now cover?
+> 3 · **4** · 6 · 12
+
+Log: *"Item 04 recorded."* (Only the shape of the question echoes the story: the same work, one fewer person.)
+
+#### Item 05 · Allocation criterion
+
+Unchanged apart from its number (was Item 02). When it is applied, the log also adds: *"Availability (Item 01) shared with Transport."* This is the first ordinary answer to leave the form, and it is the only one.
+
+#### Item 07 · Working style
+
+> **Working style** · General
+> Which best describes how you prefer to make decisions at work?
+> By clear rules I can follow · Case by case, using my judgement · Agreed with the team · Left to someone more senior
+
+Log: *"Item 07 recorded."* The answer is kept for Stage 3, whose prediction matrices can quote it.
+
+### Noticing: one note per stage
+
+The form still records hesitation, changed answers, considered options, deleted names and time away. But **at most one noticing note is shown on screen per stage**: the first one that qualifies, in the existing priority order. The rest are recorded silently; the log keeps its lines (*"Item {nn} changed. Both kept."*), and the 31-of-31 reason still names something the player actually did.
+
+These are not noticing notes and are unaffected: a long absence that brings the departure forward (it is a departure change), the tab title while away, the second window, and Ellery's comment that rewrites itself (story).
+
+### Sound
+
+Sound is **off by default**. *Start application* no longer turns it on; only the player does, with the sound button (header on desktop, **Details** on a phone). The choice is remembered.
+
+### End of Stage 1
+
+After *Confirm ranking* (or *Decline*), the departure move is its own card before *"Assignment 2 begins now"*:
+
+> **Intake 15's departure has been brought forward.**
+> ~~23:59~~ → **23:40**
+> [Continue]
+
+Then the cliffhanger, Ellery's message and *Begin Assignment 2 →*, as before.

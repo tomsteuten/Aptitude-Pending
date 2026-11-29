@@ -20,23 +20,68 @@ Contains spoilers. This document fixes the wording and rules of the portal's int
 - **Palette:** the green brand mark, refined; soft-bordered cards with light shadows; amber only for things that need the player (Sign here, changed values).
 - Controls are at least 44 px tall. It works at 390 × 844 with no sideways scroll.
 
+## Clarity first (prototype 12)
+
+Playtesters felt the game's confusion as frustration ("I must have missed something") rather than unease. So:
+
+- **The interface explains itself; only the story withholds.** Every control, number and label says what it is in words. At most one open question per stage is deliberately left unexplained (see the bible).
+- **One new thing per screen, and point at it.** A change the player should notice is announced in the click path, not only in the chrome.
+- **Less on screen at once.** Each piece of information appears in one place.
+
 ## Header
 
-> **ap** APTITUDE PENDING · Candidate portal · Candidate 0418 · *(departure board)* · *(bell)* · Sound: off
+> **ap** APTITUDE PENDING · Candidate 0418 · *(departure)* · *(bell)* · *(sound)*
 
-On a phone the header keeps the brand mark, the departure time, the bell and the sound toggle.
+- The departure is shown **only here** (not in the sidebar). The log keeps its history.
+- Sound is an icon button (*"Sound off"* / *"Sound on"* as its name). It is **off by default** and only the player turns it on.
+- On a phone the header keeps the brand mark, the departure and the bell; the sound button moves into **Details**.
 
-### Departure board
+### Departure
+
+A labelled pill with a small coach icon. No clock-style digit tiles: it must never read as the current time.
 
 | State | Desktop | Phone |
 |---|---|---|
-| Before departure | Intake 15 · Departs **22:55** | **22:55** |
-| Time passed, allocation not final | Intake 15 · Departs **22:55** · held | **22:55** · held |
-| After the epilogue | Intake 15 · Departed **05:40** | **05:40** |
+| Before departure | Intake 15 coach departs **22:55** | Departs **22:55** |
+| Just brought forward (until the next stage begins) | Intake 15 coach departs ~~23:40~~ **22:55** · brought forward | Departs ~~23:40~~ **22:55** |
+| Time passed, allocation not final | Intake 15 coach departs **22:55** · held for the boarding list | Departs **22:55** · held |
+| After the epilogue | Intake 15 departed **05:40** | Departed **05:40** |
 
-A departure on another calendar day shows its date, as in the sidebar (*"Sun 30 Nov, 00:20"*). The phone layout keeps the full wording for screen readers.
+- A departure on another calendar day shows its date (*"Sun 30 Nov, 00:20"*).
+- **A move is shown as a change.** The old time is struck through and the new one fades in, like a sting (straight line, about 500 ms, then the fade; instant under reduced motion). The struck old time and *"brought forward"* stay until the next stage begins, so a player who looks up later still sees that it moved.
+- **A move is announced in the click path.** At the end of each stage, before *"Assignment N begins now"*, a card the player continues past:
 
-When the departure moves earlier while the player is watching, each changed digit flips over (split-flap, about 300 ms per digit, left to right) and the board is highlighted briefly. Under reduced motion the time changes at once, with the highlight only. The sidebar keeps its own *Intake 15 departure* line and the log keeps *"Intake 15 departure: 23:40 → 22:55"*.
+  > **Intake 15's departure has been brought forward.**
+  > ~~23:40~~ → **22:55**
+  > [Continue]
+
+  A move after time away is shown in the note at the top of the page on return (*"Away 2 hours. Departure did not wait. Intake 15 departure: 22:55 → 22:15."*), and in the header as above.
+- The log keeps *"Intake 15 departure: 23:40 → 22:55"* (bold).
+- Screen readers hear the whole pill: *"Intake 15 coach departs 22:55, brought forward from 23:40."*
+
+### Since your last assignment
+
+Each stage's briefing (from Stage 2) opens with a recap of at most two facts the player has already seen, so nobody feels they missed something:
+
+> **Since your application**
+> R. Ellery notified: no place.
+> Intake 15 departure brought forward to 23:40.
+
+Later stages use **Since your last assignment**.
+
+## Phones: the status row and Details
+
+On a phone the sidebar's stack (steps, progress, online count, log, sound) is replaced by one status row above the page:
+
+> Assignment 2 · Allocation · 12 / 29 [Details]
+
+- **Details** is a native disclosure button. It opens the steps, *Coordinators online*, the log (latest entries, with *"Show {n} earlier entries"*), and the sound button.
+- **Withdraw application stays visible** as a small link under the status row on every screen where it is available. It is one of the endings, so it is never hidden.
+- The desktop sidebar is unchanged apart from losing the departure line.
+
+## Footer
+
+The footer is removed: no *"Fictional assessment · Runs entirely in your browser; nothing is sent anywhere"*, no save line. What remains is a small build stamp at the very bottom (*"Prototype 12 · {commit}"*), for playtest reports. If browser storage is unavailable, the page says so where it matters: *"Browser storage unavailable · keep this tab open"*, at the top of the page. Nothing is sent anywhere, and that stays true; the page simply no longer says it.
 
 ## Notifications
 
@@ -44,24 +89,25 @@ When the departure moves earlier while the player is watching, each changed digi
 
 - A bell in the header with the unread count: button name *"Notifications, 2 unread"* (*"Notifications"* when none are unread). The count is a small badge; the number is also in the button's name.
 - Opening it shows a panel titled **Notifications**, newest first. Each item: title, one line, and the time. Unread items are marked *Unread* (text, not only a dot).
-- Opening the panel marks everything read. Esc or the bell closes it; focus returns to the bell.
+- **A notification is read once the player has seen what it refers to:** a sting's toast is read as soon as its page has been shown; opening the panel marks everything read. The count only ever means "something you have not seen". (Playtest switches that fill in earlier stages leave nothing unread.)
+- Esc or the bell closes the panel; focus returns to the bell.
 - Empty: *"No notifications yet."*
 
 ### Toasts
 
 - A sting arrives as a toast in the corner (bottom right; full width above the bottom edge on a phone).
-- It stays about 6 seconds, pauses while it is hovered or focused, and has a close button (*"Dismiss notification"*). Closing it marks it read; letting it time out leaves it unread in the bell.
+- It stays about 6 seconds, pauses while it is hovered or focused, and has a close button (*"Dismiss notification"*).
 - Each toast is announced through a polite live region: *"{title}. {line}"*.
-- Toasts appear only when the event happens. A reload never replays them, but the bell keeps them, with their read state.
+- Toasts appear only when the event happens. A reload never replays them; the bell keeps them.
 
 ### What notifies
 
-Only stings and direct messages. Everything else stays in the sidebar log.
+Only stings and direct messages. Everything else stays in the log.
 
 | Event | Title | Line | Toast |
 |---|---|---|---|
-| Item 01 applied | Response recorded | Item 01 was applied to Intake 14. | Yes |
-| Item 04 applied | Response recorded | Item 04 was applied to Intake 15. | Yes |
+| Item 03 applied | Response recorded | Item 03 was applied to Intake 14. | Yes |
+| Item 08 applied | Response recorded | Item 08 was applied to Intake 15. | Yes |
 | Stage 1 ends | Message from R. Ellery (0291) | They'll ask you about me next. | No (shown on the page; listed read) |
 | Stage 2 message delivered | Message from {M. Haddad / J. Okonkwo} | Intake 15 applicant | No (delivered while open; listed read) |
 | Stage 2 approved | Your allocation was approved. | Intake 15 · Approved (auto) · Coordinator 0418 | Yes |
@@ -69,13 +115,13 @@ Only stings and direct messages. Everything else stays in the sidebar log.
 
 ## The log
 
-The sidebar's log stays the full history. It shows the latest six entries; older ones are behind *"Show {n} earlier entries"* (a native disclosure). Key lines (departure changes, *notified: no place*, *approved allocation (auto)*, *moved R. Ellery to Unallocated*) are bold with a marker in the margin. On a phone it shows the latest entry.
+The log stays the full history. On desktop it is in the sidebar and shows the latest six entries; older ones are behind *"Show {n} earlier entries"* (a native disclosure). On a phone it is inside **Details**. Key lines (departure changes, *notified: no place*, *approved allocation (auto)*, *moved R. Ellery to Unallocated*) are bold with a marker in the margin.
 
 ## Presence
 
 ### Coordinators online
 
-A small line in the sidebar, under the departure:
+A small line in the sidebar (on a phone, inside **Details**):
 
 > ● Coordinators online: 3
 
@@ -89,16 +135,15 @@ A change while the player is watching is announced: *"Coordinators online: 2."* 
 
 ### Viewing
 
-A Google-Docs-style chip: a round avatar marked *47* and the words, beside the record's heading.
+A Google-Docs-style chip: a round avatar marked *47* and the words, beside the record's heading. It appears **only at its meaningful moments**, so it never becomes wallpaper:
 
 | Where | Words |
 |---|---|
-| Item 01's receipt (Stage 1) | Coordinator 0347 is viewing this record |
-| The allocation board | Coordinator 0347 is viewing this board |
+| Item 03's receipt (Stage 1) | Coordinator 0347 is viewing this record |
 | R. Ellery's record in the board's tray | Coordinator 0347 is viewing this record |
-| The submitted allocation, until it is approved | Coordinator 0347 is viewing this allocation |
+| The allocation board, from the moment R. Ellery is placed in a bed until 0347's move | Coordinator 0347 is viewing this board |
 
-0347 is the coordinator who accepted and has since been allocated. Never explain the chip. It goes when the online count drops to 1.
+0347 is the coordinator who accepted and has since been allocated. The chip is Stage 2's one open question; it is never explained. It goes when the online count drops to 1.
 
 ## Approval tracker
 
@@ -136,12 +181,12 @@ A disclosure that lists the versions, newest first: *"Version {n} · {who} · {w
 
 | Record | Versions |
 |---|---|
-| Item 01's receipt | 2 versions · You · auto: *Version 2 · Coordinator 0418 (auto) · Recorded: {recorded}* / *Version 1 · You · Selected: {selected}* |
+| Item 03's receipt | 2 versions · You · auto: *Version 2 · Coordinator 0418 (auto) · Recorded: {recorded}* / *Version 1 · You · Selected: {selected}* |
 | Stage 2 allocation | 3 versions · You · 0347 · auto: *Version 3 · Coordinator 0418 (auto) · Approved* / *Version 2 · Coordinator 0347 · Reviewed* / *Version 1 · You · Submitted* |
 
 ## Strikethrough (stings only)
 
-Used on Item 01's receipt, Item 04's tile receipt, the Stage 2 *"Your allocation"* beside *"Recorded allocation"*, and the messages that quote the Item 01 record.
+Used on Item 03's receipt, Item 08's tile receipt, the Stage 2 *"Your allocation"* beside *"Recorded allocation"*, and the messages that quote the Item 03 record.
 
 1. It starts when the element is on screen, after a 500 ms pause.
 2. A straight, even line is drawn across the old value over about 500 ms.
