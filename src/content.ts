@@ -180,7 +180,7 @@ export const cliffhanger = {
 
 /** Seed of the hidden layer (see the story bible). */
 export const consoleLine = "0291: You looked. Keep looking. Some of what I leave won't be on the page.";
-export const prototypeLabel = 'Prototype 10';
+export const prototypeLabel = 'Prototype 11';
 
 // ---- Prototype 10: one evening in stages (see docs/stage-2.md) -------------------------------------------
 /** Intake 15's departure, always in the sidebar. */
@@ -215,11 +215,11 @@ export const briefing = {
 /** A site photograph, shown as an attachment the player opens. */
 export interface Photo { src: string; alt: string; caption: string; label: string }
 export const locations: Record<'hall' | 'coach' | 'corridor', Photo> = {
-  hall: { src: 'locations/hall.webp', caption: 'Registration hall, prepared for Intake 15.', label: 'Site record · uploaded by Facilities',
+  hall: { src: 'locations/hall.webp', caption: 'Registration hall, prepared for Intake 15.', label: 'Site record · Registration hall · uploaded by Facilities',
     alt: 'An empty registration hall: folding tables, a queue barrier and rows of grey plastic chairs. One chair has been knocked out of line.' },
-  coach: { src: 'locations/coach.webp', caption: 'Departure point, Northgate services.', label: 'Site record · uploaded by Transport',
+  coach: { src: 'locations/coach.webp', caption: 'Departure point, Northgate services.', label: 'Site record · Departure point · uploaded by Transport',
     alt: 'A white coach waiting in an empty car park at dawn, its engine running. The destination board is blank.' },
-  corridor: { src: 'locations/corridor.webp', caption: 'Accommodation on arrival · Block C.', label: 'Site record · uploaded by Accommodation',
+  corridor: { src: 'locations/corridor.webp', caption: 'Accommodation on arrival · Block C.', label: 'Site record · Block C · uploaded by Accommodation',
     alt: 'A long corridor of identical closed doors under fluorescent lights.' },
 };
 
@@ -334,4 +334,55 @@ export const epilogue = {
   ellery: { stage: "I wasn't on it. Neither were you. 0419 started at six.", withdrawn: "They gave me your place. I didn't go. 0419 started at six." },
   leave: 'View your application',
   log: ['Intake 15 departed 05:40 · 29 boarded.', `Candidate ${nextCandidateId}: assessment started.`],
+};
+
+// ---- Prototype 11: the portal's interface (see docs/ui.md) -------------------------------------------------
+/** The coordinator who accepted and has since been allocated. Seen, never explained. */
+export const watcher = '0347';
+export const ui = {
+  bell: (unread: number) => unread ? `Notifications, ${unread} unread` : 'Notifications',
+  bellTitle: 'Notifications',
+  bellEmpty: 'No notifications yet.',
+  unread: 'Unread',
+  dismiss: 'Dismiss notification',
+  notes: {
+    r01: { title: 'Response recorded', line: 'Item 01 was applied to Intake 14.' },
+    r04: { title: 'Response recorded', line: 'Item 04 was applied to Intake 15.' },
+    approved: { title: 'Your allocation was approved.', line: `Intake 15 · Approved (auto) · Coordinator ${candidateId}` },
+    message: (who: string) => `Message from ${who}`,
+    applicant: 'Intake 15 applicant',
+  },
+  feedEarlier: (n: number) => `Show ${n} earlier ${n === 1 ? 'entry' : 'entries'}`,
+  online: (n: number) => `Coordinators online: ${n}${n === 1 ? ' · you' : ''}`,
+  viewing: (what: 'record' | 'board' | 'allocation') => `Coordinator ${watcher} is viewing this ${what}`,
+  pointer: `Coordinator ${watcher}`,
+  movedLog: `Coordinator ${watcher} moved ${ellery} to Unallocated.`,
+  movedBy: `Moved by Coordinator ${watcher}`,
+  removed: ' (removed)',
+  updated: (when: string | null) => when ? `Updated ${when}` : 'Updated just now',
+  departs: 'Departs',
+  departed: 'Departed',
+  held: 'held',
+  tracker: {
+    title: 'Approval',
+    steps: ['Submitted', 'Under review', 'Approved'],
+    current: 'Current step',
+    done: 'Done',
+    reviewer: 'Reviewer',
+    assigning: 'assigning…',
+    auto: `Coordinator ${candidateId} (auto)`,
+    awaiting: 'Awaiting approval.',
+  },
+  signHere: 'Sign here',
+  signed: 'Signed',
+  banner: (who: string) => `This record was updated by ${who}.`,
+  viewChanges: 'View changes',
+  changesTitle: 'Changes to your record',
+  close: 'Close',
+  versions: (n: number, who: string[]) => `${n} versions · ${who.join(' · ')}`,
+  version: (n: number, who: string, what: string, time: string) => `Version ${n} · ${who} · ${what} · ${time}`,
+  you: 'You',
+  typing: (who: string) => `${who} is typing…`,
+  seen: (time: string) => `Seen ${time}`,
+  openAttachment: 'Open attachment',
 };

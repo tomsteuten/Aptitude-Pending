@@ -1,12 +1,19 @@
 import './style.css';
-import { candidateId, nextCandidateId, footer, titles, secondWindow, restart, consoleLine, prototypeLabel, changedComment, deadline } from './content';
+import '@fontsource-variable/inter';
+import { candidateId, nextCandidateId, footer, titles, secondWindow, restart, consoleLine, prototypeLabel, changedComment, deadline, locations, ui } from './content';
 import { strokePath, pointCount, maxStrokes, maxPoints, padWidth, padHeight } from './signature';
 import { setSound, isOn, preference, printer, tick } from './sound';
 import {
   initial, restore, reduce, storageKey, startedAt, isItem, canWithdraw, canSubmitAbout, dayOneEndedAt, onStage2, playtestDay1, playtestEnding,
-  departureAt, departedAt, endedAt, epilogueSeen, type Action, type State, type Event,
+  departureAt, departedAt, endedAt, epilogueSeen, onlineCount, type Action, type State, type Event,
 } from './state';
-import { pad, feedTime, noticeText, clock, hhmm } from './ui';
+import { pad, feedTime, noticeText, clock, hhmm, attachmentView } from './ui';
+import { bell, refreshBell, toggleBell, bellOpen, notifications, toast } from './ui/notify';
+import { departureBoard, syncDeparture, type BoardText } from './ui/departure';
+import { onlineLine } from './ui/presence';
+import { playStrikes, resetStrikes } from './ui/strike';
+import { openDialog } from './ui/dialog';
+import { signTag } from './ui/tracker';
 import { stage1, signatureRegion, setTypingSignature, previousResponse } from './stages/stage1';
 import { stage2, bindStage2 } from './stages/stage2';
 import { epilogueStage } from './stages/epilogue';
@@ -26,29 +33,46 @@ const button = (text: string, action: string, primary = false) => `<button type=
 function save() { if (secondary) return; try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { storageAvailable = false; } }
 function send(action: Action, redraw = true) {
   const before = state.events.length;
+  const notesBefore = new Set(notifications(state).map(n => n.id));
+  const onlineBefore = onlineCount(state);
   state = reduce(state, action);
   save();
   if (redraw) render(); else refreshChrome();
   const added = state.events.slice(before);
-  if (added.length) {
-    announceEvents(added);
+  // Stings arrive as toasts when they happen; a reload never replays them, but the bell keeps them.
+  for (const n of notifications(state).reverse()) if (!notesBefore.has(n.id) && n.toast && !state.read.includes(n.id)) toast(n, () => markRead([n.id]));
+  const online = onlineCount(state);
+  if (added.length || online !== onlineBefore) {
+    announceEvents(added, online !== onlineBefore ? `${ui.online(online)}.` : '');
     if (added.some(e => e.type === 'applied' || e.type === 'submitted' || e.type === 'approved')) printer(); else if (added.some(e => activity(e).length)) tick();
   }
 }
 const announce = (text: string) => { const el = document.querySelector('#announce'); if (el) el.textContent = text; };
-const ctx: Context = { state: () => state, send, announce, now: () => Date.now() };
+function markRead(ids: string[]) {
+  const was = state.read.length;
+  state = reduce(state, { type: 'read', ids });
+  if (state.read.length !== was) { save(); refreshBell(state); }
+}
+const strikes = (root: ParentNode = document) => playStrikes(root, state.played, id => { state = reduce(state, { type: 'played', id }); save(); });
+const ctx: Context = { state: () => state, send, announce, now: () => Date.now(), strikes };
 
 // ---- Activity feed -----------------------------------------------------------------------
 /** Every stage's wording for an event; the log keeps all stages. */
 const activity = (e: Event): string[] => { for (const d of stages) { const lines = d.activity(e, state); if (lines) return lines; } return []; };
+/** The log keeps the full history; it shows the latest entries, with the rest behind a disclosure. Key lines are bold and marked. */
+const feedShown = 6;
 function feed() {
   const rows = state.events.flatMap(e => activity(e).map(text => ({ at: e.at, text }))).reverse();
   if (!rows.length) return '';
+  const li = (r: { at: number; text: string }) => `<li class="${r.text.startsWith('<strong>') ? 'key' : ''}"><time datetime="${new Date(r.at).toISOString()}">${feedTime(r.at)}</time><span>${r.text}</span></li>`;
+  const earlier = rows.slice(feedShown);
   return `<section class="feed" aria-labelledby="feed-title"><div class="eyebrow" id="feed-title">${stageOf(state).sidebar(state).feedTitle}</div>
-  <ol>${rows.map(r => `<li><time datetime="${new Date(r.at).toISOString()}">${feedTime(r.at)}</time><span>${r.text}</span></li>`).join('')}</ol>
+  <ol>${rows.slice(0, feedShown).map(li).join('')}</ol>
+  ${earlier.length ? `<details class="feed-earlier"${feedOpen ? ' open' : ''}><summary>${ui.feedEarlier(earlier.length)}</summary><ol>${earlier.map(li).join('')}</ol></details>` : ''}
   ${rows.length > 1 ? `<p class="feed-more">${rows.length - 1} earlier</p>` : ''}</section>`;
 }
-function announceEvents(events: Event[]) { announce(events.flatMap(activity).join(' ').replace(/<[^>]+>/g, '')); }
+let feedOpen = false;
+function announceEvents(events: Event[], extra = '') { announce([events.flatMap(activity).join(' ').replace(/<[^>]+>/g, ''), extra].filter(Boolean).join(' ')); }
 
 // ---- Page ---------------------------------------------------------------------------------
 function content() {
@@ -73,6 +97,7 @@ function sidebar() {
   ${sb.steps.length ? `<ol class="steps">${sb.steps.map((s, i) => `<li class="${sb.current === i ? 'current' : ''}" ${sb.current === i ? 'aria-current="step"' : ''}><span>${pad(i + 1)}</span>${s}</li>`).join('')}</ol>` : ''}
   ${sb.progress ? `<div class="progress" id="progress">${progress(sb.progress)}</div>` : ''}
   <p class="departure" id="departure">${departure()}</p>
+  ${onlineLine(state)}
   <div id="feed">${feed()}</div>
   ${canWithdraw(state) ? `<div class="withdraw">${button('Withdraw application', 'withdraw')}</div>` : ''}</aside>`;
 }
@@ -80,20 +105,37 @@ function sidebar() {
 const soundToggle = () => `<button type="button" class="sound-toggle" data-action="sound" aria-pressed="${isOn()}">Sound: ${isOn() ? 'on' : 'off'}</button>`;
 function refreshSound() { const b = document.querySelector('.sound-toggle'); if (b) b.outerHTML = soundToggle(); }
 
+/** The header's departure board. */
+function boardText(): BoardText {
+  const now = Date.now();
+  const end = endedAt(state);
+  if (end !== null && epilogueSeen(state)) return { verb: ui.departed, time: hhmm(departedAt(end)), held: false };
+  const at = departureAt(state, now);
+  return { verb: ui.departs, time: clock(at, now), held: now >= at };
+}
 function refreshChrome() {
   const f = document.querySelector('#feed'); if (f) f.innerHTML = feed();
   const d = document.querySelector('#departure'); if (d) d.innerHTML = departure();
+  const o = document.querySelector('#online'); if (o) o.outerHTML = onlineLine(state);
+  const b = document.querySelector<HTMLElement>('#dep-board');
+  const next = departureBoard(boardText());
+  if (b && b.dataset.key !== /data-key="([^"]*)"/.exec(next)?.[1]) { b.outerHTML = next; syncDeparture(); }
+  refreshBell(state);
   const n = document.querySelector<HTMLElement>('#notice');
   if (n) { n.textContent = noticeText(state.notice); n.hidden = !state.notice; }
 }
 
 function render(focus: string | null = 'h1') {
-  app.innerHTML = `<header><span class="brand"><span class="brand-mark" aria-hidden="true">a<span>p</span></span><span>APTITUDE<span class="brand-light">PENDING</span></span></span><span class="header-label">Candidate portal <span class="dot"></span> <span class="header-session">Candidate ${candidateId}</span>${soundToggle()}</span></header>
+  resetStrikes();
+  app.innerHTML = `<header><span class="brand"><span class="brand-mark" aria-hidden="true">a<span>p</span></span><span class="brand-name">APTITUDE<span class="brand-light">PENDING</span></span></span>
+  <span class="header-label"><span class="header-portal">Candidate portal <span class="dot"></span> <span class="header-session">Candidate ${candidateId}</span></span>${departureBoard(boardText())}${bell(state)}${soundToggle()}</span></header>
   <div class="layout">${sidebar()}<main id="main" tabindex="-1">${content()}</main></div>
   <p id="announce" class="visually-hidden" role="status" aria-live="polite"></p>
   <footer><span>${footer}</span><span id="save-status">${storageAvailable ? 'Progress saved on this browser' : 'Browser storage unavailable · keep this tab open'}</span><span class="build">${prototypeLabel} · ${__BUILD__}</span></footer>`;
   if (focus) document.querySelector<HTMLElement>(focus)?.focus();
+  syncDeparture();
   afterRender();
+  strikes();
 }
 
 // ---- Declaration (Day 1) ----------------------------------------------------------------------
@@ -111,6 +153,7 @@ app.addEventListener('input', e => {
   if (el.id === 'typed-signature') {
     const text = el.value.trim();
     state = reduce(state, { type: 'sign', signature: text ? { kind: 'typed', text: el.value.slice(0, 40) } : null }); save(); enableContinue();
+    const tag = document.querySelector('#signature-region .sign-tag'); if (tag) tag.outerHTML = signTag(null, !!text);
   }
 });
 app.addEventListener('change', e => {
@@ -128,6 +171,8 @@ app.addEventListener('click', e => {
   const now = Date.now();
   const action = el.dataset.action!;
   if (stageOf(state).click?.(action, el, ctx)) return;
+  if (action === 'bell') { toggleBell(state, markRead); if (bellOpen()) document.querySelector<HTMLElement>('#bell-panel .bell-title')?.setAttribute('tabindex', '-1'); return; }
+  if (action === 'attachment') { const key = el.dataset.photo as keyof typeof locations; if (locations[key]) openDialog(locations[key].label, attachmentView(key), el); return; }
   if (action === 'start') { if (preference() !== 'off') setSound(true, false); send({ type: 'start', now, zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone' }); }
   else if (action === 'sound') { setSound(!isOn()); refreshSound(); document.querySelector<HTMLElement>('.sound-toggle')?.focus(); }
   else if (action === 'sign-type') { setTypingSignature(true); state = reduce(state, { type: 'sign', signature: null }); save(); refreshSignature('#typed-signature'); }
@@ -139,6 +184,11 @@ app.addEventListener('click', e => {
   else if (action === 'next') { send({ type: 'next', now, considered: strongestConsidered(now) }); scrollTo(0, 0); }
   else if (['accept', 'decline', 'withdraw', 'resume', 'leave-epilogue'].includes(action)) { send({ type: action as 'accept', now }); scrollTo(0, 0); }
 });
+
+// The bell's list closes with Esc (focus back to the bell) or a click elsewhere.
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && bellOpen()) { toggleBell(state, markRead, false); document.querySelector<HTMLElement>('#bell')?.focus(); } });
+document.addEventListener('click', e => { if (bellOpen() && !(e.target as HTMLElement).closest?.('#bell-wrap')) toggleBell(state, markRead, false); });
+app.addEventListener('toggle', e => { const t = e.target as HTMLElement; if (t.classList?.contains('feed-earlier')) feedOpen = (t as HTMLDetailsElement).open; }, true);
 
 // ---- Browser signals: time away is noticed, including across a closed tab -----------------------------
 document.addEventListener('visibilitychange', () => {

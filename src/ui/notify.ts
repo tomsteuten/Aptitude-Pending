@@ -1,0 +1,104 @@
+// Notifications: the bell and its list, and toasts. Derived from the event log; only stings and direct messages notify.
+// Stings toast when they happen; messages that arrive while the player is looking at them are listed already read.
+import { ui, cliffhanger, epilogue, senderNames } from '../content';
+import type { State } from '../state';
+import { hhmm, escape } from '../ui';
+import { reducedMotion } from './motion';
+
+export interface Note { id: string; at: number; title: string; line: string; toast: boolean }
+
+export function notifications(s: State): Note[] {
+  const out: Note[] = [];
+  let lastEnd: 'withdrawn' | 'stage' = 'stage';
+  for (const e of s.events) {
+    const note = (kind: string, n: Omit<Note, 'id' | 'at'>) => out.push({ id: `${kind}-${e.at}`, at: e.at, ...n });
+    if (e.type === 'withdrawn') lastEnd = 'withdrawn';
+    if (e.type === 'acknowledged' || e.type === 'resumed') lastEnd = 'stage';
+    if (e.type === 'applied' && e.item === 'choice') note('r01', { ...ui.notes.r01, toast: true });
+    else if (e.type === 'applied' && e.item === 'm2') note('r04', { ...ui.notes.r04, toast: true });
+    else if (e.type === 'next-candidate' && !out.some(n => n.id.startsWith('e1-'))) note('e1', { title: cliffhanger.from, line: cliffhanger.ellery, toast: false });
+    else if (e.type === 'delivered') note(`m${e.from}`, { title: ui.notes.message(senderNames[e.from]), line: ui.notes.applicant, toast: false });
+    else if (e.type === 'approved') note('ok', { ...ui.notes.approved, toast: true });
+    else if (e.type === 'epilogue') note('ep', { title: epilogue.from, line: lastEnd === 'withdrawn' ? epilogue.ellery.withdrawn : epilogue.ellery.stage, toast: false });
+  }
+  return out.reverse();
+}
+export const isUnread = (s: State, n: Note) => n.toast && !s.read.includes(n.id);
+export const unreadCount = (s: State) => notifications(s).filter(n => isUnread(s, n)).length;
+
+// ---- Bell ------------------------------------------------------------------------------------------
+let open = false;
+export const bellOpen = () => open;
+const icon = '<svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 15.4a1 1 0 0 0 .9 1.6h13.6a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6Zm-2.4 15a2.5 2.5 0 0 0 4.8 0Z" fill="currentColor"/></svg>';
+
+function panel(s: State) {
+  const list = notifications(s);
+  return `<h2 id="bell-title" class="bell-title">${ui.bellTitle}</h2>${list.length ? `<ol class="bell-list">${list.map(n => `<li class="${isUnread(s, n) ? 'unread' : ''}">
+    <span class="note-title">${escape(n.title)}${isUnread(s, n) ? ` <span class="unread-tag">${ui.unread}</span>` : ''}</span><span class="note-line">${escape(n.line)}</span><time datetime="${new Date(n.at).toISOString()}">${hhmm(n.at)}</time></li>`).join('')}</ol>`
+    : `<p class="empty">${ui.bellEmpty}</p>`}`;
+}
+export function bell(s: State) {
+  const n = unreadCount(s);
+  return `<div class="bell-wrap" id="bell-wrap"><button type="button" class="bell" id="bell" data-action="bell" aria-expanded="${open}" aria-controls="bell-panel" aria-label="${ui.bell(n)}">${icon}<span class="bell-count" aria-hidden="true" ${n ? '' : 'hidden'}>${n}</span></button>
+  <div class="bell-panel" id="bell-panel" role="region" aria-labelledby="bell-title" ${open ? '' : 'hidden'}>${open ? panel(s) : ''}</div></div>`;
+}
+/** Update the count in place, so a focused bell keeps focus. */
+export function refreshBell(s: State) {
+  const b = document.querySelector<HTMLButtonElement>('#bell');
+  if (!b) return;
+  const n = unreadCount(s);
+  b.setAttribute('aria-label', ui.bell(n));
+  const c = b.querySelector<HTMLElement>('.bell-count')!;
+  c.textContent = String(n); c.hidden = !n;
+}
+/** Open or close the list. Opening shows what was unread, then marks everything read. */
+export function toggleBell(s: State, markRead: (ids: string[]) => void, force?: boolean) {
+  open = force ?? !open;
+  const p = document.querySelector<HTMLElement>('#bell-panel');
+  const b = document.querySelector<HTMLElement>('#bell');
+  b?.setAttribute('aria-expanded', String(open));
+  if (p) { p.innerHTML = open ? panel(s) : ''; p.hidden = !open; }
+  if (open) { markRead(notifications(s).filter(n => n.toast).map(n => n.id)); toasts().forEach(t => t.remove()); }
+}
+
+// ---- Toasts ----------------------------------------------------------------------------------------
+export const toastMs = 6000;
+const host = () => {
+  let h = document.querySelector<HTMLElement>('#toasts');
+  if (!h) {
+    h = document.createElement('div');
+    h.id = 'toasts'; h.className = 'toasts';
+    h.setAttribute('aria-live', 'polite'); h.setAttribute('aria-relevant', 'additions');
+    document.body.append(h);
+  }
+  return h;
+};
+const toasts = () => [...document.querySelectorAll<HTMLElement>('#toasts .toast')];
+
+/** Show a toast. `onClose` runs when the player closes it (not when it times out). */
+export function toast(n: Note, onClose: () => void) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.dataset.note = n.id;
+  t.innerHTML = `<span class="toast-icon" aria-hidden="true">✓</span><p class="toast-text"><strong>${escape(n.title)}</strong> <span>${escape(n.line)}</span></p>
+  <button type="button" class="toast-close" aria-label="${ui.dismiss}"><span aria-hidden="true">×</span></button>`;
+  let remaining = toastMs, started = Date.now(), timer = 0, hovered = false, focused = false;
+  const remove = () => {
+    clearTimeout(timer);
+    if (t.contains(document.activeElement)) document.querySelector<HTMLElement>('#bell')?.focus();
+    if (reducedMotion()) { t.remove(); return; }
+    t.classList.add('leaving'); window.setTimeout(() => t.remove(), 200);
+  };
+  const run = () => { started = Date.now(); clearTimeout(timer); timer = window.setTimeout(remove, remaining); };
+  const pause = () => { clearTimeout(timer); remaining = Math.max(0, remaining - (Date.now() - started)); };
+  const resume = () => { if (!hovered && !focused) run(); };
+  t.addEventListener('mouseenter', () => { hovered = true; pause(); });
+  t.addEventListener('mouseleave', () => { hovered = false; resume(); });
+  t.addEventListener('focusin', () => { if (!focused) { focused = true; pause(); } });
+  t.addEventListener('focusout', e => { if (!t.contains(e.relatedTarget as Node)) { focused = false; resume(); } });
+  t.querySelector('.toast-close')!.addEventListener('click', () => { onClose(); remove(); });
+  const h = host();
+  h.append(t);
+  while (h.children.length > 3) h.firstElementChild!.remove();
+  run();
+}

@@ -18,6 +18,8 @@ export interface Context {
   send(action: Action, redraw?: boolean): void;
   announce(text: string): void;
   now(): number;
+  /** Start any sting strikethroughs under `root` that have not played. */
+  strikes(root?: ParentNode): void;
 }
 
 export interface Stage {
