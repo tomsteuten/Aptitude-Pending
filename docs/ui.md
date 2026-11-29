@@ -44,7 +44,7 @@ A labelled pill with a small coach icon. No clock-style digit tiles: it must nev
 |---|---|---|
 | Before departure | Intake 15 coach departs **22:55** | Departs **22:55** |
 | Just brought forward (until the next stage begins) | Intake 15 coach departs ~~23:40~~ **22:55** · brought forward | Departs ~~23:40~~ **22:55** |
-| Time passed, allocation not final | Intake 15 coach departs **22:55** · held for the boarding list | Departs **22:55** · held |
+| Time passed, allocation not final | Intake 15 coach departs **22:55** · held for the boarding list *(with the struck old time while just brought forward)* | Departs **22:55** · held *(no struck old time, so it fits)* |
 | After the epilogue | Intake 15 departed **05:40** | Departed **05:40** |
 
 - A departure on another calendar day shows its date (*"Sun 30 Nov, 00:20"*).
