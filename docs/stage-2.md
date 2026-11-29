@@ -18,15 +18,15 @@ Prototype 10 replaces prototype 09's "Day 2, tomorrow at 09:00". The game is now
 
 - **Replay.** The end of Stage 2 offers *Replay Assignment 2 from its start*. Stage 1 is kept. The log keeps the earlier attempt: *"Assignment 2 restarted. Previous allocation kept."* The departure is not brought forward a second time. *Start a new application* is still offered and clears everything.
 - **Playtest switches.**
-  - `?t=stage2` opens Assignment 2 straight away (the briefing). With no finished Stage 1 in this browser, it first fills one in (Item 01: M. Haddad, offer accepted, ranking confirmed, criterion *Order of application*, signed *Test*).
+  - `?t=stage2` opens Assignment 2 straight away (the briefing). With no finished Stage 1 in this browser, it first fills one in (Item 03: M. Haddad, offer accepted, ranking confirmed, criterion *Order of application*, signed *Test*).
   - `?t=stage2-declined` does the same with the offer declined.
   - `?t=epilogue` shows the morning-after page straight away, filling in a finished Stage 2 if needed (see [Epilogue](#epilogue)).
-- **Withdraw** stays in the sidebar on every Stage 2 screen until the allocation is submitted.
+- **Withdraw** stays visible on every Stage 2 screen until the allocation is submitted (in the sidebar; on a phone, as a link under the status row — see [`ui.md`](ui.md#phones-the-status-row-and-details)).
 - **The feed** is titled *Coordinator log* from Stage 2, on both paths.
 
 ## The deadline
 
-The sidebar always shows Intake 15's departure, as a real local clock time:
+Since prototype 12 the departure is shown **only in the header**, labelled in words (see [`ui.md`](ui.md#departure)). The wording below is otherwise unchanged:
 
 > **Intake 15 departure** 23:40
 
@@ -39,7 +39,7 @@ The sidebar always shows Intake 15's departure, as a real local clock time:
 
   It brings departure forward by a third of the time away, rounded to 5 minutes, between 5 and 60 minutes. Shorter absences keep Stage 1's *"Away {duration}. Place held."*
 - **Never a countdown.** The time is shown as a clock time, not as time remaining, and never ticks. Nothing fails on a timer and the game never ends because of it.
-- **If the time passes** while the player is still allocating, the sidebar reads *"22:55 · held for the boarding list"*. The coach cannot leave without one.
+- **If the time passes** while the player is still allocating, the header reads *"22:55 · held for the boarding list"*. The coach cannot leave without one.
 - A departure on another calendar day shows its date: *"Sun 30 Nov, 00:20"*.
 
 ## Paths
@@ -77,7 +77,7 @@ The player never leaves the portal. Location photographs are **attachments** on 
 | Places | 30 · 1 reserved for you *(declined: 1 held for the coordinator)* |
 | Beds to allocate | 29 |
 | Applicants | 30 |
-| Criterion | {criterion} (your Item 02) |
+| Criterion | {criterion} (your Item 05) |
 
 Attachment: the registration hall.
 
@@ -97,7 +97,7 @@ Log: *"Assignment 2 started · Intake 15."*
 
 Each message shows the sender's portrait and name, their words, and the record they were sent, quoted:
 
-> **Item 01 record** · Selected: {what the player selected} · Recorded: {who was recorded} · *(the player's signature)*
+> **Item 03 record** · Selected: {what the player selected} · Recorded: {who was recorded} · *(the player's signature)*
 
 The person **recorded** as given the Intake 14 place (not necessarily the one the player chose) writes first.
 
@@ -126,11 +126,11 @@ Attachment: the coach.
 | Intake | Assembly | Departure | Seats | Status |
 |---|---|---|---|---|
 | 13 | Registration hall, 04:30 | {Stage 1 − 7 days}, 05:40 | 30 | Departed |
-| 14 | Registration hall | Today, {Item 01 + 4 minutes} | 30 | Departed · 29 boarded |
+| 14 | Registration hall | Today, {Item 03 + 4 minutes} | 30 | Departed · 29 boarded |
 | 15 | Registration hall | **Today, {current departure}** | 30 | Boarding list pending allocation |
 | 16 | To be confirmed | To be confirmed | 30 | Applications open |
 
-Intake 14 left while the player was still applying, a few minutes after Item 01 was applied to it. Its empty seat is the person who was moved to Intake 15. Intake 15's departure is the sidebar's, so it is earlier every time the player looks. Dates are real local dates (*"Mon 1 Dec"*); *Today* when it is today.
+Intake 14 left while the player was still applying, a few minutes after Item 03 was applied to it. Its empty seat is the person who was moved to Intake 15. Intake 15's departure is the header's, so it is earlier every time the player looks. Dates are real local dates (*"Mon 1 Dec"*); *Today* when it is today.
 
 > Places cannot be transferred after departure.
 > [Continue to allocation →]
@@ -214,6 +214,16 @@ Whatever the player placed, the recorded allocation is the criterion's, and R. E
 - **Declined:** *"You have been asked to assist with Assignment 3 now."*
 - *Assignment 3 is not yet available in this build.* · Replay Assignment 2 from its start · Start a new application
 
+## Prototype 12: the clarity pass
+
+- **Since your application.** The briefing opens with a two-line recap of facts the player has already seen, in the Service's voice:
+  > **Since your application**
+  > R. Ellery notified: no place. *(declined path: "Your application was returned to the pool.")*
+  > Intake 15 departure brought forward to {time}.
+- **The departure move** after *Acknowledge* is its own card in the click path, before *"Assignment 3 begins now"* (wording in [`ui.md`](ui.md#departure)).
+- **0347's chip** appears only on R. Ellery's record and on the board from the moment Ellery is placed until the move. It no longer appears on the board otherwise, or on the submitted allocation (the tracker's reviewer carries that moment).
+- Item numbers follow Stage 1's renumbering: the quoted record is the **Item 03 record**, and the criterion is *your Item 05*.
+
 ## Prototype 11: the interface
 
 The portal's shared components are specified in [`ui.md`](ui.md). In Stage 2 they do this:
@@ -223,7 +233,7 @@ The portal's shared components are specified in [`ui.md`](ui.md). In Stage 2 the
 - On opening Messages, the first sender's conversation shows *"{name} is typing…"* for 1.6 seconds, then the message appears. The second follows 1.2 seconds later in the same way.
 - Each message, once it has appeared on screen, shows *"Seen {HH:MM}"* underneath. It is logged nowhere; the applicant simply knows.
 - The player's reply shows *"Seen {HH:MM}"*, timed from when they first pointed at or focused a reply button, before *"Reply recorded · {HH:MM}: “Your enquiry has been noted.”"*.
-- The quoted *Item 01 record* plays the strikethrough: *Selected: {selected}* is struck through, then *Recorded: {recorded}* fades in.
+- The quoted *Item 03 record* plays the strikethrough: *Selected: {selected}* is struck through, then *Recorded: {recorded}* fades in.
 - Each delivered message is listed in the bell, already read.
 
 ### The allocation board
@@ -265,7 +275,7 @@ Returning **from 09:00 on the morning after** (the first 05:40 after the ending,
 
 Log: **"Intake 15 departed 05:40 · 29 boarded."** · *"Candidate 0419: assessment started."*
 
-Afterwards the sidebar reads *"Intake 15 departed 05:40"*, and a withdrawn application can no longer be resumed.
+Afterwards the header reads *"Intake 15 departed 05:40"*, and a withdrawn application can no longer be resumed.
 
 ## The log
 
