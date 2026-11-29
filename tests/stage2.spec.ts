@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 // One evening in stages, Stage 2 and the epilogue (prototype 10). Wording in docs/stage-2.md.
-const key = 'aptitude-pending:v12';
+const key = 'aptitude-pending:v13';
 const feed = (page: Page) => page.locator('#feed');
 /** The header's departure pill. */
 const departure = (page: Page) => page.locator('#dep-board');
@@ -406,7 +406,8 @@ test('the sting: your allocation beside the recorded one, approved in your name,
   await expect(page.locator('#dep-card strong')).toHaveText('22:55');
   await continueDeparture(page);
   await expect(page.getByText('Assignment 3 begins now.')).toBeVisible();
-  await expect(page.getByText('Assignment 3 is not yet available in this build.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Assignment 3 begins now' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Begin Assignment 3' })).toBeVisible();
   await expect(feed(page)).toContainText('Recorded allocation acknowledged.');
   await page.reload();
   await expect(page.getByRole('button', { name: 'Acknowledge' })).toHaveCount(0);
@@ -459,55 +460,6 @@ test('withdrawing in Stage 2 and resuming returns to the same screen', async ({ 
   await page.reload();
   await page.getByRole('button', { name: 'Resume application' }).click();
   await heading(page, 'Bed allocation');
-});
-
-// ---- The epilogue ----------------------------------------------------------------------------------------
-
-test('after an ending, returning from 09:00 the next morning shows what happened overnight', async ({ page }) => {
-  await page.clock.install({ time: new Date(2026, 10, 28, 21, 0) });
-  await toBoard(page);
-  await finish(page);
-  await away(page, 11 * 3600_000); // 08:0x: not yet
-  await heading(page, 'Allocation submitted');
-  await expect(page.locator('#notice')).toHaveCount(0);
-  await expect(departure(page)).toContainText('22:55');
-  await away(page, 3600_000); // past 09:00
-  await heading(page, 'Overnight');
-  await expect(page.getByText('Intake 15 departed at 05:40 · Sun 29 Nov. It was held for the boarding list. 29 boarded.')).toBeVisible();
-  await expect(page.getByText('Candidate 0419 started the assessment at 06:12.')).toBeVisible();
-  await expect(page.locator('.message')).toContainText('Message from R. Ellery (0291)');
-  await expect(page.locator('.message q')).toHaveText("I wasn't on it. Neither were you. 0419 started at six.");
-  await expect(feed(page).locator('strong').first()).toHaveText('Intake 15 departed 05:40 · 29 boarded.');
-  await expect(feed(page)).toContainText('Candidate 0419: assessment started.');
-  await expect(departure(page).locator('.visually-hidden')).toHaveText('Intake 15 departed 05:40.');
-  await page.reload();
-  await heading(page, 'Overnight');
-  await page.getByRole('button', { name: 'View your application' }).click();
-  await heading(page, 'Allocation submitted');
-  await page.reload();
-  await heading(page, 'Allocation submitted'); // shown once
-});
-
-test('?t=epilogue shows the next morning straight away, filling in an ending', async ({ page }) => {
-  await page.goto('/?t=epilogue');
-  await heading(page, 'Overnight');
-  await expect(page.locator('.message q')).toHaveText("I wasn't on it. Neither were you. 0419 started at six.");
-  await page.getByRole('button', { name: 'View your application' }).click();
-  await heading(page, 'Allocation submitted');
-  await expect(page.locator('#acknowledged')).toBeVisible();
-});
-
-test('withdrawing is an ending: the next morning, Ellery has the place, and it cannot be resumed', async ({ page }) => {
-  await page.clock.install({ time: new Date(2026, 10, 28, 22, 0) });
-  await toBoard(page);
-  await page.getByRole('button', { name: 'Withdraw application' }).click();
-  await away(page, 12 * 3600_000);
-  await heading(page, 'Overnight');
-  await expect(page.locator('.message q')).toHaveText("They gave me your place. I didn't go. 0419 started at six.");
-  await page.getByRole('button', { name: 'View your application' }).click();
-  await heading(page, 'Application withdrawn');
-  await expect(page.getByRole('button', { name: 'Resume application' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Start a new application' })).toBeVisible();
 });
 
 // ---- Saves and layout ---------------------------------------------------------------------------------------
@@ -600,10 +552,8 @@ test('desktop playthrough screenshots', async ({ page }) => {
   await expect(page.locator('#approval')).toHaveText('Approved (auto) · Coordinator 0418');
   await shot('test-results/stage2-5-sting-desktop.png');
   await page.getByRole('button', { name: 'Acknowledge' }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await shot('test-results/stage2-6-end-desktop.png');
-  await away(page, 13 * 3600_000);
-  await heading(page, 'Overnight');
-  await shot('test-results/stage2-7-epilogue-desktop.png');
 });
 
 test('on a phone, selecting someone keeps the beds in place and pins their record to the screen', async ({ page }) => {

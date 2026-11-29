@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 // The portal's interface (prototype 11). Wording in docs/ui.md.
-const key = 'aptitude-pending:v12';
+const key = 'aptitude-pending:v13';
 const feed = (page: Page) => page.locator('#feed');
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 /** Sting toasts (the first-start sound toast is tested in sound.spec.ts). */

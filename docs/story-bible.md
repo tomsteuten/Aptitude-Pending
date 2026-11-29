@@ -11,7 +11,7 @@ A job application for an "Allocation coordinator" quietly uses your answers to d
 - **Complicity, not jump scares.** The horror is that you did it, through a polite form.
 - **Plain on the surface.** The interface is a credible, modern HR system: friendly, polished and live (notifications, presence, approvals, tracked changes; see `ui.md`). Nothing is broken; it works as designed, and the player did it. Nothing glitches, with one exception: the Unapplied ending. Everything is deliberate.
 - **Felt before understood.** Each stage leaves the player with one clear question and one thing they wish they hadn't done.
-- **The interface explains itself; only the story withholds.** A player should never wonder what a control, number or label is, only *why* it says what it says. At most **one open question per stage** is left deliberately unexplained (Stage 1: why Item 03 was recorded differently; Stage 2: who Coordinator 0347 is). Outlined portraits are the one standing motif that is never explained. Unsettling comes from facts the player understood; frustration comes from feeling they missed something.
+- **The interface explains itself; only the story withholds.** A player should never wonder what a control, number or label is, only *why* it says what it says. At most **one open question per stage** is left deliberately unexplained (Stage 1: why Item 03 was recorded differently; Stage 2: who Coordinator 0347 is; Stage 3: how 0347's message was sent before 0347 left). Outlined portraits are the one standing motif that is never explained. Unsettling comes from facts the player understood; frustration comes from feeling they missed something.
 - **One sitting.** The whole game is played in one evening: five stages of 6–10 minutes, about 40 minutes in all, played straight on. The only thing that waits for the next day is the epilogue.
 - **The player never leaves the portal.** Everything arrives as something a portal would show: records, messages, attachments. Photographs are attachments the player opens, never banners.
 
@@ -108,13 +108,13 @@ Stage 1 is the application (built as "Day 1"). Stages 2–5 are assignments, pla
 - **Reveal:** places mean leaving. The departure is tonight.
 - **The sting:** after submitting, *"Your allocation"* beside *"Recorded allocation"* (Ellery outlined), *"Approved (auto)"* and the player's signature, and an **Acknowledge** button. The recorded allocation is always the criterion's, whatever the player did.
 
-### Stage 3 — The audit
+### Stage 3 — The audit (built in prototype 14; wording in `stage-3.md`)
 
-- **New mechanic:** previous coordinators' records (0347 accepted, 0402 withdrew).
-- **The matrices return as predictions:** *"Complete the pattern: Candidate 0418's next response."* The pieces are the player's own past choices. When the player answers, the system shows its prediction, made before they answered. It is correct.
-- **Reveal:** every exclusion needs a human basis, and the Service shapes responses to get it. 0402's drawn tile was *"Could not be applied."*
-- **The sting:** the player's answer beside the prediction, signed, to acknowledge.
-- **Ends on:** 0347's message, timestamped impossibly early.
+- **New mechanic:** previous coordinators' records (0291 Ellery declined, 0347 accepted, 0402 withdrew), opened in place. Opening 0402's record is recorded: it unlocks the Unapplied ending.
+- **The matrices return as predictions:** *"Complete the pattern: Candidate 0418's next response."* The pieces are the player's own past choices (who was left over each time; each coordinator's card fading across assignments). A sealed box says the prediction was recorded when the assignment began. When the player answers, the prediction is shown. It is correct, whatever they chose.
+- **Reveal:** every exclusion needs a human basis (the audit's *Standard*), and the Service shapes responses to get it. 0402's drawn tile was *"Could not be applied."*
+- **The sting:** the player's answers beside the predictions, *Matched*, *Predicted by Coordinator 0418 (auto)* with the player's signature, to acknowledge. This time nothing differs.
+- **Ends on:** 0347's message, *"It's fine here. You'll see. Accept."*, sent before 0347 departed with Intake 14 (both times shown). Stage 3's one open question.
 
 ### Stage 4 — The deadline moves
 
@@ -147,7 +147,7 @@ After an ending, returning from **09:00 the next morning** shows what happened o
 - *"Candidate 0419 started the assessment at 06:12."*
 - One line from Ellery, by ending.
 
-Until Stage 5 is built, the end of the last built stage counts as an ending, as does withdrawing.
+Until Stage 5 is built, the end of the last built stage (now Stage 3) counts as an ending, as does withdrawing.
 
 ## Hidden layer (for curious players)
 
@@ -156,6 +156,7 @@ Until Stage 5 is built, the end of the last built stage counts as an ending, as 
   - a console message from Ellery giving a word.
 - **Stages 2–4:** each adds one fragment. They appear in matrix tile descriptions (alt text), in an SVG `<title>`, and in the timetable's hidden column.
   - **Stage 2:** the timetable's hidden *Manifest note* column, Intake 13 row: **01**.
+  - **Stage 3:** the caption of 0402's drawn tile, visible on the page: *"seven strokes"* (**7**).
 - **The answer:** the fragments spell Mara's candidate number, **0177**.
 - **Accessibility:** the layer must never be required to finish the game. Clues in alt text are also visible as text somewhere for sighted players.
 

@@ -1,13 +1,13 @@
 // Stage 2 — Orientation: messages, the transport timetable, the allocation board and its sting. Wording in docs/stage-2.md.
 import {
   applicants, ellery, elleryIndex, criterionNames, bedCount, bedName, briefing, locations, messages, messagePage, senderNames, timetable, board as boardText,
-  dependantsListed, additionalInfo, submittedPage, stage2Log, coordinatorLog, recordedAsApplied, candidateId, items, ui, watcher, recap,
+  dependantsListed, additionalInfo, submittedPage, stage2Log, coordinatorLog, recordedAsApplied, candidateId, items, ui, watcher, recap, nextStage3,
 } from '../content';
 import { portrait } from '../portrait';
 import { signatureSvg } from '../signature';
 import {
   stage2Screens, stageEvents, criterion, offerOutcome, dayOneEndedAt, stageStartedAt, replies, intake14Placed, submitted, approved, acknowledged, approvalDelay,
-  autoBoard, applied, departureAt, delivered, moved, moveDueAt, reviewDelay, departureAtStageStart, stageMove, departureNoted, type Event, type State,
+  autoBoard, applied, departureAt, delivered, moved, moveDueAt, reviewDelay, departureAtStageStart, stageMove, departureNoted, intake14DepartedAt, currentStage, type Event, type State,
 } from '../state';
 import { button, greeting, attachment, shortDate, hhmm, localDay, approvedBy, restartLink, noticeSlot, you, plural, departureCard, clock } from '../ui';
 import { viewing, animateMove } from '../ui/presence';
@@ -22,13 +22,11 @@ const accepted = (s: State) => offerOutcome(s) === true;
 const eyebrow = (part: string) => `<div class="eyebrow">Assignment 2 <span>/</span> ${part}</div>`;
 /** 05:40 local time on the day `days` after `ms`. */
 const at0540 = (ms: number, days = 0) => { const d = new Date(localDay(ms, days)); d.setHours(5, 40, 0, 0); return d.getTime(); };
-/** Intake 14 left a few minutes after Item 03 was applied to it, while the player was still applying. */
-const intake14Gap = 4 * 60_000;
 
 // ---- Activity feed ---------------------------------------------------------------------------------
 function activity(e: Event): string[] | null {
   switch (e.type) {
-    case 'stage': return [e.replay ? stage2Log.restarted : stage2Log.started];
+    case 'stage': return e.stage === 2 ? [e.replay ? stage2Log.restarted : stage2Log.started] : null;
     case 'replied': return [stage2Log.replied(senderNames[e.from])];
     case 'viewed': return [stage2Log.viewed];
     case 'auto': case 'submitted': return [];
@@ -113,11 +111,10 @@ const replyStarted = new Map<number, number>();
 function timetablePage(s: State, now: number) {
   const start = stageStartedAt(s) ?? now;
   const day = (ms: number) => new Date(ms).toDateString() === new Date(now).toDateString() ? `${timetable.today}, ${hhmm(ms)}` : `${shortDate(ms)}, ${hhmm(ms)}`;
-  const item01 = applied(s, 'choice')?.at ?? start;
   const intake13 = `${shortDate(at0540(dayOneEndedAt(s) ?? start, -7))}, 05:40`;
   const rows: [string, string, string, string, string, string][] = [
     ['13', timetable.assembly, intake13, '30', 'Departed', timetable.fragment],
-    ['14', timetable.hall, day(Math.min(item01 + intake14Gap, now)), '30', 'Departed · 29 boarded', ''],
+    ['14', timetable.hall, day(intake14DepartedAt(s, now)), '30', 'Departed · 29 boarded', ''],
     ['15', timetable.hall, `<strong>${day(departureAt(s, now))}</strong>`, '30', 'Boarding list pending allocation', ''],
     ['16', timetable.tbc, timetable.tbc, '30', 'Applications open', ''],
   ];
@@ -269,7 +266,10 @@ function acknowledgement(s: State) {
   return `<p class="notice" id="acknowledged" tabindex="-1"><strong>${submittedPage.acknowledged(hhmm(ack.at))}</strong></p>
   ${move ? departureCard(move.from, move.to, noted) : ''}${noted ? `<section class="cliffhanger" id="cliffhanger" tabindex="-1" aria-labelledby="next-title"><h2 id="next-title" class="visually-hidden">What happens next</h2>
   <p class="lead">${accepted(s) ? submittedPage.accepted : submittedPage.declined}</p>
-  <p class="caption">${submittedPage.next}</p></section>
+</section>
+  ${currentStage(s) === 2 ? `<section class="shift" id="shift" aria-labelledby="shift-title"><h2 id="shift-title">${nextStage3.title}</h2>
+  <p><strong>${nextStage3.what}</strong></p>
+  <div class="actions">${button(nextStage3.begin, 'begin', true)}</div></section>` : ''}
   <p class="restart"><button type="button" class="link" data-action="replay">${submittedPage.replay}</button></p>${restartLink()}` : ''}`;
 }
 const result = (s: State) => approved(s) ? `${comparison(s)}<div id="acknowledgement">${acknowledgement(s)}</div>` : skeleton(6, ui.tracker.awaiting);

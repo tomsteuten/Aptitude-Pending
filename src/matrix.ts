@@ -44,11 +44,12 @@ function body(t: Tile): string {
     }
     case 'card': {
       const fillOpacity = { solid: 0.85, mid: 0.3, hollow: 0 }[t.shade];
+      const wide = t.letter.length > 1; // a two-digit candidate label, such as 47
       const dots = Array.from({ length: t.dots }, (_, i) => `<circle cx="${50 + (i - (t.dots - 1) / 2) * 12}" cy="80" r="3.6" fill="currentColor"/>`).join('');
       return `<rect x="14" y="8" width="72" height="84" rx="8" fill="currentColor" fill-opacity="${fillOpacity}" stroke="currentColor" stroke-width="3"/>
         ${figure(50, 46, 1.25, true, t.shade === 'solid' ? '#fff' : 'currentColor')}
-        <rect x="20" y="13" width="17" height="17" rx="3" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
-        <text x="28.5" y="26" font-size="13" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" fill="currentColor">${escapeText(t.letter)}</text>
+        <rect x="20" y="13" width="${wide ? 24 : 17}" height="17" rx="3" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+        <text x="${wide ? 32 : 28.5}" y="26" font-size="${wide ? 11 : 13}" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" fill="currentColor">${escapeText(t.letter)}</text>
         <rect x="24" y="72" width="52" height="16" rx="8" fill="#fff" fill-opacity="${t.shade === 'solid' ? 0.9 : 0}"/>${dots}`;
     }
   }

@@ -20,7 +20,7 @@ Contains spoilers. This document fixes what the game sounds like, when each soun
 | File | When | Level |
 |---|---|---|
 | `hum-loop` | Empty office ventilation, looping, from **Start application** onwards. | Very quiet: below every one-off sound. |
-| `print` | A response is applied (the Stage 1 receipts), and the Stage 2 allocation is submitted. | One-off |
+| `print` | A response is applied (the Stage 1 receipts), the Stage 2 allocation is submitted, and each Stage 3 prediction item is submitted. | One-off |
 | `tick` | Any other new log entry. | One-off, soft |
 | `notice` | A toast appears (stings, and the first-start toast). | One-off |
 | `joined` | Coordinator 0347's *"viewing"* chip appears. | One-off, soft |
@@ -28,7 +28,7 @@ Contains spoilers. This document fixes what the game sounds like, when each soun
 | `stamp` | **Approved (auto)**: the Stage 2 allocation is approved in the player's number. | One-off |
 | `flap` | A departure-move card appears (*"Intake 15's departure has been brought forward."*). | One-off |
 
-**The Stage 2 approval.** At the moment the allocation is approved, the hum **cuts to silence**: no fade. A beat later (about 0.7 s), the stamp. The office stays silent for the rest of that attempt; the hum returns when the next stage begins, or on *Replay*.
+**The Stage 2 approval.** At the moment the allocation is approved, the hum **cuts to silence**: no fade. A beat later (about 0.7 s), the stamp. The office stays silent for the rest of that attempt; the hum returns when the next stage begins (Assignment 3), or on *Replay*.
 
 The next-morning epilogue is silent: the office is empty and the night is over.
 

@@ -4,7 +4,7 @@ import { candidateId, nextCandidateId, titles, secondWindow, restart, consoleLin
 import { strokePath, pointCount, maxStrokes, maxPoints, padWidth, padHeight } from './signature';
 import { setSound, isOn, preference, unlock, isUnlocked, setLoops, setHidden, cue, rememberOn, soundState } from './sound';
 import {
-  initial, restore, reduce, storageKey, startedAt, isItem, canWithdraw, canSubmitAbout, dayOneEndedAt, onStage2, playtestDay1, playtestEnding,
+  initial, restore, reduce, storageKey, startedAt, isItem, canWithdraw, canSubmitAbout, dayOneEndedAt, onStage2, onStage3, playtestDay1, playtestStage2, playtestEnding,
   departureAt, departedAt, endedAt, epilogueSeen, onlineCount, freshMove, approved, type Action, type State, type Event,
 } from './state';
 import { pad, feedTime, noticeText, clock, hhmm, attachmentView } from './ui';
@@ -16,6 +16,7 @@ import { openDialog } from './ui/dialog';
 import { signTag } from './ui/tracker';
 import { stage1, signatureRegion, setTypingSignature, previousResponse } from './stages/stage1';
 import { stage2, bindStage2 } from './stages/stage2';
+import { stage3 } from './stages/stage3';
 import { epilogueStage } from './stages/epilogue';
 import type { Context, Stage } from './stages/types';
 
@@ -24,7 +25,7 @@ let storageAvailable = true;
 let state: State = initial(Date.now());
 try { state = restore(localStorage.getItem(storageKey), Date.now()); } catch { storageAvailable = false; }
 
-const stages: Stage[] = [stage1, stage2, epilogueStage];
+const stages: Stage[] = [stage1, stage2, stage3, epilogueStage];
 /** The stage that owns a screen. While withdrawn, the stage being resumed. */
 const stageOf = (s: State): Stage => { const where = s.screen === 'withdrawn' && s.resumeScreen ? s.resumeScreen : s.screen; return stages.find(d => d.screens.includes(where)) ?? stage1; };
 const button = (text: string, action: string, primary = false) => `<button type="button" data-action="${action}" class="${primary ? 'primary' : 'secondary'}">${text}</button>`;
@@ -47,7 +48,7 @@ function send(action: Action, redraw = true) {
     announceEvents(added, online !== onlineBefore ? `${ui.online(online)}.` : '');
     // The Stage 2 approval: the hum has just cut to silence (it is no longer wanted), then the stamp.
     if (added.some(e => e.type === 'approved')) cue('stamp', stampAfterMs);
-    else if (added.some(e => e.type === 'applied' || e.type === 'submitted')) cue('print');
+    else if (added.some(e => e.type === 'applied' || e.type === 'submitted' || e.type === 'predicted')) cue('print');
     else if (added.some(e => activity(e).length)) cue('tick');
   }
 }
@@ -200,6 +201,7 @@ app.addEventListener('change', e => {
   if (state.screen === 'about') { send({ type: 'about', id: el.name, value: Number(el.value) }, false); enable(canSubmitAbout(state)); }
   else if (state.screen === 'example') { send({ type: 'example', value: Number(el.value) }, false); document.querySelector('#previous')!.innerHTML = previousResponse(state); enable(true); }
   else if (isItem(state.screen)) { send({ type: 'answer', value: Number(el.value), now }, false); enable(true); }
+  else if (state.screen === 's3-p1' || state.screen === 's3-p2') { send({ type: 'draft', value: Number(el.value) }, false); enable(state.draft !== null); }
 });
 app.addEventListener('click', e => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-action]'); if (!el) return;
@@ -386,6 +388,17 @@ if (switches === 'stage2' || switches === 'stage2-declined') {
     if (dayOneEndedAt(state) === null) state = playtestDay1(now, zone(), switches === 'stage2');
     if (state.screen === 'epilogue') state = reduce(state, { type: 'leave-epilogue', now });
     if (state.screen === 'withdrawn') state = reduce(state, { type: 'resume', now });
+    state = reduce(state, { type: 'begin', now });
+    save();
+  }
+}
+/** `?t=stage3` (or `?t=stage3-declined`) opens Stage 3 straight away, filling in Stages 1 and 2 first if needed. */
+if (switches === 'stage3' || switches === 'stage3-declined') {
+  const now = Date.now();
+  if (!onStage3(state)) {
+    if (state.screen === 'epilogue') state = reduce(state, { type: 'leave-epilogue', now });
+    if (state.screen === 'withdrawn') state = reduce(state, { type: 'resume', now });
+    state = playtestStage2(now, zone(), switches === 'stage3', dayOneEndedAt(state) === null ? null : state);
     state = reduce(state, { type: 'begin', now });
     save();
   }
