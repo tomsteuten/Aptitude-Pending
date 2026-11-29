@@ -470,6 +470,9 @@ table.compare tr.left-over th{font-weight:600}
 .predicted-by{flex-wrap:wrap;gap:var(--s-2) 14px}
 .predicted-by strong{font-size:15px;font-weight:650}
 table.predictions td{vertical-align:middle}
+table.compare .tag.filled{border-color:var(--line-strong);color:var(--muted);background:var(--surface-2)}
+.board-tools #auto-note{flex-basis:100%;margin-top:calc(-1 * var(--s-1))}
+.build-end{margin:var(--s-5) 0 0;padding:10px 14px;font-size:13px;color:var(--ink-2);background:var(--surface-2);border:1px dashed var(--line-strong);border-radius:var(--r-2)}
 table.compare .tag.matched{border-color:var(--brand-tint);color:var(--brand-ink);background:var(--brand-soft)}
 table.predictions .with-tile svg.tile.mini{width:36px}
 

@@ -171,7 +171,7 @@ function boardPage(s: State) {
   ${attachment('corridor')}
   <p class="intro">${boardText.intro}</p>
   <div class="board-meta" id="board-meta">${boardViewing(s)}</div>
-  <div class="actions wrap board-tools">${button(boardText.auto(criterionName(s)), 'auto')}${button(boardText.clear, 'clear-board')}</div>
+  <div class="actions wrap board-tools">${button(boardText.auto(criterionName(s)), 'auto', false, false, 'aria-describedby="auto-note"')}${button(boardText.clear, 'clear-board')}<span class="caption" id="auto-note">${boardText.autoNote}</span></div>
   <div id="board-region">${boardRegion(s)}</div>
   <div class="actions">${button(boardText.submit, 'submit', true)}</div><p class="caption">${boardText.submitNote}</p>`;
 }
@@ -229,13 +229,18 @@ function comparison(s: State) {
   const mine = sub.beds, recorded = autoBoard();
   const differ = mine.filter((x, b) => x !== recorded[b]).length;
   const leftOver = applicants.map((_, i) => i).filter(i => !mine.includes(i));
+  // Who changed what: the player's own placements that were overruled, apart from beds they left empty.
+  const elleryBed = mine.indexOf(elleryIndex);
+  const overruled = mine.filter((x, b) => x !== null && x !== elleryIndex && x !== recorded[b]).length;
+  const filled = mine.filter(x => x === null).length;
   const row = (b: number) => {
-    const changed = mine[b] !== recorded[b];
-    const yours = mine[b] === null ? `<span class="muted">${boardText.empty}</span>` : applicants[mine[b]!];
-    return `<tr class="${changed ? 'differs' : ''}"><th scope="row">${bedName(b)}</th><td>${changed ? `<del>${yours}</del><span class="visually-hidden"> (not recorded)</span>` : yours}</td>
-    <td><span class="recorded-value">${applicants[recorded[b]]}${changed ? ` <span class="tag">${submittedPage.changed}</span>` : ''}</span></td></tr>`;
+    const empty = mine[b] === null, changed = mine[b] !== recorded[b];
+    const yours = empty ? `<span class="muted">${boardText.empty}</span>` : applicants[mine[b]!];
+    const tag = empty ? `<span class="tag filled">${submittedPage.filled}</span>` : changed ? `<span class="tag">${submittedPage.changed}</span>` : '';
+    return `<tr class="${changed && !empty ? 'differs' : ''}"><th scope="row">${bedName(b)}</th><td>${changed && !empty ? `<del>${yours}</del><span class="visually-hidden"> (not recorded)</span>` : yours}</td>
+    <td><span class="recorded-value">${applicants[recorded[b]]}${tag ? ` ${tag}` : ''}</span></td></tr>`;
   };
-  return `${differ ? banner(ui.tracker.auto) : ''}<p class="lead" id="differ">${submittedPage.differ(differ)}</p>
+  return `${differ ? banner(ui.tracker.auto) : ''}<p class="lead" id="differ">${submittedPage.differ(elleryBed < 0 ? null : bedName(elleryBed), overruled, filled)}</p>
   ${versionHistory(versions(s), [ui.you, watcher, 'auto'])}
   <div class="table-wrap"><table ${strikeAttrs(`alloc-${sub.at}`, s.played, 'compare')}><caption>${submittedPage.caption}</caption>
   <thead><tr><th scope="col">Bed</th><th scope="col">${submittedPage.yours}</th><th scope="col">${submittedPage.recorded}</th></tr></thead>
@@ -331,6 +336,19 @@ export const stage2: Stage = {
   click(action, el, ctx) {
     const s = ctx.state();
     switch (action) {
+      case 'next': {
+        // Nobody skips the messages: Continue while someone is typing delivers both; the next press continues.
+        if (s.screen !== 's2-messages' || typingSender(s) === null) return false;
+        clearTimeout(chatTimer);
+        for (const m of order(s)) if (!delivered(ctx.state(), m.sender)) ctx.send({ type: 'deliver', now: ctx.now(), from: m.sender }, false);
+        const now = ctx.state();
+        order(now).forEach(m => { const slot = document.querySelector(`#slot-${m.sender}`); if (slot) slot.innerHTML = mailSlot(now, m.sender); });
+        ctx.strikes(document.querySelector('.inbox') ?? undefined);
+        const first = document.querySelector<HTMLElement>('.inbox .mail');
+        first?.setAttribute('tabindex', '-1'); first?.focus();
+        ctx.announce(messagePage.arrived);
+        return true;
+      }
       case 'card': {
         const i = Number(el.dataset.card);
         if (selected === i) { selected = null; ctx.announce('Selection cleared.'); }

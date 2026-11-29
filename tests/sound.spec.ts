@@ -1,4 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
+/** Past Stage 2's messages: Continue while someone is typing delivers both first; the next press continues. */
+async function pastMessages(page: Page) {
+  const go = page.getByRole('button', { name: 'Continue →', exact: true });
+  await go.click();
+  if (await page.getByRole('heading', { name: 'Messages', level: 1 }).count()) await go.click();
+}
 
 // Sound (prototype 13): on by default from Start application, files loaded only while playing. Wording in docs/sound.md.
 const toggle = (page: Page) => page.locator('header .sound-toggle');
@@ -145,7 +151,7 @@ test('Stage 2: typing plays while someone is typing; at the approval the hum cut
   await page.clock.runFor(3000);
   await expect(page.locator('.mail.typing')).toHaveCount(0);
   await expect.poll(async () => (await sound(page)).loops).not.toContain('typing');
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await pastMessages(page);
   await page.getByRole('button', { name: 'Continue to allocation' }).click();
   // 0347's chip appears when R. Ellery is put in a bed: the presence chime.
   await page.locator('.pool').getByRole('button', { name: /^R\. Ellery/ }).click();
