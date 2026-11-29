@@ -5,7 +5,8 @@ import AxeBuilder from '@axe-core/playwright';
 const key = 'aptitude-pending:v12';
 const feed = (page: Page) => page.locator('#feed');
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
-const toasts = (page: Page) => page.locator('#toasts .toast');
+/** Sting toasts (the first-start sound toast is tested in sound.spec.ts). */
+const toasts = (page: Page) => page.locator('#toasts .toast:not([data-note="sound-on"])');
 const bellButton = (page: Page) => page.locator('#bell');
 const card = (page: Page, name: string) => page.locator('.pool').getByRole('button', { name: new RegExp(`^${name.replace('.', '\\.')}`) });
 const bed = (page: Page, n: string) => page.locator('.bed-grid').getByRole('button', { name: new RegExp(`^${n}`) });

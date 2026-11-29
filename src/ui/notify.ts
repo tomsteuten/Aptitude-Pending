@@ -4,6 +4,7 @@ import { ui, cliffhanger, epilogue, senderNames } from '../content';
 import type { State } from '../state';
 import { hhmm, escape } from '../ui';
 import { reducedMotion } from './motion';
+import { cue } from '../sound';
 
 export interface Note { id: string; at: number; title: string; line: string; toast: boolean }
 
@@ -75,13 +76,14 @@ const host = () => {
 };
 const toasts = () => [...document.querySelectorAll<HTMLElement>('#toasts .toast')];
 
-/** Show a toast. `onClose` runs when the player closes it (not when it times out). */
-export function toast(n: Note, onClose: () => void) {
+/** Show a toast, with the notice chime when sound is on. `onClose` runs when the player closes it (not when it times out).
+ * An optional `action` adds one button that does something and closes the toast. */
+export function toast(n: Note, onClose: () => void, action?: { label: string; run: () => void }) {
   const t = document.createElement('div');
   t.className = 'toast';
   t.dataset.note = n.id;
   t.innerHTML = `<span class="toast-icon" aria-hidden="true">✓</span><p class="toast-text"><strong>${escape(n.title)}</strong> <span>${escape(n.line)}</span></p>
-  <button type="button" class="toast-close" aria-label="${ui.dismiss}"><span aria-hidden="true">×</span></button>`;
+  ${action ? `<button type="button" class="toast-action secondary">${escape(action.label)}</button>` : ''}<button type="button" class="toast-close" aria-label="${ui.dismiss}"><span aria-hidden="true">×</span></button>`;
   let remaining = toastMs, started = Date.now(), timer = 0, hovered = false, focused = false;
   const remove = () => {
     clearTimeout(timer);
@@ -97,8 +99,10 @@ export function toast(n: Note, onClose: () => void) {
   t.addEventListener('focusin', () => { if (!focused) { focused = true; pause(); } });
   t.addEventListener('focusout', e => { if (!t.contains(e.relatedTarget as Node)) { focused = false; resume(); } });
   t.querySelector('.toast-close')!.addEventListener('click', () => { onClose(); remove(); });
+  if (action) t.querySelector('.toast-action')!.addEventListener('click', () => { action.run(); remove(); });
   const h = host();
   h.append(t);
   while (h.children.length > 3) h.firstElementChild!.remove();
   run();
+  cue('notice');
 }
