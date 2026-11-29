@@ -9,7 +9,7 @@ A job application for an "Allocation coordinator" quietly uses your answers to d
 ## What it should feel like
 
 - **Complicity, not jump scares.** The horror is that you did it, through a polite form.
-- **Plain on the surface.** The interface stays a credible, slightly dated corporate portal. Nothing glitches. Everything is deliberate.
+- **Plain on the surface.** The interface is a credible, modern HR system: friendly, polished and live (notifications, presence, approvals, tracked changes; see `ui.md`). Nothing is broken; it works as designed, and the player did it. Nothing glitches, with one exception: the Unapplied ending. Everything is deliberate.
 - **Felt before understood.** Each stage leaves the player with one clear question and one thing they wish they hadn't done.
 - **One sitting.** The whole game is played in one evening: five stages of 6–10 minutes, about 40 minutes in all, played straight on. The only thing that waits for the next day is the epilogue.
 - **The player never leaves the portal.** Everything arrives as something a portal would show: records, messages, attachments. Photographs are attachments the player opens, never banners.
@@ -18,6 +18,7 @@ A job application for an "Allocation coordinator" quietly uses your answers to d
 
 - **Outlined means out.** Excluded people, and eventually the player, appear as outline-only cards or faded portraits. This is never explained.
 - **"Responses are recorded as applied."** What you choose and what is recorded can differ. The system always records something.
+- **Presence.** Other coordinators are online at first (*Coordinators online: 3*), then fewer, until it is only the player. Coordinator 0347, who accepted and was allocated, is seen viewing records and once moves R. Ellery's card back to Unallocated. Never explained.
 - **Candidate numbers.** The player is 0418. Ellery is 0291. The previous coordinators are 0347 and 0402. The next person is 0419.
 - **Local time.** The game uses the player's real clock and time zone: the posting closes *tonight, 23:59*, Intake 15's departure is a real clock time, and the epilogue waits for 09:00 the next morning.
 - **The deadline.** Intake 15's departure is always visible in the sidebar and only ever moves earlier. It is never a countdown and nothing fails on it.
@@ -133,7 +134,7 @@ Stage 1 is the application (built as "Day 1"). Stages 2–5 are assignments, pla
 |---|---|---|
 | **Coordinator** | Confirm the final allocation as presented. | The player's card is solid. The feed: *"Candidate 0419: application started."* |
 | **Exchange** | Give your reserved place to someone, Ellery or anyone. | The player's card is outlined. Ellery's final note thanks them, or curses them, depending on whether they gave the place to Ellery. |
-| **Unapplied** | Submit a tile you drew yourself, which fits no rule (only available if 0402's record was seen). | *"Response could not be applied."* Intake 15 stays unprocessed and the departure board shows "—". Ambiguous: did you save everyone, or no one? |
+| **Unapplied** | Submit a tile you drew yourself, which fits no rule (only available if 0402's record was seen). | The game's only glitch: the submission's progress bar freezes and its spinner never resolves (about 2 s; a static frozen bar under reduced motion). Then *"Response could not be applied."* Intake 15 stays unprocessed and the departure board shows "—". Ambiguous: did you save everyone, or no one? |
 | **Withdraw** | Use the button that has been there since Stage 1. | *"Your place in Intake 15 has been released to the next applicant."* That applicant is Ellery. |
 | **Hidden** | Complete the console/source clue chain and enter Mara's candidate number in the hidden field on the Stage 5 allocation screen. | Mara's record: *"Intake 13 · allocated."* She got a place after all. Then: *"So did the ones who chose for her."* |
 
