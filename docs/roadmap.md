@@ -77,7 +77,7 @@ The allocation board moves to Day 2, where it is the main mechanic.
 | 3 location photos (Stage 2+, shown as attachments) | ChatGPT, or **Midjourney** if available | Midjourney tends to do moodier photography. |
 | Faded "outline" portrait variants | Generated in code (CSS/SVG filters) | Cheaper and consistent; no extra images needed. |
 | Sound pack: hum, print, tick, stamp, notice, joined, typing, flap (wired in, prototype 13); phone buzz, coach idle (phases 6–7) | **ElevenLabs** Sound Effects | ✅ Done (PR #12). MP3s in `public/sound/`, masters and credits in `assets/raw/sound/`. See `sound.md`. |
-| Stage 4 voicemail (~25 s, with operator and a faint boarding announcement) | **ElevenLabs** text-to-speech | ✅ Done (PR #12): `voicemail-mix`, with its stems and transcript. Wired in phase 6. |
+| Stage 4 voicemail (~19 s, with operator and a faint boarding announcement) | **ElevenLabs** text-to-speech | ✅ Done (PR #12): `voicemail-mix`, with its stems and transcript. Wired in phase 6. |
 
 Prompts are in [`asset-prompts.md`](asset-prompts.md).
 

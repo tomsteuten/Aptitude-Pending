@@ -113,7 +113,7 @@ Only stings and direct messages. Everything else stays in the log.
 | Stage 2 message delivered | Message from {M. Haddad / J. Okonkwo} | Intake 15 applicant | No (delivered while open; listed read) |
 | Stage 2 approved | Your allocation was approved. | Intake 15 · Approved (auto) · Coordinator 0418 | Yes |
 | Stage 3 ends (after the departure card) | Message from Coordinator 0347 | It's fine here. You'll see. Accept. | No (shown on the page; listed read) |
-| Stage 4 voicemail arrives | Missed call · R. Ellery (0291) | Voicemail · 0:25 | No (shown on the page; listed read) |
+| Stage 4 voicemail arrives | Missed call · R. Ellery (0291) | Voicemail · 0:19 | No (shown on the page; listed read) |
 | Stage 4 review | Your record was updated. | Coordinator reservation: under review. *(declined: "Application: under review.")* | Yes |
 | Epilogue | Message from R. Ellery (0291) | {Ellery's epilogue line} | No (shown on the page; listed read) |
 
