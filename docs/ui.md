@@ -112,6 +112,7 @@ Only stings and direct messages. Everything else stays in the log.
 | Stage 1 ends | Message from R. Ellery (0291) | They'll ask you about me next. | No (shown on the page; listed read) |
 | Stage 2 message delivered | Message from {M. Haddad / J. Okonkwo} | Intake 15 applicant | No (delivered while open; listed read) |
 | Stage 2 approved | Your allocation was approved. | Intake 15 · Approved (auto) · Coordinator 0418 | Yes |
+| Stage 3 ends (after the departure card) | Message from Coordinator 0347 | It's fine here. You'll see. Accept. | No (shown on the page; listed read) |
 | Epilogue | Message from R. Ellery (0291) | {Ellery's epilogue line} | No (shown on the page; listed read) |
 
 ## The log
@@ -130,7 +131,7 @@ A small line in the sidebar (on a phone, inside **Details**):
 |---|---|
 | Stage 1 | 3 |
 | From the start of Assignment 2 | 2 |
-| From the approval of the Stage 2 allocation | 1 · you |
+| From the approval of the Stage 2 allocation, and through Stage 3 | 1 · you |
 
 A change while the player is watching is announced: *"Coordinators online: 2."* Nobody explains who left.
 
@@ -187,7 +188,7 @@ A disclosure that lists the versions, newest first: *"Version {n} · {who} · {w
 
 ## Strikethrough (stings only)
 
-Used on Item 03's receipt, Item 08's tile receipt, the Stage 2 *"Your allocation"* beside *"Recorded allocation"*, and the messages that quote the Item 03 record.
+Used on Item 03's receipt, Item 08's tile receipt, the Stage 2 *"Your allocation"* beside *"Recorded allocation"*, and the messages that quote the Item 03 record. Stage 3's predictions use the same timing with nothing struck through: the prediction simply fades in beside the player's response, because it matches.
 
 1. It starts when the element is on screen, after a 500 ms pause.
 2. A straight, even line is drawn across the old value over about 500 ms.
@@ -206,7 +207,7 @@ It plays once per sting; a reload or a return shows the finished state. Under re
 
 Small amber **Sign here** tags mark where a signature is required (the declaration on About you). Once signed, the tag reads **Signed**.
 
-In Stage 2 the approval tracker shows a tag that is already filled with the player's signature, where they never signed.
+In Stage 2 the approval tracker shows a tag that is already filled with the player's signature, where they never signed. In Stage 3 the same filled tag sits beside *"Predicted by Coordinator 0418 (auto)"*, timed before the player answered.
 
 ## Attachments
 

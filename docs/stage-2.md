@@ -212,7 +212,7 @@ Whatever the player placed, the recorded allocation is the criterion's, and R. E
 
 - **Accepted:** *"Assignment 3 begins now."*
 - **Declined:** *"You have been asked to assist with Assignment 3 now."*
-- *Assignment 3 is not yet available in this build.* · Replay Assignment 2 from its start · Start a new application
+- Since prototype 14: a panel *Assignment 3 begins now · Coordinator audit · [Begin Assignment 3 →]* (see [`stage-3.md`](stage-3.md)) · Replay Assignment 2 from its start · Start a new application
 
 ## Prototype 13: sound
 
@@ -270,7 +270,7 @@ The portal's shared components are specified in [`ui.md`](ui.md). In Stage 2 the
 
 ## Epilogue
 
-An **ending** in this build is the acknowledged end of Stage 2, or a withdrawal. (Stage 5's endings replace the first when they are built.)
+An **ending** in this build is the acknowledged end of the last built stage (Stage 3 since prototype 14), or a withdrawal. (Stage 5's endings replace the first when they are built.)
 
 Returning **from 09:00 on the morning after** (the first 05:40 after the ending, then 09:00 that day) shows what happened overnight, once, before the ending:
 
@@ -279,7 +279,7 @@ Returning **from 09:00 on the morning after** (the first 05:40 after the ending,
 > Intake 15 departed at 05:40 · {Sun 30 Nov}. It was held for the boarding list. 29 boarded.
 > Candidate 0419 started the assessment at 06:12.
 > *(Ellery's portrait)* **Message from R. Ellery (0291)**
->   - after Stage 2: "I wasn't on it. Neither were you. 0419 started at six."
+>   - after the last built stage: "I wasn't on it. Neither were you. 0419 started at six."
 >   - after withdrawing: "They gave me your place. I didn't go. 0419 started at six."
 > [View your application]
 
