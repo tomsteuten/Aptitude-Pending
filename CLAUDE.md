@@ -4,7 +4,7 @@ Standing instructions for Claude working in this repository. Read `docs/roadmap.
 
 ## The project
 
-Aptitude Pending is a browser-only narrative game, a job application that turns on the player. It is built with TypeScript and Vite, with no framework and no backend, and progress is saved in localStorage. It deploys to GitHub Pages at https://tomsteuten.github.io/Aptitude-Pending/.
+Aptitude Pending is a browser-only narrative game, a job application that turns on the player. It is played in **one evening**: Stage 1 (the application, "Day 1") and then Stages 2–5, played straight on in the same sitting. There is no next-day unlock; Intake 15's departure, a real local clock time that moves earlier with each stage, carries the pressure. Only the epilogue waits for the next morning. It is built with TypeScript and Vite, with no framework and no backend, and progress is saved in localStorage. It deploys to GitHub Pages at https://tomsteuten.github.io/Aptitude-Pending/.
 
 ## How the owner works with you
 
@@ -28,12 +28,13 @@ Playwright uses `CHROMIUM_PATH`, `/usr/bin/chromium` or `/opt/pw-browsers/chromi
 - `src/content.ts`: all player-facing wording, people, matrix specifications. No logic beyond small pure helpers.
 - `src/state.ts`: progression rules, the event log (the single factual history), the save format and `restore()` validation.
 - `src/matrix.ts`: SVG tiles drawn from rules, with text descriptions.
-- `src/main.ts`: rendering and input. It re-renders the page on navigation and updates regions in place otherwise.
+- `src/stages/stageN.ts`: each stage's screens behind the shared `Stage` interface in `src/stages/types.ts`. `stage1.ts` is the application; `epilogue.ts` is the next-morning page.
+- `src/main.ts`: rendering and input, and the sidebar (steps, Intake 15 departure, log). It re-renders the page on navigation and updates regions in place otherwise.
 - `src/style.css`: plain corporate-portal styling.
 - `tests/assessment.spec.ts`: player journeys.
-- `docs/`: the story bible, the roadmap, per-day wording (`opening-sequence.md` for Day 1, `day-N.md` for later days), and asset prompts.
+- `docs/`: the story bible, the roadmap, per-stage wording (`opening-sequence.md` for Stage 1, `stage-N.md` for later stages), and asset prompts.
 
-When Phase 4 adds days, move each day's screens into `src/days/dayN.ts` behind a shared interface. Keep `content.ts` and `state.ts` as the shared core.
+Each new stage gets its own `src/stages/stageN.ts` and `docs/stage-N.md`. Keep `content.ts` and `state.ts` as the shared core.
 
 ## Rules
 
@@ -44,31 +45,36 @@ When Phase 4 adds days, move each day's screens into `src/days/dayN.ts` behind a
    - Use `page.clock` for anything that depends on time.
    - Before merging, run a scripted playthrough that takes screenshots, and look at them (desktop 1280 and mobile 390).
 4. **Accessibility.** Native controls, visible focus, text equivalents for every graphic (matrix tiles, portraits, signature), no information carried by sound alone, and respect `prefers-reduced-motion`.
-5. **Tone** (see the bible):
+5. **Structure and time** (see the bible):
+   - Stages follow each other straight away ("Assignment N begins now"). No timed unlocks.
+   - Intake 15's departure is always in the sidebar as a clock time. Completing a stage moves it earlier (logged as "Intake 15 departure: 23:40 → 22:55"). It is never a ticking countdown, and nothing fails on a timer.
+   - Each stage has one sting in the main column, in the click path: the player's input beside what was recorded, with their signature, and an action they must take.
+   - Photos are attachments ("Site record · uploaded by …"), opened on request. The player never leaves the portal.
+6. **Tone** (see the bible):
    - Plain, deliberate and polite. Nothing that reads as a bug, no glitch effects, no villain speeches.
    - The Service never says "I".
    - Outlined means out.
-6. **Privacy.**
+7. **Privacy.**
    - No network requests at runtime.
    - Browser signals (time, time zone, visibility, pointer, typed input) stay in the browser, and the footer's "nothing is sent anywhere" must stay true.
    - Escape all player-entered text.
-7. **Assets.**
+8. **Assets.**
    - Raw images go in `assets/raw/` (not shipped).
    - Processed images go in `public/` as compressed WebP, under 40 KB each where possible, and always with alt text.
    - Faces must be AI-generated fictional people.
-8. **Commits and PRs.**
+9. **Commits and PRs.**
    - Clear messages.
    - Raise `package.json` `version` (minor) for each prototype.
    - Never commit secrets.
    - Never force-push `main`.
-9. **Deploys.**
+10. **Deploys.**
    - Only the **"Deploy to GitHub Pages"** workflow (`.github/workflows/pages.yml`) deploys; Pages' source must be **GitHub Actions**. If a "pages build and deployment" run appears, the Pages source has been switched back to "Deploy from a branch". Tell the owner, because that run publishes raw source and blanks the site.
    - Keep `vite.config.ts` `base: '/Aptitude-Pending/'`.
    - The cloud session cannot dispatch or re-run workflows; a merge to `main` triggers the deploy.
 
 ## Playtest switches
 
-- `?t=revisit` shows the return visit after an ending.
-- `?t=day2` / `?t=day2-declined` open Day 2 straight away, filling in Day 1 if needed.
+- `?t=stage2` / `?t=stage2-declined` open Stage 2 straight away, filling in Stage 1 (accepted or declined) if needed. Each new stage adds `?t=stageN`, which fills in every earlier stage.
+- `?t=epilogue` shows the next-morning epilogue straight away, filling in an ending if needed.
 - Endings offer "Start a new application".
-- Add a switch for each new timed unlock (for example `?t=day2`), so the owner never has to wait.
+- Anything that waits on the clock gets a switch, so the owner never has to wait.

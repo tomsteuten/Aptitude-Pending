@@ -1,4 +1,4 @@
-// The shared interface every day implements. main.ts picks the day that owns the current screen.
+// The shared interface every stage implements. main.ts picks the stage that owns the current screen.
 import type { Action, Event, Screen, State } from '../state';
 
 export interface Sidebar {
@@ -11,7 +11,7 @@ export interface Sidebar {
   feedTitle: string;
 }
 
-/** What a day needs from the page: the current state, dispatch, and a live-region announcement. */
+/** What a stage needs from the page: the current state, dispatch, and a live-region announcement. */
 export interface Context {
   state(): State;
   /** Dispatch an action. `redraw` re-renders the whole page; otherwise only the sidebar feed and notice update. */
@@ -20,11 +20,11 @@ export interface Context {
   now(): number;
 }
 
-export interface Day {
+export interface Stage {
   screens: readonly Screen[];
-  /** The main column for one of this day's screens. */
+  /** The main column for one of this stage's screens. */
   page(s: State, now: number): string;
-  /** Feed lines for an event this day owns, or null if it is not this day's. */
+  /** Feed lines for an event this stage owns, or null if it is not this stage's. */
   activity(e: Event, s: State): string[] | null;
   sidebar(s: State): Sidebar;
   /** Handle a `data-action` click. Returns true if handled. */

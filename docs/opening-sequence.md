@@ -1,8 +1,8 @@
-# Opening sequence — prototype 08 (Day 1)
+# Opening sequence — Stage 1 (Day 1), prototype 10
 
 Contains spoilers. This document fixes the player-facing wording and logic so they can be reviewed separately from the code.
 
-Prototype 08 (Day 1 polish, roadmap phase 2) keeps the v4 sequence and the v5 browser behaviours, with [Prototype 06 changes](#prototype-06-changes), [Prototype 07 changes](#prototype-07-changes) and [Prototype 08 changes](#prototype-08-changes) taking precedence.
+Prototype 08 (Day 1 polish, roadmap phase 2) keeps the v4 sequence and the v5 browser behaviours, with [Prototype 06 changes](#prototype-06-changes), [Prototype 07 changes](#prototype-07-changes), [Prototype 08 changes](#prototype-08-changes) and [Prototype 10 changes](#prototype-10-changes) taking precedence (later ones win).
 
 **Iteration question:** does an ordinary job application that quietly applies the player's answers to other people, and then turns the player's own rule against them, feel creepy enough that they want to know what comes next?
 
@@ -162,7 +162,7 @@ They escalate in this order:
 | Status | **The feed rewrites itself.** About 4 s after the status page opens, the Item 01 entry *"{offered} notified: place offered."* becomes *"{offered} notified: no place."* No highlight. | — |
 | Status, offer | **Withdraw locks.** | Disabled button: *"Unavailable while your application is under review."* |
 | Any time | **A second tab is another candidate.** A second window of the site does not load the application. | Second tab: *"Candidate 0419 · An application is already active on this device as Candidate 0418. This window has been registered as Candidate 0419. Please continue in your existing window."* First tab's feed: *"Candidate 0419: application started in another window on this device."* |
-| After the ending | **Return visit.** Returning an hour or more after an ending shows a welcome-back page before the ending. | See below. |
+| After the ending | **Return visit.** Returning an hour or more after an ending shows a welcome-back page before the ending. *(Removed in prototype 10: Day 1's endings lead straight into Stage 2. See the epilogue in `stage-2.md`.)* | See below. |
 
 Return-visit wording (welcome-back pages; revised in prototype 09 so Intake 15 is still open for Day 2):
 
@@ -361,7 +361,7 @@ These replace *End of this prototype opening*.
   > *(Ellery's portrait)* **Message from R. Ellery (0291)** — "They'll ask you about me tomorrow."
   > *Day 2 is not yet available in this build.* · Start a new application
 
-  Prototype 09 replaces *"Day 2 is not yet available in this build."* with the **Next shift** panel (see [`day-2.md`](day-2.md#the-day-framework)).
+  Prototype 09 replaced *"Day 2 is not yet available in this build."* with a **Next shift** panel. Prototype 10 replaces both with **Assignment 2 begins now** (see [Prototype 10 changes](#prototype-10-changes)).
 
 ### Shorter wording (feed and receipts)
 
@@ -407,3 +407,42 @@ Unchanged, because they carry motifs:
 - Does signing feel like a commitment, and does seeing *Approved by* on the receipt land?
 - Are the portraits enough to make the people feel real, or do they need photos (phase 3)?
 - Does sound add unease, or get turned off straight away?
+
+## Prototype 10 changes
+
+The game is now played in one evening (see the story bible). Day 1 is **Stage 1** and is otherwise unchanged; only its endings and time away change.
+
+### The deadline in the sidebar
+
+From the posting on, the sidebar shows **Intake 15 departure** as a clock time, starting at the posting's *"Closing tonight, 23:59"*. Ending Stage 1 (confirming the ranking, or declining the offer) brings it to 23:40, logged in bold as *"Intake 15 departure: 23:59 → 23:40"*. Rules in [`stage-2.md`](stage-2.md#the-deadline).
+
+### Endings
+
+- **Accept, after confirming the ranking:**
+
+  > Assignment 2 begins now.
+
+- **Decline:**
+
+  > Your application has been carried forward. You have been asked to assist with Intake 15 now.
+
+- **Both paths then show:**
+
+  > *(Ellery's portrait)* **Message from R. Ellery (0291)** — "They'll ask you about me next."
+  >
+  > **Assignment 2 begins now**
+  > Intake 15 orientation
+  > Intake 15 departure: 23:59 → 23:40
+  > [Begin Assignment 2 →]
+  > Start a new application
+
+### Time away
+
+Absences shorter than 15 minutes keep *"Away {duration}. Place held."* and the note *"You left this page for {duration}. Your place in the queue was held."* From 15 minutes, both read:
+
+> Away 2 hours. Departure did not wait.
+> Intake 15 departure: 23:59 → 23:20
+
+### Removed
+
+- The return-visit (welcome-back) pages and `?t=revisit`. Coming back late is now time away; the next-morning page is the epilogue (`?t=epilogue`).

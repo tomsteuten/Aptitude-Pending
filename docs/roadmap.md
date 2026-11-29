@@ -1,6 +1,6 @@
 # Roadmap
 
-How Aptitude Pending gets from a Day 1 prototype to a finished five-day game, using as few prompts from the owner as possible. The story lives in [`story-bible.md`](story-bible.md). Standing working rules live in [`../CLAUDE.md`](../CLAUDE.md).
+How Aptitude Pending gets from a Day 1 prototype to a finished one-evening game in five stages, using as few prompts from the owner as possible. The story lives in [`story-bible.md`](story-bible.md). Standing working rules live in [`../CLAUDE.md`](../CLAUDE.md).
 
 ## How to drive it
 
@@ -25,10 +25,11 @@ Questions come all at once, only when a decision really belongs to the owner.
 | 1 | **Owner reviews the story bible** (laptop recommended). Reply with changes or "approved". | ✅ Approved | Bible approved |
 | 2 | **Day 1 polish** (detail below) | ✅ PR #4 | Merged and deployed |
 | 3 | **Assets**: paste the prompts from `asset-prompts.md` into ChatGPT, then attach the images in chat or drop them in `assets/raw/` | ✅ Portraits done; sounds pending (see `asset-prompts.md` §5) | Images sliced, compressed and wired in |
-| 4 | **Day framework + Day 2**: multi-day save, 09:00 local unlock, "Request early shift", allocation board, timetable, messages | ✅ Prototype 09 (location photos added) | Day 2 playable end to end |
-| 5 | **Day 3**: audit records, prediction matrices, 0402's unapplied tile | One prompt | Merged |
-| 6 | **Day 4**: deadline change, voicemail (audio + transcript), the two routine tasks | One prompt (+ voice file, see Assets) | Merged |
-| 7 | **Day 5 + endings**: final allocation and the five endings | One prompt | All endings reachable and tested |
+| 4 | **Day framework + Day 2**: multi-day save, allocation board, timetable, messages | ✅ Prototype 09 (location photos added) | Day 2 playable end to end |
+| 4b | **One-evening restructure**: days become stages played in one sitting; the moving Intake 15 departure in the sidebar; time away noted; the next-morning epilogue; photos as attachments; one sting per stage; Stage 2 messages quote the Item 01 record (detail in `stage-2.md`) | ✅ Prototype 10 | Stage 2 follows Stage 1 straight away; epilogue tested |
+| 5 | **Stage 3**: audit records, prediction matrices, 0402's unapplied tile, its sting | One prompt | Merged |
+| 6 | **Stage 4**: departure brought forward sharply, voicemail (audio + transcript), the two routine tasks | One prompt (+ voice file, see Assets) | Merged |
+| 7 | **Stage 5 + endings**: final allocation, the five endings, and their epilogue lines | One prompt | All endings and epilogues reachable and tested |
 | 8 | **Hidden layer + referral link** | One prompt | Clue chain and referral tested |
 | 9 | **Playtest kit + itch.io build**: observation sheet, questions, zip for itch.io | One prompt | Kit in `docs/`, zip attached to a release |
 
@@ -47,7 +48,7 @@ About 8 prompts plus one review and one asset session in total.
    - a printer sound on "applied";
    - a tick on new feed entries.
    - A header toggle controls it. It turns on with "Start application" and the player's choice is remembered.
-6. **Cliffhanger endings** in place of "End of this prototype opening". Use the Day 1 wording in the story bible, plus a small *"Day 2 is not yet available in this build."*
+6. **Cliffhanger endings** (since prototype 10: *"Assignment 2 begins now"*) in place of "End of this prototype opening". Use the Day 1 wording in the story bible, plus a small *"Day 2 is not yet available in this build."*
 7. **Trim.** Feed and receipt wording about 30% shorter. Same facts, fewer words.
 8. **Build stamp** in the footer: *Prototype 08 · {commit}*.
 9. **Hidden layer seed.** The page-source comment and one console line from Ellery.
@@ -56,12 +57,12 @@ The allocation board moves to Day 2, where it is the main mechanic.
 
 ## Sub-agents: when they help
 
-**Not yet.** Every phase so far changes the same core files (`src/main.ts`, `src/state.ts`, `src/content.ts`). Parallel agents would collide, and each one starts cold, which costs more than it saves. Days 3–5 also depend on the framework Phase 4 creates.
+**Not yet.** Every phase so far changes the same core files (`src/main.ts`, `src/state.ts`, `src/content.ts`). Parallel agents would collide, and each one starts cold, which costs more than it saves. Stages 3–5 also depend on the framework Phase 4 creates.
 
-**From Phase 5 on, they can help.** Once Phase 4 splits each day into its own module (`src/days/dayN.ts`) with a shared state interface, two days can be built in parallel. Each agent works in its own worktree, and one merge pass integrates them. Good candidates:
+**From Phase 5 on, they can help.** Each stage is its own module (`src/stages/stageN.ts`) with a shared state interface, so two stages can be built in parallel. Each agent works in its own worktree, and one merge pass integrates them. Good candidates:
 
-- Days 3 and 4 together.
-- The hidden layer, alongside Day 5.
+- Stages 3 and 4 together.
+- The hidden layer, alongside Stage 5.
 - Asset processing, alongside any phase.
 
 ## Assets
@@ -69,10 +70,10 @@ The allocation board moves to Day 2, where it is the main mechanic.
 | Asset | Tool | Why |
 |---|---|---|
 | ~32 applicant portraits | **ChatGPT image generation** (current model) | Follows detailed instructions and keeps a set consistent. Ask for contact sheets; Claude slices them. |
-| 3 location photos (Day 2+) | ChatGPT, or **Midjourney** if available | Midjourney tends to do moodier photography. |
+| 3 location photos (Stage 2+, shown as attachments) | ChatGPT, or **Midjourney** if available | Midjourney tends to do moodier photography. |
 | Faded "outline" portrait variants | Generated in code (CSS/SVG filters) | Cheaper and consistent; no extra images needed. |
 | Hum, printer, tick | Procedural Web Audio in code | No files, tiny. Swap for ElevenLabs/Freesound if it sounds cheap. |
-| Day 4 voicemail (~20 s) | **ElevenLabs** text-to-speech (or record a friend) | The only human voice in the game, so it's worth getting right. |
+| Stage 4 voicemail (~20 s) | **ElevenLabs** text-to-speech (or record a friend) | The only human voice in the game, so it's worth getting right. |
 
 Prompts are in [`asset-prompts.md`](asset-prompts.md).
 

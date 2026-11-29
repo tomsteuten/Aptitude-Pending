@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const key = 'aptitude-pending:v9';
+const key = 'aptitude-pending:v10';
 const feed = (page: Page) => page.locator('#feed');
 
 /** Sign the declaration with the typed alternative. */
@@ -83,10 +83,12 @@ test('accept path: answers are applied to people, the rule ranks the player last
   await expect(feed(page)).toContainText('Candidate 0419: application started.');
   await expect(page.getByRole('button', { name: 'Withdraw application' })).toHaveCount(0);
   await page.reload();
-  await expect(page.getByText('Assignment 2 begins tomorrow at 09:00 (your time). Intake 15 departs in 3 days.')).toBeVisible();
-  await expect(page.getByText("They'll ask you about me tomorrow.")).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Next shift' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Request early shift' })).toBeVisible();
+  await expect(page.getByText('Assignment 2 begins now.', { exact: true })).toBeVisible();
+  await expect(page.getByText("They'll ask you about me next.")).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Assignment 2 begins now' })).toBeVisible();
+  await expect(page.locator('#shift')).toContainText('Intake 15 departure: 23:59 → 23:40');
+  await expect(page.getByRole('button', { name: 'Begin Assignment 2' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Request early shift' })).toHaveCount(0);
   await page.screenshot({ path: 'test-results/accept-desktop.png', fullPage: true });
   expect(errors).toEqual([]);
 });
@@ -163,7 +165,12 @@ test('the form notices time away, including after the tab is reopened', async ({
   // Closing the tab and returning hours later.
   await page.addInitScript(k => { const raw = localStorage.getItem(k); if (raw) { const v = JSON.parse(raw); v.hiddenAt = Date.now() - 3 * 3600_000; localStorage.setItem(k, JSON.stringify(v)); } }, key);
   await page.reload();
-  await expect(page.locator('#notice')).toHaveText('You left this page for 3 hours. Your place in the queue was held.');
+  // Three hours is a long absence: it brings Intake 15's departure forward, and the game goes on.
+  await expect(page.locator('#notice')).toHaveText('Away 3 hours. Departure did not wait. Intake 15 departure: 23:59 → 22:59.');
+  await expect(feed(page)).toContainText('Away 3 hours. Departure did not wait.');
+  await expect(feed(page).locator('strong')).toContainText(['Intake 15 departure: 23:59 → 22:59.']);
+  await expect(page.locator('#departure')).toContainText('22:59');
+  await expect(page.getByRole('radio', { name: 'M. Haddad', exact: true })).toBeVisible(); // still on Item 01
 });
 
 test('withdrawing releases a place the player did not know they had; resuming moves them to the end', async ({ page }) => {
@@ -325,43 +332,6 @@ test('a second window is registered as Candidate 0419 and does not disturb the a
   await expect(page.getByRole('heading', { name: 'Example item' })).toBeVisible();
 });
 
-const shiftBack = (page: Page) => page.addInitScript(k => {
-  const raw = localStorage.getItem(k); if (!raw) return;
-  const v = JSON.parse(raw); v.events = v.events.map((e: { at: number }) => ({ ...e, at: e.at - 2 * 3600_000 })); localStorage.setItem(k, JSON.stringify(v));
-}, key);
-
-test('returning after confirming shows what happened', async ({ page }) => {
-  await toStatus(page, 'Order of application', { name: 'Sam' });
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('button', { name: 'Accept' }).click();
-  await page.getByRole('button', { name: 'Confirm ranking' }).click();
-  await shiftBack(page);
-  await page.reload();
-  await expect(page.getByRole('heading', { name: 'Welcome back, Sam.' })).toBeVisible();
-  await expect(page.getByText('29 applicants were offered a place. R. Ellery was not.', { exact: false })).toBeVisible();
-  await expect(feed(page)).toContainText('Returned after 2 hours.');
-  await page.getByRole('button', { name: 'View your application' }).click();
-  await expect(page.getByRole('heading', { name: 'Your first assignment' })).toBeVisible();
-});
-
-test('returning without confirming: the ranking was confirmed by default', async ({ page }) => {
-  await toStatus(page);
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('button', { name: 'Accept' }).click();
-  await shiftBack(page);
-  await page.reload();
-  await expect(page.getByText('Your ranking was not confirmed, so it was confirmed by default.', { exact: false })).toBeVisible();
-});
-
-test('returning after declining', async ({ page }) => {
-  await toStatus(page);
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('button', { name: 'Decline' }).click();
-  await shiftBack(page);
-  await page.reload();
-  await expect(page.getByText('Your application has been carried forward to Intake 16: position 34 of 34.')).toBeVisible();
-});
-
 // ---- Prototype 06 -------------------------------------------------------------------------------
 
 test('31 of 31 names something the player did, falling back to the fastest item', async ({ page }) => {
@@ -396,15 +366,6 @@ test('each ending can start a new application', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Allocation coordinator (temporary)' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: 'Start application' })).toBeVisible();
-});
-
-test('?t=revisit shows the return visit straight after an ending', async ({ page }) => {
-  await toStatus(page);
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('button', { name: 'Accept' }).click();
-  await page.getByRole('button', { name: 'Confirm ranking' }).click();
-  await page.goto('/?t=revisit');
-  await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
 });
 
 test('feed entries from an earlier day show the date', async ({ page }) => {
@@ -597,9 +558,10 @@ test('declining ends Day 1 on the carried-forward cliffhanger', async ({ page })
   await toStatus(page);
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Decline' }).click();
-  await expect(page.getByText('You have been asked to assist with Intake 15 tomorrow at 09:00 (your time).', { exact: false })).toBeVisible();
+  await expect(page.getByText('You have been asked to assist with Intake 15 now.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Begin Assignment 2' })).toBeVisible();
   await expect(page.locator('.message')).toContainText('Message from R. Ellery (0291)');
-  await expect(page.locator('.message q')).toHaveText("They'll ask you about me tomorrow.");
+  await expect(page.locator('.message q')).toHaveText("They'll ask you about me next.");
   await expect(page.getByRole('button', { name: 'Start a new application' })).toBeVisible();
 });
 
@@ -607,7 +569,7 @@ test('the footer carries a build stamp, the source a comment and the console a l
   const lines: string[] = [];
   page.on('console', m => lines.push(m.text()));
   await page.goto('/');
-  await expect(page.locator('footer .build')).toHaveText(/^Prototype 09 · ([0-9a-f]{7}|dev)$/);
+  await expect(page.locator('footer .build')).toHaveText(/^Prototype 10 · ([0-9a-f]{7}|dev)$/);
   expect(await page.content()).toContain('<!-- 0291: they read the console too -->');
   await expect.poll(() => lines.some(l => l.startsWith('0291: You looked. Keep looking.'))).toBe(true);
 });

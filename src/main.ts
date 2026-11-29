@@ -1,25 +1,25 @@
 import './style.css';
-import { candidateId, nextCandidateId, footer, titles, secondWindow, restart, consoleLine, prototypeLabel, changedComment } from './content';
+import { candidateId, nextCandidateId, footer, titles, secondWindow, restart, consoleLine, prototypeLabel, changedComment, deadline } from './content';
 import { strokePath, pointCount, maxStrokes, maxPoints, padWidth, padHeight } from './signature';
 import { setSound, isOn, preference, printer, tick } from './sound';
 import {
-  initial, restore, reduce, storageKey, startedAt, isItem, canWithdraw, canSubmitAbout, dayOneEndedAt, onDay2, playtestDay1,
-  type Action, type State, type Event,
+  initial, restore, reduce, storageKey, startedAt, isItem, canWithdraw, canSubmitAbout, dayOneEndedAt, onStage2, playtestDay1, playtestEnding,
+  departureAt, departedAt, endedAt, epilogueSeen, type Action, type State, type Event,
 } from './state';
-import { pad, feedTime, noticeText } from './ui';
-import { day1, signatureRegion, setTypingSignature, previousResponse } from './days/day1';
-import { day2, bindDay2 } from './days/day2';
-import { forceUnlock, isForced } from './days/shift';
-import type { Context, Day } from './days/types';
+import { pad, feedTime, noticeText, clock, hhmm } from './ui';
+import { stage1, signatureRegion, setTypingSignature, previousResponse } from './stages/stage1';
+import { stage2, bindStage2 } from './stages/stage2';
+import { epilogueStage } from './stages/epilogue';
+import type { Context, Stage } from './stages/types';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 let storageAvailable = true;
 let state: State = initial(Date.now());
 try { state = restore(localStorage.getItem(storageKey), Date.now()); } catch { storageAvailable = false; }
 
-const days: Day[] = [day1, day2];
-/** The day that owns a screen. While withdrawn, the day being resumed. */
-const dayOf = (s: State): Day => { const where = s.screen === 'withdrawn' && s.resumeScreen ? s.resumeScreen : s.screen; return days.find(d => d.screens.includes(where)) ?? day1; };
+const stages: Stage[] = [stage1, stage2, epilogueStage];
+/** The stage that owns a screen. While withdrawn, the stage being resumed. */
+const stageOf = (s: State): Stage => { const where = s.screen === 'withdrawn' && s.resumeScreen ? s.resumeScreen : s.screen; return stages.find(d => d.screens.includes(where)) ?? stage1; };
 const button = (text: string, action: string, primary = false) => `<button type="button" data-action="${action}" class="${primary ? 'primary' : 'secondary'}">${text}</button>`;
 
 // ---- Persistence ----------------------------------------------------------------------
@@ -39,12 +39,12 @@ const announce = (text: string) => { const el = document.querySelector('#announc
 const ctx: Context = { state: () => state, send, announce, now: () => Date.now() };
 
 // ---- Activity feed -----------------------------------------------------------------------
-/** Every day's wording for an event; the log keeps all days. */
-const activity = (e: Event): string[] => { for (const d of days) { const lines = d.activity(e, state); if (lines) return lines; } return []; };
+/** Every stage's wording for an event; the log keeps all stages. */
+const activity = (e: Event): string[] => { for (const d of stages) { const lines = d.activity(e, state); if (lines) return lines; } return []; };
 function feed() {
   const rows = state.events.flatMap(e => activity(e).map(text => ({ at: e.at, text }))).reverse();
   if (!rows.length) return '';
-  return `<section class="feed" aria-labelledby="feed-title"><div class="eyebrow" id="feed-title">${dayOf(state).sidebar(state).feedTitle}</div>
+  return `<section class="feed" aria-labelledby="feed-title"><div class="eyebrow" id="feed-title">${stageOf(state).sidebar(state).feedTitle}</div>
   <ol>${rows.map(r => `<li><time datetime="${new Date(r.at).toISOString()}">${feedTime(r.at)}</time><span>${r.text}</span></li>`).join('')}</ol>
   ${rows.length > 1 ? `<p class="feed-more">${rows.length - 1} earlier</p>` : ''}</section>`;
 }
@@ -54,16 +54,25 @@ function announceEvents(events: Event[]) { announce(events.flatMap(activity).joi
 function content() {
   const last = state.events[state.events.length - 1];
   const resumed = last?.type === 'resumed' && state.screen !== 'withdrawn' ? '<p class="observed">Your released place cannot be restored. You have been moved to the end of the queue.</p>' : '';
-  // The withdrawn page is shared by every day; the sidebar still follows the day being resumed.
-  return resumed + (state.screen === 'withdrawn' ? day1 : dayOf(state)).page(state, Date.now());
+  // The withdrawn page is shared by every stage; the sidebar still follows the stage being resumed.
+  return resumed + (state.screen === 'withdrawn' ? stage1 : stageOf(state)).page(state, Date.now());
 }
 
-const progress = (p: NonNullable<ReturnType<Day['sidebar']>['progress']>) => `<span>${p.label}</span><strong>${p.done} / ${p.total}</strong><progress max="${p.total}" value="${p.done}" aria-label="${p.label}"></progress>`;
+const progress = (p: NonNullable<ReturnType<Stage['sidebar']>['progress']>) => `<span>${p.label}</span><strong>${p.done} / ${p.total}</strong><progress max="${p.total}" value="${p.done}" aria-label="${p.label}"></progress>`;
+/** Intake 15's departure: a clock time, never a countdown. */
+function departure() {
+  const now = Date.now();
+  const end = endedAt(state);
+  if (end !== null && epilogueSeen(state)) return `<span>${deadline.departed(hhmm(departedAt(end)))}</span>`;
+  const at = departureAt(state, now);
+  return `<span>${deadline.label}</span><strong>${clock(at, now)}</strong>${now >= at ? `<span class="held">${deadline.held}</span>` : ''}`;
+}
 function sidebar() {
-  const sb = dayOf(state).sidebar(state);
+  const sb = stageOf(state).sidebar(state);
   return `<aside aria-label="${sb.title} overview"><div class="eyebrow">${sb.title}</div>
-  <ol class="steps">${sb.steps.map((s, i) => `<li class="${sb.current === i ? 'current' : ''}" ${sb.current === i ? 'aria-current="step"' : ''}><span>${pad(i + 1)}</span>${s}</li>`).join('')}</ol>
+  ${sb.steps.length ? `<ol class="steps">${sb.steps.map((s, i) => `<li class="${sb.current === i ? 'current' : ''}" ${sb.current === i ? 'aria-current="step"' : ''}><span>${pad(i + 1)}</span>${s}</li>`).join('')}</ol>` : ''}
   ${sb.progress ? `<div class="progress" id="progress">${progress(sb.progress)}</div>` : ''}
+  <p class="departure" id="departure">${departure()}</p>
   <div id="feed">${feed()}</div>
   ${canWithdraw(state) ? `<div class="withdraw">${button('Withdraw application', 'withdraw')}</div>` : ''}</aside>`;
 }
@@ -73,6 +82,7 @@ function refreshSound() { const b = document.querySelector('.sound-toggle'); if 
 
 function refreshChrome() {
   const f = document.querySelector('#feed'); if (f) f.innerHTML = feed();
+  const d = document.querySelector('#departure'); if (d) d.innerHTML = departure();
   const n = document.querySelector<HTMLElement>('#notice');
   if (n) { n.textContent = noticeText(state.notice); n.hidden = !state.notice; }
 }
@@ -117,18 +127,17 @@ app.addEventListener('click', e => {
   e.preventDefault();
   const now = Date.now();
   const action = el.dataset.action!;
-  if (dayOf(state).click?.(action, el, ctx)) return;
+  if (stageOf(state).click?.(action, el, ctx)) return;
   if (action === 'start') { if (preference() !== 'off') setSound(true, false); send({ type: 'start', now, zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone' }); }
   else if (action === 'sound') { setSound(!isOn()); refreshSound(); document.querySelector<HTMLElement>('.sound-toggle')?.focus(); }
   else if (action === 'sign-type') { setTypingSignature(true); state = reduce(state, { type: 'sign', signature: null }); save(); refreshSignature('#typed-signature'); }
   else if (action === 'sign-draw') { setTypingSignature(false); state = reduce(state, { type: 'sign', signature: null }); save(); refreshSignature('[data-action="sign-type"]'); }
   else if (action === 'sign-clear') { state = reduce(state, { type: 'sign', signature: null }); save(); refreshSignature('[data-action="sign-type"]'); }
   else if (action === 'reset') { if (confirm(restart.confirm)) { try { localStorage.removeItem(storageKey); } catch { /* storage unavailable */ } state = initial(now); save(); render(); document.title = titles.normal; } }
-  else if (action === 'early-shift') { send({ type: 'begin', now, early: true }); scrollTo(0, 0); }
-  else if (action === 'begin') { send({ type: 'begin', now, early: false, force: isForced() }); scrollTo(0, 0); }
+  else if (action === 'begin') { send({ type: 'begin', now }); scrollTo(0, 0); }
   else if (action === 'confirm') { send({ type: 'confirm', now }, true); document.querySelector<HTMLElement>('#confirmed')?.focus(); }
   else if (action === 'next') { send({ type: 'next', now, considered: strongestConsidered(now) }); scrollTo(0, 0); }
-  else if (['accept', 'decline', 'withdraw', 'resume', 'leave-revisit'].includes(action)) { send({ type: action as 'accept', now }); scrollTo(0, 0); }
+  else if (['accept', 'decline', 'withdraw', 'resume', 'leave-epilogue'].includes(action)) { send({ type: action as 'accept', now }); scrollTo(0, 0); }
 });
 
 // ---- Browser signals: time away is noticed, including across a closed tab -----------------------------
@@ -138,7 +147,7 @@ document.addEventListener('visibilitychange', () => {
     if (state.screen === 'example' && state.exampleAnswer !== null) changeComment();
     send({ type: 'hidden', now: Date.now() }, false);
     awayTitle(true);
-  } else { send({ type: 'visible', now: Date.now() }, false); awayTitle(false); }
+  } else { send({ type: 'visible', now: Date.now() }, false); awayTitle(false); morning(); }
 });
 addEventListener('pagehide', () => { if (secondary) return; state = reduce(state, { type: 'hidden', now: Date.now() }); save(); });
 
@@ -177,7 +186,7 @@ function afterRender() {
     observer.observe(fig);
   }
   dwell.clear(); dwellStart = null;
-  dayOf(state).afterRender?.(ctx);
+  stageOf(state).afterRender?.(ctx);
 }
 app.addEventListener('change', e => { if ((e.target as HTMLInputElement).name === 'example') afterRender(); });
 
@@ -263,22 +272,28 @@ addEventListener('keydown', resumeSound, { once: true });
 console.info(consoleLine);
 document.title = titles.normal;
 favicon(false);
-bindDay2(app, ctx);
+bindStage2(app, ctx);
+const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone';
 const switches = new URLSearchParams(location.search).get('t');
-/** `?t=day2` (or `?t=day2-declined`) opens Day 2 straight away, filling in Day 1 first if needed. */
-if (switches === 'day2' || switches === 'day2-declined') {
-  forceUnlock(true);
+/** `?t=stage2` (or `?t=stage2-declined`) opens Stage 2 straight away, filling in Stage 1 first if needed. */
+if (switches === 'stage2' || switches === 'stage2-declined') {
   const now = Date.now();
-  if (!onDay2(state)) {
-    if (dayOneEndedAt(state) === null) state = playtestDay1(now, Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone', switches === 'day2');
-    if (state.screen === 'revisit') state = reduce(state, { type: 'leave-revisit', now });
-    state = reduce(state, { type: 'begin', now, early: false, force: true });
+  if (!onStage2(state)) {
+    if (dayOneEndedAt(state) === null) state = playtestDay1(now, zone(), switches === 'stage2');
+    if (state.screen === 'epilogue') state = reduce(state, { type: 'leave-epilogue', now });
+    if (state.screen === 'withdrawn') state = reduce(state, { type: 'resume', now });
+    state = reduce(state, { type: 'begin', now });
     save();
   }
 }
+/** `?t=epilogue` shows the next morning straight away, filling in an ending first if needed. */
+if (switches === 'epilogue' && endedAt(state) === null) { state = playtestEnding(Date.now(), zone()); save(); }
+/** The epilogue opens from 09:00 the morning after an ending, on load or on returning to the tab. */
+function morning() {
+  const landed = state.screen;
+  send({ type: 'epilogue', now: Date.now(), force: switches === 'epilogue' }, false);
+  if (state.screen !== landed) { render(); scrollTo(0, 0); }
+}
 render(null);
 if (document.visibilityState === 'visible') send({ type: 'visible', now: Date.now() }, false);
-const landed = state.screen;
-/** `?t=revisit` shows the return visit on any load after an ending, for playtests. */
-send({ type: 'revisit', now: Date.now(), after: switches === 'revisit' ? 0 : undefined }, false);
-if (state.screen !== landed) render(null);
+morning();
