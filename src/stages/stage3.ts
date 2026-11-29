@@ -76,7 +76,7 @@ const playerInitial = (s: State) => /^[A-Za-z]/.test(s.name) ? s.name[0].toUpper
 /** Who was recorded as left over in Item 03 (whoever was not given the Intake 14 place). */
 const leftOver14 = (s: State) => ['M. Haddad', 'J. Okonkwo'][1 - intake14Placed(s)];
 function itemSpec(s: State, item: number): { grid: Grid; options: Tile[]; rows: string[] } {
-  return item === 0 ? { ...leftOverItem, rows: predictionRows(leftOver14(s)) } : coordinatorItem(playerInitial(s));
+  return item === 0 ? { ...leftOverItem, rows: predictionRows(leftOver14(s), offerOutcome(s) === false) } : coordinatorItem(playerInitial(s));
 }
 const sealedAt = (s: State) => hhmmss(predictedAt(s) ?? Date.now());
 function itemPage(s: State, item: number) {
@@ -124,9 +124,8 @@ function acknowledgement(s: State, now: number) {
   const noted = !move || departureNoted(s, 3);
   return `<p class="notice" id="acknowledged" tabindex="-1"><strong>${auditResult.acknowledged(hhmm(ack.at))}</strong></p>
   ${move ? departureCard(move.from, move.to, noted) : ''}${noted ? `<section class="cliffhanger" id="cliffhanger" tabindex="-1" aria-labelledby="next-title"><h2 id="next-title" class="visually-hidden">What happens next</h2>
-  ${watcherNote(s, now)}
-  <p class="lead">${accepted(s) ? auditResult.accepted : auditResult.declined}</p>
-  <p class="caption">${auditResult.next}</p></section>
+  ${watcherNote(s, now)}</section>
+  <p class="build-end">${auditResult.buildEnd}</p>
   <p class="restart"><button type="button" class="link" data-action="replay">${auditResult.replay}</button></p>${restartLink()}` : ''}`;
 }
 function endPage(s: State, now: number) {

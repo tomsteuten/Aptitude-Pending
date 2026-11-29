@@ -1,5 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+/** Past Stage 2's messages: Continue while someone is typing delivers both first; the next press continues. */
+async function pastMessages(page: Page) {
+  const go = page.getByRole('button', { name: 'Continue →', exact: true });
+  await go.click();
+  if (await page.getByRole('heading', { name: 'Messages', level: 1 }).count()) await go.click();
+}
 
 // Stage 3, the audit (prototype 14), and the epilogue that now follows it. Wording in docs/stage-3.md.
 const key = 'aptitude-pending:v13';
@@ -52,7 +58,7 @@ test('the end of Stage 2 offers Assignment 3, which begins straight away', async
   await page.clock.install({ time: evening() });
   await page.goto('/?t=stage2');
   await page.getByRole('button', { name: 'Begin' }).click();
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await pastMessages(page);
   await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await page.getByRole('button', { name: 'Submit allocation' }).click();
   await page.clock.runFor(4100);
@@ -173,7 +179,7 @@ test('the sting: responses beside predictions, signed before the player answered
   await expect(by).toContainText(/Coordinator 0418 \(auto\) · 21:00:0\d/);
   await expect(by.locator('.sign-tag.filled svg.signature')).toHaveCount(1);
   await expect(page.locator('main')).toContainText('Responses are recorded as applied.');
-  await expect(page.getByText('Assignment 4 begins now.')).toHaveCount(0);
+  await expect(page.locator('.build-end')).toHaveCount(0);
   await expect(departure(page)).toContainText('22:55');
   await page.reload();
   await page.getByRole('button', { name: 'Acknowledge' }).click();
@@ -192,8 +198,9 @@ test('the sting: responses beside predictions, signed before the player answered
   const meta = (await message.locator('.caption').textContent())!;
   const [, sent, left] = /^Sent (\d{2}:\d{2}) · Allocated · departed with Intake 14 at (\d{2}:\d{2})$/.exec(meta)!;
   expect(sent < left).toBe(true);
-  await expect(page.getByText('Assignment 4 begins now.')).toBeVisible();
-  await expect(page.getByText('Assignment 4 is not yet available in this build.')).toBeVisible();
+  // The stage ends on 0347's message, then a temporary note that the build stops here.
+  await expect(page.locator('.build-end')).toHaveText('This build ends here. Your progress is saved. The overnight record opens after 09:00, your time.');
+  await expect(page.getByText('Assignment 4 begins now.')).toHaveCount(0);
   await expect(departure(page)).toContainText('brought forward');
   await expect(page.locator('#bell')).toHaveAccessibleName('Notifications'); // listed, already read
   await page.locator('#bell').click();
@@ -258,7 +265,7 @@ test('acknowledging Stage 2 is no longer an ending', async ({ page }) => {
   await page.clock.install({ time: evening(21, 0) });
   await page.goto('/?t=stage2');
   await page.getByRole('button', { name: 'Begin' }).click();
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await pastMessages(page);
   await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await page.getByRole('button', { name: 'Submit allocation' }).click();
   await page.clock.runFor(4100);
@@ -378,4 +385,67 @@ test('Stage 3 playthrough screenshots, desktop and phone', async ({ browser }) =
     await shot('6-end');
     await page.close();
   }
+});
+
+// ---- Prototype 15: review polish -------------------------------------------------------------------------
+
+test("on the declined path the audit's second row leaves the player over, not Ellery", async ({ page }) => {
+  await toPredictions(page, '/?t=stage3-declined');
+  await expect(page.locator('.pattern-rows li')).toHaveText([
+    'Item 03 · Intake 14 · left over: M. Haddad',
+    'Assignment 1 · Intake 15 ranking · left over: Candidate 0418 (you)',
+    'Assignment 2 · Block C · left over: R. Ellery',
+  ]);
+});
+
+test("0402's closed record already says its last response could not be applied", async ({ page }) => {
+  await page.goto('/?t=stage3');
+  await page.getByRole('button', { name: 'Begin' }).click();
+  await expect(record(page, '0402').locator('.coord-name .caption')).toHaveText('Offer accepted · released · last response could not be applied');
+});
+
+test("Intake 14's departure is one fixed time: the timetable, 0347's record and 0347's message agree", async ({ page }) => {
+  await page.clock.install({ time: evening(20, 0) });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start application' }).click();
+  for (const [group, option] of [['Can you relocate at short notice?', 'Yes'], ['How many dependants would relocate with you?', 'None'], ['How would you describe your health?', 'Good']]) {
+    await page.getByRole('group', { name: group }).getByRole('radio', { name: option }).check();
+  }
+  await page.getByRole('button', { name: 'Sign by typing your name' }).click();
+  await page.getByLabel('Type your name to sign').fill('Quick');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('radio', { name: 'Find another chair' }).check();
+  await page.getByRole('button', { name: 'Begin items' }).click();
+  const answer = async (option: string) => { await page.getByRole('radio', { name: option, exact: true }).check(); await page.getByRole('button', { name: 'Submit response' }).click(); };
+  await answer('Immediately'); await answer('Tell your manager'); await answer('M. Haddad');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await answer('4'); await answer('Order of application');
+  for (const id of ['m1', 'style', 'm2', 'm3']) {
+    if (id === 'style') { await answer('By clear rules I can follow'); continue; }
+    await page.getByRole('radio', { name: /^Option C:/ }).check();
+    await page.getByRole('button', { name: 'Submit response' }).click();
+    if (id === 'm2') await page.getByRole('button', { name: 'Continue' }).click();
+  }
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Accept' }).click();
+  await page.getByRole('button', { name: 'Confirm ranking' }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: 'Begin Assignment 2' }).click(); // well within 4 minutes of Item 03
+  await page.getByRole('button', { name: 'Begin' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click(); // both messages arrive
+  await page.getByRole('button', { name: 'Continue' }).click();
+  const row = (await page.getByRole('row', { name: /^Intake 14/ }).textContent())!;
+  const time = /Today, (\d{2}:\d{2})/.exec(row)![1];
+  await page.clock.runFor(10 * 60_000); // later, the same time
+  await page.reload();
+  await expect(page.getByRole('row', { name: /^Intake 14/ })).toContainText(`Today, ${time}`);
+  await page.getByRole('button', { name: 'Continue to allocation' }).click();
+  await page.getByRole('button', { name: 'Submit allocation' }).click();
+  await page.clock.runFor(4100);
+  await page.getByRole('button', { name: 'Acknowledge' }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: 'Begin Assignment 3' }).click();
+  await page.getByRole('button', { name: 'Begin' }).click();
+  await record(page, '0347').getByRole('button', { name: 'Open record' }).click();
+  await expect(record(page, '0347')).toContainText(`departed with Intake 14 at ${time}`);
 });

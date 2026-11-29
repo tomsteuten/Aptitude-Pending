@@ -1,5 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+/** Past Stage 2's messages: Continue while someone is typing delivers both first; the next press continues. */
+async function pastMessages(page: Page) {
+  const go = page.getByRole('button', { name: 'Continue →', exact: true });
+  await go.click();
+  if (await page.getByRole('heading', { name: 'Messages', level: 1 }).count()) await go.click();
+}
 
 // The portal's interface (prototype 11). Wording in docs/ui.md.
 const key = 'aptitude-pending:v13';
@@ -36,7 +42,7 @@ async function toBoard(page: Page) {
   await page.goto('/?t=stage2');
   await page.getByRole('button', { name: 'Begin' }).click();
   await page.clock.runFor(3000);
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await pastMessages(page);
   await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await heading(page, 'Bed allocation');
 }
@@ -83,7 +89,7 @@ test('the header departure pill is labelled in words and plays a move once: stru
 async function toBoardFromBrief(page: Page) {
   await page.getByRole('button', { name: 'Begin' }).click();
   await page.clock.runFor(3000);
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await pastMessages(page);
   await page.getByRole('button', { name: 'Continue to allocation' }).click();
 }
 
@@ -421,7 +427,7 @@ test('the quoted Item 03 record and the Stage 2 allocation play the strikethroug
   await page.clock.runFor(1200);
   await expect(quote).toHaveClass(/strike-done/);
   await expect(quote.locator('ins')).toContainText('Recorded: J. Okonkwo');
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await pastMessages(page);
   await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await submitAndApprove(page);
   const table = page.locator('table.compare');

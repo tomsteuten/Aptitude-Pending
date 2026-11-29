@@ -198,7 +198,7 @@ export const cliffhanger = {
 
 /** Seed of the hidden layer (see the story bible). */
 export const consoleLine = "0291: You looked. Keep looking. Some of what I leave won't be on the page.";
-export const prototypeLabel = 'Prototype 14';
+export const prototypeLabel = 'Prototype 15';
 
 // ---- Prototype 10: one evening in stages (see docs/stage-2.md) -------------------------------------------
 /** Intake 15's departure, always in the header, labelled in words (see docs/ui.md#departure). */
@@ -280,6 +280,7 @@ export const messagePage = {
   you: 'You',
   recorded: 'Reply recorded',
   reply: 'Your enquiry has been noted.',
+  arrived: 'Both messages have arrived.',
 };
 
 export const timetable = {
@@ -312,6 +313,7 @@ export const board = {
   held: 'Held for the coordinator',
   submit: 'Submit allocation',
   submitNote: 'Empty beds are filled by criterion when the allocation is submitted.',
+  autoNote: 'Auto-allocate replaces your placements.',
 };
 
 /** Dependants listed for transport, by Intake 15 position. */
@@ -338,7 +340,16 @@ export const submittedPage = {
   recorded: 'Recorded allocation',
   notPlaced: 'Not placed',
   changed: 'Changed',
-  differ: (n: number) => n === 0 ? 'Recorded as submitted.' : `${n} of ${bedCount} beds recorded differently.`,
+  filled: 'Filled by criterion',
+  /** The line above the comparison: the specific overruling first, then counts. */
+  differ: (ellery: string | null, other: number, filled: number) => {
+    const parts = [
+      ...(ellery ? [`<strong>Your placement of R. Ellery in ${ellery} was not recorded.</strong>`] : []),
+      ...(other ? [`${other} of your ${ellery ? 'other ' : ''}placements recorded differently.`] : []),
+      ...(filled ? [`${filled} empty bed${filled === 1 ? '' : 's'} filled by criterion.`] : []),
+    ];
+    return parts.length ? parts.join(' ') : 'Recorded as submitted.';
+  },
   left: `${ellery} notified: no place.`,
   acknowledge: 'Acknowledge',
   acknowledged: (time: string) => `Acknowledged · ${time} · Coordinator ${candidateId}`,
@@ -442,7 +453,7 @@ export interface CoordinatorRecord { id: string; name: string | null; portrait: 
 export const coordinatorRecords: CoordinatorRecord[] = [
   { id: '0291', name: ellery, portrait: ellery, out: true, summary: 'Offer declined' },
   { id: '0347', name: null, portrait: 'Coordinator 0347', out: false, summary: 'Offer accepted · allocated' },
-  { id: '0402', name: null, portrait: 'Coordinator 0402', out: true, summary: 'Offer accepted · released' },
+  { id: '0402', name: null, portrait: 'Coordinator 0402', out: true, summary: 'Offer accepted · released · last response could not be applied' },
 ];
 export const recordsPage = {
   title: 'Coordinator records',
@@ -477,9 +488,9 @@ export const predictionPage = {
   note: 'Predictions are recorded before the response.',
 };
 /** Prediction 1's row labels: the player's own recorded responses, and who was left over each time. */
-export const predictionRows = (leftOver14: string) => [
+export const predictionRows = (leftOver14: string, declined: boolean) => [
   `Item 03 · Intake 14 · left over: ${leftOver14}`,
-  `Assignment 1 · Intake 15 ranking · left over: ${ellery}`,
+  `Assignment 1 · Intake 15 ranking · left over: ${declined ? `Candidate ${candidateId} (you)` : ellery}`,
   `Assignment 2 · Block C · left over: ${ellery}`,
 ];
 /** Prediction 1: one more figure per column, always one left over. By the rule, B. */
@@ -506,9 +517,8 @@ export const auditResult = {
   by: `Coordinator ${candidateId} (auto)`,
   acknowledge: 'Acknowledge',
   acknowledged: (time: string) => `Acknowledged · ${time} · Coordinator ${candidateId}`,
-  accepted: 'Assignment 4 begins now.',
-  declined: 'You have been asked to assist with Assignment 4 now.',
-  next: 'Assignment 4 is not yet available in this build.',
+  /** Temporary, until Stage 5's endings exist (docs/stage-3.md). */
+  buildEnd: 'This build ends here. Your progress is saved. The overnight record opens after 09:00, your time.',
   replay: 'Replay Assignment 3 from its start',
 };
 /** 0347's message, sent before 0347 departed (Stage 3's open question). */

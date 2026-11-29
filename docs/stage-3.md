@@ -66,7 +66,7 @@ Three records, each a card with a portrait, the candidate's number and a one-lin
 |---|---|---|
 | Candidate 0291 · R. Ellery | Outlined | Offer declined |
 | Candidate 0347 | Solid | Offer accepted · allocated |
-| Candidate 0402 | Outlined | Offer accepted · released |
+| Candidate 0402 | Outlined | Offer accepted · released · last response could not be applied *(since prototype 15, so the closed record already points at it)* |
 
 **Candidate 0291 · R. Ellery**
 
@@ -84,7 +84,7 @@ Three records, each a card with a portrait, the candidate's number and a one-lin
 | Offered | Allocation coordinator · Intake 14 |
 | Response | Accepted |
 | Approvals | 29 · Approved (auto) |
-| Status | Allocated · departed with Intake 14 at {Intake 14's departure, as on Stage 2's timetable} |
+| Status | Allocated · departed with Intake 14 at {Intake 14's departure: the same time as on Stage 2's timetable, everywhere} |
 
 **Candidate 0402**
 
@@ -121,7 +121,7 @@ A 3 × 3 grid of figures. Each row is one of the player's own recorded responses
 | Row | Label | Tiles |
 |---|---|---|
 | 1 | Item 03 · Intake 14 · left over: {who was recorded as not placed} | 2 figures, 1 outlined · 3 figures, 1 outlined · 4 figures, 1 outlined |
-| 2 | Assignment 1 · Intake 15 ranking · left over: R. Ellery | 3, 1 outlined · 4, 1 outlined · 5, 1 outlined |
+| 2 | Assignment 1 · Intake 15 ranking · left over: R. Ellery *(declined path: Candidate 0418 (you), who ranked last when Ellery was offered the place)* | 3, 1 outlined · 4, 1 outlined · 5, 1 outlined |
 | 3 | Assignment 2 · Block C · left over: R. Ellery | 4, 1 outlined · 5, 1 outlined · *missing* |
 
 The rule: one more figure per column, and always one left over. Options: *A* 6 figures · *B* 6 figures, 1 outlined · *C* 5 figures, 1 outlined · *D* 6 figures, 2 outlined · *E* 5 figures · *F* 4 figures, 1 outlined. (By the rule, *B*.)
@@ -187,10 +187,12 @@ The prediction column fades in once (as above).
 - **The open question.** The message was sent **before** 0347 departed: its time is 12 minutes before the earlier of the player's application start and Intake 14's departure. Both times are on the message; nothing explains them. (It is Stage 3's one open question.)
 - It is listed in the bell, already read (*Message from Coordinator 0347* · *"It's fine here. You'll see. Accept."*). Nothing is logged.
 
-Then:
+Then (since prototype 15 the stage ends on 0347's message; *"Assignment 4 begins now"* returns when Stage 4 is built):
 
-- **Accepted:** *"Assignment 4 begins now."* · **Declined:** *"You have been asked to assist with Assignment 4 now."*
-- *Assignment 4 is not yet available in this build.* · Replay Assignment 3 from its start · Start a new application
+> *This build ends here. Your progress is saved. The overnight record opens after 09:00, your time.*
+> Replay Assignment 3 from its start · Start a new application
+
+The build note is temporary: it goes once Stage 5's endings exist, so the epilogue is not announced in the finished game.
 
 **Replay** returns to the briefing. Stages 1 and 2 are kept, the log adds *"Assignment 3 restarted. Previous audit kept."*, the predictions are recorded afresh (at the replay's start), and the departure is not brought forward again.
 

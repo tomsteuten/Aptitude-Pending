@@ -206,8 +206,9 @@ export const predictions = (s: State) => onStage3(s) ? stageEvents(s).filter((e)
 export const predictedAt = (s: State) => onStage3(s) ? stageStartedAt(s) : null;
 export const auditAcknowledged = (s: State) => onStage3(s) ? findNow(s, 'audit-ack') : undefined;
 /** Intake 14 left a few minutes after Item 03 was applied to it, while the player was still applying. */
-export const intake14Gap = 4 * 60_000;
-export const intake14DepartedAt = (s: State, now: number) => Math.min((applied(s, 'choice')?.at ?? now) + intake14Gap, now);
+const intake14Gap = 4 * 60_000;
+/** One fixed time: 4 minutes after Item 03, or when Assignment 2 first began if that was sooner. */
+export const intake14DepartedAt = (s: State, now: number) => Math.min((applied(s, 'choice')?.at ?? now) + intake14Gap, s.events.find(e => e.type === 'stage')?.at ?? now);
 /** 0347's message was sent 12 minutes before the earlier of the player's start and 0347's own departure. */
 export const watcherSentAt = (s: State, now: number) => Math.min(startedAt(s) ?? now, intake14DepartedAt(s, now)) - 12 * 60_000;
 /** At most one noticing note per stage: a note is shown only if none has been shown in this stage yet. */
