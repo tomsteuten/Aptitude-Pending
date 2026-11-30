@@ -102,7 +102,9 @@ Stage 1 is the application. Stages 2–4 are assignments, played straight on: ea
 - **The sting, as built:** *"Your allocation"* beside *"Recorded allocation"*, which is always the criterion's, *"Approved (auto)"* in the player's number.
 - **The sting, planned (phase 8):** the recorded allocation is exactly the player's, approved in their own name with their signature. Whoever they left over is shown, by face, *"notified: no place."* Nothing differs. The horror is that it matches.
 
-### Stage 3 — The night shift (planned, phase 7; merges the built audit and pre-departure checks)
+### Stage 3 — The night shift (built, prototype 17; wording in `stage-3.md`)
+
+Phase 7 merged the built audit (prototypes 14–15) and pre-departure checks (prototype 16) into this one stage.
 
 - **Records:** the three previous coordinators, opened in place: 0291 Ellery (declined), 0347 (accepted, allocated), 0402 (accepted, then withdrew; last response drawn by hand, *"Could not be applied."*).
 - **The check:** *"Confirm accuracy of Candidate 0291's record"*. Every line on it is something the player saw. Confirming is a report. The answer is kept as given.

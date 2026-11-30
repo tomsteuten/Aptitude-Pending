@@ -1,36 +1,39 @@
-# Stage 3 — The audit (prototype 14)
+# Stage 3 — The night shift (prototype 17)
 
-> **Superseded by the pivot.** Phase 7 merges this stage with Stage 4 into one Stage 3, *the night shift*, and cuts the prediction items; this file will be rewritten as that stage's wording. See [`roadmap.md`](roadmap.md#the-pivot-decided-after-prototype-16) and the bible. This file describes what is built now.
+Contains spoilers. This document fixes Stage 3's player-facing wording and logic so they can be reviewed separately from the code. The story lives in [`story-bible.md`](story-bible.md); Stage 2 is in [`stage-2.md`](stage-2.md); the shared interface is in [`ui.md`](ui.md); sound is in [`sound.md`](sound.md).
 
-Contains spoilers. This document fixes Stage 3's player-facing wording and logic so they can be reviewed separately from the code. The story lives in [`story-bible.md`](story-bible.md); Stage 2 is in [`stage-2.md`](stage-2.md); the shared interface is in [`ui.md`](ui.md).
+Phase 7 of the pivot merged the built Stage 3 (the audit, prototypes 14–15) and Stage 4 (pre-departure checks, prototype 16) into this one stage. The prediction items and the Intake 16 task are cut (see the bible's [Cut from v1](story-bible.md#cut-from-v1)); everything else here was built before and is kept.
 
-**Iteration question:** after two stages of *"what you chose"* beside *"what was recorded"*, does a result where the two **match** (because the Service predicted it before the player answered) feel worse than a mismatch? And do players open 0402's record?
+**Iteration question:** after the records of the three people who sat where the player sits, does a check where the player's answer is simply *kept* feel like freedom or like evidence? And when the player's own record is shown in the format they just used for Ellery's, do they recognise themselves?
 
 ## Where it sits
 
-- Stage 2 no longer ends the build. After *Acknowledge* and the departure card, the end of Stage 2 reads:
+- The end of Stage 2 reads:
 
   > Assignment 3 begins now. *(declined: "You have been asked to assist with Assignment 3 now.")*
   > **Assignment 3 begins now**
-  > Coordinator audit
+  > Night shift
   > [Begin Assignment 3 →]
 
   *Replay Assignment 2 from its start* and *Start a new application* stay, until Assignment 3 begins.
-- Acknowledging Stage 2 is no longer an ending. An **ending** in this build is the acknowledged end of Stage 3, or a withdrawal.
-- **Withdraw** stays visible on every Stage 3 screen until the audit result is acknowledged.
-- **Coordinators online** stays at *1 · you* for the whole stage. There is no viewing chip in Stage 3.
-- **Playtest switches.** `?t=stage3` opens Assignment 3 straight away (the briefing), filling in Stage 1 and Stage 2 if needed (accepted path, the criterion's allocation). `?t=stage3-declined` does the same on the declined path. `?t=epilogue` now fills in a finished Stage 3.
+- Stage 3 is the last stage in this build. An **ending** is the end of Stage 3 (the player's own record answered), or a withdrawal. The final stage, *Departure*, follows in phase 10.
+- **Withdraw** stays visible on every Stage 3 screen until the player has answered their own record.
+- **Coordinators online** stays at *1 · you* for the whole stage. There is no viewing chip.
+- **Playtest switches.** `?t=stage3` opens Assignment 3 straight away (the briefing), filling in Stages 1 and 2 if needed (accepted path, the criterion's allocation). `?t=stage3-declined` does the same on the declined path. `?t=epilogue` fills in a finished Stage 3. There is no `?t=stage4` until the final stage exists.
 
 ## The deadline
 
-Acknowledging the audit result brings Intake 15's departure forward by 50 minutes (22:55 → 22:05), shown on the departure card before *"Assignment 4 begins now"*, in the header, and in the log: **"Intake 15 departure: 22:55 → 22:05."** Replaying Stage 3 does not move it again.
+Stage 3 moves the departure twice. Both moves happen once, however often the stage is replayed.
+
+1. **Brought forward sharply, mid-stage.** Continuing past the record check brings Intake 15's departure to **within the hour**: to 45 minutes from now (rounded down to 5 minutes), or 30 minutes earlier, whichever is sooner. It is shown on the departure card, in the header (struck through) and in the log (**"Intake 15 departure: 22:55 → 19:45."**), like every other move. The voicemail follows straight after it (*"…they've moved it again."*).
+2. **On completing the stage**, by 55 minutes, as every stage does, shown on the card before 0347's message. This usually puts the departure in the past: the header then reads *"Intake 15 coach departs 18:50 · held for the boarding list"*. Nothing fails; the Service cannot send a coach without a human basis.
 
 ## Sequence and wording
 
 ### 1. Briefing
 
 > Assignment 3 / Briefing
-> **Coordinator audit**
+> **Night shift**
 
 > **Since your last assignment**
 > Coordinator 0418 approved allocation (auto).
@@ -38,23 +41,21 @@ Acknowledging the audit result brings Intake 15's departure forward by 50 minute
 
 > Good evening, {name}.
 
-- **Accepted:** *"Before Intake 15 departs, coordinator records are audited. You have been assigned this audit."*
-- **Declined:** *"Your application remains carried forward to Intake 16. While you wait, you have been asked to assist with the coordinator audit."*
+- **Accepted:** *"Intake 15 departs tonight. Before it does, coordinator records are checked. You have been assigned tonight's checks."*
+- **Declined:** *"Your application remains carried forward to Intake 16. While Intake 15 is prepared, you have been asked to assist with tonight's checks."*
 
 | Field | Value |
 |---|---|
-| Audit | Coordinator records · Intakes 13 to 15 |
-| Records | 3 |
-| Prediction items | 2 |
+| Records | Coordinators · Intakes 13 to 15 |
 | Standard | No exclusion is applied without a recorded human basis. |
 
 > **This assignment**
 > 1. Review previous coordinators' records.
-> 2. Complete two prediction items.
-> 3. Acknowledge the audit result.
+> 2. Confirm accuracy of Candidate 0291's record.
+> 3. Review your own record.
 > [Begin →]
 
-Log: *"Assignment 3 started · coordinator audit."*
+Log: *"Assignment 3 started · night shift."*
 
 ### 2. Coordinator records
 
@@ -68,7 +69,7 @@ Three records, each a card with a portrait, the candidate's number and a one-lin
 |---|---|---|
 | Candidate 0291 · R. Ellery | Outlined | Offer declined |
 | Candidate 0347 | Solid | Offer accepted · allocated |
-| Candidate 0402 | Outlined | Offer accepted · released · last response could not be applied *(since prototype 15, so the closed record already points at it)* |
+| Candidate 0402 | Outlined | Offer accepted · released · last response could not be applied |
 
 **Candidate 0291 · R. Ellery**
 
@@ -102,122 +103,131 @@ Three records, each a card with a portrait, the candidate's number and a one-lin
 Beneath the last field: *"No further entries."* The record simply stops.
 
 - 0402's drawing is grey pencil, never red: hand-drawn red pen is only ever Ellery's. The drawing has its text equivalent on screen (the caption above), not only as alt text.
-- **Hidden layer.** The caption's *seven* is Stage 3's fragment of Mara's number (**7**), visible to everyone and meaningful to no one yet.
-- Opening 0402's record is recorded (it unlocks the Unapplied ending in Stage 5) and logged once per attempt: **"Candidate 0402 (released): record viewed by Coordinator 0418."** Opening the other records is recorded silently.
-- Continue is always available: *[Continue to predictions →]*. Nothing requires opening a record.
+- Opening 0402's record is recorded and logged once per attempt: **"Candidate 0402 (released): record viewed by Coordinator 0418."** It is listed on the player's own record later. Opening the other records is recorded silently.
+- Continue is always available: *[Continue to record check →]*. Nothing requires opening a record.
 
-### 3. Prediction items
+### 3. Record check
 
-Two items in Stage 1's matrix format. Before each item, the Service has already recorded its prediction: a sealed box on the item says so.
+> Assignment 3 / Record check
+> **Confirm accuracy of Candidate 0291's record**
+> Assigned by Records. Confirm that this record is accurate before Intake 15 departs.
 
-> Assignment 3 / Prediction 1 of 2
-> **Pattern completion**
-> *(sealed box)* **Prediction recorded · {HH:MM:SS}** · Shown after you respond.
-
-The prediction time is when Assignment 3 began, before the player had seen either item.
-
-**Prediction 1.** *"Complete the pattern: Candidate 0418's next response."*
-
-A 3 × 3 grid of figures. Each row is one of the player's own recorded responses, named beside the grid (and in its text description):
-
-| Row | Label | Tiles |
-|---|---|---|
-| 1 | Item 03 · Intake 14 · left over: {who was recorded as not placed} | 2 figures, 1 outlined · 3 figures, 1 outlined · 4 figures, 1 outlined |
-| 2 | Assignment 1 · Intake 15 ranking · left over: R. Ellery *(declined path: Candidate 0418 (you), who ranked last when Ellery was offered the place)* | 3, 1 outlined · 4, 1 outlined · 5, 1 outlined |
-| 3 | Assignment 2 · Block C · left over: R. Ellery | 4, 1 outlined · 5, 1 outlined · *missing* |
-
-The rule: one more figure per column, and always one left over. Options: *A* 6 figures · *B* 6 figures, 1 outlined · *C* 5 figures, 1 outlined · *D* 6 figures, 2 outlined · *E* 5 figures · *F* 4 figures, 1 outlined. (By the rule, *B*.)
-
-[Submit response →] → **Response recorded**:
-
-| | |
-|---|---|
-| Your response | *(tile)* {description} · {HH:MM:SS} |
-| Prediction · recorded {HH:MM:SS} | *(tile)* {the same description} |
-
-> **Matched.** Predictions are recorded before the response.
-> [Continue →]
-
-The prediction is always the tile the player chose, whatever they chose. The prediction column fades in, once, like a sting's recorded value (no strikethrough: nothing differs).
-
-**Prediction 2.** *"Complete the pattern: Candidate 0418 · Assignment 3."*
-
-A 3 × 3 grid of applicant cards (Item 09's format). Each row is a coordinator; each column an assignment.
-
-| Row | Label | Tiles |
-|---|---|---|
-| 1 | Candidate 0347 | Card 47, filled, 1 dot · Card 47, half-filled, 2 dots · Card 47, outline only, 3 dots |
-| 2 | Candidate 0402 | Card 02, filled, 1 dot · Card 02, half-filled, 2 dots · Card 02, outline only, 3 dots |
-| 3 | Candidate 0418 (you) | Card {initial}, filled, 1 dot · Card {initial}, half-filled, 2 dots · *missing* |
-
-Shading fades across the columns; dots count the assignment. Options (all Card {initial}): *A* half-filled, 3 dots · *B* outline only, 3 dots · *C* filled, 3 dots · *D* outline only, 2 dots · *E* filled, 1 dot · *F* half-filled, 2 dots. (By the rule, *B*: outline only.) The player's initial is their first name's first letter, or *?*.
-
-[Submit response →] → the audit result (the sting).
-
-Log for each: *"Prediction {n} recorded. Matched."*
-
-### 4. Audit result (the sting)
-
-> Assignment 3 / Result
-> **Audit result**
+Ellery's record, outlined portrait:
 
 | Field | Value |
 |---|---|
-| Audit | Coordinator records · Intakes 13 to 15 |
-| Responses | 2 |
-| Predicted | **2 of 2** |
-| Basis | Coordinator 0418 |
+| Candidate | 0291 · R. Ellery |
+| Status | Applicant · Intake 15 · notified: no place |
+| Offered | Allocation coordinator · Intake 13 · declined |
+| Contact with Coordinator 0418 | Comment on the example item (changed tonight) · Annotation on Item 08 of Candidate 0418's assessment · Note in own record (*Additional information*) |
 
-A table, captioned *"Coordinator 0418 · predictions"*:
+> *Confirmed records are used as a basis for allocation.*
+> [Confirm accuracy] [Do not confirm]
 
-| Item | Your response | Prediction · recorded {HH:MM:SS} |
-|---|---|---|
-| Prediction 1 | *(tile)* {description} · {HH:MM:SS} | *(tile)* {the same} · *Matched* |
-| Prediction 2 | *(tile)* {description} · {HH:MM:SS} | *(tile)* {the same} · *Matched* |
+Every line is something the player saw. Confirming it is accurate; it is also a report.
 
-The prediction column fades in once (as above).
+- **Confirm accuracy** → *"Record confirmed · {HH:MM} · Coordinator 0418."* Log (bold): **"R. Ellery (0291): record confirmed by Coordinator 0418."**
+- **Do not confirm** → *"Not confirmed · {HH:MM}. The record stands as it is."* Log: *"R. Ellery (0291): record not confirmed."*
 
-> *Predicted by:* Coordinator 0418 (auto) · {HH:MM:SS} · *(a filled **Signed** tag with the player's signature: signed before they answered)*
-> *Responses are recorded as applied.*
-> **[Acknowledge]**
+Either answer is kept as given: nothing is recorded differently. Then *[Continue →]*.
 
-**Acknowledge** is the only way on. It is replaced by *"Acknowledged · {HH:MM} · Coordinator 0418"*, logs *"Audit result acknowledged."*, and completes the stage. Then the departure card (*~~22:55~~ → 22:05*), and after it:
+### 4. The departure, then the voicemail
+
+> Assignment 3 / Notice
+
+First, the departure card (it plays the split-flap clack):
+
+> **Intake 15's departure has been brought forward.**
+> ~~22:55~~ → **19:45**
+> [Continue]
+
+*Continue* brings the missed call (the phone buzz plays):
+
+> *(outlined portrait)* **Missed call · R. Ellery (0291)** · {HH:MM}
+> Voicemail · 0:19
+
+A native audio player (*"Voicemail from R. Ellery (0291)"*), never autoplayed, playable even with game sound off. The transcript is always visible beside it:
+
+> **Transcript**
+> *Operator:* You have one new message.
+> *R. Ellery:* It's Ellery. Zero-two-nine-one. If you're hearing this, they've moved it again. Don't confirm anything tonight. The answer they can't use — draw it yourself. It doesn't have to be right. It just can't be theirs. …I have to go.
+> *Operator:* End of message.
+> *Background announcement (faint):* Intake fifteen, please proceed to boarding. Intake fifteen, to boarding, please.
+
+> [Continue →]
+
+- Log: *"Voicemail received · R. Ellery (0291)."* Pressing Play is recorded once per attempt and logged: *"Voicemail played · Coordinator 0418."*
+- Listed in the bell, already read: *Missed call · R. Ellery (0291)* · *Voicemail · 0:19*.
+- On a replay the departure does not move again; the missed call arrives as the screen opens.
+
+### 5. Your record (the sting)
+
+> Assignment 3 / Review
+> **Confirm accuracy of Candidate 0418's record**
+> Assigned by Records.
+
+The same check, in the same format, about the player. A toast says it first: **Your record was updated.** *Coordinator reservation: under review.* *(declined: "Application: under review.")*
+
+| Field | Value |
+|---|---|
+| Candidate | 0418 · {name} *(or 0418 alone)* |
+| Reservation | ~~Reserved · Intake 15 (coordinator)~~ **Under review** *(declined path: "Application" · ~~Carried forward · Intake 16~~ **Under review**)* |
+| Contact with Candidate 0291 | *(only what happened, in order)* Comment viewed (example item) · Annotation viewed (Item 08) · Record viewed (Assignment 2) *(if it was)* · Candidate 0402's record viewed (Assignment 3) *(if it was)* · Voicemail received {HH:MM} *(· played, if it was)* |
+| Basis | *If Ellery's record was confirmed:* Candidate 0291's record · confirmed accurate by Coordinator 0418 · {HH:MM}. *Otherwise:* Voicemail from Candidate 0291 · received {HH:MM}. |
+
+- The reservation is struck through and *Under review* fades in (the sting's strikethrough). Screen readers hear the old value with *"(removed)"*.
+- There is no signature: the player is the subject, not the approver.
+
+> *Confirmed records are used as a basis for allocation.*
+> [Confirm accuracy] [Do not confirm]
+
+- **Confirm accuracy** → *"Record confirmed · {HH:MM} · Coordinator 0418. Reservation under review."* Log (bold): **"Candidate 0418: record confirmed by Coordinator 0418."**
+- **Do not confirm** → *"Not confirmed · {HH:MM}. The record stands as it is."* Log: *"Candidate 0418: record not confirmed."*
+
+Either way the review stands. Log (bold, on entering the screen): **"Candidate 0418: reservation under review."** *(declined: "application under review.")*
+
+### 6. The end: 0347's message, then *Final allocation: now.*
+
+Answering completes the stage. *"Responses are recorded as applied."* Then the departure card (*~~19:45~~ → 18:50*), and after it:
 
 > **Message from Coordinator 0347** · Sent {HH:MM} · Allocated · departed with Intake 14 at {HH:MM}
 > “It's fine here. You'll see. Accept.”
 
-- **The open question.** The message was sent **before** 0347 departed: its time is 12 minutes before the earlier of the player's application start and Intake 14's departure. Both times are on the message; nothing explains them. (It is Stage 3's one open question.)
+- **The open question.** The message was sent **before** 0347 departed: its time is 12 minutes before the earlier of the player's application start and Intake 14's departure. Both times are on the message; nothing explains them. It is Stage 3's one open question.
 - It is listed in the bell, already read (*Message from Coordinator 0347* · *"It's fine here. You'll see. Accept."*). Nothing is logged.
 
-Then (since prototype 16; in prototype 15 the build ended here):
+Then:
 
-> **Assignment 4 begins now**
-> Pre-departure checks
-> [Begin Assignment 4 →]
+> **Final allocation: now.**
+> Intake 15 · {the departure} · held for the boarding list *(only while the time has passed)*
+
+> *This build ends here. Your progress is saved. The overnight record opens after 09:00, your time.*
 > Replay Assignment 3 from its start · Start a new application
 
-Acknowledging the audit result is no longer an ending; Stage 4 is in [`stage-4.md`](stage-4.md).
+The build note is temporary: it goes once the final stage, *Departure*, exists (phase 10, which also removes the 09:00 wait).
 
-**Replay** returns to the briefing. Stages 1 and 2 are kept, the log adds *"Assignment 3 restarted. Previous audit kept."*, the predictions are recorded afresh (at the replay's start), and the departure is not brought forward again.
+**Replay** returns to the briefing. Earlier stages are kept, the log adds *"Assignment 3 restarted. Previous checks kept."*, and the departure is not brought forward again.
 
 ## Sound
 
-- Each prediction submitted: the printer.
-- The departure card: the split-flap clack.
-- The hum plays from the briefing (it returns with the new stage, after Stage 2's silence) and through the stage. Nothing else is new.
+- The missed call: `phone-buzz` (two vibration pulses). On screen: the missed call.
+- The voicemail: `voicemail-mix`, only in its own native player, only when the player presses Play. It is not part of the game sound: it plays even if game sound is off, and the sound button does not stop it.
+- The record confirmations: the printer. The departure cards: the split-flap clack.
+- The hum plays from the briefing (it returns with the new stage, after Stage 2's silence) and through the stage.
 
 ## Sidebar in Stage 3
 
-- Steps: *Briefing · Records · Predictions · Result*.
-- Progress: *Records reviewed {n} / 3* on the records screen; *Predictions {n} / 2* on the prediction items and the result.
-- The *Coordinator log*, and *Withdraw application* until the result is acknowledged.
+- Steps: *Briefing · Records · Record check · Review*. The notice screen counts as *Record check*.
+- Progress: *Records reviewed {n} / 3* on the records screen only.
+- The *Coordinator log*, and *Withdraw application* until the player's own record is answered.
 
 ## Epilogue
 
-The epilogue now follows the acknowledged end of Stage 3 (or a withdrawal), with the same wording as before: Ellery's line after an assignment is still *"I wasn't on it. Neither were you. 0419 started at six."*
+The epilogue follows the end of Stage 3 (or a withdrawal), with the same wording as before: Ellery's line after an assignment is *"I wasn't on it. Neither were you. 0419 started at six."*
 
 ## Playtest notes
 
-- Does *"Matched"* land as worse than *"Recorded differently"*? Do players try to beat Prediction 2 after seeing Prediction 1 matched?
-- Do players open all three records? Do they read 0402's *"Could not be applied."* as a hint?
+- Do players open all three records? Do they read 0402's *"Could not be applied."* together with the voicemail's *"draw it yourself"*?
+- Does anyone not confirm Ellery's record? Did *"Don't confirm anything tonight"* change what they did with their own?
+- Do players recognise the contact list as their own evening?
 - Does anyone compare 0347's *Sent* time with the departure beside it?

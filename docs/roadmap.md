@@ -46,12 +46,12 @@ So, for v1:
 | 4–4e | Stage framework and Stage 2; one-evening structure; interface pass; clarity pass; sound | Prototypes 09–13 |
 | 5–5b | Stage 3, the audit; review polish | Prototypes 14–15 |
 | 6 | Stage 4, pre-departure checks: the sharp departure move, the voicemail, the player's own record | Prototype 16 |
+| 7 | The night shift: the built Stages 3 and 4 merged into one Stage 3; prediction items and the Intake 16 task cut | Prototype 17 |
 
 ### Next
 
 | # | Phase | Done when |
 |---|---|---|
-| 7 | **The night shift.** Merge the built Stages 3 and 4 into one Stage 3. Keep: the three coordinator records (0402's drawn tile, *"Could not be applied."*), the check of Ellery's record (kept as given), the sharp departure move and the voicemail, the player's own record under review (the sting), 0347's message, *"Final allocation: now."* Cut: the prediction items, the Intake 16 task. Rewrite `stage-3.md` as the single source for the merged stage; retire `stage-4.md`. | The merged stage is playable end to end and tested; `?t=stage3` opens it |
 | 8 | **Choices stick in Stage 2.** The recorded allocation is the player's allocation as submitted, approved in their own name with their signature, not *"(auto)"*. Whoever they leave over is notified, by name and face. Auto-allocate stays, and its result is theirs. Haddad's and Okonkwo's replies get one line back that reacts to what the player said. Update `stage-2.md` first. | Stage 2's sting shows the player's own allocation, exactly; tested |
 | 9 | **Review round.** Play Stages 1–3 end to end: human playtesters if any are available, otherwise AI reviewers given the live site. Collect where players skim, get confused or stop caring. Fix the clear problems; list the rest for the owner. | A short findings note in `docs/playtest.md`; fixes merged |
 | 10 | **Departure: the final stage and endings.** One screen: the final allocation, with the player's own card on the board. The Service speaks plainly, once. Four endings (Coordinator, Exchange, Unapplied, Withdraw), each followed straight away by *"The next morning"*. The Unapplied ending carries the game's only glitch. Sound: `coach-idle-loop` rises with the player's steps. Write `stage-4.md` first. | Every ending reachable and tested; the old 09:00 wait removed |

@@ -14,7 +14,7 @@ export function notifications(s: State): Note[] {
   for (const e of s.events) {
     const note = (kind: string, n: Omit<Note, 'id' | 'at'>) => out.push({ id: `${kind}-${e.at}`, at: e.at, ...n });
     if (e.type === 'withdrawn') lastEnd = 'withdrawn';
-    if (e.type === 'acknowledged' || e.type === 'audit-ack' || e.type === 'resumed' || (e.type === 'checked' && e.self)) lastEnd = 'stage';
+    if (e.type === 'acknowledged' || e.type === 'resumed' || (e.type === 'checked' && e.self)) lastEnd = 'stage';
     if (e.type === 'applied' && e.item === 'choice') note('r03', { ...ui.notes.r03, toast: true });
     else if (e.type === 'applied' && e.item === 'm2') note('r08', { ...ui.notes.r08, toast: true });
     else if (e.type === 'next-candidate' && !out.some(n => n.id.startsWith('e1-'))) note('e1', { title: cliffhanger.from, line: cliffhanger.ellery, toast: false });

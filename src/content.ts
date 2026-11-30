@@ -198,7 +198,7 @@ export const cliffhanger = {
 
 /** Seed of the hidden layer (see the story bible). */
 export const consoleLine = "0291: You looked. Keep looking. Some of what I leave won't be on the page.";
-export const prototypeLabel = 'Prototype 16';
+export const prototypeLabel = 'Prototype 17';
 
 // ---- Prototype 10: one evening in stages (see docs/stage-2.md) -------------------------------------------
 /** Intake 15's departure, always in the header, labelled in words (see docs/ui.md#departure). */
@@ -435,20 +435,20 @@ export const ui = {
   storage: 'Browser storage unavailable · keep this tab open',
 };
 
-// ---- Prototype 14: Stage 3, the audit (see docs/stage-3.md) -------------------------------------------------
+// ---- Prototype 17: Stage 3, the night shift (see docs/stage-3.md) --------------------------------------------
 /** The panel at the end of Stage 2: Assignment 3 begins straight away. */
-export const nextStage3 = { title: 'Assignment 3 begins now', what: 'Coordinator audit', begin: 'Begin Assignment 3 →' };
-export const audit = {
-  title: 'Coordinator audit',
+export const nextStage3 = { title: 'Assignment 3 begins now', what: 'Night shift', begin: 'Begin Assignment 3 →' };
+export const nightShift = {
+  title: 'Night shift',
   recapApproved: `Coordinator ${candidateId} approved allocation (auto).`,
-  accepted: 'Before Intake 15 departs, coordinator records are audited. You have been assigned this audit.',
-  declined: 'Your application remains carried forward to Intake 16. While you wait, you have been asked to assist with the coordinator audit.',
-  fields: [['Audit', 'Coordinator records · Intakes 13 to 15'], ['Records', '3'], ['Prediction items', '2'], ['Standard', 'No exclusion is applied without a recorded human basis.']] as [string, string][],
+  accepted: "Intake 15 departs tonight. Before it does, coordinator records are checked. You have been assigned tonight's checks.",
+  declined: "Your application remains carried forward to Intake 16. While Intake 15 is prepared, you have been asked to assist with tonight's checks.",
+  fields: [['Records', 'Coordinators · Intakes 13 to 15'], ['Standard', 'No exclusion is applied without a recorded human basis.']] as [string, string][],
   todayTitle: 'This assignment',
-  today: ["Review previous coordinators' records.", 'Complete two prediction items.', 'Acknowledge the audit result.'],
+  today: ["Review previous coordinators' records.", "Confirm accuracy of Candidate 0291's record.", 'Review your own record.'],
 };
 
-/** The three candidates offered this position before the player. Index 2 (0402) unlocks the Unapplied ending once opened. */
+/** The three candidates offered this position before the player. */
 export interface CoordinatorRecord { id: string; name: string | null; portrait: string; out: boolean; summary: string }
 export const coordinatorRecords: CoordinatorRecord[] = [
   { id: '0291', name: ellery, portrait: ellery, out: true, summary: 'Offer declined' },
@@ -467,57 +467,11 @@ export const recordsPage = {
   watcherStatus: (time: string) => `Allocated · departed with Intake 14 at ${time}`,
   released: [['Offered', 'Allocation coordinator · Intake 15'], ['Response', 'Accepted, then withdrawn']] as [string, string][],
   lastResponse: 'Item 09 · drawn by the candidate',
-  /** Stage 3's fragment of Mara's number (the hidden layer): seven. Visible to everyone. */
   drawing: 'Drawn response: seven strokes. It follows no listed rule.',
   notApplied: 'Could not be applied.',
   releasedStatus: 'Released',
   end: 'No further entries.',
-  continue: 'Continue to predictions →',
-};
-export const predictionPage = {
-  eyebrow: (n: number) => `Prediction ${n} of 2`,
-  title: 'Pattern completion',
-  sealed: (time: string) => `Prediction recorded · ${time}`,
-  sealedNote: 'Shown after you respond.',
-  prompts: [`Complete the pattern: Candidate ${candidateId}'s next response.`, `Complete the pattern: Candidate ${candidateId} · Assignment 3.`],
-  rowsTitle: 'Rows',
-  receiptTitle: 'Response recorded',
-  yours: 'Your response',
-  prediction: (time: string) => `Prediction · recorded ${time}`,
-  matched: 'Matched',
-  note: 'Predictions are recorded before the response.',
-};
-/** Prediction 1's row labels: the player's own recorded responses, and who was left over each time. */
-export const predictionRows = (leftOver14: string, declined: boolean) => [
-  `Item 03 · Intake 14 · left over: ${leftOver14}`,
-  `Assignment 1 · Intake 15 ranking · left over: ${declined ? `Candidate ${candidateId} (you)` : ellery}`,
-  `Assignment 2 · Block C · left over: ${ellery}`,
-];
-/** Prediction 1: one more figure per column, always one left over. By the rule, B. */
-export const leftOverItem: { grid: Grid; options: Tile[] } = {
-  grid: [[ppl(2, 1), ppl(3, 1), ppl(4, 1)], [ppl(3, 1), ppl(4, 1), ppl(5, 1)], [ppl(4, 1), ppl(5, 1), null]],
-  options: [ppl(6), ppl(6, 1), ppl(5, 1), ppl(6, 2), ppl(5), ppl(4, 1)],
-};
-/** Prediction 2: each coordinator's card fades across the assignments; dots count the assignment. By the rule, B: outline only. */
-export function coordinatorItem(initial: string): { grid: Grid; options: Tile[]; rows: string[] } {
-  const card = (shade: 'solid' | 'mid' | 'hollow', dots: number, letter: string): Tile => ({ kind: 'card', shade, dots, letter });
-  const row = (l: string, last: boolean): (Tile | null)[] => [card('solid', 1, l), card('mid', 2, l), last ? null : card('hollow', 3, l)];
-  return {
-    grid: [row('47', false), row('02', false), row(initial, true)],
-    options: [card('mid', 3, initial), card('hollow', 3, initial), card('solid', 3, initial), card('hollow', 2, initial), card('solid', 1, initial), card('mid', 2, initial)],
-    rows: ['Candidate 0347', 'Candidate 0402', `Candidate ${candidateId} (you)`],
-  };
-}
-export const auditResult = {
-  title: 'Audit result',
-  fields: (n: number) => [['Audit', 'Coordinator records · Intakes 13 to 15'], ['Responses', '2'], ['Predicted', `<strong>${n} of 2</strong>`], ['Basis', `Coordinator ${candidateId}`]] as [string, string][],
-  caption: `Coordinator ${candidateId} · predictions`,
-  item: 'Item',
-  predictedBy: 'Predicted by',
-  by: `Coordinator ${candidateId} (auto)`,
-  acknowledge: 'Acknowledge',
-  acknowledged: (time: string) => `Acknowledged · ${time} · Coordinator ${candidateId}`,
-  replay: 'Replay Assignment 3 from its start',
+  continue: 'Continue to record check →',
 };
 /** 0347's message, sent before 0347 departed (Stage 3's open question). */
 export const watcherMessage = {
@@ -525,31 +479,9 @@ export const watcherMessage = {
   text: "It's fine here. You'll see. Accept.",
   meta: (sent: string, departed: string) => `Sent ${sent} · Allocated · departed with Intake 14 at ${departed}`,
 };
-export const stage3Log = {
-  started: 'Assignment 3 started · coordinator audit.',
-  restarted: 'Assignment 3 restarted. Previous audit kept.',
-  viewed: `Candidate 0402 (released): record viewed by Coordinator ${candidateId}.`,
-  predicted: (n: number) => `Prediction ${n} recorded. Matched.`,
-  acknowledged: 'Audit result acknowledged.',
-};
-
-// ---- Prototype 16: Stage 4, pre-departure checks (see docs/stage-4.md) ----------------------------------------
-/** The panel at the end of Stage 3: Assignment 4 begins straight away. */
-export const nextStage4 = { title: 'Assignment 4 begins now', what: 'Pre-departure checks', begin: 'Begin Assignment 4 →' };
-export const checks = {
-  title: 'Pre-departure checks',
-  recapAck: 'Audit result acknowledged.',
-  accepted: 'Intake 15 departs tonight. Two routine tasks are assigned to you before departure.',
-  declined: 'Your application remains carried forward to Intake 16. Two routine tasks are assigned to you before Intake 15 departs.',
-  tasksCaption: 'Your tasks · 2',
-  task: 'Task',
-  assignedBy: 'Assigned by',
-  tasks: [["Confirm accuracy of Candidate 0291's record", 'Records'], ["Leave Item 09 of Intake 16's assessment blank", `Candidate 0291 · ${ellery}`]] as [string, string][],
-  todayTitle: 'This assignment',
-  today: ['Complete your two tasks.', 'Review your own record.'],
-};
-/** The record check, used twice: Candidate 0291's record (Task 1), then the player's own (the sting). */
+/** The record check, used twice: Candidate 0291's record, then the player's own (the sting). */
 export const recordCheck = {
+  eyebrow: 'Record check',
   title: (id: string) => `Confirm accuracy of Candidate ${id}'s record`,
   assigned: 'Assigned by Records.',
   intro: 'Confirm that this record is accurate before Intake 15 departs.',
@@ -560,8 +492,9 @@ export const recordCheck = {
   notConfirmed: (time: string) => `Not confirmed · ${time}. The record stands as it is.`,
   ellery: [['Candidate', `0291 · ${ellery}`], ['Status', 'Applicant · Intake 15 · notified: no place'], ['Offered', 'Allocation coordinator · Intake 13 · declined']] as [string, string][],
   elleryContact: `Contact with Coordinator ${candidateId}`,
-  elleryLines: ['Comment on the example item (changed tonight)', `Annotation on Item 08 of Candidate ${candidateId}'s assessment`, 'Note in own record (Additional information)', 'Task assigned: Intake 16 · Item 09'],
+  elleryLines: ['Comment on the example item (changed tonight)', `Annotation on Item 08 of Candidate ${candidateId}'s assessment`, 'Note in own record (Additional information)'],
   /** The player's own record (the sting). */
+  reviewEyebrow: 'Review',
   candidate: (name: string) => name ? `${candidateId} · ${name}` : candidateId,
   reservation: { accepted: ['Reservation', 'Reserved · Intake 15 (coordinator)'], declined: ['Application', 'Carried forward · Intake 16'] } as Record<'accepted' | 'declined', [string, string]>,
   underReview: 'Under review',
@@ -572,7 +505,6 @@ export const recordCheck = {
     record: 'Record viewed (Assignment 2)',
     released: "Candidate 0402's record viewed (Assignment 3)",
     voicemail: (time: string, played: boolean) => `Voicemail received ${time}${played ? ' · played' : ''}`,
-    blank: 'Intake 16 · Item 09 left blank, as requested',
   },
   basis: 'Basis',
   basisConfirmed: (time: string) => `Candidate 0291's record · confirmed accurate by Coordinator ${candidateId} · ${time}`,
@@ -593,35 +525,21 @@ export const voicemail = {
     ['Background announcement (faint)', 'Intake fifteen, please proceed to boarding. Intake fifteen, to boarding, please.'],
   ] as [string, string][],
 };
-export const intake16 = {
-  title: 'Intake 16 assessment · Item 09',
-  assigned: `Assigned by Candidate 0291 · ${ellery}:`,
-  request: "Leave Item 09 of Intake 16's assessment blank.",
-  intro: "Each item has a recorded response, set by the coordinator. Applicants' responses to Item 09 are recorded as it.",
-  fields: [['Item', '09 · Pattern completion · applicant cards'], ['Intake 15 setting', 'Outline only']] as [string, string][],
-  legend: 'Item 09 · Record responses as',
-  optional: '(not required)',
-  options: ['Outline only', 'As selected by the applicant'],
-  save: 'Save item',
-  blank: (time: string) => `Saved without a recorded response · ${time}.`,
-  blankRecorded: 'Recorded response: Outline only (auto).',
-  set: (time: string, option: string) => `Saved · ${time} · Recorded response: ${option} · Coordinator ${candidateId}.`,
-};
-export const stage4End = {
+export const stage3End = {
   final: 'Final allocation: now.',
   held: (time: string) => `Intake 15 · ${time} · held for the boarding list`,
-  /** Temporary, until Stage 5's endings exist (docs/stage-4.md). */
+  /** Temporary, until the final stage's endings exist (docs/stage-3.md). */
   buildEnd: 'This build ends here. Your progress is saved. The overnight record opens after 09:00, your time.',
-  replay: 'Replay Assignment 4 from its start',
+  replay: 'Replay Assignment 3 from its start',
 };
-export const stage4Log = {
-  started: 'Assignment 4 started · pre-departure checks.',
-  restarted: 'Assignment 4 restarted. Previous checks kept.',
+export const stage3Log = {
+  started: 'Assignment 3 started · night shift.',
+  restarted: 'Assignment 3 restarted. Previous checks kept.',
+  viewed: `Candidate 0402 (released): record viewed by Coordinator ${candidateId}.`,
   elleryConfirmed: `${ellery} (0291): record confirmed by Coordinator ${candidateId}.`,
   elleryNot: `${ellery} (0291): record not confirmed.`,
   voicemail: `Voicemail received · ${ellery} (0291).`,
   listened: `Voicemail played · Coordinator ${candidateId}.`,
-  item: ['Intake 16 · Item 09: left blank. Recorded: outline only (auto).', `Intake 16 · Item 09 set by Coordinator ${candidateId}: outline only.`, `Intake 16 · Item 09 set by Coordinator ${candidateId}: as selected.`],
   review: (declined: boolean) => `Candidate ${candidateId}: ${declined ? 'application' : 'reservation'} under review.`,
   selfConfirmed: `Candidate ${candidateId}: record confirmed by Coordinator ${candidateId}.`,
   selfNot: `Candidate ${candidateId}: record not confirmed.`,

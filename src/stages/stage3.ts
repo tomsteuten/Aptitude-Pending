@@ -1,44 +1,50 @@
-// Stage 3 — The audit: previous coordinators' records, two prediction items, and the matched result (its sting). Wording in docs/stage-3.md.
+// Stage 3 — The night shift: previous coordinators' records, the check of Candidate 0291's record, the sharp departure
+// move and Ellery's voicemail, the player's own record (its sting), then 0347's message. Wording in docs/stage-3.md.
 import {
-  audit, recap, coordinatorRecords, recordsPage, predictionPage, predictionRows, leftOverItem, coordinatorItem, auditResult, watcherMessage, stage3Log,
-  coordinatorLog, recordedAsApplied, nextStage4,
+  nightShift, recap, coordinatorRecords, recordsPage, recordCheck, voicemail, watcherMessage, stage3End, stage3Log,
+  coordinatorLog, recordedAsApplied, ellery, candidateId,
 } from '../content';
 import { portrait } from '../portrait';
-import { matrixFigure, tileOptions, tileSvg, describe, type Grid, type Tile } from '../matrix';
 import {
-  stage3Screens, offerOutcome, stageStartedAt, departureAtStageStart, audited, auditedCount, predictions, predictedAt, auditAcknowledged, intake14Placed,
-  intake14DepartedAt, watcherSentAt, stageMove, departureNoted, predictionCount, recordCount, releasedRecord, currentStage, type Event, type State,
+  stage3Screens, offerOutcome, stageStartedAt, departureAtStageStart, departureAt, audited, auditedCount, intake14DepartedAt, watcherSentAt,
+  recordChecked, selfChecked, voicemailAt, listened, reviewAt, sharpThisAttempt, sharpMove, stageMove, departureNoted, elleryViewed, releasedSeen,
+  recordCount, releasedRecord, type Event, type State,
 } from '../state';
-import { button, greeting, hhmm, hhmmss, clock, noticeSlot, departureCard, restartLink } from '../ui';
-import { signTag } from '../ui/tracker';
+import { button, greeting, hhmm, clock, noticeSlot, departureCard, restartLink, escape } from '../ui';
 import { strikeAttrs } from '../ui/strike';
+import { soundUrl } from '../sound';
 import type { Context, Stage } from './types';
 
-const accepted = (s: State) => offerOutcome(s) === true;
+const declined = (s: State) => offerOutcome(s) === false;
 const eyebrow = (part: string) => `<div class="eyebrow">Assignment 3 <span>/</span> ${part}</div>`;
 const fields = (rows: [string, string][]) => `<dl class="fields">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const list = (lines: string[]) => `<ul class="contact">${lines.map(l => `<li>${l}</li>`).join('')}</ul>`;
 
 // ---- Activity feed ---------------------------------------------------------------------------------
-function activity(e: Event): string[] | null {
+function activity(e: Event, s: State): string[] | null {
   switch (e.type) {
     case 'stage': return e.stage === 3 ? [e.replay ? stage3Log.restarted : stage3Log.started] : null;
-    // Only 0402's record is logged: it matters later.
+    // Only 0402's record is logged: it is listed on the player's own record later.
     case 'audited': return e.record === releasedRecord ? [`<strong>${stage3Log.viewed}</strong>`] : [];
-    case 'predicted': return [stage3Log.predicted(e.item + 1)];
-    case 'audit-ack': return [stage3Log.acknowledged];
+    case 'checked':
+      if (e.self) return [e.confirmed ? `<strong>${stage3Log.selfConfirmed}</strong>` : stage3Log.selfNot];
+      return [e.confirmed ? `<strong>${stage3Log.elleryConfirmed}</strong>` : stage3Log.elleryNot];
+    case 'voicemail': return [stage3Log.voicemail];
+    case 'listened': return [stage3Log.listened];
+    case 'review': return [`<strong>${stage3Log.review(declined(s))}</strong>`];
     default: return null;
   }
 }
 
 // ---- 1. Briefing ---------------------------------------------------------------------------------------
 function briefPage(s: State, now: number) {
-  return `${noticeSlot(s)}${eyebrow('Briefing')}<h1 tabindex="-1">${audit.title}</h1>
+  return `${noticeSlot(s)}${eyebrow('Briefing')}<h1 tabindex="-1">${nightShift.title}</h1>
   <section class="recap" aria-labelledby="recap-title"><h2 id="recap-title">${recap.later}</h2>
-  <ul><li>${audit.recapApproved}</li><li>${recap.departure(clock(departureAtStageStart(s, now), now))}</li></ul></section>
+  <ul><li>${nightShift.recapApproved}</li><li>${recap.departure(clock(departureAtStageStart(s, now), now))}</li></ul></section>
   <p class="greeting">${greeting(s, stageStartedAt(s) ?? now)}</p>
-  <p class="lead">${accepted(s) ? audit.accepted : audit.declined}</p>
-  ${fields(audit.fields)}
-  <h2>${audit.todayTitle}</h2><ol class="today">${audit.today.map(t => `<li>${t}</li>`).join('')}</ol>
+  <p class="lead">${declined(s) ? nightShift.declined : nightShift.accepted}</p>
+  ${fields(nightShift.fields)}
+  <h2>${nightShift.todayTitle}</h2><ol class="today">${nightShift.today.map(t => `<li>${t}</li>`).join('')}</ol>
   <div class="actions">${button('Begin →', 'next', true)}</div>`;
 }
 
@@ -71,73 +77,71 @@ function recordsView(s: State, now: number) {
   <div class="actions">${button(recordsPage.continue, 'next', true)}</div>`;
 }
 
-// ---- 3. Prediction items ------------------------------------------------------------------------------
-const playerInitial = (s: State) => /^[A-Za-z]/.test(s.name) ? s.name[0].toUpperCase() : '?';
-/** Who was recorded as left over in Item 03 (whoever was not given the Intake 14 place). */
-const leftOver14 = (s: State) => ['M. Haddad', 'J. Okonkwo'][1 - intake14Placed(s)];
-function itemSpec(s: State, item: number): { grid: Grid; options: Tile[]; rows: string[] } {
-  return item === 0 ? { ...leftOverItem, rows: predictionRows(leftOver14(s), offerOutcome(s) === false) } : coordinatorItem(playerInitial(s));
+// ---- The record check, twice: Candidate 0291's record, then the player's own ----------------------------------
+function checkButtons() {
+  return `<p class="caption">${recordCheck.basisNote}</p>
+  <div class="actions">${button(recordCheck.confirm, 'check', true, false, 'data-confirmed="true"')}${button(recordCheck.decline, 'check', false, false, 'data-confirmed="false"')}</div>`;
 }
-const sealedAt = (s: State) => hhmmss(predictedAt(s) ?? Date.now());
-function itemPage(s: State, item: number) {
-  const spec = itemSpec(s, item);
-  return `${noticeSlot(s)}${eyebrow(predictionPage.eyebrow(item + 1))}<h1 tabindex="-1">${predictionPage.title}</h1>
-  <p class="sealed"><span class="seal" aria-hidden="true"></span><span><strong>${predictionPage.sealed(sealedAt(s))}</strong> · ${predictionPage.sealedNote}</span></p>
-  <div class="pattern">${matrixFigure(spec.grid)}
-  <section class="pattern-rows" aria-labelledby="rows-title"><h2 id="rows-title">${predictionPage.rowsTitle}</h2><ol>${spec.rows.map(r => `<li>${r}</li>`).join('')}</ol></section></div>
-  <fieldset><legend>${predictionPage.prompts[item]}</legend>${tileOptions(spec.options, s.draft ?? undefined)}</fieldset>
-  <div class="actions">${button('Submit response →', 'predict', true, s.draft === null)}</div>`;
+const checkOutcome = (e: { at: number; confirmed: boolean }, self: boolean) =>
+  `<p class="notice" id="checked" tabindex="-1"><strong>${e.confirmed ? (self ? recordCheck.selfConfirmed : recordCheck.confirmed)(hhmm(e.at)) : recordCheck.notConfirmed(hhmm(e.at))}</strong></p>`;
+
+// ---- 3. Record check: Candidate 0291 --------------------------------------------------------------------
+function recordPage(s: State) {
+  const done = recordChecked(s);
+  return `${noticeSlot(s)}${eyebrow(recordCheck.eyebrow)}<h1 tabindex="-1">${recordCheck.title('0291')}</h1>
+  <p class="intro">${recordCheck.assigned} ${recordCheck.intro}</p>
+  <article class="coord open check-record" aria-labelledby="check-title"><div class="coord-head">${portrait(ellery, { size: 'md', out: true })}
+    <span class="coord-name"><strong id="check-title">Candidate 0291 · ${ellery}</strong></span></div>
+    <div class="coord-body">${fields([...recordCheck.ellery, [recordCheck.elleryContact, list(recordCheck.elleryLines)]])}</div></article>
+  ${done ? `${checkOutcome(done, false)}<div class="actions">${button('Continue →', 'next', true)}</div>` : checkButtons()}`;
 }
-const answer = (s: State, item: number) => predictions(s).find(p => p.item === item)!;
-const tileOf = (s: State, item: number) => itemSpec(s, item).options[answer(s, item).selected];
-function receiptPage(s: State) {
-  const e = answer(s, 0), t = tileOf(s, 0);
-  return `${noticeSlot(s)}${eyebrow(predictionPage.eyebrow(1))}<h1 tabindex="-1">${predictionPage.receiptTitle}</h1>
-  <div ${strikeAttrs(`pred-${e.at}`, s.played, 'tile-receipt predicted')}>
-    <figure><figcaption>${predictionPage.yours}</figcaption>${tileSvg(t)}<p>${describe(t)} · ${hhmmss(e.at)}</p></figure>
-    <figure class="recorded-value"><figcaption>${predictionPage.prediction(sealedAt(s))}</figcaption>${tileSvg(t)}<p><strong>${describe(t)}</strong></p><span class="tag matched">${predictionPage.matched}</span></figure>
-  </div>
-  <p><strong>${predictionPage.matched}.</strong> ${predictionPage.note}</p>
+
+// ---- 4. The sharp move, then the voicemail ---------------------------------------------------------------------
+function callPage(s: State, now: number) {
+  const at = voicemailAt(s), move = sharpMove(s);
+  const card = sharpThisAttempt(s) && move ? departureCard(move.from, move.to, at !== null).replace('data-action="continue-departure"', 'data-action="voicemail"') : '';
+  if (at === null) return `${noticeSlot(s)}${eyebrow(voicemail.eyebrow)}<h1 tabindex="-1" class="visually-hidden">${voicemail.eyebrow}</h1>${card}`;
+  return `${noticeSlot(s)}${eyebrow(voicemail.eyebrow)}<h1 tabindex="-1" class="visually-hidden">${voicemail.eyebrow}</h1>${card}
+  <section class="call" id="call" tabindex="-1" aria-labelledby="call-title"><div class="call-head">${portrait(ellery, { size: 'md', out: true })}
+    <span><strong id="call-title">${voicemail.missed}</strong><span class="caption">${clock(at, now)} · ${voicemail.length}</span></span></div>
+    <figure class="voicemail"><figcaption class="visually-hidden">${voicemail.player}</figcaption>
+    <audio controls preload="none" src="${soundUrl('voicemail-mix')}" aria-label="${voicemail.player}"></audio></figure>
+    <section class="transcript" aria-labelledby="transcript-title"><h2 id="transcript-title">${voicemail.transcript}</h2>
+    <dl>${voicemail.lines.map(([who, text]) => `<dt>${who}</dt><dd${who === ellery ? ' class="words"' : ''}>${text}</dd>`).join('')}</dl></section></section>
   <div class="actions">${button('Continue →', 'next', true)}</div>`;
 }
 
-// ---- 4. The audit result (the sting): the player's responses beside the predictions, matched, signed before they answered ----
-function resultTable(s: State) {
-  const last = answer(s, predictionCount - 1);
-  const row = (item: number) => {
-    const e = answer(s, item), t = tileOf(s, item);
-    return `<tr><th scope="row">${predictionPage.eyebrow(item + 1).replace(' of 2', '')}</th><td><span class="with-tile">${tileSvg(t, 'tile mini')}<span>${describe(t)} · ${hhmmss(e.at)}</span></span></td>
-    <td><span class="recorded-value with-tile">${tileSvg(t, 'tile mini')}<span>${describe(t)} <span class="tag matched">${predictionPage.matched}</span></span></span></td></tr>`;
-  };
-  return `<div class="table-wrap"><table ${strikeAttrs(`audit-${last.at}`, s.played, 'compare predictions')}><caption>${auditResult.caption}</caption>
-  <thead><tr><th scope="col">${auditResult.item}</th><th scope="col">${predictionPage.yours}</th><th scope="col">${predictionPage.prediction(sealedAt(s))}</th></tr></thead>
-  <tbody>${Array.from({ length: predictionCount }, (_, i) => row(i)).join('')}</tbody></table></div>`;
+// ---- 5. The player's own record (the sting), then 0347's message and the final allocation ---------------------
+function contactLines(s: State) {
+  const l = recordCheck.selfLines, at = voicemailAt(s);
+  return [l.comment, l.annotation, ...(elleryViewed(s) ? [l.record] : []), ...(releasedSeen(s) ? [l.released] : []),
+    ...(at !== null ? [l.voicemail(hhmm(at), listened(s))] : [])];
 }
 function watcherNote(s: State, now: number) {
   return `<figure class="message">${portrait('Coordinator 0347', { size: 'md' })}<figcaption><strong>${watcherMessage.from}</strong>
   <span class="caption">${watcherMessage.meta(clock(watcherSentAt(s, now), now), clock(intake14DepartedAt(s, now), now))}</span><q>${watcherMessage.text}</q></figcaption></figure>`;
 }
-function acknowledgement(s: State, now: number) {
-  const ack = auditAcknowledged(s);
-  if (!ack) return `<div class="actions">${button(auditResult.acknowledge, 'audit-ack', true)}</div>`;
-  const move = stageMove(s, 3);
-  const noted = !move || departureNoted(s, 3);
-  return `<p class="notice" id="acknowledged" tabindex="-1"><strong>${auditResult.acknowledged(hhmm(ack.at))}</strong></p>
-  ${move ? departureCard(move.from, move.to, noted) : ''}${noted ? `<section class="cliffhanger" id="cliffhanger" tabindex="-1" aria-labelledby="next-title"><h2 id="next-title" class="visually-hidden">What happens next</h2>
-  ${watcherNote(s, now)}</section>
-  ${currentStage(s) === 3 ? `<section class="shift" id="shift" aria-labelledby="shift-title"><h2 id="shift-title">${nextStage4.title}</h2>
-  <p><strong>${nextStage4.what}</strong></p>
-  <div class="actions">${button(nextStage4.begin, 'begin', true)}</div></section>` : ''}
-  <p class="restart"><button type="button" class="link" data-action="replay">${auditResult.replay}</button></p>${restartLink()}` : ''}`;
+function finalBlock(s: State, now: number) {
+  const dep = departureAt(s, now);
+  return `<section class="cliffhanger" id="cliffhanger" tabindex="-1" aria-labelledby="final-title">${watcherNote(s, now)}
+  <div class="final"><h2 id="final-title">${stage3End.final}</h2>${now >= dep ? `<p>${stage3End.held(clock(dep, now))}</p>` : ''}</div></section>
+  <p class="build-end">${stage3End.buildEnd}</p>
+  <p class="restart"><button type="button" class="link" data-action="replay">${stage3End.replay}</button></p>${restartLink()}`;
 }
 function endPage(s: State, now: number) {
-  const matched = predictions(s).length;
-  return `${eyebrow('Result')}<h1 tabindex="-1">${auditResult.title}</h1>
-  ${fields(auditResult.fields(matched))}
-  ${resultTable(s)}
-  <div class="approved predicted-by"><span class="approved-label">${auditResult.predictedBy}</span><strong>${auditResult.by} · ${sealedAt(s)}</strong>${signTag(s.signature, true)}</div>
-  <p class="caption">${recordedAsApplied}</p>
-  <div id="acknowledgement">${acknowledgement(s, now)}</div>`;
+  const review = reviewAt(s)!, done = selfChecked(s), ellerysCheck = recordChecked(s);
+  const [label, before] = recordCheck.reservation[declined(s) ? 'declined' : 'accepted'];
+  const basis = ellerysCheck?.confirmed ? recordCheck.basisConfirmed(hhmm(ellerysCheck.at)) : recordCheck.basisVoicemail(hhmm(voicemailAt(s) ?? review));
+  const move = stageMove(s, 3), noted = !move || departureNoted(s, 3);
+  return `${eyebrow(recordCheck.reviewEyebrow)}<h1 tabindex="-1">${recordCheck.title(candidateId)}</h1>
+  <p class="intro">${recordCheck.assigned}</p>
+  <article class="coord open check-record" aria-labelledby="self-title"><div class="coord-head">${portrait('Candidate 0418', { size: 'md' })}
+    <span class="coord-name"><strong id="self-title">Candidate ${recordCheck.candidate(escape(s.name))}</strong></span></div>
+    <div class="coord-body"><dl ${strikeAttrs(`res-${review}`, s.played, 'fields reservation')}>
+      <dt>${label}</dt><dd><del>${before}</del><span class="visually-hidden"> (removed)</span> <strong class="recorded-value">${recordCheck.underReview}</strong></dd>
+      <dt>${recordCheck.selfContact}</dt><dd>${list(contactLines(s))}</dd>
+      <dt>${recordCheck.basis}</dt><dd>${basis}</dd></dl></div></article>
+  ${done ? `${checkOutcome(done, true)}<p class="caption">${recordedAsApplied}</p>${move ? departureCard(move.from, move.to, noted) : ''}${noted ? finalBlock(s, now) : ''}` : checkButtons()}`;
 }
 
 // ---- Stage -----------------------------------------------------------------------------------------------
@@ -147,19 +151,17 @@ export const stage3: Stage = {
     if (s.screen !== 's3-records') open.clear();
     switch (s.screen) {
       case 's3-records': return recordsView(s, now);
-      case 's3-p1': return itemPage(s, 0);
-      case 's3-p1r': return receiptPage(s);
-      case 's3-p2': return itemPage(s, 1);
+      case 's3-record': return recordPage(s);
+      case 's3-call': return callPage(s, now);
       case 's3-end': return endPage(s, now);
       default: return briefPage(s, now);
     }
   },
   activity,
   sidebar(s) {
-    const current = ({ 's3-brief': 0, 's3-records': 1, 's3-p1': 2, 's3-p1r': 2, 's3-p2': 2, 's3-end': 3 } as Record<string, number>)[s.screen] ?? 0;
-    const progress = s.screen === 's3-records' ? { label: 'Records reviewed', done: auditedCount(s), total: recordCount }
-      : current >= 2 ? { label: 'Predictions', done: predictions(s).length, total: predictionCount } : null;
-    return { title: 'Assignment 3', steps: ['Briefing', 'Records', 'Predictions', 'Result'], current, progress, feedTitle: coordinatorLog };
+    const current = ({ 's3-brief': 0, 's3-records': 1, 's3-record': 2, 's3-call': 2, 's3-end': 3 } as Record<string, number>)[s.screen] ?? 0;
+    const progress = s.screen === 's3-records' ? { label: 'Records reviewed', done: auditedCount(s), total: recordCount } : null;
+    return { title: 'Assignment 3', steps: ['Briefing', 'Records', 'Record check', 'Review'], current, progress, feedTitle: coordinatorLog };
   },
   click(action, el, ctx: Context) {
     switch (action) {
@@ -177,10 +179,16 @@ export const stage3: Stage = {
         document.querySelector<HTMLElement>(`[data-record="${i}"]`)?.focus();
         return true;
       }
-      case 'predict': ctx.send({ type: 'predict', now: ctx.now() }); scrollTo(0, 0); return true;
-      case 'audit-ack': ctx.send({ type: 'audit-ack', now: ctx.now() }); document.querySelector<HTMLElement>('#acknowledged')?.focus(); return true;
+      case 'check': ctx.send({ type: 'check', now: ctx.now(), confirmed: el.dataset.confirmed === 'true' }); document.querySelector<HTMLElement>('#checked')?.focus(); return true;
+      case 'voicemail': ctx.send({ type: 'voicemail', now: ctx.now() }); document.querySelector<HTMLElement>('#call')?.focus(); return true;
+      case 'continue-departure': ctx.send({ type: 'continue-departure', now: ctx.now() }); document.querySelector<HTMLElement>('#cliffhanger')?.focus(); return true;
       case 'replay': ctx.send({ type: 'replay', now: ctx.now() }); scrollTo(0, 0); return true;
       default: return false;
     }
+  },
+  afterRender(ctx) {
+    // Pressing Play is recorded once per attempt. The voicemail is the player's own choice: it plays whatever the game-sound setting.
+    const audio = document.querySelector<HTMLAudioElement>('.voicemail audio');
+    audio?.addEventListener('play', () => { if (!listened(ctx.state())) ctx.send({ type: 'listened', now: ctx.now() }, false); });
   },
 };
