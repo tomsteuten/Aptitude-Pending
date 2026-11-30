@@ -53,7 +53,7 @@ The next-morning epilogue is silent: the office is empty and the night is over.
 
 ## Deferred (planned, not yet built)
 
-### Phase 7 — Stage 5: the coach
+### Phase 10 — Departure, the final stage: the coach
 
-- `coach-idle-loop`: a diesel coach idling outside. It fades in at the start of Stage 5, under the hum, and **rises gradually** as the stage goes on (by the player's steps, never by a timer), reaching the hum's level by the final allocation. It stops at the ending.
+- `coach-idle-loop`: a diesel coach idling outside. It fades in as the final stage begins, under the hum, and **rises gradually** as the stage goes on (by the player's steps, never by a timer), reaching the hum's level by the final allocation. It stops at the ending.
 - On screen: the departure pill already carries the meaning; the coach adds nothing the player must hear.

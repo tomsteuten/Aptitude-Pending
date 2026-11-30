@@ -234,10 +234,10 @@ Site photographs are attachments: a thumbnail button labelled, for example, *"Si
 
 ## The one glitch
 
-Only the **Unapplied** ending (Stage 5: the player submits a tile they drew themselves) may look broken, once:
+Only the **Unapplied** ending (the final stage, *Departure*: the player submits a response they drew themselves) may look broken, once:
 
 - its submission shows a progress bar that freezes and a spinner that never resolves, for about 2 seconds;
 - then *"Response could not be applied."*;
 - under reduced motion, a static frozen bar.
 
-That ending is not built yet; this is written into the bible and the roadmap for Phase 7. No other glitch, flicker, jitter or distortion anywhere.
+That ending is not built yet; it is planned for roadmap phase 10. No other glitch, flicker, jitter or distortion anywhere.

@@ -45,7 +45,7 @@ Script (about 20 seconds). The voice should be calm, tired, mid-30s, with a slig
 
 - Added: `joined` (presence chime), `typing-loop` (distant typing), `flap` (one split-flap clack), and the voicemail as stems (`operator-new-message`, `voicemail-ellery`, `operator-end-of-message`, `station-announcement`) plus the finished `voicemail-mix`, with `voicemail-transcript.txt`. The recorded line is *"…they've moved it again…"*, not *"…moved it to tomorrow…"*; the transcript follows the recording.
 - Not made: `room-tone-loop`.
-- Wired in (prototype 13): hum, print, tick, stamp, notice, joined, typing, flap. Planned: `phone-buzz` and `voicemail-mix` in phase 6, `coach-idle-loop` in phase 7. Where each plays: [`sound.md`](sound.md).
+- Wired in (prototype 13): hum, print, tick, stamp, notice, joined, typing, flap. `phone-buzz` and `voicemail-mix` wired in phase 6; `coach-idle-loop` planned for phase 10. Where each plays: [`sound.md`](sound.md).
 
 The original prompt, kept for reference:
 

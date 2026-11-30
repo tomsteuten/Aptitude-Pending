@@ -1,5 +1,7 @@
 # Stage 3 — The audit (prototype 14)
 
+> **Superseded by the pivot.** Phase 7 merges this stage with Stage 4 into one Stage 3, *the night shift*, and cuts the prediction items; this file will be rewritten as that stage's wording. See [`roadmap.md`](roadmap.md#the-pivot-decided-after-prototype-16) and the bible. This file describes what is built now.
+
 Contains spoilers. This document fixes Stage 3's player-facing wording and logic so they can be reviewed separately from the code. The story lives in [`story-bible.md`](story-bible.md); Stage 2 is in [`stage-2.md`](stage-2.md); the shared interface is in [`ui.md`](ui.md).
 
 **Iteration question:** after two stages of *"what you chose"* beside *"what was recorded"*, does a result where the two **match** (because the Service predicted it before the player answered) feel worse than a mismatch? And do players open 0402's record?

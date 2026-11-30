@@ -1,6 +1,6 @@
 # Roadmap
 
-How Aptitude Pending gets from a Day 1 prototype to a finished one-evening game in five stages, using as few prompts from the owner as possible. The story lives in [`story-bible.md`](story-bible.md). Standing working rules live in [`../CLAUDE.md`](../CLAUDE.md).
+How Aptitude Pending gets from where it is now to a finished, short v1. The story lives in [`story-bible.md`](story-bible.md). Working rules live in [`../CLAUDE.md`](../CLAUDE.md).
 
 ## How to drive it
 
@@ -10,84 +10,69 @@ Each phase is one prompt:
 
 Claude reads this file, the story bible and `CLAUDE.md`, then:
 
-1. builds the phase;
-2. tests it, including a scripted playthrough with screenshots;
-3. opens a PR and merges it;
-4. reports what changed and anything to check.
+1. updates the stage's wording doc and commits it on its own;
+2. builds the phase;
+3. tests it, including a scripted playthrough with screenshots;
+4. opens a PR and merges it;
+5. reports what changed, and **lists anything it removed, cut short or left out**, with the reason.
 
-Questions come all at once, only when a decision really belongs to the owner.
+Questions come all at once, at the start, and only when a decision really belongs to the owner.
+
+## The pivot (decided after prototype 16)
+
+An honest review of prototypes 14–16 found three problems:
+
+- **The stages had become a formula.** Every stage was briefing → form → a record with one field changed → acknowledge → departure card. By the third, players skim.
+- **The theme is complicity, but Stages 2–4 removed it.** The Service overrode, auto-approved or predicted everything, so the player was a victim, not an accomplice. Helplessness reads as tedium, not dread.
+- **Too much portal, not enough people.** Most effort went into interface machinery and hidden layers that few players would see.
+
+So, for v1:
+
+- **Brisk, not long.** No screen exists to fill time. This is a judgement, not a measured limit: no timing tests, word budgets or cuts made to hit a number. If something feels like padding, say so in the report rather than removing it silently.
+- **Four stages, not five.** The built Stages 3 (the audit) and 4 (pre-departure checks) merge into one stage, **the night shift**. The final stage, **Departure**, is one decisive screen, not another assignment.
+- **Stage 1 lies to you. From Stage 2 on, it doesn't need to.** After the application, the player's choices are recorded exactly as made, with their own name on them. That is the complicity.
+- **People over machinery.** New effort goes to the people (Ellery, Haddad, Okonkwo, the applicants), not to new interface components. The existing interface is frozen unless a phase needs a change.
+- **Cut from v1:** the hidden clue chain and the Hidden ending, the referral link, the Stage 3 prediction items, the Stage 4 Intake 16 task, and the real 09:00 wait for the epilogue. They are described in the bible's [Cut from v1](story-bible.md#cut-from-v1) section so they are not rebuilt by accident. Their code stays in git history.
 
 ## Phases
 
-| # | Phase | Owner effort | Done when |
-|---|---|---|---|
-| 0 | Roadmap, story bible, CLAUDE.md, image prompts | ✅ | Merged |
-| 1 | **Owner reviews the story bible** (laptop recommended). Reply with changes or "approved". | ✅ Approved | Bible approved |
-| 2 | **Day 1 polish** (detail below) | ✅ PR #4 | Merged and deployed |
-| 3 | **Assets**: paste the prompts from `asset-prompts.md` into ChatGPT, then attach the images in chat or drop them in `assets/raw/` | ✅ Portraits and sound pack done (PR #12) | Images sliced, compressed and wired in |
-| 4 | **Day framework + Day 2**: multi-day save, allocation board, timetable, messages | ✅ Prototype 09 (location photos added) | Day 2 playable end to end |
-| 4b | **One-evening restructure**: days become stages played in one sitting; the moving Intake 15 departure in the sidebar; time away noted; the next-morning epilogue; photos as attachments; one sting per stage; Stage 2 messages quote the Item 01 record (detail in `stage-2.md`) | ✅ Prototype 10 | Stage 2 follows Stage 1 straight away; epilogue tested |
-| 4c | **Interface pass**: a credible, modern HR system — Inter, design tokens, bell and toasts, presence and 0347's move, approval tracker, header departure board, tracked changes, strikethroughs, chat, Sign here tags, attachment dialogs (detail in `ui.md`) | ✅ Prototype 11 | Merged |
-| 4d | **Clarity pass** (playtest feedback: confusion felt as frustration, too much on screen, the departure read as the current time, allocation came too soon). Detail in `ui.md` ("Clarity first") and `opening-sequence.md` ("Prototype 12 changes"): the departure only in the header, labelled in words, each move struck through and announced on a card before the next stage; "Since your application" recaps; on phones a status row with **Details** (Withdraw stays visible); 0347's chip only at its meaningful moments; notifications read once seen; four ordinary items added and items renumbered (Haddad/Okonkwo becomes Item 03); one noticing note per stage; sound off by default (reversed in 4e); the footer removed (build stamp kept); tests check key strings rather than every sentence | ✅ Prototype 12 | Merged |
-| 4e | **Sound**: the recorded sound pack replaces the synthesised hum, printer and tick; sound **on by default** from Start application, with one first-start toast and an "off" choice always respected; toasts, 0347's chip, typing, the approval stamp (after the hum cuts to silence) and the departure card each have a sound (detail in `sound.md`) | ✅ Prototype 13 | Merged |
-| 5 | **Stage 3**: audit records, prediction matrices, 0402's unapplied tile, its sting (detail in `stage-3.md`) | ✅ Prototype 14 | Merged |
-| 5b | **Review polish** (outside review of prototype 14): one fixed Intake 14 departure time everywhere; the audit's rows follow the offer outcome; messages cannot be skipped while someone is typing; Auto-allocate says it replaces placements; the Stage 2 comparison leads with the overruled placement and tells *Changed* from *Filled by criterion*; 0402's closed record points at *Could not be applied*; Stage 3 ends on 0347's message with a temporary build note | ✅ Prototype 15 | Merged |
-| 6 | **Stage 4**: departure brought forward sharply, voicemail (audio + transcript), the two routine tasks. Sound: `phone-buzz` when the voicemail arrives; `voicemail-mix` in a native audio player with the transcript always visible, playable even if game sound is off (see `sound.md`) | ✅ Prototype 16 (detail in `stage-4.md`) | Merged |
-| 7 | **Stage 5 + endings**: final allocation, the five endings, and their epilogue lines. The Unapplied ending carries the game's only glitch: a frozen progress bar and a spinner that never resolves (~2 s; static under reduced motion), then *"Response could not be applied."* (see `ui.md`). Sound: `coach-idle-loop` fades in and rises through Stage 5, by the player's steps (see `sound.md`) | One prompt | All endings and epilogues reachable and tested |
-| 8 | **Hidden layer + referral link** | One prompt | Clue chain and referral tested |
-| 9 | **Playtest kit + itch.io build**: observation sheet, questions, zip for itch.io | One prompt | Kit in `docs/`, zip attached to a release |
+### Done
 
-About 8 prompts plus one review and one asset session in total.
+| # | Phase | Result |
+|---|---|---|
+| 0–1 | Roadmap, story bible, `CLAUDE.md`, image prompts; owner review | Approved |
+| 2 | Day 1 polish | PR #4 |
+| 3 | Assets: portraits, location photos, sound pack and voicemail | PR #12 |
+| 4–4e | Stage framework and Stage 2; one-evening structure; interface pass; clarity pass; sound | Prototypes 09–13 |
+| 5–5b | Stage 3, the audit; review polish | Prototypes 14–15 |
+| 6 | Stage 4, pre-departure checks: the sharp departure move, the voicemail, the player's own record | Prototype 16 |
 
-## Phase 2 detail: Day 1 polish
+### Next
 
-1. **Hook.** The posting adds *"Re-advertised (4th time) · Previous appointees: 0291, 0347, 0402"* and *"Closing tonight, 23:59 (your time)"*.
-2. **Faces.** A portrait slot for each named applicant: ranking rows, both receipts, Ellery's example comment.
-   - Until real photos arrive, use generated SVG silhouettes, each varied by person.
-   - Excluded people are shown outlined and faded.
-3. **Signed declaration.** A signature pad on About you, with a typed-name alternative for keyboard users. The signature reappears as *"Approved by"* on Item 01's receipt and on the ranking confirmation.
-4. **Ellery.** A circle drawn on Item 04's grid around one figure, with *"it's us"*. It is included in the grid's text description.
-5. **Sound.** A procedural Web Audio module (no files):
-   - an office hum;
-   - a printer sound on "applied";
-   - a tick on new feed entries.
-   - A header toggle controls it. It turns on with "Start application" and the player's choice is remembered.
-6. **Cliffhanger endings** (since prototype 10: *"Assignment 2 begins now"*) in place of "End of this prototype opening". Use the Day 1 wording in the story bible, plus a small *"Day 2 is not yet available in this build."*
-7. **Trim.** Feed and receipt wording about 30% shorter. Same facts, fewer words.
-8. **Build stamp** in the footer: *Prototype 08 · {commit}*.
-9. **Hidden layer seed.** The page-source comment and one console line from Ellery.
+| # | Phase | Done when |
+|---|---|---|
+| 7 | **The night shift.** Merge the built Stages 3 and 4 into one Stage 3. Keep: the three coordinator records (0402's drawn tile, *"Could not be applied."*), the check of Ellery's record (kept as given), the sharp departure move and the voicemail, the player's own record under review (the sting), 0347's message, *"Final allocation: now."* Cut: the prediction items, the Intake 16 task. Rewrite `stage-3.md` as the single source for the merged stage; retire `stage-4.md`. | The merged stage is playable end to end and tested; `?t=stage3` opens it |
+| 8 | **Choices stick in Stage 2.** The recorded allocation is the player's allocation as submitted, approved in their own name with their signature, not *"(auto)"*. Whoever they leave over is notified, by name and face. Auto-allocate stays, and its result is theirs. Haddad's and Okonkwo's replies get one line back that reacts to what the player said. Update `stage-2.md` first. | Stage 2's sting shows the player's own allocation, exactly; tested |
+| 9 | **Review round.** Play Stages 1–3 end to end: human playtesters if any are available, otherwise AI reviewers given the live site. Collect where players skim, get confused or stop caring. Fix the clear problems; list the rest for the owner. | A short findings note in `docs/playtest.md`; fixes merged |
+| 10 | **Departure: the final stage and endings.** One screen: the final allocation, with the player's own card on the board. The Service speaks plainly, once. Four endings (Coordinator, Exchange, Unapplied, Withdraw), each followed straight away by *"The next morning"*. The Unapplied ending carries the game's only glitch. Sound: `coach-idle-loop` rises with the player's steps. Write `stage-4.md` first. | Every ending reachable and tested; the old 09:00 wait removed |
+| 11 | **Release.** A final review pass, a short playtest kit in `docs/`, and a zip for itch.io attached to a release. | Release published |
 
-The allocation board moves to Day 2, where it is the main mechanic.
+### Later, only if v1 lands
 
-## Sub-agents: when they help
+Not planned work. Do not start these without the owner asking.
 
-**Not yet.** Every phase so far changes the same core files (`src/main.ts`, `src/state.ts`, `src/content.ts`). Parallel agents would collide, and each one starts cold, which costs more than it saves. Stages 3–5 also depend on the framework Phase 4 creates.
-
-**From Phase 5 on, they can help.** Each stage is its own module (`src/stages/stageN.ts`) with a shared state interface, so two stages can be built in parallel. Each agent works in its own worktree, and one merge pass integrates them. Good candidates:
-
-- Stages 3 and 4 together.
-- The hidden layer, alongside Stage 5.
-- Asset processing, alongside any phase.
+- **More short pieces in the same world:** another ordinary form that turns on the player (a tenancy application, a triage intake, an admissions appeal), with the same Service and tone. This is the likeliest way to grow, rather than making this game longer.
+- The referral link and the hidden clue chain, if players ask for more.
 
 ## Assets
 
-| Asset | Tool | Why |
-|---|---|---|
-| ~32 applicant portraits | **ChatGPT image generation** (current model) | Follows detailed instructions and keeps a set consistent. Ask for contact sheets; Claude slices them. |
-| 3 location photos (Stage 2+, shown as attachments) | ChatGPT, or **Midjourney** if available | Midjourney tends to do moodier photography. |
-| Faded "outline" portrait variants | Generated in code (CSS/SVG filters) | Cheaper and consistent; no extra images needed. |
-| Sound pack: hum, print, tick, stamp, notice, joined, typing, flap (wired in, prototype 13); phone buzz, coach idle (phases 6–7) | **ElevenLabs** Sound Effects | ✅ Done (PR #12). MP3s in `public/sound/`, masters and credits in `assets/raw/sound/`. See `sound.md`. |
-| Stage 4 voicemail (~19 s, with operator and a faint boarding announcement) | **ElevenLabs** text-to-speech | ✅ Done (PR #12): `voicemail-mix`, with its stems and transcript. Wired in phase 6. |
-
-Prompts are in [`asset-prompts.md`](asset-prompts.md).
+All assets for v1 exist: portraits, three location photos, and the sound pack including `phone-buzz`, `voicemail-mix` and `coach-idle-loop` (credits in `assets/raw/sound/CREDITS.txt`). Prompts used are in [`asset-prompts.md`](asset-prompts.md).
 
 ## Which AI for what
 
-| Task | Use | Settings |
-|---|---|---|
-| Story, systems, code, tests, merges | **Claude Code, Opus 5.5** | High effort for Phases 4 and 7. Default effort otherwise. Auto-accept or auto permission mode so it runs unattended. |
-| Copy tweaks, small fixes | Claude Code, **Sonnet 5.5** or `/fast` | Default effort. |
-| Images | **ChatGPT** (Midjourney for moody photography) | See `asset-prompts.md`. |
-| Voice | **ElevenLabs** | Calm, tired, mid-30s voice, slight room tone. |
-| Outside critique of the bible or a build | **ChatGPT or Gemini** | Paste the bible and ask: "Be harsh. Top 5 problems for player enjoyment, ranked." |
-| Whether it's fun | **People** | Five uncoached players per milestone (Phase 9 kit). |
+| Task | Use |
+|---|---|
+| Story, systems, code, tests, merges | Claude Code (Opus). Higher effort for phases 7 and 10. |
+| Copy tweaks, small fixes | Claude Code (Sonnet), or `/fast` |
+| Outside critique of a build | Another model given the live site: *"Play this and be harsh. Where did you skim, get confused, or stop caring?"* |
+| Whether it's fun | People, as soon as any are available |
