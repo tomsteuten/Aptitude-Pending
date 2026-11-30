@@ -456,28 +456,12 @@ table.compare tr.left-over th{font-weight:600}
 .drawn-response svg.tile{width:72px;flex-shrink:0;background:var(--surface-2);border:1px dashed var(--line-strong);border-radius:var(--r-1)}
 .drawn-response figcaption{font-size:13px;color:var(--ink-2)}
 .tag.amber{display:inline-block;padding:1px 9px;border:1px solid var(--amber-line);border-radius:var(--r-pill);background:var(--amber-soft);color:var(--amber-text);font-size:12px;font-weight:650}
-.tag.matched{display:inline-block;white-space:nowrap;padding:0 7px;border:1px solid var(--brand-tint);border-radius:var(--r-pill);background:var(--brand-soft);color:var(--brand-ink);font-size:11px;font-weight:600}
 .record-end{margin:var(--s-2) 0 0;font-style:italic}
-.sealed{display:flex;align-items:center;gap:10px;margin:0 0 var(--s-4);padding:10px 14px;font-size:13px;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--r-2)}
-.seal{flex-shrink:0;width:14px;height:12px;margin-top:5px;border:2px solid var(--muted);border-radius:2px;position:relative}
-.seal::before{content:'';position:absolute;left:1px;right:1px;bottom:100%;height:7px;border:2px solid var(--muted);border-bottom:0;border-radius:6px 6px 0 0}
-.pattern{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--s-2) var(--s-5)}
-.pattern-rows{margin-top:var(--s-5);flex:1 1 220px;font-size:13px}
-.pattern-rows h2{margin:0 0 var(--s-1);font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
-.pattern-rows ol{margin:0;padding-left:20px}
-.pattern-rows li{padding:2px 0}
-.tile-receipt.predicted .tag{margin-top:var(--s-2)}
-.predicted-by{flex-wrap:wrap;gap:var(--s-2) 14px}
-.predicted-by strong{font-size:15px;font-weight:650}
-table.predictions td{vertical-align:middle}
 table.compare .tag.filled{border-color:var(--line-strong);color:var(--muted);background:var(--surface-2)}
 .board-tools #auto-note{flex-basis:100%;margin-top:calc(-1 * var(--s-1))}
 .build-end{margin:var(--s-5) 0 0;padding:10px 14px;font-size:13px;color:var(--ink-2);background:var(--surface-2);border:1px dashed var(--line-strong);border-radius:var(--r-2)}
-table.compare .tag.matched{border-color:var(--brand-tint);color:var(--brand-ink);background:var(--brand-soft)}
-table.predictions .with-tile svg.tile.mini{width:36px}
 
-/* ---- Stage 4: pre-departure checks (docs/stage-4.md) ---- */
-table.tasks td{vertical-align:top}
+/* ---- Stage 3: the night shift, record checks and the voicemail (docs/stage-3.md) ---- */
 .check-record{margin:var(--s-4) 0}
 .contact{margin:0;padding-left:18px}
 .contact li{padding:1px 0}
@@ -492,6 +476,7 @@ table.tasks td{vertical-align:top}
 .transcript dt{margin-top:var(--s-2);font-size:12px;font-weight:600;color:var(--muted)}
 .transcript dd{margin:2px 0 0;line-height:1.6}
 .words{font-family:var(--font-words);font-style:italic}
+.final{margin-top:var(--s-5)}
 .final h2{margin:0 0 var(--s-1);font-size:20px}
 
 @media(max-width:1000px){
