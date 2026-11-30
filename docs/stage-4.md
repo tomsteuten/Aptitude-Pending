@@ -1,5 +1,7 @@
 # Stage 4 — Pre-departure checks (prototype 16)
 
+> **Superseded by the pivot.** Phase 7 folds this stage into Stage 3, *the night shift*, and cuts the Intake 16 task; this file then retires, and phase 10 reuses the name for the final stage, *Departure*. See [`roadmap.md`](roadmap.md#the-pivot-decided-after-prototype-16) and the bible. This file describes what is built now.
+
 Contains spoilers. This document fixes Stage 4's player-facing wording and logic so they can be reviewed separately from the code. The story lives in [`story-bible.md`](story-bible.md); Stage 3 is in [`stage-3.md`](stage-3.md); the shared interface is in [`ui.md`](ui.md); sound is in [`sound.md`](sound.md).
 
 **Iteration question:** after three stages in which the record always won, does a stage where the player's choices are simply *kept* (confirm or not, set or leave blank) feel like freedom, or like evidence? And when the player's own record is shown in the format they just confirmed for Ellery, do they recognise themselves?

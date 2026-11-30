@@ -283,6 +283,8 @@ The portal's shared components are specified in [`ui.md`](ui.md). In Stage 2 the
 
 ## Epilogue
 
+> Phase 8 (the pivot) changes this stage's sting: the recorded allocation becomes the player's own, approved in their name. See the bible.
+
 An **ending** in this build is the acknowledged end of the last built stage (Stage 3 since prototype 14), or a withdrawal. (Stage 5's endings replace the first when they are built.)
 
 Returning **from 09:00 on the morning after** (the first 05:40 after the ending, then 09:00 that day) shows what happened overnight, once, before the ending:
