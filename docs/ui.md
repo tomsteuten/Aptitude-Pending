@@ -112,9 +112,9 @@ Only stings and direct messages. Everything else stays in the log.
 | Stage 1 ends | Message from R. Ellery (0291) | They'll ask you about me next. | No (shown on the page; listed read) |
 | Stage 2 message delivered | Message from {M. Haddad / J. Okonkwo} | Intake 15 applicant | No (delivered while open; listed read) |
 | Stage 2 approved | Your allocation was approved. | Intake 15 · Approved (auto) · Coordinator 0418 | Yes |
-| Stage 3 ends (after the departure card) | Message from Coordinator 0347 | It's fine here. You'll see. Accept. | No (shown on the page; listed read) |
-| Stage 4 voicemail arrives | Missed call · R. Ellery (0291) | Voicemail · 0:19 | No (shown on the page; listed read) |
-| Stage 4 review | Your record was updated. | Coordinator reservation: under review. *(declined: "Application: under review.")* | Yes |
+| Stage 3 voicemail arrives | Missed call · R. Ellery (0291) | Voicemail · 0:19 | No (shown on the page; listed read) |
+| Stage 3 review (the player's own record) | Your record was updated. | Coordinator reservation: under review. *(declined: "Application: under review.")* | Yes |
+| Stage 3 ends (after its last departure card) | Message from Coordinator 0347 | It's fine here. You'll see. Accept. | No (shown on the page; listed read) |
 | Epilogue | Message from R. Ellery (0291) | {Ellery's epilogue line} | No (shown on the page; listed read) |
 
 ## The log
@@ -190,7 +190,7 @@ A disclosure that lists the versions, newest first: *"Version {n} · {who} · {w
 
 ## Strikethrough (stings only)
 
-Used on Item 03's receipt, Item 08's tile receipt, the Stage 2 *"Your allocation"* beside *"Recorded allocation"*, the messages that quote the Item 03 record, and the player's reservation in Stage 4 (*~~Reserved~~ Under review*). Stage 3's predictions use the same timing with nothing struck through: the prediction simply fades in beside the player's response, because it matches.
+Used on Item 03's receipt, Item 08's tile receipt, the Stage 2 *"Your allocation"* beside *"Recorded allocation"*, the messages that quote the Item 03 record, and the player's reservation in Stage 3 (*~~Reserved~~ Under review*).
 
 1. It starts when the element is on screen, after a 500 ms pause.
 2. A straight, even line is drawn across the old value over about 500 ms.
@@ -209,9 +209,9 @@ It plays once per sting; a reload or a return shows the finished state. Under re
 
 Small amber **Sign here** tags mark where a signature is required (the declaration on About you). Once signed, the tag reads **Signed**.
 
-In Stage 2 the approval tracker shows a tag that is already filled with the player's signature, where they never signed. In Stage 3 the same filled tag sits beside *"Predicted by Coordinator 0418 (auto)"*, timed before the player answered.
+In Stage 2 the approval tracker shows a tag that is already filled with the player's signature, where they never signed.
 
-## Voicemail (Stage 4)
+## Voicemail (Stage 3)
 
 A missed call, then a native audio player (`<audio controls>`, no autoplay, nothing fetched until Play) with the transcript always visible beside it, speakers named in words and the faint announcement labelled as background. It is playable whatever the game-sound setting; the sound button governs only the portal's ambient and interface sounds. Nothing requires listening.
 

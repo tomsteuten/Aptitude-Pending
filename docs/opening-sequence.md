@@ -524,7 +524,7 @@ Unchanged apart from its number (was Item 02). When it is applied, the log also 
 > Which best describes how you prefer to make decisions at work?
 > By clear rules I can follow · Case by case, using my judgement · Agreed with the team · Left to someone more senior
 
-Log: *"Item 07 recorded."* The answer is kept for Stage 3, whose prediction matrices can quote it.
+Log: *"Item 07 recorded."* The answer is kept. (Stage 3's prediction matrices, which quoted it, were cut in phase 7.)
 
 ### Noticing: one note per stage
 

@@ -31,7 +31,7 @@ Since prototype 12 the departure is shown **only in the header**, labelled in wo
 > **Intake 15 departure** 23:40
 
 - **Anchor.** The posting says *"Closing tonight, 23:59 (your time)"*. Departure starts at that same 23:59 (the first 23:59 after the application starts).
-- **Each completed stage brings it earlier:** Stage 1 by 19 minutes (23:40), Stage 2 by 45 (22:55), Stage 3 by 50, Stage 4 by 55. Each change is logged, and shown where it happened, as *"Intake 15 departure: 23:40 → 22:55"*.
+- **Each completed stage brings it earlier:** Stage 1 by 19 minutes (23:40), Stage 2 by 45 (22:55), Stage 3 by 55 (after a sharp move mid-stage; see [`stage-3.md`](stage-3.md#the-deadline)). Each change is logged, and shown where it happened, as *"Intake 15 departure: 23:40 → 22:55"*.
 - **Time away.** Leaving for 15 minutes or more (tab hidden or closed) before an ending is noted on return, in the log and at the top of the page:
 
   > Away 2 hours. Departure did not wait.
@@ -225,7 +225,7 @@ Whatever the player placed, the recorded allocation is the criterion's, and R. E
 
 - **Accepted:** *"Assignment 3 begins now."*
 - **Declined:** *"You have been asked to assist with Assignment 3 now."*
-- Since prototype 14: a panel *Assignment 3 begins now · Coordinator audit · [Begin Assignment 3 →]* (see [`stage-3.md`](stage-3.md)) · Replay Assignment 2 from its start · Start a new application
+- Since prototype 17: a panel *Assignment 3 begins now · Night shift · [Begin Assignment 3 →]* (see [`stage-3.md`](stage-3.md)) · Replay Assignment 2 from its start · Start a new application
 
 ## Prototype 13: sound
 
