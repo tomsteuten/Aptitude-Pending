@@ -36,7 +36,7 @@ Stage 3 moves the departure twice. Both moves happen once, however often the sta
 > **Night shift**
 
 > **Since your last assignment**
-> Coordinator 0418 approved allocation (auto).
+> Coordinator 0418 approved allocation.
 > Intake 15 departure brought forward to {time}.
 
 > Good evening, {name}.
@@ -78,7 +78,7 @@ Three records, each a card with a portrait, the candidate's number and a one-lin
 | Offered | Allocation coordinator · Intake 13 |
 | Response | Declined |
 | Reason given | “I'd be the one choosing.” *(Ellery's own words, in the words face)* |
-| Status | Applicant · Intake 15 · notified: no place |
+| Status | Applicant · Intake 15 · notified: no place *(if the player gave Ellery a bed in Stage 2: "Applicant · Intake 15 · allocated: {bed}")* |
 
 **Candidate 0347**
 
@@ -117,7 +117,7 @@ Ellery's record, outlined portrait:
 | Field | Value |
 |---|---|
 | Candidate | 0291 · R. Ellery |
-| Status | Applicant · Intake 15 · notified: no place |
+| Status | Applicant · Intake 15 · notified: no place *(or "allocated: {bed}", as above)* |
 | Offered | Allocation coordinator · Intake 13 · declined |
 | Contact with Coordinator 0418 | Comment on the example item (changed tonight) · Annotation on Item 08 of Candidate 0418's assessment · Note in own record (*Additional information*) |
 
@@ -172,7 +172,7 @@ The same check, in the same format, about the player. A toast says it first: **Y
 |---|---|
 | Candidate | 0418 · {name} *(or 0418 alone)* |
 | Reservation | ~~Reserved · Intake 15 (coordinator)~~ **Under review** *(declined path: "Application" · ~~Carried forward · Intake 16~~ **Under review**)* |
-| Contact with Candidate 0291 | *(only what happened, in order)* Comment viewed (example item) · Annotation viewed (Item 08) · Record viewed (Assignment 2) *(if it was)* · Candidate 0402's record viewed (Assignment 3) *(if it was)* · Voicemail received {HH:MM} *(· played, if it was)* |
+| Contact with Candidate 0291 | *(only what happened, in order)* Comment viewed (example item) · Annotation viewed (Item 08) · Record viewed (Assignment 2) *(if it was)* · Allocated bed {bed} (Assignment 2) *(if the player gave Ellery a bed)* · Candidate 0402's record viewed (Assignment 3) *(if it was)* · Voicemail received {HH:MM} *(· played, if it was)* |
 | Basis | *If Ellery's record was confirmed:* Candidate 0291's record · confirmed accurate by Coordinator 0418 · {HH:MM}. *Otherwise:* Voicemail from Candidate 0291 · received {HH:MM}. |
 
 - The reservation is struck through and *Under review* fades in (the sting's strikethrough). Screen readers hear the old value with *"(removed)"*.

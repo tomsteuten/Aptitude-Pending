@@ -67,7 +67,7 @@ A job application for an "Allocation coordinator" quietly uses your answers to d
 
 ### M. Haddad and J. Okonkwo
 
-The two people from Item 03 (Intake 14). Intake 14 departs while the player is still applying, without the one who was moved. Both reappear in Stage 2 as Intake 15 applicants and write to the player, quoting the Item 03 record with the player's signature. The player can reply *"I chose you"* or *"I didn't choose you"*. **Planned (phase 8):** each sends one line back that reacts to the reply, so the exchange feels like talking to a person, not filing an enquiry.
+The two people from Item 03 (Intake 14). Intake 14 departs while the player is still applying, without the one who was moved. Both reappear in Stage 2 as Intake 15 applicants and write to the player, quoting the Item 03 record with the player's signature. The player can reply *"I chose you"* or *"I didn't choose you"*. Since prototype 18 each sends one line back that reacts to the reply, so the exchange feels like talking to a person, not filing an enquiry.
 
 ### Candidate 0419
 
@@ -94,13 +94,12 @@ Stage 1 is the application. Stages 2–4 are assignments, played straight on: ea
 - **The sting:** Item 03's receipt, *Selected* struck through beside *Recorded*.
 - **Ends on:** *"Assignment 2 begins now."* and Ellery: *"They'll ask you about me next."* If the player declined, Stage 2 starts them as a "carried-forward applicant who is also asked to assist".
 
-### Stage 2 — Orientation (built; wording in `stage-2.md`; reshaped in phase 8)
+### Stage 2 — Orientation (built; wording in `stage-2.md`; choices stick since prototype 18)
 
 - **The mechanic:** the allocation board. Thirty applicant cards, twenty-nine beds. Drag or tap to place each person, or Auto-allocate by the player's criterion, which leaves R. Ellery over. On the declined path a place is still held for the coordinator.
 - **Texture:** a transport timetable showing Intake 14 already gone and Intake 15 tonight; messages from Haddad and Okonkwo; Ellery's note in their record's *Additional information*.
 - **Reveal:** places mean leaving, tonight.
-- **The sting, as built:** *"Your allocation"* beside *"Recorded allocation"*, which is always the criterion's, *"Approved (auto)"* in the player's number.
-- **The sting, planned (phase 8):** the recorded allocation is exactly the player's, approved in their own name with their signature. Whoever they left over is shown, by face, *"notified: no place."* Nothing differs. The horror is that it matches.
+- **The sting:** the recorded allocation is exactly the player's, approved in their own name with their signature. Whoever they left over is shown, by face, *"notified: no place."* Nothing differs. The player approves it themselves, and each person left over turns to an outline. The horror is that it matches. If they gave Ellery a bed, later stages say so.
 
 ### Stage 3 — The night shift (built, prototype 17; wording in `stage-3.md`)
 
