@@ -25,7 +25,7 @@ Contains spoilers. This document fixes what the game sounds like, when each soun
 | `notice` | A toast appears (stings, and the first-start toast). | One-off |
 | `joined` | Coordinator 0347's *"viewing"* chip appears. | One-off, soft |
 | `typing-loop` | While a Stage 2 typing indicator (*"{name} is typing…"*) is on screen; it stops when the message arrives. | Quiet loop |
-| `stamp` | **Approved (auto)**: the Stage 2 allocation is approved in the player's number. | One-off |
+| `stamp` | **Approve allocation**: the player approves the Stage 2 allocation in their own name. | One-off |
 | `flap` | A departure-move card appears (*"Intake 15's departure has been brought forward."*). | One-off |
 | `phone-buzz` | Stage 3: the missed call from R. Ellery arrives (two vibration pulses). | One-off |
 | `voicemail-mix` | Stage 3: only when the player presses Play in the voicemail's own player. Not a game sound (see below). | The player's own volume |
@@ -36,7 +36,7 @@ The next-morning epilogue is silent: the office is empty and the night is over.
 
 ## Rules
 
-- **Nothing depends on sound.** Every sound has an on-screen equivalent: the toast, the chip, the typing indicator, the tracker's *Approved (auto)*, the departure card, the log entry. The game is complete with sound off.
+- **Nothing depends on sound.** Every sound has an on-screen equivalent: the toast, the chip, the typing indicator, the tracker's *Approved*, the departure card, the log entry. The game is complete with sound off.
 - **Load only when playing.** No sound file is requested before Start application (or, for a returning player, their first click), and none after the player turns sound off. Files are fetched once, then reused.
 - **Loops stop when the tab is hidden** and resume when the player returns.
 - **No network beyond the game's own files.** Sounds are served with the game, like the images.

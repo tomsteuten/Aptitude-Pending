@@ -53,7 +53,7 @@ test('the first-start toast appears once, with the off switch inside it', async 
   await page.reload();
   await page.mouse.click(5, 300);
   await expect(soundToast(page)).toHaveCount(0);
-  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v15')); // a new application; the sound choice stays
+  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v16')); // a new application; the sound choice stays
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await heading(page, 'About you');
@@ -95,7 +95,7 @@ test("an 'off' choice survives reload and a new application, and turning it back
   await page.reload();
   await page.mouse.click(5, 300);
   await expect(toggle(page)).toHaveAccessibleName('Sound off');
-  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v15')); // a new application; the sound choice stays
+  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v16')); // a new application; the sound choice stays
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await expect(toggle(page)).toHaveAccessibleName('Sound off');
@@ -161,14 +161,15 @@ test('Stage 2: typing plays while someone is typing; at the approval the hum cut
   await page.getByRole('button', { name: 'Submit allocation' }).click();
   await expect.poll(async () => (await sound(page)).played).toContain('print');
   expect((await sound(page)).loops).toContain('hum');
-  await page.clock.runFor(4100);
-  // Every sound has an on-screen equivalent: the stamp is "Approved (auto)", and the toast says so too.
-  await expect(page.locator('#approval')).toHaveText('Approved (auto) · Coordinator 0418');
+  await page.clock.runFor(60_000);
+  expect((await sound(page)).loops).toContain('hum'); // nothing is approved for the player
+  await page.getByRole('button', { name: 'Approve allocation' }).click();
+  // Every sound has an on-screen equivalent: the stamp is "Approved", and the toast says so too.
+  await expect(page.locator('#approval')).toHaveText(/^Approved · \d{2}:\d{2} · Coordinator 0418$/);
   expect((await sound(page)).loops).not.toContain('hum');
   await expect.poll(async () => (await sound(page)).played).toContain('stamp');
   expect((await sound(page)).played).toContain('notice');
   // The departure card: the split-flap clack.
-  await page.getByRole('button', { name: 'Acknowledge' }).click();
   await expect(page.getByRole('heading', { name: "Intake 15's departure has been brought forward." })).toBeVisible();
   await expect.poll(async () => (await sound(page)).played).toContain('flap');
   // It stays silent after a reload.

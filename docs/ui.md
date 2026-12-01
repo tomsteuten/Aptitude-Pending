@@ -111,7 +111,7 @@ Only stings and direct messages. Everything else stays in the log.
 | Item 08 applied | Response recorded | Item 08 was applied to Intake 15. | Yes |
 | Stage 1 ends | Message from R. Ellery (0291) | They'll ask you about me next. | No (shown on the page; listed read) |
 | Stage 2 message delivered | Message from {M. Haddad / J. Okonkwo} | Intake 15 applicant | No (delivered while open; listed read) |
-| Stage 2 approved | Your allocation was approved. | Intake 15 · Approved (auto) · Coordinator 0418 | Yes |
+| Stage 2 approved (by the player) | Your allocation was approved. | {names} notified: no place. | Yes |
 | Stage 3 voicemail arrives | Missed call · R. Ellery (0291) | Voicemail · 0:19 | No (shown on the page; listed read) |
 | Stage 3 review (the player's own record) | Your record was updated. | Coordinator reservation: under review. *(declined: "Application: under review.")* | Yes |
 | Stage 3 ends (after its last departure card) | Message from Coordinator 0347 | It's fine here. You'll see. Accept. | No (shown on the page; listed read) |
@@ -151,16 +151,15 @@ A Google-Docs-style chip: a round avatar marked *47* and the words, beside the r
 
 ## Approval tracker
 
-A row of three steps, used wherever something is approved without the player approving it (in this build: the Stage 2 allocation).
+A row of three steps (in this build: the Stage 2 allocation). Since prototype 18 it waits for the player: the reviewer is the player, and nothing advances on its own.
 
 > **Approval**
 > Submitted · {HH:MM} → Under review → Approved
-> Reviewer: Coordinator 0418 (auto) *(Signed tag with the player's signature)*
+> Reviewer: Coordinator 0418 · {name} *(Sign here, then Signed with the player's signature)*
 
-- *Submitted* is done on submission. *Under review* follows 1.5 seconds later, *Approved* 4 seconds after submission, on its own. The current step is marked in text (*"Current step"*, for screen readers) as well as colour.
-- Before approval the reviewer reads *"Reviewer: assigning…"*. After it: *"Coordinator 0418 (auto)"* (the player's own number) beside a filled **Signed** tag with the player's signature.
-- While it waits, the result area shows skeleton rows (hidden from screen readers, which hear *"Awaiting approval."*).
-- A reload at any moment shows the step the timestamps call for.
+- *Submitted* is done on submission; *Under review* is the current step until the player presses **Approve allocation**; then *Approved*. The current step is marked in text (*"Current step"*, for screen readers) as well as colour.
+- The reviewer reads *"Coordinator 0418 · {name}"* (*"· You"* with no name) beside an amber **Sign here** tag, which becomes a filled **Signed** tag with the player's signature on approval.
+- A reload shows the same step: approval is a recorded event.
 
 ## Tracked changes
 
@@ -171,11 +170,7 @@ When the system changes something the player made or saw:
 
 Screen readers hear the old value with *"(removed)"* and the badge text.
 
-### Banner on the player's own records
-
-> This record was updated by {who}. **View changes**
-
-*View changes* opens a dialog, **Changes to your record**, with the before and after of each changed value and the version history. Close with *Close* or Esc.
+*(The banner "This record was updated by {who}. View changes" and its dialog were used only on the Stage 2 allocation, and were removed in prototype 18, when the record stopped differing from what the player did.)*
 
 ### Version history
 
@@ -186,11 +181,10 @@ A disclosure that lists the versions, newest first: *"Version {n} · {who} · {w
 | Record | Versions |
 |---|---|
 | Item 03's receipt | 2 versions · You · auto: *Version 2 · Coordinator 0418 (auto) · Recorded: {recorded}* / *Version 1 · You · Selected: {selected}* |
-| Stage 2 allocation | 3 versions · You · 0347 · auto: *Version 3 · Coordinator 0418 (auto) · Approved* / *Version 2 · Coordinator 0347 · Reviewed* / *Version 1 · You · Submitted* |
 
 ## Strikethrough (stings only)
 
-Used on Item 03's receipt, Item 08's tile receipt, the Stage 2 *"Your allocation"* beside *"Recorded allocation"*, the messages that quote the Item 03 record, and the player's reservation in Stage 3 (*~~Reserved~~ Under review*).
+Used on Item 03's receipt, Item 08's tile receipt, the messages that quote the Item 03 record, and the player's reservation in Stage 3 (*~~Reserved~~ Under review*).
 
 1. It starts when the element is on screen, after a 500 ms pause.
 2. A straight, even line is drawn across the old value over about 500 ms.
@@ -203,13 +197,14 @@ It plays once per sting; a reload or a return shows the finished state. Under re
 - Before an applicant's message appears, the conversation shows *"{name} is typing…"* for 1–2 seconds (Haddad 1.6 s, then Okonkwo 1.2 s after the first appears). The dots are still under reduced motion.
 - When a message appears on screen it is read, and the applicant sees that: *"Seen {HH:MM}"* under it.
 - The player's reply shows *"Seen {HH:MM}"* timed from when they first pointed at or focused a reply button: seen before they had finished. Then, as before, *"Reply recorded · {HH:MM}: “Your enquiry has been noted.”"*
+- After the Service's *"Your enquiry has been noted."*, the applicant types for 1.2 seconds and sends one line back (see [`stage-2.md`](stage-2.md#2-messages)).
 - Typing indicators are for people only. The Service never types.
 
 ## Signing
 
 Small amber **Sign here** tags mark where a signature is required (the declaration on About you). Once signed, the tag reads **Signed**.
 
-In Stage 2 the approval tracker shows a tag that is already filled with the player's signature, where they never signed.
+In Stage 2 the approval tracker's **Sign here** tag waits for the player; approving fills it with their signature.
 
 ## Voicemail (Stage 3)
 
@@ -230,7 +225,6 @@ Site photographs are attachments: a thumbnail button labelled, for example, *"Si
 - Bell: *"No notifications yet."*
 - Unallocated, when everyone has a bed: *"Everyone has a bed."*
 - The record tray before a selection: *"Select an applicant to see their record."*
-- Skeleton placeholders only where content loads: the Stage 2 result while the approval is pending.
 
 ## The one glitch
 

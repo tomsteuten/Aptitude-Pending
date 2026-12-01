@@ -1,10 +1,12 @@
-# Stage 2 — Orientation (prototype 10)
+# Stage 2 — Orientation (prototype 10; choices stick since prototype 18)
 
 Contains spoilers. This document fixes Stage 2's player-facing wording and logic so they can be reviewed separately from the code. The story lives in [`story-bible.md`](story-bible.md); Stage 1 (Day 1, the application) wording is in [`opening-sequence.md`](opening-sequence.md).
 
 Prototype 10 replaces prototype 09's "Day 2, tomorrow at 09:00". The game is now **one evening**: Stage 2 follows Stage 1 straight away, in the same sitting.
 
-**Iteration question:** once the player is *doing the job*, does the allocation board make them feel the weight of the last card, and does seeing their own allocation beside the recorded one, signed with their name, land as the stage's sting?
+**Iteration question:** once the player is *doing the job*, does the allocation board make them feel the weight of the last card? And when the record matches exactly what they did, and they approve it themselves, in their own name, does that land harder than Stage 1's mismatch?
+
+**Prototype 18 (phase 8 of the pivot): choices stick.** The recorded allocation is exactly the player's, approved by the player in their own name with their signature. Nothing is filled in, changed or approved for them. Whoever they leave over is shown by face and notified when they approve.
 
 ## The stage framework
 
@@ -113,9 +115,24 @@ Beneath each message the player can reply: **[I chose you]** **[I didn't choose 
 
 Log: *"{Sender}: enquiry noted."* Replying is optional; an unanswered message stays unanswered.
 
+**They answer back (prototype 18).** After the Service's *"Your enquiry has been noted."*, the applicant types (*"{name} is typing…"*, 1.2 seconds) and sends one line that reacts to what the player said. It is not logged. Item 03 always records the person the player did not select, so *"I chose you"* to the person recorded as placed is, in fact, untrue.
+
+| Sender | Recorded in Intake 14 | Player said | Their line back |
+|---|---|---|---|
+| M. Haddad | placed | I chose you | "Then please choose us again. Their names are Sami and Leila." |
+| M. Haddad | placed | I didn't choose you | "Then who did? It has your signature on it." |
+| M. Haddad | not placed | I chose you | "That isn't what the record says. It has your signature on it." |
+| M. Haddad | not placed | I didn't choose you | "I know. I'm asking you now." |
+| J. Okonkwo | placed | I chose you | "Then I don't understand why I'm still here." |
+| J. Okonkwo | placed | I didn't choose you | "Then someone chose me in your name." |
+| J. Okonkwo | not placed | I chose you | "Then the record is wrong, and nobody will change it. Can you?" |
+| J. Okonkwo | not placed | I didn't choose you | "I understand. I'd still like a bed tonight." |
+
+*Continue* while an applicant is still typing a line back delivers it first, like the messages themselves (see below).
+
 [Continue →]
 
-**Nobody skips the messages (prototype 15).** Pressing *Continue* while someone is still typing delivers both messages at once (each with its *Seen* time), moves focus to the first, and says *"Both messages have arrived."* The next press continues. Replies stay optional.
+**Nobody skips the messages (prototype 15).** Pressing *Continue* while someone is still typing delivers what they were typing (both messages, or a line back) at once (each with its *Seen* time), moves focus to the first, and says *"Both messages have arrived."* The next press continues. Replies stay optional.
 
 ### 3. Transport timetable (the reveal)
 
@@ -167,7 +184,7 @@ Attachment: the corridor.
   - Drag a card onto a bed, or back onto Unallocated.
   - Screen readers hear each change: *"M. Haddad placed in C-04."*
 - **Auto-allocate** fills C-01 to C-29 in ranking order. The one card left is R. Ellery's.
-- **Submit allocation** is always available. Caption: *"Empty beds are filled by criterion when the allocation is submitted."*
+- **Submit allocation** is always available. Caption (since prototype 18): *"Empty beds stay empty. Anyone without a bed is notified: no place when you approve the allocation."*
 
 **Additional information** (applicants' own words; others show *—*):
 
@@ -178,7 +195,7 @@ Attachment: the corridor.
 | J. Okonkwo | *(If recorded as placed in Intake 14:)* Transferred from Intake 14. |
 | D. Okafor | Travelling with my brother (listed separately). |
 | K. Mbeki | Can I bring my mother's chair? It folds. |
-| R. Ellery | 0418, it's Ellery. They put me last, so you'd find this last. Don't press Auto-allocate. It signs it as you. In Intake 13 the one left over was my sister. |
+| R. Ellery | 0418, it's Ellery. They put me last, so you'd find this last. Auto-allocate leaves me over. Whatever you send goes out in your name. In Intake 13 the one left over was my sister. *(since prototype 18; it was "Don't press Auto-allocate. It signs it as you.")* |
 
 ### 5. Allocation submitted (the sting)
 
@@ -189,43 +206,54 @@ Attachment: the corridor.
 |---|---|
 | Intake | 15 |
 | Submitted | {HH:MM} · Coordinator 0418 |
-| Approval | Pending |
+| Approval | Awaiting your approval |
 
-Four seconds later, without highlight, the log adds **"Coordinator 0418 approved allocation (auto)."** and the page updates:
+The approval tracker shows *Submitted · {HH:MM}* (done) → **Under review** (current) → *Approved*, with *"Reviewer: Coordinator 0418 · {name}"* *(no name: "Coordinator 0418 · You", as on bed C-30)* beside an amber **Sign here** tag. Nothing advances on its own.
 
-- *Approval:* **Approved (auto) · Coordinator 0418**
-- A side-by-side table, one row per bed, captioned *"Intake 15 · Block C"*:
+> **Recorded as submitted.**
 
-  | Bed | Your allocation | Recorded allocation |
-  |---|---|---|
-  | C-01 | {who the player placed, or *Empty*} | {the criterion's} |
-  | … | | |
-  | Not placed | {the player's leftovers, or —} | *(outlined portrait)* R. Ellery |
+A table, one row per bed, captioned *"Intake 15 · Block C"*:
 
-  Since prototype 15 the table says who changed what:
+| Bed | Recorded allocation |
+|---|---|
+| C-01 | {who the player placed, or *Empty*} |
+| … | |
 
-  - A bed the player filled that was recorded differently: their choice struck through, and *"Changed"* (in text, not only colour).
-  - A bed the player left empty: *Empty* (not struck through), and *"Filled by criterion"*.
+Every bed is exactly as the player left it. A bed left empty stays empty.
 
-  The line above the table leads with the specific overruling, then counts:
+> **Not placed ({n})**
+> *(a portrait and name for each applicant without a bed, in ranking order)*
+> *Approving this allocation notifies each of them: no place.*
 
-  - If the player placed R. Ellery: **"Your placement of R. Ellery in {bed} was not recorded."**
-  - *"{n} of your other placements recorded differently."* (left out when none)
-  - *"{e} empty beds filled by criterion."* (left out when none)
-  - *"Recorded as submitted."* when nothing differs.
-- *Responses are recorded as applied.*
-- *Approved by:* the player's signature.
-- **[Acknowledge]**
+> *Responses are recorded as applied.*
+> **[Approve allocation]**
+> *Approved in your name, with your signature.*
 
-Whatever the player placed, the recorded allocation is the criterion's, and R. Ellery is the one left over. Reloading during the four seconds still completes the approval.
+**Approve allocation** is the only way on. It is the sting: the player sends it themselves. On approval:
 
-**Acknowledge** is the only way on. It is replaced by *"Acknowledged · {HH:MM} · Coordinator 0418"*, logs *"Recorded allocation acknowledged."*, and completes the stage:
+- *Approval:* **Approved · {HH:MM} · Coordinator 0418**. The tracker reaches *Approved*, and the tag reads **Signed**, filled with the player's signature.
+- Each portrait under *Not placed* turns to an outline (outlined means out), with *"notified: no place · {HH:MM}"* under the name. The heading stays.
+- The button is replaced by *"Approved · {HH:MM} · Coordinator 0418"*.
+- Log (bold): **"Coordinator 0418 approved allocation."** and **"{names} notified: no place."** (up to three names, joined with commas; more than three: *"{n} applicants notified: no place."*).
+- Toast: **"Your allocation was approved."** · *{names} notified: no place.*
+- *Coordinators online* drops to *1 · you*; the hum cuts to silence and the stamp sounds.
+
+Approving completes the stage:
 
 > Intake 15 departure: 23:40 → 22:55
 
 - **Accepted:** *"Assignment 3 begins now."*
 - **Declined:** *"You have been asked to assist with Assignment 3 now."*
-- Since prototype 17: a panel *Assignment 3 begins now · Night shift · [Begin Assignment 3 →]* (see [`stage-3.md`](stage-3.md)) · Replay Assignment 2 from its start · Start a new application
+- A panel *Assignment 3 begins now · Night shift · [Begin Assignment 3 →]* (see [`stage-3.md`](stage-3.md)) · Replay Assignment 2 from its start · Start a new application
+
+**Auto-allocate stays, and its result is the player's.** If they auto-allocate and submit, R. Ellery is the one not placed, and the player approves it.
+
+**What follows from the allocation.** The approved allocation (the latest approved attempt) is what later stages see:
+
+- If R. Ellery was given a bed, Ellery's status in Stage 3 reads *"Applicant · Intake 15 · allocated: {bed}"* instead of *"notified: no place"*, and the player's own record lists *"Allocated bed {bed} (Assignment 2)"* as contact with Candidate 0291.
+- The next morning counts who boarded from it (see [Epilogue](#epilogue)).
+
+Removed in prototype 18 (the record no longer differs from what the player did): the *Your allocation* column beside *Recorded allocation*, the *Changed* and *Filled by criterion* tags, *"Your placement of R. Ellery in {bed} was not recorded."*, empty beds filled by criterion, the automatic *"Approved (auto)"* four seconds after submission, the *"updated by Coordinator 0418 (auto)"* banner with *View changes* and the allocation's version history, the allocation's strikethrough, and the separate *Acknowledge* step (*"Recorded allocation acknowledged."*).
 
 ## Prototype 13: sound
 
@@ -234,7 +262,7 @@ What Stage 2 sounds like (full rules in [`sound.md`](sound.md)):
 - **Messages:** quiet distant typing while *"{name} is typing…"* is on screen; it stops when the message arrives.
 - **The board:** a soft presence chime when Coordinator 0347's *"viewing"* chip appears.
 - **Submit:** the printer.
-- **Approved (auto):** the hum **cuts to silence**, then, a beat later, the stamp. The office stays silent for the rest of the attempt (until *Replay* or the next stage).
+- **Approve allocation:** the hum **cuts to silence**, then, a beat later, the stamp. The office stays silent for the rest of the attempt (until *Replay* or the next stage).
 - **The departure card:** the split-flap clack.
 
 ## Prototype 12: the clarity pass
@@ -243,7 +271,7 @@ What Stage 2 sounds like (full rules in [`sound.md`](sound.md)):
   > **Since your application**
   > R. Ellery notified: no place. *(declined path: "Your application was returned to the pool.")*
   > Intake 15 departure brought forward to {time}.
-- **The departure move** after *Acknowledge* is its own card in the click path, before *"Assignment 3 begins now"* (wording in [`ui.md`](ui.md#departure)).
+- **The departure move** after the approval is its own card in the click path, before *"Assignment 3 begins now"* (wording in [`ui.md`](ui.md#departure)).
 - **0347's chip** appears only on R. Ellery's record and on the board from the moment Ellery is placed until the move. It no longer appears on the board otherwise, or on the submitted allocation (the tracker's reviewer carries that moment).
 - Item numbers follow Stage 1's renumbering: the quoted record is the **Item 03 record**, and the criterion is *your Item 05*.
 
@@ -271,40 +299,39 @@ The portal's shared components are specified in [`ui.md`](ui.md). In Stage 2 the
 
 ### Allocation submitted
 
-- *Approval* becomes an approval tracker: *Submitted · {HH:MM}* → *Under review* (1.5 seconds) → *Approved* (4 seconds), with *"Reviewer: Coordinator 0418 (auto)"* beside a **Signed** tag already filled with the player's signature.
-- While pending: *"Coordinator 0347 is viewing this allocation"* and skeleton rows where the result will be.
-- On approval: the toast **"Your allocation was approved."** · *Intake 15 · Approved (auto) · Coordinator 0418*; *Coordinators online* drops to *1 · you*; the chip goes.
-- If any bed differs, a banner: *"This record was updated by Coordinator 0418 (auto). View changes"*. The dialog lists each changed bed (~~yours~~ → recorded) and the version history: *3 versions · You · 0347 · auto*.
-- *Your allocation* beside *Recorded allocation* plays the strikethrough: the beds that differ are struck through in *Your allocation*, then the recorded column fades in.
+- *Approval* is an approval tracker (since prototype 18 it waits for the player; see [5](#5-allocation-submitted-the-sting)).
+- No *viewing* chip on the submitted allocation (since prototype 12).
+- On approval: the toast **"Your allocation was approved."** · *{names} notified: no place.*; *Coordinators online* drops to *1 · you*.
 
 ### Presence
 
-*Coordinators online: 2* from the start of Assignment 2; *1 · you* from the approval.
+*Coordinators online: 2* from the start of Assignment 2; *1 · you* from the player's approval.
 
 ## Epilogue
 
-> Phase 8 (the pivot) changes this stage's sting: the recorded allocation becomes the player's own, approved in their name. See the bible.
-
-An **ending** in this build is the acknowledged end of the last built stage (Stage 3 since prototype 14), or a withdrawal. (Stage 5's endings replace the first when they are built.)
+An **ending** in this build is the answered end of the last built stage (Stage 3), or a withdrawal. (The final stage's endings replace the first when they are built.)
 
 Returning **from 09:00 on the morning after** (the first 05:40 after the ending, then 09:00 that day) shows what happened overnight, once, before the ending:
 
 > Candidate 0418 / Overnight
 > **Overnight**
-> Intake 15 departed at 05:40 · {Sun 30 Nov}. It was held for the boarding list. 29 boarded.
+> Intake 15 departed at 05:40 · {Sun 30 Nov}. It was held for the boarding list. {n} boarded.
 > Candidate 0419 started the assessment at 06:12.
 > *(Ellery's portrait)* **Message from R. Ellery (0291)**
 >   - after the last built stage: "I wasn't on it. Neither were you. 0419 started at six."
+>   - after the last built stage, if the player gave Ellery a bed: "You put me on it. I didn't go. Neither did you. 0419 started at six."
 >   - after withdrawing: "They gave me your place. I didn't go. 0419 started at six."
 > [View your application]
 
-Log: **"Intake 15 departed 05:40 · 29 boarded."** · *"Candidate 0419: assessment started."*
+Log: **"Intake 15 departed 05:40 · {n} boarded."** · *"Candidate 0419: assessment started."*
+
+**{n} boarded** (since prototype 18) counts the applicants given a bed in the approved allocation, less R. Ellery if they were given one (Ellery did not go). With no approved allocation (a withdrawal before it), it is 29.
 
 Afterwards the header reads *"Intake 15 departed 05:40"*, and a withdrawn application can no longer be resumed.
 
 ## The log
 
-Only lines that matter are logged in Stage 2, and the key ones are set in bold: departure changes, *approved allocation (auto)*, *notified: no place*, and the overnight departure.
+Only lines that matter are logged in Stage 2, and the key ones are set in bold: departure changes, *approved allocation*, *notified: no place*, and the overnight departure.
 
 Cut from prototype 09: K. Mbeki's message, replies sent on the player's behalf, *"Early shift requested"*, *"Allocation submitted: Intake 15."*, and *"Beds allocated by criterion"* when Auto-allocate is pressed.
 
@@ -319,5 +346,6 @@ Cut from prototype 09: K. Mbeki's message, replies sent on the player's behalf, 
 - Does the departure time create pressure without reading as a timer? Does anyone check the clock?
 - Do players reply "I chose you" truthfully, and does the quoted record make the swap land?
 - Do players read the records, and do they find Ellery's note before or after pressing Auto-allocate?
-- Does the side-by-side table read as a betrayal or as a bug? It must read as deliberate.
+- Do players hesitate before *Approve allocation*? Does anyone go back (Replay) to give the last bed to someone else?
+- Do the applicants' lines back make the replies feel like talking to a person?
 - Does anyone come back the next morning?
