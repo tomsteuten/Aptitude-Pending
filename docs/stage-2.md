@@ -208,7 +208,7 @@ Attachment: the corridor.
 | Submitted | {HH:MM} · Coordinator 0418 |
 | Approval | Awaiting your approval |
 
-The approval tracker shows *Submitted · {HH:MM}* (done) → **Under review** (current) → *Approved*, with *"Reviewer: Coordinator 0418 · {name}"* *(no name: "Coordinator 0418 · you")* beside an amber **Sign here** tag. Nothing advances on its own.
+The approval tracker shows *Submitted · {HH:MM}* (done) → **Under review** (current) → *Approved*, with *"Reviewer: Coordinator 0418 · {name}"* *(no name: "Coordinator 0418 · You", as on bed C-30)* beside an amber **Sign here** tag. Nothing advances on its own.
 
 > **Recorded as submitted.**
 

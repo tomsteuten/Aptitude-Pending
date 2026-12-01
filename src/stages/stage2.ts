@@ -1,20 +1,21 @@
 // Stage 2 — Orientation: messages, the transport timetable, the allocation board and its sting. Wording in docs/stage-2.md.
 import {
   applicants, ellery, elleryIndex, criterionNames, bedCount, bedName, briefing, locations, messages, messagePage, senderNames, timetable, board as boardText,
-  dependantsListed, additionalInfo, submittedPage, stage2Log, coordinatorLog, recordedAsApplied, candidateId, items, ui, watcher, recap, nextStage3,
+  dependantsListed, additionalInfo, submittedPage, stage2Log, coordinatorLog, recordedAsApplied, candidateId, items, ui, recap, nextStage3,
+  answerBack, notifiedLine,
 } from '../content';
 import { portrait } from '../portrait';
 import { signatureSvg } from '../signature';
 import {
-  stage2Screens, stageEvents, criterion, offerOutcome, dayOneEndedAt, stageStartedAt, replies, intake14Placed, submitted, approved, acknowledged, approvalDelay,
-  autoBoard, applied, departureAt, delivered, moved, moveDueAt, reviewDelay, departureAtStageStart, stageMove, departureNoted, intake14DepartedAt, currentStage, type Event, type State,
+  stage2Screens, criterion, offerOutcome, dayOneEndedAt, stageStartedAt, replies, intake14Placed, submitted, approved, notPlaced,
+  applied, departureAt, delivered, answered, moved, moveDueAt, departureAtStageStart, stageMove, departureNoted, intake14DepartedAt, currentStage, type Event, type State,
 } from '../state';
-import { button, greeting, attachment, shortDate, hhmm, localDay, approvedBy, restartLink, noticeSlot, you, plural, departureCard, clock } from '../ui';
+import { button, greeting, attachment, shortDate, hhmm, localDay, restartLink, noticeSlot, you, plural, departureCard, clock } from '../ui';
 import { viewing, animateMove } from '../ui/presence';
-import { tracker, skeleton } from '../ui/tracker';
-import { tracked, updated, versionHistory, banner, type Version } from '../ui/changes';
+import { tracker } from '../ui/tracker';
+import { tracked, updated } from '../ui/changes';
 import { strikeAttrs } from '../ui/strike';
-import { openDialog } from '../ui/dialog';
+import { portrait as face } from '../portrait';
 import type { Context, Stage } from './types';
 
 const criterionName = (s: State) => criterionNames[criterion(s) ?? 0];
@@ -24,14 +25,15 @@ const eyebrow = (part: string) => `<div class="eyebrow">Assignment 2 <span>/</sp
 const at0540 = (ms: number, days = 0) => { const d = new Date(localDay(ms, days)); d.setHours(5, 40, 0, 0); return d.getTime(); };
 
 // ---- Activity feed ---------------------------------------------------------------------------------
-function activity(e: Event): string[] | null {
+/** Who the latest submission leaves without a bed, by name. */
+const leftOverNames = (s: State) => notPlaced(submitted(s)?.beds ?? []).map(i => applicants[i]);
+function activity(e: Event, s: State): string[] | null {
   switch (e.type) {
     case 'stage': return e.stage === 2 ? [e.replay ? stage2Log.restarted : stage2Log.started] : null;
     case 'replied': return [stage2Log.replied(senderNames[e.from])];
     case 'viewed': return [stage2Log.viewed];
-    case 'auto': case 'submitted': return [];
-    case 'approved': return [`<strong>${stage2Log.approved}</strong>`, `<strong>${submittedPage.left}</strong>`];
-    case 'acknowledged': return [stage2Log.acknowledged];
+    case 'auto': case 'submitted': case 'answered': return [];
+    case 'approved': return [`<strong>${stage2Log.approved}</strong>`, `<strong>${notifiedLine(leftOverNames(s))}</strong>`];
     case 'moved': return [`<strong>${ui.movedLog}</strong>`];
     case 'delivered': case 'placed': return [];
     default: return null;
@@ -66,8 +68,19 @@ function replySlot(s: State, sender: number) {
   if (!r) return `<div class="actions wrap reply-actions">${button(messagePage.chose, 'reply', false, false, `data-sender="${sender}" data-chose="1"`)}${button(messagePage.didNot, 'reply', false, false, `data-sender="${sender}" data-chose="0"`)}</div>`;
   return `<p class="reply mine"><span class="reply-label">${messagePage.you}:</span> “${r.chose ? messagePage.chose : messagePage.didNot}.”</p>
   <p class="receipt">${ui.seen(hhmm(r.seenAt))}</p>
-  <p class="reply" id="noted-${sender}" tabindex="-1"><span class="reply-label">${messagePage.recorded} · ${hhmm(r.at)}:</span> “${messagePage.reply}”</p>`;
+  <p class="reply" id="noted-${sender}" tabindex="-1"><span class="reply-label">${messagePage.recorded} · ${hhmm(r.at)}:</span> “${messagePage.reply}”</p>
+  ${backLine(s, sender)}`;
 }
+/** The applicant's line back, or "{name} is typing…" until it arrives. */
+function backLine(s: State, sender: number) {
+  const r = replies(s).find(x => x.from === sender)!, back = answered(s, sender), who = senderNames[sender];
+  return back ? `<p class="reply back" id="back-${sender}" tabindex="-1"><span class="reply-label">${who} · ${hhmm(back.at)}:</span> “${answerBack(sender, intake14Placed(s) === sender, r.chose)}”</p>`
+    : `<p class="typing-line" id="typing-back-${sender}"><span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>${ui.typing(who)}</p>`;
+}
+/** Swap the typing line for the line back, leaving focus where it is. */
+const showBack = (s: State, sender: number) => { const el = document.querySelector(`#typing-back-${sender}`); if (el) el.outerHTML = backLine(s, sender); };
+/** Senders who have a reply from the player and are still typing their line back. */
+const answering = (s: State) => replies(s).filter(r => !answered(s, r.from)).map(r => r.from);
 /** Senders in the order they write (whoever was recorded as placed in Intake 14 first). */
 const order = (s: State) => messages(intake14Placed(s));
 /** The next sender still to write, who is typing; null when both have written. */
@@ -86,9 +99,13 @@ function messagesPage(s: State) {
   <div class="inbox" aria-live="polite">${order(s).map(m => `<div class="mail-slot" id="slot-${m.sender}">${mailSlot(s, m.sender)}</div>`).join('')}</div>
   <div class="actions">${button('Continue →', 'next', true)}</div>`;
 }
-/** Typing first: 1.6 s for the first sender, 1.2 s for the second. People type; the Service never does. */
-const typingMs = [1600, 1200];
-let chatTimer = 0;
+/** Typing first: 1.6 s for the first sender, 1.2 s for the second, and 1.2 s for a line back. People type; the Service never does. */
+const typingMs = [1600, 1200], answerMs = 1200;
+let chatTimer = 0, answerTimer = 0;
+/** Redraw each conversation that does not hold focus. */
+function redrawInbox(s: State) {
+  order(s).forEach(m => { const slot = document.querySelector(`#slot-${m.sender}`); if (slot && !slot.contains(document.activeElement)) slot.innerHTML = mailSlot(s, m.sender); });
+}
 function watchChat(ctx: Context) {
   clearTimeout(chatTimer);
   const s = ctx.state();
@@ -99,10 +116,26 @@ function watchChat(ctx: Context) {
     ctx.send({ type: 'deliver', now: ctx.now(), from: next }, false);
     const now = ctx.state();
     if (now.screen !== 's2-messages') return;
-    order(now).forEach(m => { const slot = document.querySelector(`#slot-${m.sender}`); if (slot && !slot.contains(document.activeElement)) slot.innerHTML = mailSlot(now, m.sender); });
+    redrawInbox(now);
     ctx.strikes(document.querySelector('.inbox') ?? undefined);
     watchChat(ctx);
   }, typingMs[i] ?? typingMs[1]);
+}
+/** A line back arrives 1.2 s after the player's reply (at once after a reload that missed it). */
+function watchAnswers(ctx: Context) {
+  clearTimeout(answerTimer);
+  const s = ctx.state();
+  const from = answering(s)[0];
+  if (s.screen !== 's2-messages' || from === undefined) return;
+  const r = replies(s).find(x => x.from === from)!;
+  answerTimer = window.setTimeout(() => {
+    ctx.send({ type: 'answer-back', now: ctx.now(), from }, false);
+    const now = ctx.state();
+    if (now.screen !== 's2-messages') return;
+    showBack(now, from);
+    ctx.announce(messagePage.answered(senderNames[from]));
+    watchAnswers(ctx);
+  }, Math.max(0, r.at + answerMs - ctx.now()));
 }
 /** When the player first pointed at or focused a reply button, by sender: the applicant saw the reply from then. */
 const replyStarted = new Map<number, number>();
@@ -223,52 +256,26 @@ function select(ctx: Context, i: number) {
   ctx.send({ type: 'view', now: ctx.now(), applicant: i }, false);
 }
 
-// ---- 5. Submitted: the player's allocation beside the recorded one (the sting) -----------------------------
-function comparison(s: State) {
-  const sub = submitted(s)!;
-  const mine = sub.beds, recorded = autoBoard();
-  const differ = mine.filter((x, b) => x !== recorded[b]).length;
-  const leftOver = applicants.map((_, i) => i).filter(i => !mine.includes(i));
-  // Who changed what: the player's own placements that were overruled, apart from beds they left empty.
-  const elleryBed = mine.indexOf(elleryIndex);
-  const overruled = mine.filter((x, b) => x !== null && x !== elleryIndex && x !== recorded[b]).length;
-  const filled = mine.filter(x => x === null).length;
-  const row = (b: number) => {
-    const empty = mine[b] === null, changed = mine[b] !== recorded[b];
-    const yours = empty ? `<span class="muted">${boardText.empty}</span>` : applicants[mine[b]!];
-    const tag = empty ? `<span class="tag filled">${submittedPage.filled}</span>` : changed ? `<span class="tag">${submittedPage.changed}</span>` : '';
-    return `<tr class="${changed && !empty ? 'differs' : ''}"><th scope="row">${bedName(b)}</th><td>${changed && !empty ? `<del>${yours}</del><span class="visually-hidden"> (not recorded)</span>` : yours}</td>
-    <td><span class="recorded-value">${applicants[recorded[b]]}${tag ? ` ${tag}` : ''}</span></td></tr>`;
-  };
-  return `${differ ? banner(ui.tracker.auto) : ''}<p class="lead" id="differ">${submittedPage.differ(elleryBed < 0 ? null : bedName(elleryBed), overruled, filled)}</p>
-  ${versionHistory(versions(s), [ui.you, watcher, 'auto'])}
-  <div class="table-wrap"><table ${strikeAttrs(`alloc-${sub.at}`, s.played, 'compare')}><caption>${submittedPage.caption}</caption>
-  <thead><tr><th scope="col">Bed</th><th scope="col">${submittedPage.yours}</th><th scope="col">${submittedPage.recorded}</th></tr></thead>
-  <tbody>${mine.map((_, b) => row(b)).join('')}
-  <tr class="left-over"><th scope="row">${submittedPage.notPlaced}</th><td>${leftOver.length ? leftOver.map(i => applicants[i]).join(', ') : '—'}</td>
-  <td><span class="recorded-value person">${portrait(ellery, { out: true })}<span>${ellery}</span></span></td></tr></tbody></table></div>
-  <p>${submittedPage.left}</p>
-  <p class="caption">${recordedAsApplied}</p>${approvedBy(s)}`;
+// ---- 5. Submitted: the allocation exactly as the player left it, for them to approve (the sting) ----------------------
+function recordedTable(beds: (number | null)[]) {
+  const row = (x: number | null, b: number) => `<tr><th scope="row">${bedName(b)}</th><td>${x === null ? `<span class="muted">${boardText.empty}</span>` : applicants[x]}</td></tr>`;
+  return `<div class="table-wrap"><table class="recorded"><caption>${submittedPage.caption}</caption>
+  <thead><tr><th scope="col">Bed</th><th scope="col">${submittedPage.recorded}</th></tr></thead>
+  <tbody>${beds.map(row).join('')}</tbody></table></div>`;
 }
-/** The allocation's versions: the player's, 0347's review, and the approval in the player's own number. */
-function versions(s: State): Version[] {
-  const sub = submitted(s)!;
-  const ok = stageEvents(s).find(e => e.type === 'approved')?.at ?? sub.at + approvalDelay;
-  return [{ who: ui.you, what: ui.tracker.steps[0], at: sub.at }, { who: `Coordinator ${watcher}`, what: 'Reviewed', at: sub.at + reviewDelay }, { who: ui.tracker.auto, what: ui.tracker.steps[2], at: ok }];
+/** Everyone without a bed, by face. Approving outlines them: outlined means out. */
+function notPlacedList(s: State) {
+  const left = notPlaced(submitted(s)!.beds), ok = stageEventsApproved(s);
+  return `<section class="not-placed" aria-labelledby="not-placed-title"><h2 id="not-placed-title">${submittedPage.notPlaced(left.length)}</h2>
+  <ul class="people">${left.map(i => `<li class="person-row">${face(applicants[i], { size: 'md', out: !!ok })}<span><strong>${applicants[i]}</strong>${ok ? `<span class="caption">${submittedPage.notified(hhmm(ok.at))}</span>` : ''}</span></li>`).join('')}</ul>
+  ${ok ? '' : `<p class="caption">${submittedPage.approvingNote}</p>`}</section>`;
 }
-/** "View changes": each changed bed, the player's choice struck through beside the recorded one, and the version history. */
-function changesView(s: State) {
-  const mine = submitted(s)!.beds, recorded = autoBoard();
-  const rows = mine.map((x, b) => ({ b, x })).filter(({ x, b }) => x !== recorded[b]);
-  return `<p>${ui.banner(ui.tracker.auto)}</p><ul class="change-list">${rows.map(({ x, b }) => `<li><span class="bed-no">${bedName(b)}</span> <del>${x === null ? boardText.empty : applicants[x]}<span class="visually-hidden"> (not recorded)</span></del> → <ins>${applicants[recorded[b]]}</ins></li>`).join('')}</ul>
-  ${versionHistory(versions(s), [ui.you, watcher, 'auto']).replace('<details class="versions">', '<details class="versions" open>')}`;
-}
-function acknowledgement(s: State) {
-  const ack = acknowledged(s);
-  if (!ack) return `<div class="actions">${button(submittedPage.acknowledge, 'acknowledge', true)}</div>`;
+const stageEventsApproved = (s: State) => approved(s) ? [...s.events].reverse().find(e => e.type === 'approved') : undefined;
+function afterApproval(s: State) {
+  const ok = stageEventsApproved(s)!;
   const move = stageMove(s, 2);
   const noted = !move || departureNoted(s, 2);
-  return `<p class="notice" id="acknowledged" tabindex="-1"><strong>${submittedPage.acknowledged(hhmm(ack.at))}</strong></p>
+  return `<p class="notice" id="approved-notice" tabindex="-1"><strong>${submittedPage.approved(hhmm(ok.at))}</strong></p>
   ${move ? departureCard(move.from, move.to, noted) : ''}${noted ? `<section class="cliffhanger" id="cliffhanger" tabindex="-1" aria-labelledby="next-title"><h2 id="next-title" class="visually-hidden">What happens next</h2>
   <p class="lead">${accepted(s) ? submittedPage.accepted : submittedPage.declined}</p>
 </section>
@@ -277,40 +284,22 @@ function acknowledgement(s: State) {
   <div class="actions">${button(nextStage3.begin, 'begin', true)}</div></section>` : ''}
   <p class="restart"><button type="button" class="link" data-action="replay">${submittedPage.replay}</button></p>${restartLink()}` : ''}`;
 }
-const result = (s: State) => approved(s) ? `${comparison(s)}<div id="acknowledgement">${acknowledgement(s)}</div>` : skeleton(6, ui.tracker.awaiting);
-const approvalText = (s: State) => approved(s) ? `<strong>${submittedPage.approved}</strong>` : submittedPage.pending;
-const step = (s: State, now: number): 0 | 1 | 2 => approved(s) ? 2 : now >= submitted(s)!.at + reviewDelay ? 1 : 0;
-const trackerHtml = (s: State, now: number) => tracker(submitted(s)!.at, step(s, now), s.signature);
-function endPage(s: State, now: number) {
-  const sub = submitted(s)!;
+function endPage(s: State) {
+  const sub = submitted(s)!, ok = stageEventsApproved(s);
   return `${eyebrow('Submitted')}<h1 tabindex="-1">${submittedPage.title}</h1>
-  <dl class="fields"><dt>Intake</dt><dd>15</dd><dt>Submitted</dt><dd>${hhmm(sub.at)} · Coordinator ${candidateId}</dd><dt>Approval</dt><dd id="approval">${approvalText(s)}</dd></dl>
-  <div id="tracker-slot">${trackerHtml(s, now)}</div>
-  <div id="result">${result(s)}</div>`;
-}
-
-/** The approval nobody gave is recorded a few seconds after submission, even across a reload. */
-let approvalTimer = 0, reviewTimer = 0;
-function watchApproval(ctx: Context) {
-  clearTimeout(approvalTimer); clearTimeout(reviewTimer);
-  const s = ctx.state(), sub = submitted(s);
-  if (s.screen !== 's2-end' || !sub || approved(s)) return;
-  const slot = () => document.querySelector('#tracker-slot');
-  if (ctx.now() < sub.at + reviewDelay) reviewTimer = window.setTimeout(() => { const t = slot(); if (t) t.innerHTML = trackerHtml(ctx.state(), ctx.now()); }, sub.at + reviewDelay - ctx.now());
-  approvalTimer = window.setTimeout(() => {
-    ctx.send({ type: 'approve', now: ctx.now() }, false);
-    const now = ctx.state();
-    if (!approved(now) || now.screen !== 's2-end') return;
-    document.querySelector('#approval')!.innerHTML = approvalText(now);
-    slot()!.innerHTML = trackerHtml(now, ctx.now());
-    document.querySelector('#result')!.innerHTML = result(now);
-    ctx.strikes(document.querySelector('#result')!);
-  }, Math.max(0, sub.at + approvalDelay - ctx.now()));
+  <dl class="fields"><dt>Intake</dt><dd>15</dd><dt>Submitted</dt><dd>${hhmm(sub.at)} · Coordinator ${candidateId}</dd><dt>Approval</dt><dd id="approval">${ok ? `<strong>${submittedPage.approved(hhmm(ok.at))}</strong>` : submittedPage.awaiting}</dd></dl>
+  ${tracker(sub.at, !!ok, submittedPage.reviewer(you(s)), s.signature)}
+  <p class="lead"><strong>${submittedPage.recordedAs}</strong></p>
+  ${recordedTable(sub.beds)}
+  ${notPlacedList(s)}
+  <p class="caption">${recordedAsApplied}</p>
+  ${ok ? afterApproval(s) : `<div class="actions">${button(submittedPage.approve, 'approve', true, false, 'aria-describedby="approve-note"')}</div><p class="caption" id="approve-note">${submittedPage.approveNote}</p>`}`;
 }
 
 // ---- Stage -----------------------------------------------------------------------------------------------
+const submittedCount = (s: State) => submitted(s)?.beds.filter(x => x !== null).length ?? 0;
 const progressHtml = (s: State) => {
-  const done = s.screen === 's2-end' ? bedCount : placedCount(s);
+  const done = s.screen === 's2-end' ? submittedCount(s) : placedCount(s);
   return `<span>Beds allocated</span><strong>${done} / ${bedCount}</strong><progress max="${bedCount}" value="${done}" aria-label="Beds allocated"></progress>`;
 };
 
@@ -322,7 +311,7 @@ export const stage2: Stage = {
       case 's2-messages': return messagesPage(s);
       case 's2-timetable': return timetablePage(s, now);
       case 's2-board': return boardPage(s);
-      case 's2-end': return endPage(s, now);
+      case 's2-end': return endPage(s);
       default: return briefPage(s, now);
     }
   },
@@ -330,23 +319,35 @@ export const stage2: Stage = {
   sidebar(s) {
     const current = Math.min(3, stage2Screens.indexOf(s.screen as typeof stage2Screens[number]));
     return { title: 'Assignment 2', steps: ['Briefing', 'Messages', 'Timetable', 'Allocation'], current: Math.max(0, current),
-      progress: s.screen === 's2-board' || s.screen === 's2-end' ? { label: 'Beds allocated', done: s.screen === 's2-end' ? bedCount : placedCount(s), total: bedCount } : null,
+      progress: s.screen === 's2-board' || s.screen === 's2-end' ? { label: 'Beds allocated', done: s.screen === 's2-end' ? submittedCount(s) : placedCount(s), total: bedCount } : null,
       feedTitle: coordinatorLog };
   },
   click(action, el, ctx) {
     const s = ctx.state();
     switch (action) {
       case 'next': {
-        // Nobody skips the messages: Continue while someone is typing delivers both; the next press continues.
-        if (s.screen !== 's2-messages' || typingSender(s) === null) return false;
-        clearTimeout(chatTimer);
-        for (const m of order(s)) if (!delivered(ctx.state(), m.sender)) ctx.send({ type: 'deliver', now: ctx.now(), from: m.sender }, false);
-        const now = ctx.state();
-        order(now).forEach(m => { const slot = document.querySelector(`#slot-${m.sender}`); if (slot) slot.innerHTML = mailSlot(now, m.sender); });
-        ctx.strikes(document.querySelector('.inbox') ?? undefined);
-        const first = document.querySelector<HTMLElement>('.inbox .mail');
-        first?.setAttribute('tabindex', '-1'); first?.focus();
-        ctx.announce(messagePage.arrived);
+        // Nobody skips the messages: Continue while someone is typing delivers what they were typing; the next press continues.
+        if (s.screen !== 's2-messages') return false;
+        if (typingSender(s) !== null) {
+          clearTimeout(chatTimer);
+          for (const m of order(s)) if (!delivered(ctx.state(), m.sender)) ctx.send({ type: 'deliver', now: ctx.now(), from: m.sender }, false);
+          const now = ctx.state();
+          order(now).forEach(m => { const slot = document.querySelector(`#slot-${m.sender}`); if (slot) slot.innerHTML = mailSlot(now, m.sender); });
+          ctx.strikes(document.querySelector('.inbox') ?? undefined);
+          const first = document.querySelector<HTMLElement>('.inbox .mail');
+          first?.setAttribute('tabindex', '-1'); first?.focus();
+          ctx.announce(messagePage.arrived);
+          return true;
+        }
+        const pending = answering(s);
+        if (!pending.length) return false;
+        clearTimeout(answerTimer);
+        for (const from of pending) {
+          ctx.send({ type: 'answer-back', now: ctx.now(), from }, false);
+          showBack(ctx.state(), from);
+        }
+        document.querySelector<HTMLElement>(`#back-${pending[0]}`)?.focus();
+        ctx.announce(pending.map(f => messagePage.answered(senderNames[f])).join(' '));
         return true;
       }
       case 'card': {
@@ -383,22 +384,22 @@ export const stage2: Stage = {
         const slot = document.querySelector(`#reply-${sender}`);
         if (slot) slot.innerHTML = replySlot(ctx.state(), sender);
         document.querySelector<HTMLElement>(`#noted-${sender}`)?.focus();
+        watchAnswers(ctx);
         return true;
       }
-      case 'acknowledge': {
-        ctx.send({ type: 'acknowledge', now: ctx.now() });
-        document.querySelector<HTMLElement>('#acknowledged')?.focus();
+      case 'approve': {
+        ctx.send({ type: 'approve', now: ctx.now() });
+        document.querySelector<HTMLElement>('#approved-notice')?.focus();
         return true;
       }
       case 'auto': selected = null; ctx.send({ type: 'auto', now: ctx.now() }, false); ctx.announce(`${plural(bedCount, 'bed')} allocated by criterion. ${ellery} is unallocated.`); refreshBoard(ctx, '[data-action="auto"]'); return true;
       case 'clear-board': selected = null; ctx.send({ type: 'clear-board', now: ctx.now() }, false); ctx.announce('Board cleared.'); refreshBoard(ctx, '[data-action="clear-board"]'); return true;
       case 'submit': selected = null; ctx.send({ type: 'submit', now: ctx.now() }); scrollTo(0, 0); return true;
       case 'replay': ctx.send({ type: 'replay', now: ctx.now() }); scrollTo(0, 0); return true;
-      case 'view-changes': openDialog(ui.changesTitle, changesView(s), el); return true;
       default: return false;
     }
   },
-  afterRender(ctx) { watchApproval(ctx); watchChat(ctx); watchMove(ctx); },
+  afterRender(ctx) { watchChat(ctx); watchAnswers(ctx); watchMove(ctx); },
 };
 
 /** Listeners that live for the page: drag-and-drop on the board. */

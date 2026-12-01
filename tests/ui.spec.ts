@@ -8,7 +8,7 @@ async function pastMessages(page: Page) {
 }
 
 // The portal's interface (prototype 11). Wording in docs/ui.md.
-const key = 'aptitude-pending:v15';
+const key = 'aptitude-pending:v16';
 const feed = (page: Page) => page.locator('#feed');
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 /** Sting toasts (the first-start sound toast is tested in sound.spec.ts). */
@@ -48,8 +48,8 @@ async function toBoard(page: Page) {
 }
 async function submitAndApprove(page: Page) {
   await page.getByRole('button', { name: 'Submit allocation' }).click();
-  await page.clock.runFor(4100);
-  await expect(page.locator('#approval')).toHaveText('Approved (auto) · Coordinator 0418');
+  await page.getByRole('button', { name: 'Approve allocation' }).click();
+  await expect(page.locator('#approval')).toHaveText(/^Approved · \d{2}:\d{2} · Coordinator 0418$/);
 }
 
 // ---- Typeface and look ------------------------------------------------------------------------------------
@@ -77,7 +77,6 @@ test('the header departure pill is labelled in words and plays a move once: stru
   await expect(pill).not.toHaveClass(/playing/);
   await toBoardFromBrief(page);
   await submitAndApprove(page);
-  await page.getByRole('button', { name: 'Acknowledge' }).click();
   await expect(pill.locator('del')).toHaveText('23:40');
   await expect(pill.locator('.dep-time')).toHaveText('22:55');
   await expect(pill).toHaveClass(/playing/);
@@ -99,7 +98,6 @@ test('under reduced motion the departure change is shown at once', async ({ page
   await page.goto('/?t=stage2');
   await toBoardFromBrief(page);
   await submitAndApprove(page);
-  await page.getByRole('button', { name: 'Acknowledge' }).click();
   await expect(page.locator('#dep-board .dep-time')).toHaveText('22:55');
   await expect(page.locator('#dep-board .dep-time')).toHaveCSS('opacity', '1');
   expect(await page.locator('#dep-board .dep-from').evaluate(el => getComputedStyle(el, '::after').animationName)).toBe('none');
@@ -196,12 +194,13 @@ test('only stings and direct messages notify: the empty bell, then messages list
   for (const who of ['J. Okonkwo', 'M. Haddad']) await expect(panel.getByRole('listitem').filter({ hasText: `Message from ${who}` })).not.toContainText('Unread');
 });
 
-test('the Stage 2 approval toasts "Your allocation was approved."', async ({ page }) => {
+test('the Stage 2 approval toasts "Your allocation was approved." with who was notified', async ({ page }) => {
   await page.clock.install({ time: evening() });
   await toBoard(page);
+  await page.getByRole('button', { name: /Auto-allocate/ }).click();
   await submitAndApprove(page);
   await expect(toasts(page).last()).toContainText('Your allocation was approved.');
-  await expect(toasts(page).last()).toContainText('Intake 15 · Approved (auto) · Coordinator 0418');
+  await expect(toasts(page).last()).toContainText('R. Ellery notified: no place.');
 });
 
 // ---- The log --------------------------------------------------------------------------------------------
@@ -318,60 +317,30 @@ test('under reduced motion the card simply moves, with the highlight and the log
 
 // ---- Approval tracker and tracked changes -----------------------------------------------------------------
 
-test('the approval tracker advances on its own and signs in the player\'s number, even across a reload', async ({ page }) => {
+test('the approval tracker waits for the player, who approves in their own name; a reload changes nothing', async ({ page }) => {
   await page.clock.install({ time: evening(21, 10) });
   await toBoard(page);
   await card(page, 'A. Moreau').click();
   await bed(page, 'C-02').click();
   await page.getByRole('button', { name: 'Submit allocation' }).click();
   const tracker = page.getByRole('region', { name: 'Approval' });
+  await expect(tracker.locator('li.done')).toContainText(['Submitted · 21:10']);
   const current = tracker.locator('[aria-current="step"]');
-  await expect(current).toContainText('Submitted · 21:10');
-  await expect(current).toContainText('(Current step)');
-  await expect(tracker).toContainText('Reviewer: assigning…');
-  await expect(page.locator('#result .skeleton')).toContainText('Awaiting approval.');
-  await expect(page.locator('#result .skeleton-row').first()).toHaveAttribute('aria-hidden', 'true');
-  await page.clock.runFor(1600);
   await expect(current).toContainText('Under review');
+  await expect(current).toContainText('(Current step)');
+  await expect(tracker.locator('.reviewer')).toContainText('Reviewer: Coordinator 0418 · you');
+  await expect(tracker.locator('.sign-tag')).not.toHaveClass(/filled/);
+  await page.clock.runFor(10_000);
   await page.reload();
   await expect(page.getByRole('region', { name: 'Approval' }).locator('[aria-current="step"]')).toContainText('Under review');
-  await page.clock.runFor(2500);
+  await page.getByRole('button', { name: 'Approve allocation' }).click();
   const done = page.getByRole('region', { name: 'Approval' });
   await expect(done.locator('[aria-current="step"]')).toContainText('Approved');
   await expect(done.locator('li.done')).toHaveCount(3);
-  await expect(done.locator('.reviewer')).toContainText('Reviewer: Coordinator 0418 (auto)');
   const tag = done.locator('.sign-tag.filled');
   await expect(tag).toContainText('Signed');
   await expect(tag.getByRole('img', { name: 'Your signature' })).toBeVisible();
-  await expect(page.locator('#result .skeleton')).toHaveCount(0);
-});
-
-test('the player\'s allocation carries a banner, a before-and-after view and version history', async ({ page }) => {
-  await page.clock.install({ time: evening(21, 10) });
-  await toBoard(page);
-  await card(page, 'L. Brennan').click();
-  await bed(page, 'C-01').click();
-  await submitAndApprove(page);
-  await expect(page.getByRole('note').filter({ hasText: 'This record was updated by Coordinator 0418 (auto).' })).toBeVisible();
-  const versions = page.locator('#result details.versions');
-  await expect(versions.locator('summary')).toHaveText('3 versions · You · 0347 · auto');
-  await versions.locator('summary').click();
-  await expect(versions.getByRole('listitem')).toHaveText([
-    'Version 3 · Coordinator 0418 (auto) · Approved · 21:10',
-    'Version 2 · Coordinator 0347 · Reviewed · 21:10',
-    'Version 1 · You · Submitted · 21:10',
-  ]);
-  const view = page.getByRole('button', { name: 'View changes' });
-  await view.focus();
-  await page.keyboard.press('Enter');
-  const dialog = page.getByRole('dialog', { name: 'Changes to your record' });
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('listitem').first()).toHaveText('C-01 L. Brennan (not recorded) → A. Moreau');
-  await expect(dialog.getByRole('listitem').filter({ hasText: /^C-02/ })).toHaveText('C-02 Empty (not recorded) → L. Brennan');
-  await expect(dialog).toContainText('Version 2 · Coordinator 0347 · Reviewed');
-  await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
-  await expect(view).toBeFocused();
+  await expect(page.locator('.banner, details.versions')).toHaveCount(0); // nothing was changed for them
 });
 
 test('Item 03\'s receipt shows its two versions: the player\'s and the auto one in their number', async ({ page }) => {
@@ -417,7 +386,7 @@ test('under reduced motion the strikethrough is instant', async ({ page }) => {
   await expect(page.locator('dl.recorded')).toHaveClass(/strike-done/);
 });
 
-test('the quoted Item 03 record and the Stage 2 allocation play the strikethrough too', async ({ page }) => {
+test('the quoted Item 03 record plays the strikethrough too; the Stage 2 allocation does not, because nothing differs', async ({ page }) => {
   await page.clock.install({ time: evening() });
   await page.goto('/?t=stage2');
   await page.getByRole('button', { name: 'Begin' }).click();
@@ -430,12 +399,7 @@ test('the quoted Item 03 record and the Stage 2 allocation play the strikethroug
   await pastMessages(page);
   await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await submitAndApprove(page);
-  const table = page.locator('table.compare');
-  await expect(table).toHaveAttribute('data-strike', /^alloc-\d+$/);
-  await page.clock.runFor(1200);
-  await expect(table).toHaveClass(/strike-done/);
-  await page.reload();
-  await expect(page.locator('table.compare')).toHaveClass(/instant/);
+  await expect(page.locator('main [data-strike]')).toHaveCount(0);
 });
 
 // ---- Chat -------------------------------------------------------------------------------------------------
@@ -568,7 +532,9 @@ test('Stage 2 screens and the epilogue have no serious or critical axe violation
   await page.getByRole('button', { name: 'Begin' }).click();
   await page.clock.runFor(3000);
   await page.locator('.mail').first().getByRole('button', { name: 'I chose you' }).click();
-  await axe(page, 'messages');
+  await page.clock.runFor(1500);
+  await expect(page.locator('.reply.back')).toHaveCount(1);
+  await axe(page, 'messages, with a line back');
   await page.getByRole('button', { name: 'Continue' }).click();
   await axe(page, 'timetable');
   await page.getByRole('button', { name: 'Continue to allocation' }).click();
@@ -578,14 +544,9 @@ test('Stage 2 screens and the epilogue have no serious or critical axe violation
   await page.clock.runFor(4100);
   await axe(page, 'board after the move');
   await page.getByRole('button', { name: 'Submit allocation' }).click();
-  await axe(page, 'submitted, pending');
-  await page.clock.runFor(4100);
-  await axe(page, 'sting');
-  await page.getByRole('button', { name: 'View changes' }).click();
-  await axe(page, 'changes dialog');
-  await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Acknowledge' }).click();
-  await axe(page, 'stage 2 departure card');
+  await axe(page, 'sting, awaiting approval');
+  await page.getByRole('button', { name: 'Approve allocation' }).click();
+  await axe(page, 'approved, stage 2 departure card');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await axe(page, 'stage 2 end');
   await page.goto('/?t=epilogue');

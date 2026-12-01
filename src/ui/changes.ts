@@ -1,5 +1,5 @@
 // Tracked changes: the old value struck through beside the new, a fading highlight, "Updated just now",
-// the banner on the player's own records, and version history.
+// and version history.
 import { ui } from '../content';
 import { hhmm } from '../ui';
 
@@ -16,5 +16,3 @@ export function versionHistory(versions: Version[], short: string[]) {
   return `<details class="versions"><summary>${ui.versions(versions.length, short)}</summary><ol reversed>${[...versions].map((v, i) => ({ v, n: i + 1 })).reverse()
     .map(({ v, n }) => `<li>${ui.version(n, v.who, v.what, hhmm(v.at))}</li>`).join('')}</ol></details>`;
 }
-/** "This record was updated by {who}. View changes" */
-export const banner = (who: string) => `<div class="banner" role="note"><span class="banner-icon" aria-hidden="true">i</span><p>${ui.banner(who)} <button type="button" class="link" data-action="view-changes">${ui.viewChanges}</button></p></div>`;

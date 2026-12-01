@@ -2,13 +2,13 @@
 // move and Ellery's voicemail, the player's own record (its sting), then 0347's message. Wording in docs/stage-3.md.
 import {
   nightShift, recap, coordinatorRecords, recordsPage, recordCheck, voicemail, watcherMessage, stage3End, stage3Log,
-  coordinatorLog, recordedAsApplied, ellery, candidateId,
+  coordinatorLog, recordedAsApplied, ellery, candidateId, bedName,
 } from '../content';
 import { portrait } from '../portrait';
 import {
   stage3Screens, offerOutcome, stageStartedAt, departureAtStageStart, departureAt, audited, auditedCount, intake14DepartedAt, watcherSentAt,
   recordChecked, selfChecked, voicemailAt, listened, reviewAt, sharpThisAttempt, sharpMove, stageMove, departureNoted, elleryViewed, releasedSeen,
-  recordCount, releasedRecord, type Event, type State,
+  recordCount, releasedRecord, elleryBed, type Event, type State,
 } from '../state';
 import { button, greeting, hhmm, clock, noticeSlot, departureCard, restartLink, escape } from '../ui';
 import { strikeAttrs } from '../ui/strike';
@@ -18,6 +18,8 @@ import type { Context, Stage } from './types';
 const declined = (s: State) => offerOutcome(s) === false;
 const eyebrow = (part: string) => `<div class="eyebrow">Assignment 3 <span>/</span> ${part}</div>`;
 const fields = (rows: [string, string][]) => `<dl class="fields">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+/** Ellery's bed in the approved Stage 2 allocation, by name, or null. */
+const ellerysBed = (s: State) => { const b = elleryBed(s); return b === null ? null : bedName(b); };
 const list = (lines: string[]) => `<ul class="contact">${lines.map(l => `<li>${l}</li>`).join('')}</ul>`;
 
 // ---- Activity feed ---------------------------------------------------------------------------------
@@ -56,7 +58,7 @@ const drawnTile = `<svg class="tile drawn" viewBox="0 0 100 100" aria-hidden="tr
   <path d="M22 30c9-6 20-9 31-6"/><path d="M70 22c4 10 3 22-3 31"/><path d="M30 46c6 4 9 11 7 19"/><path d="M50 40l12 14-14 9"/>
   <path d="M24 78c10-3 21-1 30 4"/><path d="M66 70c6 2 10 7 11 13"/><path d="M78 40c-3 4-4 8-2 12"/></g></svg>`;
 function recordBody(s: State, i: number, now: number) {
-  if (i === 0) return `${fields(recordsPage.ellery)}<dl class="fields"><dt>Reason given</dt><dd class="additional">“${recordsPage.elleryReason}”</dd><dt>Status</dt><dd>${recordsPage.elleryStatus}</dd></dl>`;
+  if (i === 0) return `${fields(recordsPage.ellery)}<dl class="fields"><dt>Reason given</dt><dd class="additional">“${recordsPage.elleryReason}”</dd><dt>Status</dt><dd>${recordsPage.elleryStatus(ellerysBed(s))}</dd></dl>`;
   if (i === 1) return fields([...recordsPage.watcher, ['Status', recordsPage.watcherStatus(clock(intake14DepartedAt(s, now), now))]]);
   return `${fields(recordsPage.released)}<dl class="fields"><dt>Last recorded response</dt><dd>${recordsPage.lastResponse}
     <figure class="drawn-response">${drawnTile}<figcaption>${recordsPage.drawing}</figcaption></figure>
@@ -92,7 +94,7 @@ function recordPage(s: State) {
   <p class="intro">${recordCheck.assigned} ${recordCheck.intro}</p>
   <article class="coord open check-record" aria-labelledby="check-title"><div class="coord-head">${portrait(ellery, { size: 'md', out: true })}
     <span class="coord-name"><strong id="check-title">Candidate 0291 · ${ellery}</strong></span></div>
-    <div class="coord-body">${fields([...recordCheck.ellery, [recordCheck.elleryContact, list(recordCheck.elleryLines)]])}</div></article>
+    <div class="coord-body">${fields([...recordCheck.ellery(recordsPage.elleryStatus(ellerysBed(s))), [recordCheck.elleryContact, list(recordCheck.elleryLines)]])}</div></article>
   ${done ? `${checkOutcome(done, false)}<div class="actions">${button('Continue →', 'next', true)}</div>` : checkButtons()}`;
 }
 
@@ -114,7 +116,8 @@ function callPage(s: State, now: number) {
 // ---- 5. The player's own record (the sting), then 0347's message and the final allocation ---------------------
 function contactLines(s: State) {
   const l = recordCheck.selfLines, at = voicemailAt(s);
-  return [l.comment, l.annotation, ...(elleryViewed(s) ? [l.record] : []), ...(releasedSeen(s) ? [l.released] : []),
+  const bed = ellerysBed(s);
+  return [l.comment, l.annotation, ...(elleryViewed(s) ? [l.record] : []), ...(bed ? [l.allocated(bed)] : []), ...(releasedSeen(s) ? [l.released] : []),
     ...(at !== null ? [l.voicemail(hhmm(at), listened(s))] : [])];
 }
 function watcherNote(s: State, now: number) {

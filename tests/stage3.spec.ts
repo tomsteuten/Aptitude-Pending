@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 // Stage 3, the night shift (prototype 17: the audit and pre-departure checks merged), and the epilogue that follows it.
 // Wording in docs/stage-3.md.
-const key = 'aptitude-pending:v15';
+const key = 'aptitude-pending:v16';
 const feed = (page: Page) => page.locator('#feed');
 const departure = (page: Page) => page.locator('#dep-board');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -69,8 +69,7 @@ test('the end of Stage 2 offers Assignment 3, the night shift, which begins stra
   await pastMessages(page);
   await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await page.getByRole('button', { name: 'Submit allocation' }).click();
-  await page.clock.runFor(4100);
-  await page.getByRole('button', { name: 'Acknowledge' }).click();
+  await page.getByRole('button', { name: 'Approve allocation' }).click();
   await expect(page.getByRole('button', { name: 'Begin Assignment 3' })).toHaveCount(0); // the departure card first
   await cont(page).click();
   const shift = page.locator('#shift');
@@ -93,7 +92,7 @@ for (const [path, lead] of [['/?t=stage3', "Intake 15 departs tonight. Before it
     await page.goto(path);
     await heading(page, 'Night shift');
     const recap = page.getByRole('region', { name: 'Since your last assignment' });
-    await expect(recap.getByRole('listitem')).toHaveText(['Coordinator 0418 approved allocation (auto).', 'Intake 15 departure brought forward to 22:55.']);
+    await expect(recap.getByRole('listitem')).toHaveText(['Coordinator 0418 approved allocation.', 'Intake 15 departure brought forward to 22:55.']);
     await expect(page.locator('.lead')).toContainText(lead);
     await expect(page.locator('main')).toContainText('No exclusion is applied without a recorded human basis.');
     await expect(page.locator('ol.today li')).toHaveText(["Review previous coordinators' records.", "Confirm accuracy of Candidate 0291's record.", 'Review your own record.']);
@@ -366,15 +365,14 @@ test('there is no Stage 4 switch until the final stage exists', async ({ page })
   await heading(page, 'Allocation coordinator (temporary)');
 });
 
-test('acknowledging Stage 2 is not an ending', async ({ page }) => {
+test('approving Stage 2 is not an ending', async ({ page }) => {
   await page.clock.install({ time: evening(21, 0) });
   await page.goto('/?t=stage2');
   await page.getByRole('button', { name: 'Begin' }).click();
   await pastMessages(page);
   await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await page.getByRole('button', { name: 'Submit allocation' }).click();
-  await page.clock.runFor(4100);
-  await page.getByRole('button', { name: 'Acknowledge' }).click();
+  await page.getByRole('button', { name: 'Approve allocation' }).click();
   await away(page, 13 * 3600_000);
   await heading(page, 'Allocation submitted');
 });
@@ -533,8 +531,7 @@ test("Intake 14's departure is one fixed time: the timetable, 0347's record and 
   await expect(page.getByRole('row', { name: /^Intake 14/ })).toContainText(`Today, ${time}`);
   await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await page.getByRole('button', { name: 'Submit allocation' }).click();
-  await page.clock.runFor(4100);
-  await page.getByRole('button', { name: 'Acknowledge' }).click();
+  await page.getByRole('button', { name: 'Approve allocation' }).click();
   await cont(page).click();
   await page.getByRole('button', { name: 'Begin Assignment 3' }).click();
   await page.getByRole('button', { name: 'Begin' }).click();
