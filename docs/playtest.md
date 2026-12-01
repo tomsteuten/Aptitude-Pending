@@ -12,7 +12,7 @@ Grouped by where in the game the problem sits. "Fix" is what prototype 20 does a
 
 | Finding | Fix |
 |---|---|
-| Toasts on a phone sat over the main column, covering text and controls. The first-start toast (*"Sound is on."*) sat over the About you form the player had just been asked to fill in. | On a phone a toast now takes the header bar's place at the top of the screen, one at a time, and never sits over the page. Desktop keeps the corner. ([`ui.md`](ui.md#toasts)) |
+| Toasts on a phone sat over the main column, covering text and controls. The first-start toast (*"Sound is on."*) sat over the About you form the player had just been asked to fill in. | A toast now takes the header bar's place at the top of the screen, one at a time, and never sits over the page. The screenshot check showed the desktop corner toast also sat over the About you form at 1280, so this applies on every screen size. ([`ui.md`](ui.md#toasts)) |
 | Toasts outlived the page they belonged to. | Toasts are cleared when the page changes. The bell keeps them, as before. |
 | The voicemail player showed no length until Play, so it looked empty or broken. | The player loads the recording's length up front (`preload="metadata"`); the recording itself still loads on Play. The missed-call label now reads *0:18*, to match the length the player shows. ([`sound.md`](sound.md#the-voicemail-stage-3-built-in-prototype-16)) |
 
@@ -41,7 +41,7 @@ Grouped by where in the game the problem sits. "Fix" is what prototype 20 does a
 Listed in the phase report too.
 
 - **The bed list is not folded away.** The choices now come before it, which answers the finding; folding it as well would hide the evening's board from everyone, so it stays open, after the decision.
-- **Desktop toasts are unchanged** (bottom right). The finding was about phones; on a 1280 desktop the corner sits beside the main column, not over it.
+- **A toast briefly covers the header** (the departure, the bell, the sound button) for its few seconds. That is the cost of never covering the page; the toast has its own close button.
 - **The player's own Stage 3 record does not gain a matching *Dependants* line.** It would mirror Ellery's nicely, but it is a new line on the sting screen; worth considering only if players miss the parallel.
 
 ## To watch in the next human playtest

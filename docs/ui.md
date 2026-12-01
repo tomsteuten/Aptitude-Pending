@@ -96,8 +96,7 @@ The footer is removed: no *"Fictional assessment · Runs entirely in your browse
 
 ### Toasts
 
-- A sting arrives as a toast in the corner (bottom right) on a desktop.
-- **On a phone** (since prototype 20), a toast takes the header bar's place at the top of the screen, for as long as it stays, then the header returns. It never sits over the page: the AI playtest found phone toasts covering the main column's text and controls, and the first-start toast sitting over the About you form. One toast shows at a time on a phone (the newest); the bell keeps the rest.
+- A sting arrives as a toast. **Since prototype 20 it takes the header bar's place** at the top of the screen, on every screen size, for as long as it stays; then the header returns. It never sits over the page. The AI playtest found phone toasts covering the main column's text and controls, and the first-start toast sitting over the About you form; the old corner toast (bottom right) did the same on a 1280 desktop, over the right of the main column. One toast shows at a time (the newest); the bell keeps the rest. While it shows, it covers the header's departure, bell and sound button; it has its own close button, and the first-start toast its own *Turn sound off*.
 - It stays about 6 seconds, pauses while it is hovered or focused, and has a close button (*"Dismiss notification"*).
 - **Toasts are cleared when the page changes** (since prototype 20): a toast belongs to the page it arrived on. The bell keeps them.
 - Each toast is announced through a polite live region: *"{title}. {line}"*.
