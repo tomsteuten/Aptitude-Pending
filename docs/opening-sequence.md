@@ -406,6 +406,8 @@ Unchanged, because they carry motifs:
 
   > 0291: You looked. Keep looking. Some of what I leave won't be on the page.
 
+  *(Now: "0291: You looked. Most don't. Read everything they put in front of you." See [Prototype 21 changes](#prototype-21-changes-blind-ai-review-1).)*
+
 ### Playtest additions
 
 - Does signing feel like a commitment, and does seeing *Approved by* on the receipt land?
@@ -569,6 +571,19 @@ From the AI playtest reviews (see [`playtest.md`](playtest.md)).
   > Thank you for your interest in this position. The application takes about eight minutes; if you are appointed, the role starts this evening, straight after. Responses are recorded and may be applied.
   It stays true on the declined path: a declined applicant is still asked to assist straight after.
 - **The first-start toast** (*"Sound is on."*) no longer sits over the About you form on a phone: phone toasts take the header bar's place (see [`ui.md`](ui.md#toasts)).
+
+## Prototype 21 changes (blind AI review 1)
+
+From the first blind AI playtest (see [`playtest.md`](playtest.md#blind-ai-review-1-after-prototype-20)).
+
+- **The console line no longer points at nothing.** *"Some of what I leave won't be on the page"* pointed at the hidden clue chain, which was cut in the pivot. Now, once at start-up:
+  > 0291: You looked. Most don't. Read everything they put in front of you.
+  It points at the page itself, where Ellery's comment, annotation, note and voicemail are. The page-source comment (*"0291: they read the console too"*) is unchanged.
+- **Considered options count only deliberate attention.** A mouse pointer **moved** onto an option, or keyboard focus, held for 1.5 s or more. Touch never counts: a finger scrolling past an option is not considering it. A pointer that happens to rest where an option appears does not count until it moves. A reviewer on a phone was told they *"considered option B"*, which they never touched, and it read as the game making things up.
+- **Item 05's result is shown.** Item 06 opens with one line, above the item, on every screen size:
+  > **Item 05 applied.** Intake 15 criterion: {criterion}.
+  On a phone, the criterion's only trace had been the log inside *Details*. It is not a receipt screen like Items 03 and 08: those show something recorded differently, and Item 05 is recorded exactly as chosen.
+- **Ellery's *"it's us"* is readable on a phone.** The words beneath the circle on Item 08 are written over the cell at about 14 px on every screen (they were about 6 px on a phone), still in Ellery's red pen and slightly tilted.
 
 ## Proposed (not built): the offer
 

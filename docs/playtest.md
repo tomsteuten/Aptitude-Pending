@@ -72,6 +72,47 @@ The owner's notes from one human playtester. **Nothing below is built yet.** Eac
 
 **To watch next time:** whether players still question being offered the role after ranking last, and whether 0347's voice note is mentioned the way the voicemail was.
 
+## Blind AI review 1 after prototype 20
+
+The first blind AI playtest (method below). Its full text is saved in [`playtest-reviews/2026-12-01-blind-ai-1.md`](playtest-reviews/2026-12-01-blind-ai-1.md): 21 findings, two runs (desktop and phone), what it never found out, and what worked. Numbers below are the review's.
+
+**What worked, so it is not cut:** the Item 03 strikethrough with the player's own signature; the player's answers used against them (*"Undisclosed health is ranked last"*); the tipped chair in the registration-hall photo; Haddad's and Okonkwo's answers back; endings that speak to what the player did.
+
+### Fixed in prototype 21
+
+| # | Finding | Fix |
+|---|---|---|
+| 03 | The log rewrote itself: after approval it read *"L. Brennan, R. Ellery notified: no place."*, then once Stage 3 began the same entry read *"30 applicants notified: no place."* | A bug: the log line was worked out from the current stage's allocation, which is empty once Stage 3 begins. It now uses the allocation that was approved, and never changes. |
+| 02 | *"You considered option A"* when the cursor only rested there; on a phone, an option the player never tapped. | Only deliberate attention counts: a mouse pointer moved onto an option, or keyboard focus. Touch never counts, nor a resting pointer that has not moved. ([`opening-sequence.md`](opening-sequence.md#prototype-21-changes-blind-ai-review-1)) |
+| 10 | The console line (*"Some of what I leave won't be on the page."*) pointed at the hidden clue chain, which was cut. | Reworded so it promises nothing that is not there. |
+| 05 | Ellery *"passed over for any place released tonight"*, yet selectable under *Give your place*. | The line now says what it means: passed over only if your place is released; you can still give it to them yourself. ([`stage-4.md`](stage-4.md#records-checked-tonight)) |
+| 07 | Bed C-30 ignored clicks, with no feedback. | C-30 is a button that says why it cannot be allocated from the board. ([`stage-2.md`](stage-2.md#prototype-21-bed-c-30-says-why)) |
+| 18 | Item 05, the rule that later ranks the player last, showed no result; on a phone it was only inside *Details*. | Item 06 opens with one line: *"Item 05 applied. Intake 15 criterion: {criterion}."* (not a receipt screen: nothing differs, so a screen would add a click and no information). |
+| 21 | *"it's us"* on Item 08 was about 6 px tall on a phone (and about 9 px on a desktop). | The words are drawn as text over the cell at a readable size on every screen. |
+
+### Open: design questions for the owner
+
+Not built. Each needs a decision before it is worth building.
+
+- **08 — playing in the morning.** The fiction assumes an evening (*"Night shift"*, *"tonight"*, closing 23:59). At 10:00 the player read *"Good morning"* on a night-shift briefing, and saw the departure move to a time already past. Options: time-of-day wording, or keep the story in the evening whatever the real clock says.
+- **11 — Haddad's reply buttons.** *"I chose you / I didn't choose you"* fit Okonkwo's message, not Haddad's question (*"Is there room for us in Intake 15?"*).
+- **06 — Ellery back on the board.** *"Notified: no place"* at the end of Stage 1, then applicant 30 on the Stage 2 board.
+- **19 — the sound toast hides the departure** at the very start (the phase 9 trade-off). Proposal: a small in-page line at the top of About you instead (*"Sound is on · Turn sound off"*), covering nothing.
+- **14 — replays look identical.** Lottery gives exactly the same order as Greatest need. Item 03 always being overridden is the design; Lottery could at least shuffle the middle of the table (Ellery 30th and the player 31st kept).
+- **12 — declining changes almost nothing.** One line acknowledging the refusal.
+- **20 — the phone record panel** covers about half the bed board.
+- **16 — the voicemail arrives after Ellery's record check.** Only half right: it still comes before the player's own check, so it can change that choice. Moving it earlier would make refusing more likely, and the warning more leading.
+
+### Working as designed (no change; watch in later playtests)
+
+- **01 — the frozen spinner.** The Unapplied ending's designed glitch; the spinner does stop once the result shows. Reading it as a stalled request is the intended effect.
+- **04 — 0347 acting after departing.** Deliberately unexplained; the reviewer guessed *"ghost in the machine"*.
+- **09 — "3 figures".** Felt before understood. If it should connect, the 31-of-31 screen could refer back to *"Places: 31 → 30"*.
+- **15 — Approve only.** Approving the allocation in your own name is the Stage 2 sting; Withdraw is the refusal. Consider saying so near the button.
+- **17 — no unread badge on the bell.** Deliberate since prototype 12: stings are read once seen.
+- **13 — the ordinary items read as filler.** Added on purpose in the clarity pass, but this is the first sign they may be padding (*Brisk, not long*). Flagged, not cut.
+- **Unanswered questions** (what happens to people with no place, the sister, 0347, 0402, 0419) are ambiguity the bible keeps on purpose. The console line (10) was the exception, now fixed.
+
 ## Running a blind AI playtest
 
 For AI reviews with no knowledge of the game, as used after prototype 20:
@@ -89,4 +130,4 @@ For AI reviews with no knowledge of the game, as used after prototype 20:
   > Then be harsh. Where did you skim, get confused, or stop caring? What did you think was a bug? What did you want to know that you never found out? For each point, name the screen, say what you had just done, and include a screenshot.
 
 - Run two or three sessions: each finds different paths and endings.
-- **Save each review in `docs/playtest-reviews/`** (one file per review, dated), so findings can be quoted, not only summarised. The two reviews behind prototype 20 were not saved, which is why this note lists findings rather than quotations.
+- **Save each review in `docs/playtest-reviews/`** (one file per review, dated), so findings can be quoted, not only summarised. The two reviews behind prototype 20 were not saved, which is why the first section lists findings rather than quotations. Screenshots stay in the reviewer's own page; link it from the saved review.
