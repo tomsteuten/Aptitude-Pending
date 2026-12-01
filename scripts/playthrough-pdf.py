@@ -22,11 +22,11 @@ SRC, OUT = sys.argv[1], sys.argv[2]
 os.makedirs(OUT, exist_ok=True)
 
 RUNS = [
-    ("coordinator", "Coordinator ending: the player confirms the allocation and keeps their place"),
-    ("exchange", "Exchange ending: the player gives their place to R. Ellery"),
-    ("unapplied", "Unapplied ending: the response cannot be applied"),
-    ("withdraw", "Withdraw ending: the player withdraws at Departure"),
-    ("declined", "Declined path: the player declines the Stage 1 offer, then confirms the final allocation"),
+    ("coordinator", "Coordinator ending"),
+    ("exchange", "Exchange ending"),
+    ("unapplied", "Unapplied ending"),
+    ("withdraw", "Withdraw ending"),
+    ("declined", "Declined path"),
 ]
 # image width on the page, in points (1 CSS px = 0.75 pt on desktop; phone is enlarged to be readable)
 VIEWPORTS = {"desktop": dict(css_width=1280, scale=0.75, page_min=720), "phone": dict(css_width=390, scale=1.15, page_min=560)}
