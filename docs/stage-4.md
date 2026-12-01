@@ -104,14 +104,14 @@ Deciding replaces *Your decision* with the outcome, in place, and focus moves to
 - **Own record confirmed:** the review applies the player's own confirmation. The card's name is struck through and the next applicant fades in (the sting's strikethrough): ~~Candidate 0418 · {name}~~ **{next}**, and the player's portrait turns to an outline.
   > *"Your place was released on review. Basis: Candidate 0418's record, confirmed accurate by Coordinator 0418 · {HH:MM}."*
   > *(if passed over)* *"R. Ellery (0291) was passed over: you confirmed their record."*
-  > *(if no one is left)* *"No one was left to take it. Bed C-30 is empty."*
+  > *"Bed C-30: {next}."* — or, if no one is left, *"No one was left to take it. Bed C-30 is empty."*
 
 Log (bold): **"Coordinator 0418 confirmed final allocation."** Then, if released, (bold) **"Candidate 0418: place released on review."** and *"{next}: allocated C-30."*; always *"Candidate 0419: application started."*
 
 ### Exchange: Give my place and confirm
 
 > **Final allocation confirmed · {HH:MM} · Coordinator 0418.**
-> Bed C-30: ~~Candidate 0418 · {name}~~ **{chosen}** *(struck through as above)*. *"Given by Coordinator 0418."*
+> Bed C-30: ~~Candidate 0418 · {name}~~ **{chosen}** *(on the board, struck through as above)*. In the outcome: *"Bed C-30: {chosen}. Given by Coordinator 0418."*
 
 The player's card turns to an outline; the chosen person's portrait fills bed C-30, solid, and they leave the *Not placed* list.
 
