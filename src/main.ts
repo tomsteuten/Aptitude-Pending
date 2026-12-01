@@ -264,8 +264,10 @@ addEventListener('pagehide', () => { if (secondary) return; state = reduce(state
 
 // ---- Prototype 05 behaviours -----------------------------------------------------------------------------
 
-/** Pointer hover and keyboard focus time per option on the current item. */
+/** Pointer hover and keyboard focus time per option on the current item. Only deliberate attention counts (prototype 21):
+ * a mouse that has actually moved onto an option, or keyboard focus. Touch never counts, nor a pointer resting where an option appeared. */
 const dwell = new Map<number, number>();
+let pointerMoved = false;
 let dwellStart: { option: number; at: number } | null = null;
 function dwellEnd(now: number) { if (dwellStart) { dwell.set(dwellStart.option, (dwell.get(dwellStart.option) ?? 0) + now - dwellStart.at); dwellStart = null; } }
 function dwellBegin(option: number) { const now = Date.now(); dwellEnd(now); dwellStart = { option, at: now }; }
@@ -276,7 +278,12 @@ function strongestConsidered(now: number) {
   return best ? { option: best[0], ms: best[1] } : null;
 }
 const optionIndex = (el: EventTarget | null) => { const input = (el as HTMLElement | null)?.closest('.option')?.querySelector<HTMLInputElement>('input[name="answer"]'); return input ? Number(input.value) : null; };
-app.addEventListener('pointerover', e => { if (!isItem(state.screen)) return; const o = optionIndex(e.target); if (o !== null && dwellStart?.option !== o) dwellBegin(o); });
+const deliberate = (e: PointerEvent) => e.pointerType === 'mouse' && pointerMoved;
+app.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || (!e.movementX && !e.movementY)) return;
+  if (!pointerMoved) { pointerMoved = true; const o = isItem(state.screen) ? optionIndex(e.target) : null; if (o !== null && dwellStart?.option !== o) dwellBegin(o); }
+});
+app.addEventListener('pointerover', e => { if (!isItem(state.screen) || !deliberate(e)) return; const o = optionIndex(e.target); if (o !== null && dwellStart?.option !== o) dwellBegin(o); });
 app.addEventListener('pointerout', e => { const o = optionIndex(e.target); const to = optionIndex(e.relatedTarget); if (o !== null && to !== o) dwellEnd(Date.now()); });
 app.addEventListener('focusin', e => { if (!isItem(state.screen)) return; const o = optionIndex(e.target); if (o !== null) dwellBegin(o); });
 app.addEventListener('focusout', e => { if (optionIndex(e.target) !== null) dwellEnd(Date.now()); });
@@ -296,7 +303,7 @@ function afterRender() {
     observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) seen = true; else if (seen) { changeComment(); observer?.disconnect(); } });
     observer.observe(fig);
   }
-  dwell.clear(); dwellStart = null;
+  dwell.clear(); dwellStart = null; pointerMoved = false;
   stageOf(state).afterRender?.(ctx);
 }
 app.addEventListener('change', e => { if ((e.target as HTMLInputElement).name === 'example') afterRender(); });

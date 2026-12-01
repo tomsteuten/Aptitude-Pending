@@ -729,3 +729,38 @@ test('Auto-allocate says it replaces placements', async ({ page }) => {
   await toBoard(page);
   await expect(page.getByRole('button', { name: /Auto-allocate/ })).toHaveAccessibleDescription('Auto-allocate replaces your placements.');
 });
+
+// ---- Prototype 21: fixes from the first blind AI review (docs/playtest.md) ------------------------------------------
+
+test('bed C-30 says why it cannot be allocated, by click or keyboard, and the selection stays', async ({ page }) => {
+  await toBoard(page);
+  await card(page, 'R. Ellery').click();
+  const c30 = page.locator('.bed-grid [data-action="c30"]');
+  await c30.click();
+  await expect(page.locator('#c30-note')).toHaveText('Bed C-30 is your reserved place. It cannot be allocated from this board.');
+  await expect(page.locator('#announce')).toHaveText('Bed C-30 is your reserved place. It cannot be allocated from this board.');
+  await expect(card(page, 'R. Ellery')).toHaveAttribute('aria-pressed', 'true');
+  await expect(feed(page)).not.toContainText('C-30');
+  await c30.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#c30-note')).toBeVisible();
+});
+
+test('on the declined path bed C-30 is held for the coordinator, and says so', async ({ page }) => {
+  await toBoard(page, '/?t=stage2-declined');
+  await page.locator('.bed-grid [data-action="c30"]').click();
+  await expect(page.locator('#c30-note')).toHaveText('Bed C-30 is held for the coordinator. It cannot be allocated from this board.');
+});
+
+test('the approval log line never changes: it still names who was left over once Assignment 3 begins', async ({ page }) => {
+  await toBoard(page);
+  await page.getByRole('button', { name: /^Auto-allocate/ }).click();
+  await finish(page);
+  await expect(feed(page)).toContainText('R. Ellery notified: no place.');
+  await page.getByRole('button', { name: /Begin Assignment 3/ }).click();
+  await expect(feed(page)).toContainText('R. Ellery notified: no place.');
+  await expect(feed(page)).not.toContainText('applicants notified: no place.');
+  await page.reload();
+  await expect(feed(page)).toContainText('R. Ellery notified: no place.');
+});
+

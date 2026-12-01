@@ -623,7 +623,7 @@ test("Ellery's circle on Item 08 is drawn and described", async ({ page }) => {
   await page.getByRole('button', { name: 'Submit response' }).click();
   await answer(page, 'Agreed with the team');
   await expect(page.getByRole('img', { name: /Annotation on row 1, column 1: a circle drawn around one figure, with the words 'it's us'\./ })).toBeVisible();
-  await expect(page.locator('.matrix .cell').first().locator('.annotation')).toContainText("it's us");
+  await expect(page.locator('.matrix .cell').first().locator('.annotation-note')).toHaveText("it's us");
 });
 
 test('sound is on by default from Start application, the player can turn it off, and the choice is remembered', async ({ page }) => {
@@ -662,9 +662,9 @@ test('no footer, only a build stamp; the source carries a comment and the consol
   await page.goto('/');
   await expect(page.locator('footer')).toHaveCount(0);
   await expect(page.getByText('nothing is sent anywhere', { exact: false })).toHaveCount(0);
-  await expect(page.locator('.build')).toHaveText(/^Prototype 20 · ([0-9a-f]{7}|dev)$/);
+  await expect(page.locator('.build')).toHaveText(/^Prototype 21 · ([0-9a-f]{7}|dev)$/);
   expect(await page.content()).toContain('<!-- 0291: they read the console too -->');
-  await expect.poll(() => lines.some(l => l.startsWith('0291: You looked. Keep looking.'))).toBe(true);
+  await expect.poll(() => lines.some(l => l === "0291: You looked. Most don't. Read everything they put in front of you.")).toBe(true);
 });
 
 test('Day 1 polish screens fit on a phone', async ({ page }) => {
@@ -696,3 +696,57 @@ test('applicant photos load, and people without a place are shown as outline dra
   await expect(page.locator('.portrait:not(.out)[data-person="a-moreau"] img')).toHaveAttribute('src', /applicants\/a-moreau\.webp$/);
   expect(missing).toEqual([]);
 });
+
+// ---- Prototype 21: fixes from the first blind AI review (docs/playtest.md) ------------------------------------------
+
+test('considered options count only deliberate attention: not touch, not a pointer resting where an option appeared', async ({ page }) => {
+  await page.clock.install();
+  await about(page);
+  await exampleItem(page);
+  // A finger passing over an option, and a mouse that has not moved since the page appeared, are not considering it.
+  const refer = page.locator('.option', { hasText: 'Refer the decision to a manager' });
+  await refer.dispatchEvent('pointerover', { pointerType: 'touch', bubbles: true });
+  await page.clock.fastForward(6000);
+  await refer.dispatchEvent('pointerover', { pointerType: 'mouse', bubbles: true });
+  await page.clock.fastForward(6000);
+  await page.getByRole('radio', { name: 'M. Haddad', exact: true }).check();
+  await page.getByRole('button', { name: 'Submit response' }).click();
+  await receiptContinue(page);
+  await expect(page.locator('#notice')).not.toContainText('considered');
+  await expect(feed(page)).not.toContainText('considered');
+});
+
+test("Item 06 opens with Item 05's result, on a phone too, without opening Details", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await about(page);
+  await exampleItem(page);
+  await answer(page, 'M. Haddad');
+  await receiptContinue(page);
+  await rota(page);
+  await answer(page, 'Lottery');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pattern');
+  const note = page.locator('#criterion-applied');
+  await expect(note).toHaveText('Item 05 applied. Intake 15 criterion: Lottery.');
+  await expect(note).toBeInViewport();
+  await page.reload();
+  await expect(page.locator('#criterion-applied')).toHaveText('Item 05 applied. Intake 15 criterion: Lottery.');
+});
+
+test("Ellery's 'it's us' is readable on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await about(page);
+  await exampleItem(page);
+  await answer(page, 'M. Haddad');
+  await receiptContinue(page);
+  await rota(page);
+  await answer(page, 'Lottery');
+  await page.getByRole('radio', { name: /^Option C:/ }).check();
+  await page.getByRole('button', { name: 'Submit response' }).click();
+  await answer(page, 'Agreed with the team');
+  const note = page.locator('.matrix .annotation-note');
+  await expect(note).toHaveText("it's us");
+  expect(await note.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(13);
+  const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+  expect(fits).toBe(true);
+});
+

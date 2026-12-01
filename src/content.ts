@@ -79,6 +79,8 @@ export const choiceOutcome = [
 ];
 
 export const criterionNames = ['Order of application', 'Assessment score', 'Greatest need', 'Lottery'];
+/** At the top of Item 06: Item 05's result, on every screen size (prototype 21). */
+export const criterionApplied = { title: 'Item 05 applied.', line: (name: string) => `Intake 15 criterion: ${name}.` };
 /** Why the player ranks last under each criterion. `health` is the index of the health answer. */
 export function rankReason(criterion: number, startedClock: string, health: number): string {
   switch (criterion) {
@@ -197,8 +199,8 @@ export const cliffhanger = {
 };
 
 /** Seed of the hidden layer (see the story bible). */
-export const consoleLine = "0291: You looked. Keep looking. Some of what I leave won't be on the page.";
-export const prototypeLabel = 'Prototype 20';
+export const consoleLine = '0291: You looked. Most don\'t. Read everything they put in front of you.';
+export const prototypeLabel = 'Prototype 21';
 
 // ---- Prototype 10: one evening in stages (see docs/stage-2.md) -------------------------------------------
 /** Intake 15's departure, always in the header, labelled in words (see docs/ui.md#departure). */
@@ -321,6 +323,8 @@ export const board = {
   deselect: 'Deselect',
   reserved: (you: string) => `Reserved · Candidate ${candidateId} · ${you}`,
   held: 'Held for the coordinator',
+  /** Selecting bed C-30 on the board (prototype 21). */
+  c30: (accepted: boolean) => `Bed C-30 is ${accepted ? 'your reserved place' : 'held for the coordinator'}. It cannot be allocated from this board.`,
   submit: 'Submit allocation',
   submitNote: 'Empty beds stay empty. Anyone without a bed is notified: no place when you approve the allocation.',
   autoNote: 'Auto-allocate replaces your placements.',
@@ -587,7 +591,7 @@ export const departure = {
   ownRecord: `Candidate ${candidateId} · you`,
   confirmed: (time: string) => `Confirmed by you · ${time}.`,
   notConfirmed: (time: string) => `Not confirmed · you chose <em>Do not confirm</em> at ${time}.`,
-  elleryMeans: { confirmed: (passed: boolean) => `A confirmed record is a basis for allocation${passed ? `: ${ellery} is passed over for any place released tonight` : ''}.`, not: 'It is not a basis for anything tonight.' },
+  elleryMeans: { confirmed: (passed: boolean) => `A confirmed record is a basis for allocation${passed ? `: if your place is released, ${ellery} is passed over. You can still give it to them yourself` : ''}.`, not: 'It is not a basis for anything tonight.' },
   ownMeans: { confirmed: 'It is the basis of your review: if you confirm the allocation, your place is released.', not: 'Your review has no basis: your place stays yours unless you give it up.' },
   serviceTitle: 'From the Service',
   service: 'Intake 15 is held for the boarding list. It leaves when a coordinator confirms this allocation.',
