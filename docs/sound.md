@@ -54,3 +54,20 @@ The next-morning epilogue is silent: the office is empty and the night is over.
   - **Playable even if game sound is off.** It is the player's own choice to press Play; the game-sound switch governs only the portal's ambient and interface sounds.
   - It is never autoplayed, and nothing in Stage 3 requires listening to it.
   - It uses `preload="metadata"` (since prototype 20; it was `preload="none"`): when the voicemail screen opens, the browser fetches just enough of the game's own file to show the recording's length (0:18) in the player, whether or not game sound is on. With `none`, the player showed no length until Play and looked empty. The recording itself is fetched when the player presses Play. The label beside it reads *Voicemail · 0:18* to match what the player shows (the recording is 18.6 seconds; it said 0:19 until the player showed its own length).
+
+## Proposed (not built): more voice, sparingly
+
+From a human playtest after prototype 20: the player liked Ellery's voicemail most, which prompted the owner to ask about more voice and sound (see [`playtest.md`](playtest.md#human-playtest-after-prototype-20-one-player)). **Not built.** To be considered in phase 11, or in a small phase of its own.
+
+**The principle.** The voicemail works because it is the **only human voice** in an evening of polite text. Add voice only where a person needs weight, and keep it rare enough that each voice is an event.
+
+**Proposed:**
+
+1. **0347's message as a voice note** (Stage 3, end; see [`stage-3.md`](stage-3.md#6-the-end-0347s-message-then-final-allocation-now)). *"It's fine here. You'll see. Accept."* Cheerful, unhurried, a little too calm, as if recorded somewhere quiet. After Ellery's frightened voice, the contrast does the work, and it gives the stage's open question (sent before 0347 departed) more weight. Rules as for the voicemail: a native audio player, never autoplayed, plays only when the player presses Play, playable with game sound off, `preload="metadata"`, the transcript always visible beside it. Needs one new recording (prompt in [`asset-prompts.md`](asset-prompts.md#proposed-not-built-0347s-voice-note)).
+2. **The boarding announcement at *Departure*.** The faint *"Intake fifteen, please proceed to boarding…"* from the voicemail's background (`station-announcement`, already in `assets/raw/sound/`), played once, quietly, under `coach-idle-loop` when the final stage opens. Players who heard the voicemail recognise it. It is a game sound: off when sound is off, loaded only when *Departure* opens, and it needs an on-screen equivalent (for example, under the lead line: *"A boarding announcement for Intake 15 is playing outside."*). No new asset.
+
+**Held back:**
+
+- **The Service never speaks aloud.** It is only ever text; a voice would make it a character, and nudge it toward a villain.
+- **Haddad and Okonkwo do not reply by voice.** Their replies depend on the player's answer (four recordings), and it would put a lot of audio early in the game. Their faces already carry them.
+- **Ellery's next-morning line by voice:** powerful, but eight variants, and the next morning is deliberately silent. Try it only if players ask for more after 1 and 2.

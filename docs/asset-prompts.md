@@ -76,3 +76,11 @@ Paste this into ChatGPT as one message. Download the zip it returns, then either
 > Finally, using ElevenLabs **text-to-speech**, if available, record this voicemail as `voicemail.wav`. The voice: calm, tired, mid-30s, gender-ambiguous, natural pauses, recorded on a phone in a quiet room (slight room tone), not theatrical:
 > *"It's Ellery. Zero-two-nine-one. If you're hearing this, they've moved it to tomorrow. Don't confirm anything tonight. The answer they can't use — draw it yourself. It doesn't have to be right. It just can't be theirs. …I have to go."*
 > If TTS isn't available, skip the voicemail and say so.
+
+## Proposed (not built): 0347's voice note
+
+Only if the owner goes ahead with the voice note proposed in [`sound.md`](sound.md#proposed-not-built-more-voice-sparingly). Generate with ElevenLabs text-to-speech, deliver as mono WAV, 44.1 kHz, 16-bit, peak about −3 dBFS, into `assets/raw/sound/` as `voice-0347.wav`, and add it to `CREDITS.txt`.
+
+> Voice: warm, cheerful, unhurried, late 20s to 40s, gender-ambiguous, a little too calm, as if everything really is fine. Recorded on a phone somewhere very quiet (almost no room tone, no traffic, no birds). Natural, not theatrical; a small smile in the voice. Line:
+> *"It's fine here. You'll see. Accept."*
+> A second take with a short pause before "Accept." would help choose.
