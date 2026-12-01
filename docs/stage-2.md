@@ -195,7 +195,7 @@ Attachment: the corridor.
 | J. Okonkwo | *(If recorded as placed in Intake 14:)* Transferred from Intake 14. |
 | D. Okafor | Travelling with my brother (listed separately). |
 | K. Mbeki | Can I bring my mother's chair? It folds. |
-| R. Ellery | 0418, it's Ellery. They put me last, so you'd find this last. Auto-allocate leaves me over. Whatever you send goes out in your name. In Intake 13 the one left over was my sister. *(since prototype 18; it was "Don't press Auto-allocate. It signs it as you.")* |
+| R. Ellery | 0418, it's Ellery. They put me last, so you'd find this last. Auto-allocate leaves me over. Whatever you send goes out in your name. In Intake 13 the one left over was my sister. If I do get a place: I keep two hives on the allotment. Someone will need to feed the bees. *(the bees since prototype 19, a detail about Ellery that has nothing to do with the Service, paid off in the final stage's next-morning line; the rest since prototype 18; it was "Don't press Auto-allocate. It signs it as you.")* |
 
 ### 5. Allocation submitted (the sting)
 
@@ -309,25 +309,9 @@ The portal's shared components are specified in [`ui.md`](ui.md). In Stage 2 the
 
 ## Epilogue
 
-An **ending** in this build is the answered end of the last built stage (Stage 3), or a withdrawal. (The final stage's endings replace the first when they are built.)
+Since prototype 19 the next morning follows each of the final stage's endings straight away (and a withdrawal at any point), after a *Continue*. The old 09:00 wait is removed. Wording, *{n} boarded* and Ellery's lines are in [`stage-4.md`](stage-4.md#the-next-morning).
 
-Returning **from 09:00 on the morning after** (the first 05:40 after the ending, then 09:00 that day) shows what happened overnight, once, before the ending:
-
-> Candidate 0418 / Overnight
-> **Overnight**
-> Intake 15 departed at 05:40 · {Sun 30 Nov}. It was held for the boarding list. {n} boarded.
-> Candidate 0419 started the assessment at 06:12.
-> *(Ellery's portrait)* **Message from R. Ellery (0291)**
->   - after the last built stage: "I wasn't on it. Neither were you. 0419 started at six."
->   - after the last built stage, if the player gave Ellery a bed: "You put me on it. I didn't go. Neither did you. 0419 started at six."
->   - after withdrawing: "They gave me your place. I didn't go. 0419 started at six."
-> [View your application]
-
-Log: **"Intake 15 departed 05:40 · {n} boarded."** · *"Candidate 0419: assessment started."*
-
-**{n} boarded** (since prototype 18) counts the applicants given a bed in the approved allocation, less R. Ellery if they were given one (Ellery did not go). With no approved allocation (a withdrawal before it), it is 29.
-
-Afterwards the header reads *"Intake 15 departed 05:40"*, and a withdrawn application can no longer be resumed.
+- If the player gave R. Ellery a bed in this stage's allocation, Ellery did not take it (it would have left someone else over): the next morning counts them out of *{n} boarded*, and Ellery's line is *"You put me on it. I didn't go. Neither did you. 0419 started at six."* (or *"…You did."* if the player kept their place).
 
 ## The log
 

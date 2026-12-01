@@ -46,6 +46,7 @@ A labelled pill with a small coach icon. No clock-style digit tiles: it must nev
 | Just brought forward (until the next stage begins) | Intake 15 coach departs ~~23:40~~ **22:55** · brought forward | Departs ~~23:40~~ **22:55** |
 | Time passed, allocation not final | Intake 15 coach departs **22:55** · held for the boarding list *(with the struck old time while just brought forward)* | Departs **22:55** · held *(no struck old time, so it fits)* |
 | After the epilogue | Intake 15 departed **05:40** | Departed **05:40** |
+| After the Unapplied ending (prototype 19) | Intake 15 coach departs **—** | Departs **—** |
 
 - A departure on another calendar day shows its date (*"Sun 30 Nov, 00:20"*).
 - **A move is shown as a change.** The old time is struck through and the new one fades in, like a sting (straight line, about 500 ms, then the fade; instant under reduced motion). The struck old time and *"brought forward"* stay until the next stage begins, so a player who looks up later still sees that it moved.
@@ -228,10 +229,10 @@ Site photographs are attachments: a thumbnail button labelled, for example, *"Si
 
 ## The one glitch
 
-Only the **Unapplied** ending (the final stage, *Departure*: the player submits a response they drew themselves) may look broken, once:
+Only the **Unapplied** ending (the final stage, *Departure*: the player submits a response they drew themselves; built in prototype 19, wording in [`stage-4.md`](stage-4.md#unapplied-submit-response-the-games-only-glitch)) may look broken, once:
 
-- its submission shows a progress bar that freezes and a spinner that never resolves, for about 2 seconds;
-- then *"Response could not be applied."*;
-- under reduced motion, a static frozen bar.
+- its submission shows a progress bar that stops partway and a spinner that never resolves, for about 2 seconds;
+- then *"Response could not be applied."* beneath the frozen bar;
+- under reduced motion, a static frozen bar and a still spinner.
 
-That ending is not built yet; it is planned for roadmap phase 10. No other glitch, flicker, jitter or distortion anywhere.
+No other glitch, flicker, jitter or distortion anywhere.
