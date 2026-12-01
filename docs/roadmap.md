@@ -55,7 +55,7 @@ So, for v1:
 
 | # | Phase | Done when |
 |---|---|---|
-| 11 | **Release.** A final review pass, a short playtest kit in `docs/`, and a zip for itch.io attached to a release. | Release published |
+| 11 | **Release.** A final review pass, a short playtest kit in `docs/`, and a zip for itch.io attached to a release. **First, consider the open proposals from the human playtest after prototype 20** ([`playtest.md`](playtest.md#human-playtest-after-prototype-20-one-player)): the offer's link to 31 of 31 and its stray "We"; 0347's voice note and the boarding announcement at *Departure* (0347's needs a new recording from the owner). Build them, or record why not. The playtest kit can reuse the blind AI playtest method in `playtest.md`. | Release published |
 
 ### Later, only if v1 lands
 

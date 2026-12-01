@@ -50,3 +50,43 @@ Listed in the phase report too.
 - Does the posting's *"the role starts this evening"* change whether Stage 2 feels like the job or like a surprise?
 - At *Departure*, do players who chose *Do not confirm* in Stage 3 now see that it protected someone?
 - Does the bees line in the Stage 3 check make confirming Ellery's record harder?
+
+## Human playtest after prototype 20 (one player)
+
+The owner's notes from one human playtester. **Nothing below is built yet.** Each item says where the proposal lives, so a later phase can build it or decide against it. Phase 11's final review pass should consider them first (see the [roadmap](roadmap.md#next)).
+
+**What worked**
+
+- The game felt **eerie**, and that **drove their curiosity**.
+- **Ellery's voicemail** was the moment they liked most.
+
+**Findings and proposals**
+
+| Finding | Proposal (not built) | Where |
+|---|---|---|
+| Confused that they ranked **31 of 31** and were still **offered the coordinator role**. The offer never links the ranking to the offer, so it reads as a mistake rather than a design. | Add one line to the offer: *"Candidates ranked last are offered this position."* It makes the link deliberate and unsettling without explaining why (the Service recruits the people its own rule would leave out). | [`opening-sequence.md`](opening-sequence.md#proposed-not-built-the-offer) |
+| Nitpicked that the job title, *Allocation coordinator*, has no capital C. | **Keep sentence case** for now. It is the portal's house style (*"Final allocation"*, *"Bed allocation"*), common in UK job adverts. Revisit only if another tester flags it. | — |
+| *(Owner's idea, prompted by the voicemail)* More voice and sound effects. | **Add voice sparingly:** the voicemail works because it is the only human voice in the game. Proposed: (1) 0347's Stage 3 message as a short voice note; (2) the boarding announcement, faint, at *Departure*. Held back: the Service never speaks aloud; no voice for Haddad and Okonkwo; Ellery's next-morning line by voice only if players ask for more after (1) and (2). | [`sound.md`](sound.md#proposed-not-built-more-voice-sparingly) |
+
+**Found while checking the offer.** It reads *"We can offer you the position of Allocation coordinator."*, but the bible says the Service says "We" exactly once, at *Departure*. Proposed, with the line above: *"The position of Allocation coordinator is offered to you."* (see [`opening-sequence.md`](opening-sequence.md#proposed-not-built-the-offer)).
+
+**To watch next time:** whether players still question being offered the role after ranking last, and whether 0347's voice note is mentioned the way the voicemail was.
+
+## Running a blind AI playtest
+
+For AI reviews with no knowledge of the game, as used after prototype 20:
+
+- Start a **new Claude Code cloud session with no repository attached**, on the personal environment **"Playtest reviewer"**. Its network allows only `tomsteuten.github.io` and package registries. With no repository, nothing loads `CLAUDE.md`, the story bible or the README, all of which carry spoilers. Do not open the session on this repository.
+- Turn off connectors (such as Google Drive) for that session if anything about the game might be in them.
+- Use this prompt unchanged. Avoid words that tell the reviewer what to look for (horror, complicity, "it turns on you"):
+
+  > Here is a short browser game: https://tomsteuten.github.io/Aptitude-Pending/
+  >
+  > Play it once from start to finish, in one sitting, as a first-time player would. Make the choices you would actually make. Then play it again at phone size (390×844), making different choices where you can.
+  >
+  > Don't look up the game, its repository or anything written about it. Use only what the page itself shows you.
+  >
+  > Then be harsh. Where did you skim, get confused, or stop caring? What did you think was a bug? What did you want to know that you never found out? For each point, name the screen, say what you had just done, and include a screenshot.
+
+- Run two or three sessions: each finds different paths and endings.
+- **Save each review in `docs/playtest-reviews/`** (one file per review, dated), so findings can be quoted, not only summarised. The two reviews behind prototype 20 were not saved, which is why this note lists findings rather than quotations.

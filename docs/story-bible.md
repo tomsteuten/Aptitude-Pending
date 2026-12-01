@@ -77,7 +77,8 @@ The next applicant. A second window on the same device is registered as 0419. In
 ### The Service
 
 - **Voice:** passive and polite. It never says "I". It never threatens, and it never explains itself, until the final stage.
-- **Departure:** it says "We" exactly once. Key line: *"We do not choose. You choose. We apply."* The same block says, once, that a place is protection.
+- **No voice.** *(Proposed after prototype 20, see [`sound.md`](sound.md#proposed-not-built-more-voice-sparingly).)* The Service is only ever text; it is never heard. Voice belongs to people.
+- **Departure:** it says "We" exactly once. *(Known exception, not yet fixed: Stage 1's offer reads "We can offer you…". A fix is proposed in [`opening-sequence.md`](opening-sequence.md#proposed-not-built-the-offer).)* Key line: *"We do not choose. You choose. We apply."* The same block says, once, that a place is protection.
 
 ## One evening, four stages
 
