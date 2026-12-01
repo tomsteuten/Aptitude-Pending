@@ -8,7 +8,7 @@ async function pastMessages(page: Page) {
 }
 
 // The portal's interface (prototype 11). Wording in docs/ui.md.
-const key = 'aptitude-pending:v16';
+const key = 'aptitude-pending:v17';
 const feed = (page: Page) => page.locator('#feed');
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 /** Sting toasts (the first-start sound toast is tested in sound.spec.ts). */
@@ -550,7 +550,7 @@ test('Stage 2 screens and the epilogue have no serious or critical axe violation
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await axe(page, 'stage 2 end');
   await page.goto('/?t=epilogue');
-  await heading(page, 'Overnight');
+  await heading(page, 'The next morning');
   await axe(page, 'epilogue');
 });
 

@@ -3,11 +3,12 @@ import {
   candidateId, nextCandidateId, posting, details, example, items, choiceOutcome, criterionNames, rankReason, applicants, ellery, offer,
   rotationItem, countItem, recordedCountTile, countApplied, cardItem, cardApplied, changedComment, recordedAsApplied, postingDetails, nextStage, deadline,
   takenIntoAccount, declaration, cliffhanger, elleryAnnotation, ui, itemCount, recordedLine, availabilityShared, type Item, type Behaviour,
+  departure, departureLog, applicantName,
 } from '../content';
 import { portrait, person } from '../portrait';
 import { strokePath, padWidth, padHeight } from '../signature';
 import { matrixFigure, tileOptions, tileSvg, describe, type Tile } from '../matrix';
-import { stage1Screens, startedAt, criterion, confirmed, applied, canSubmitAbout, dayOneEndedAt, onStage2, epilogueSeen, stageMove, departureNoted, type Event, type State } from '../state';
+import { stage1Screens, startedAt, criterion, confirmed, applied, canSubmitAbout, dayOneEndedAt, onStage2, epilogueSeen, stageMove, departureNoted, withdrewAtDeparture, nextApplicant, type Event, type State } from '../state';
 import { escape, hhmm, duration, nameOf, thanks, you, itemNumber, optionName, button, radios, approvedBy, restartLink, noticeSlot, departureChange, departureCard, pad } from '../ui';
 import type { Stage } from './types';
 import { viewing } from '../ui/presence';
@@ -34,7 +35,11 @@ function activity(e: Event, s: State): string[] | null {
     case 'departure': return [`<strong>${departureChange(e.from, e.to)}.</strong>`];
     case 'offer': return [e.accepted ? 'Offer accepted. Not subject to allocation.' : 'Offer declined. Returned to the pool.'];
     case 'confirmed': return ['Ranking confirmed: 29 places offered.', `<strong>${ellery} notified: no place.</strong>`];
-    case 'withdrawn': return ['Withdrawn. Place released.'];
+    case 'withdrawn': {
+      // At Departure the released place goes to someone by name (a withdrawal there is final, so it is the last event of its kind).
+      const next = withdrewAtDeparture(s) && s.events.indexOf(e) > s.events.findIndex(x => x.type === 'stage' && x.stage === 4) ? nextApplicant(s).to : null;
+      return ['Withdrawn. Place released.', ...(next === null ? [] : [departureLog.allocated(applicantName(next))])];
+    }
     case 'resumed': return ['Resumed. Moved to end of queue.'];
     case 'next-candidate': return [`Candidate ${nextCandidateId}: application started.`];
     case 'second-window': return [`Second window registered as Candidate ${nextCandidateId}.`];
@@ -230,9 +235,12 @@ function cliffhangerBlock(s: State, lead: string) {
 }
 
 function withdrawnPage(s: State) {
+  // At Departure the released place is named, and withdrawing is final. Before it, the application can still be resumed.
+  const final = withdrewAtDeparture(s), next = nextApplicant(s);
+  const named = final ? `<p>${next.to === null ? departure.outcome.noOne : departure.withdrawnTo(applicantName(next.to))}${next.passedOver ? ` ${departure.outcome.passedOver}` : ''}</p>` : '';
   return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Withdrawn</div><h1 tabindex="-1">Application withdrawn</h1>
-  <p class="lead">Your place in Intake 15 has been released to the next applicant.</p>
-  ${epilogueSeen(s) ? restartLink() : `<div class="actions">${button('Resume application', 'resume', true)}</div>`}`;
+  <p class="lead">Your place in Intake 15 has been released to the next applicant.</p>${named}
+  ${epilogueSeen(s) ? '' : `<div class="actions">${button('Continue →', 'morning', true)}${final ? '' : button('Resume application', 'resume')}</div>`}${restartLink()}`;
 }
 
 export const stage1: Stage = {

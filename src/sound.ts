@@ -8,21 +8,24 @@ const AudioCtor: Ctor | undefined = typeof window !== 'undefined'
   ? (window.AudioContext ?? (window as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext) : undefined;
 
 export type Cue = 'print' | 'tick' | 'stamp' | 'notice' | 'joined' | 'flap' | 'buzz';
-type Loop = 'hum' | 'typing';
+type Loop = 'hum' | 'typing' | 'coach';
+const loopNames: Loop[] = ['hum', 'typing', 'coach'];
 type Name = Cue | Loop;
 const files: Record<Name, string> = {
-  hum: 'hum-loop', typing: 'typing-loop', print: 'print', tick: 'tick', stamp: 'stamp', notice: 'notice', joined: 'joined', flap: 'flap', buzz: 'phone-buzz',
+  hum: 'hum-loop', typing: 'typing-loop', coach: 'coach-idle-loop', print: 'print', tick: 'tick', stamp: 'stamp', notice: 'notice', joined: 'joined', flap: 'flap', buzz: 'phone-buzz',
 };
 /** Playback levels. The hum sits well below every one-off sound. */
-const levels: Record<Name, number> = { hum: 0.14, typing: 0.2, print: 0.42, tick: 0.3, stamp: 0.55, notice: 0.42, joined: 0.36, flap: 0.45, buzz: 0.45 };
+const levels: Record<Name, number> = { hum: 0.14, typing: 0.2, coach: 0.05, print: 0.42, tick: 0.3, stamp: 0.55, notice: 0.42, joined: 0.36, flap: 0.45, buzz: 0.45 };
 export const soundUrl = (name: string) => `${import.meta.env.BASE_URL}sound/${name}.mp3`;
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 const buffers = new Map<Name, Promise<AudioBuffer | null>>();
 const loaded = new Map<Name, AudioBuffer>();
-const running = new Map<Loop, AudioBufferSourceNode>();
-const wanted: Record<Loop, boolean> = { hum: false, typing: false };
+const running = new Map<Loop, { src: AudioBufferSourceNode; gain: GainNode }>();
+const wanted: Record<Loop, boolean> = { hum: false, typing: false, coach: false };
+/** Files fetched as soon as sound may play. The coach waits until the final stage asks for it. */
+const preload = () => (Object.keys(files) as Name[]).filter(n => n !== 'coach');
 let unlocked = false;
 let hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
 
@@ -61,26 +64,28 @@ function load(name: Name): Promise<AudioBuffer | null> {
 }
 /** The one-off sounds played so far on this page, in order (for tests). */
 const played: Name[] = [];
-function source(name: Name, buf: AudioBuffer, loop: boolean, when = 0) {
+function source(name: Name, buf: AudioBuffer, loop: boolean, when = 0, fadeIn = 0) {
   if (!loop) played.push(name);
   const c = ctx!, g = c.createGain();
-  g.gain.value = levels[name]; g.connect(master!);
+  g.gain.value = fadeIn ? 0 : levels[name]; g.connect(master!);
+  if (fadeIn) g.gain.linearRampToValueAtTime(levels[name], c.currentTime + fadeIn);
   const s = c.createBufferSource(); s.buffer = buf; s.loop = loop; s.connect(g);
   s.onended = () => { s.disconnect(); g.disconnect(); };
   s.start(when ? c.currentTime + when / 1000 : 0);
-  return s;
+  return { src: s, gain: g };
 }
 
 /** Start or stop the loops to match what the page wants. A loop stops at once, without a fade. */
 function syncLoops() {
-  for (const name of ['hum', 'typing'] as Loop[]) {
+  for (const name of loopNames) {
     const on = playing() && wanted[name];
     const s = running.get(name);
-    if (!on && s) { try { s.stop(); } catch { /* already stopped */ } running.delete(name); }
+    if (!on && s) { try { s.src.stop(); } catch { /* already stopped */ } running.delete(name); }
     if (on && !s) {
       void load(name).then(buf => {
         if (!buf || running.has(name) || !playing() || !wanted[name]) return;
-        running.set(name, source(name, buf, true));
+        // The coach fades in under the hum; the other loops start at their level.
+        running.set(name, source(name, buf, true, 0, name === 'coach' ? 3 : 0));
       });
     }
   }
@@ -92,7 +97,7 @@ export function unlock() {
   unlocked = true;
   if (!playing()) return;
   context();
-  for (const n of Object.keys(files) as Name[]) void load(n);
+  for (const n of preload()) void load(n);
   syncLoops();
 }
 export const isUnlocked = () => unlocked;
@@ -101,13 +106,19 @@ export const isUnlocked = () => unlocked;
 export function setSound(value: boolean) {
   remember(value ? 'on' : 'off');
   offThisPage = !value;
-  if (value && unlocked) { context(); for (const n of Object.keys(files) as Name[]) void load(n); }
+  if (value && unlocked) { context(); for (const n of preload()) void load(n); }
   if (!value && ctx && ctx.state === 'running') void ctx.suspend();
   syncLoops();
 }
 /** Record "on" as the remembered choice without changing anything else (the first start). */
 export const rememberOn = () => remember('on');
 
+/** Change a loop's level gently (the coach rises with the player's steps). */
+export function setLevel(name: Loop, value: number) {
+  levels[name] = value;
+  const r = running.get(name);
+  if (r && ctx) r.gain.gain.setTargetAtTime(value, ctx.currentTime, 0.6);
+}
 /** Which loops the page wants: the hum, and the typing while a typing indicator is on screen. */
 export function setLoops(want: Partial<Record<Loop, boolean>>) {
   Object.assign(wanted, want);
@@ -132,4 +143,4 @@ export function setHidden(value: boolean) {
   else if (playing() && ctx.state === 'suspended') void ctx.resume();
 }
 /** For tests: what is playing now. */
-export const soundState = () => ({ unlocked, on: isOn(), playing: playing(), loops: [...running.keys()], context: ctx?.state ?? 'none', played: [...played] });
+export const soundState = () => ({ unlocked, on: isOn(), playing: playing(), loops: [...running.keys()], context: ctx?.state ?? 'none', played: [...played], coach: levels.coach });

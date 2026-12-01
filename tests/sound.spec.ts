@@ -53,7 +53,7 @@ test('the first-start toast appears once, with the off switch inside it', async 
   await page.reload();
   await page.mouse.click(5, 300);
   await expect(soundToast(page)).toHaveCount(0);
-  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v16')); // a new application; the sound choice stays
+  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v17')); // a new application; the sound choice stays
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await heading(page, 'About you');
@@ -95,7 +95,7 @@ test("an 'off' choice survives reload and a new application, and turning it back
   await page.reload();
   await page.mouse.click(5, 300);
   await expect(toggle(page)).toHaveAccessibleName('Sound off');
-  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v16')); // a new application; the sound choice stays
+  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v17')); // a new application; the sound choice stays
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await expect(toggle(page)).toHaveAccessibleName('Sound off');
@@ -177,4 +177,29 @@ test('Stage 2: typing plays while someone is typing; at the approval the hum cut
   await page.mouse.click(5, 400);
   await page.waitForTimeout(200);
   expect((await sound(page)).loops).toEqual([]);
+});
+
+test('Departure: the coach is fetched only there, rises with the player\'s steps, and stops at the ending, with the stamp', async ({ page }) => {
+  const urls = soundRequests(page);
+  await page.goto('/?t=stage4');
+  await page.mouse.click(5, 300); // a returning player's first gesture
+  await expect.poll(async () => (await sound(page)).loops).toContain('coach');
+  expect(urls).toContain('coach-idle-loop.mp3');
+  type Coach = { coach: number };
+  const level = async () => (await page.evaluate(() => (window as unknown as { __sound: () => Coach }).__sound())).coach;
+  const start = await level();
+  await page.getByRole('radio', { name: 'R. Ellery (0291)' }).check();
+  expect(await level()).toBeGreaterThan(start);
+  await page.getByRole('button', { name: 'Give my place and confirm' }).click();
+  await expect.poll(async () => (await sound(page)).loops).not.toContain('coach');
+  await expect.poll(async () => (await sound(page)).played).toContain('stamp');
+});
+
+test('the coach is never fetched before Departure', async ({ page }) => {
+  const urls = soundRequests(page);
+  await page.goto('/?t=stage3');
+  await page.mouse.click(5, 300);
+  await expect.poll(async () => (await sound(page)).loops).toContain('hum');
+  await page.waitForTimeout(300);
+  expect(urls).not.toContain('coach-idle-loop.mp3');
 });
