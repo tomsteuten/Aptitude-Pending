@@ -115,7 +115,7 @@ Only stings and direct messages. Everything else stays in the log.
 | Stage 1 ends | Message from R. Ellery (0291) | They'll ask you about me next. | No (shown on the page; listed read) |
 | Stage 2 message delivered | Message from {M. Haddad / J. Okonkwo} | Intake 15 applicant | No (delivered while open; listed read) |
 | Stage 2 approved (by the player) | Your allocation was approved. | {names} notified: no place. | Yes |
-| Stage 3 voicemail arrives | Missed call · R. Ellery (0291) | Voicemail · 0:19 | No (shown on the page; listed read) |
+| Stage 3 voicemail arrives | Missed call · R. Ellery (0291) | Voicemail · 0:18 | No (shown on the page; listed read) |
 | Stage 3 review (the player's own record) | Your record was updated. | Coordinator reservation: under review. *(declined: "Application: under review.")* | Yes |
 | Stage 3 ends (after its last departure card) | Message from Coordinator 0347 | It's fine here. You'll see. Accept. | No (shown on the page; listed read) |
 | Epilogue | Message from R. Ellery (0291) | {Ellery's epilogue line} | No (shown on the page; listed read) |

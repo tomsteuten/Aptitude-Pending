@@ -145,7 +145,7 @@ First, the departure card (it plays the split-flap clack):
 *Continue* brings the missed call (the phone buzz plays):
 
 > *(outlined portrait)* **Missed call · R. Ellery (0291)** · {HH:MM}
-> Voicemail · 0:19
+> Voicemail · 0:18
 
 A native audio player (*"Voicemail from R. Ellery (0291)"*), never autoplayed, playable even with game sound off. The transcript is always visible beside it:
 
@@ -158,7 +158,7 @@ A native audio player (*"Voicemail from R. Ellery (0291)"*), never autoplayed, p
 > [Continue →]
 
 - Log: *"Voicemail received · R. Ellery (0291)."* Pressing Play is recorded once per attempt and logged: *"Voicemail played · Coordinator 0418."*
-- Listed in the bell, already read: *Missed call · R. Ellery (0291)* · *Voicemail · 0:19*.
+- Listed in the bell, already read: *Missed call · R. Ellery (0291)* · *Voicemail · 0:18*.
 - On a replay the departure does not move again; the missed call arrives as the screen opens.
 
 ### 5. Your record (the sting)

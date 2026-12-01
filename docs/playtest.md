@@ -14,7 +14,7 @@ Grouped by where in the game the problem sits. "Fix" is what prototype 20 does a
 |---|---|
 | Toasts on a phone sat over the main column, covering text and controls. The first-start toast (*"Sound is on."*) sat over the About you form the player had just been asked to fill in. | On a phone a toast now takes the header bar's place at the top of the screen, one at a time, and never sits over the page. Desktop keeps the corner. ([`ui.md`](ui.md#toasts)) |
 | Toasts outlived the page they belonged to. | Toasts are cleared when the page changes. The bell keeps them, as before. |
-| The voicemail player showed no length until Play, so it looked empty or broken. | The player loads the recording's length up front (`preload="metadata"`); the recording itself still loads on Play. ([`sound.md`](sound.md#the-voicemail-stage-3-built-in-prototype-16)) |
+| The voicemail player showed no length until Play, so it looked empty or broken. | The player loads the recording's length up front (`preload="metadata"`); the recording itself still loads on Play. The missed-call label now reads *0:18*, to match the length the player shows. ([`sound.md`](sound.md#the-voicemail-stage-3-built-in-prototype-16)) |
 
 ### Expectations
 
