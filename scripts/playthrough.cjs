@@ -320,6 +320,7 @@ async function play(browser, run, vp) {
     viewport: VIEWPORTS[vp], deviceScaleFactor: vp === 'phone' ? 2 : 1, locale: 'en-GB', timezoneId: 'Europe/London',
   });
   const page = await context.newPage();
+  page.setDefaultTimeout(20000); // fail fast, and keep the screen the run died on
   const errors = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   page.on('requestfailed', (r) => errors.push(`requestfailed: ${r.url()}`));
