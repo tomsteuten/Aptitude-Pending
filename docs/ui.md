@@ -170,11 +170,7 @@ When the system changes something the player made or saw:
 
 Screen readers hear the old value with *"(removed)"* and the badge text.
 
-### Banner on the player's own records
-
-> This record was updated by {who}. **View changes**
-
-*View changes* opens a dialog, **Changes to your record**, with the before and after of each changed value and the version history. Close with *Close* or Esc.
+*(The banner "This record was updated by {who}. View changes" and its dialog were used only on the Stage 2 allocation, and were removed in prototype 18, when the record stopped differing from what the player did.)*
 
 ### Version history
 
@@ -229,7 +225,6 @@ Site photographs are attachments: a thumbnail button labelled, for example, *"Si
 - Bell: *"No notifications yet."*
 - Unallocated, when everyone has a bed: *"Everyone has a bed."*
 - The record tray before a selection: *"Select an applicant to see their record."*
-- Skeleton placeholders only where content loads: the Stage 2 result while the approval is pending.
 
 ## The one glitch
 
