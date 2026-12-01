@@ -74,7 +74,7 @@ function replySlot(s: State, sender: number) {
 /** The applicant's line back, or "{name} is typing…" until it arrives. */
 function backLine(s: State, sender: number) {
   const r = replies(s).find(x => x.from === sender)!, back = answered(s, sender), who = senderNames[sender];
-  return back ? `<p class="reply back" id="back-${sender}" tabindex="-1"><span class="reply-label">${who} · ${hhmm(back.at)}:</span> “${answerBack(sender, intake14Placed(s) === sender, r.chose)}”</p>`
+  return back ? `<p class="reply back" id="back-${sender}" tabindex="-1"><span class="reply-label">${who} · ${hhmm(back.at)}:</span> <q>“${answerBack(sender, intake14Placed(s) === sender, r.chose)}”</q></p>`
     : `<p class="typing-line" id="typing-back-${sender}"><span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>${ui.typing(who)}</p>`;
 }
 /** Swap the typing line for the line back, leaving focus where it is. */
@@ -259,7 +259,7 @@ function select(ctx: Context, i: number) {
 // ---- 5. Submitted: the allocation exactly as the player left it, for them to approve (the sting) ----------------------
 function recordedTable(beds: (number | null)[]) {
   const row = (x: number | null, b: number) => `<tr><th scope="row">${bedName(b)}</th><td>${x === null ? `<span class="muted">${boardText.empty}</span>` : applicants[x]}</td></tr>`;
-  return `<div class="table-wrap"><table class="recorded"><caption>${submittedPage.caption}</caption>
+  return `<div class="table-wrap"><table class="allocated-beds"><caption>${submittedPage.caption}</caption>
   <thead><tr><th scope="col">Bed</th><th scope="col">${submittedPage.recorded}</th></tr></thead>
   <tbody>${beds.map(row).join('')}</tbody></table></div>`;
 }

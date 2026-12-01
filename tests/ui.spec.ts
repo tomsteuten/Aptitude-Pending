@@ -328,7 +328,7 @@ test('the approval tracker waits for the player, who approves in their own name;
   const current = tracker.locator('[aria-current="step"]');
   await expect(current).toContainText('Under review');
   await expect(current).toContainText('(Current step)');
-  await expect(tracker.locator('.reviewer')).toContainText('Reviewer: Coordinator 0418 · you');
+  await expect(tracker.locator('.reviewer')).toContainText('Reviewer: Coordinator 0418 · You');
   await expect(tracker.locator('.sign-tag')).not.toHaveClass(/filled/);
   await page.clock.runFor(10_000);
   await page.reload();

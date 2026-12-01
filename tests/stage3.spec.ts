@@ -403,7 +403,7 @@ test('invalid Stage 3 saves start fresh', async ({ page }) => {
     { ...v, events: [...v.events, { type: 'audited', at: Date.now(), record: 3 }] }, // no such record
     { ...v, events: [...v.events, { type: 'checked', at: Date.now(), self: 'yes', confirmed: true }] },
     { ...v, events: [...v.events, { type: 'predicted', at: Date.now(), item: 0, selected: 0 }] }, // a cut event
-    { ...v, events: v.events.filter((e: { type: string }) => e.type !== 'acknowledged') }, // Stage 2 not finished
+    { ...v, events: v.events.filter((e: { type: string }) => e.type !== 'approved') }, // Stage 2 not finished
     { ...v, version: 14 }, // an older save
   ]) {
     await page.goto('/');

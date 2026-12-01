@@ -397,7 +397,7 @@ test('the sting: the allocation is recorded exactly as submitted, and the player
   await expect(page.locator('#approval')).toHaveText('Awaiting your approval');
   const tracker = page.getByRole('region', { name: 'Approval' });
   await expect(tracker.locator('[aria-current="step"]')).toContainText('Under review');
-  await expect(tracker.locator('.reviewer')).toContainText('Reviewer: Coordinator 0418 · you');
+  await expect(tracker.locator('.reviewer')).toContainText('Reviewer: Coordinator 0418 · You');
   await expect(tracker.locator('.sign-tag')).toHaveText('Sign here');
   await expect(page.locator('main')).toContainText('Recorded as submitted.');
   const table = page.getByRole('table', { name: 'Intake 15 · Block C' });
@@ -423,7 +423,7 @@ test('the sting: the allocation is recorded exactly as submitted, and the player
   await expect(tracker.locator('.sign-tag.filled svg.signature')).toHaveCount(1);
   await expect(notPlaced.locator('.portrait.out')).toHaveCount(1); // outlined means out
   await expect(notPlaced).toContainText('notified: no place · 19:01');
-  await expect(feed(page).locator('strong')).toContainText(['Coordinator 0418 approved allocation.', `${out} notified: no place.`]);
+  await expect(feed(page).locator('strong')).toContainText([`${out} notified: no place.`, 'Coordinator 0418 approved allocation.']); // newest first
   await expect(feed(page)).not.toContainText('(auto)');
   await expect(page.locator('#dep-card strong')).toHaveText('22:55');
   await continueDeparture(page);
