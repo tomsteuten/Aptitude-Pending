@@ -17,7 +17,7 @@ Numbers in the docs (minutes, counts, durations) are examples or current values 
 
 Aptitude Pending is a short, browser-only narrative game: a job application that turns on the player. It is played in one sitting: Stage 1 (the application, "Day 1"), then Stages 2–4, played straight on. Intake 15's departure, a real local clock time that moves earlier as the evening goes on, carries the pressure. It is built with TypeScript and Vite, with no framework and no backend, and progress is saved in localStorage. It deploys to GitHub Pages at https://tomsteuten.github.io/Aptitude-Pending/.
 
-The game is mid-pivot (see the roadmap): Stages 1–3 are built (Stage 3, the night shift, merged the old Stages 3 and 4), and the final stage, *Departure*, is still to be built.
+The game is mid-pivot (see the roadmap): all four stages are built. Stage 3, the night shift, merged the old Stages 3 and 4; Stage 4, *Departure*, is the final screen and its four endings, each followed straight away by the next morning.
 
 ## How the owner works with you
 
@@ -46,7 +46,7 @@ Playwright uses `CHROMIUM_PATH`, `/usr/bin/chromium` or `/opt/pw-browsers/chromi
 - `src/ui/`: the portal's shared interface components (wording in `docs/ui.md`): `notify.ts` (bell and toasts), `presence.ts` (coordinators online, 0347's chip and pointer), `tracker.ts` (approval tracker, Sign here tags), `departure.ts` (header departure board), `changes.ts` (tracked changes, version history), `strike.ts` (the sting strikethrough), `dialog.ts` (attachments).
 - `src/sound.ts`: the sound files (`public/sound/`), loaded only once sound is playing; the player's on/off choice.
 - `src/style.css`: a credible, modern HR system, built on design tokens (CSS custom properties) at the top of the file.
-- `tests/assessment.spec.ts`, `tests/stage2.spec.ts`, `tests/stage3.spec.ts`: player journeys by stage. `tests/ui.spec.ts`: the interface components, and axe checks. `tests/sound.spec.ts`: sound.
+- `tests/assessment.spec.ts`, `tests/stage2.spec.ts`, `tests/stage3.spec.ts`, `tests/stage4.spec.ts`: player journeys by stage. `tests/ui.spec.ts`: the interface components, and axe checks. `tests/sound.spec.ts`: sound.
 - `docs/`: the story bible, the roadmap, per-stage wording (`opening-sequence.md` for Stage 1, `stage-N.md` for later stages), the shared interface (`ui.md`), sound (`sound.md`), and asset prompts.
 
 Each stage has its own `src/stages/stageN.ts` and `docs/stage-N.md`. Keep `content.ts` and `state.ts` as the shared core.
@@ -90,7 +90,7 @@ Use judgement with these (see "How to read these instructions"). The bible and `
 
 ## Playtest switches
 
-- `?t=stage2` / `?t=stage2-declined` open Stage 2 straight away, filling in Stage 1 (accepted or declined) if needed. `?t=stage3` / `?t=stage3-declined` do the same for Stage 3, filling in every earlier stage. Keep one such switch per stage (the final stage gets `?t=stage4` when it is built).
+- `?t=stage2` / `?t=stage2-declined` open Stage 2 straight away, filling in Stage 1 (accepted or declined) if needed. `?t=stage3` / `?t=stage3-declined` do the same for Stage 3, filling in every earlier stage. `?t=stage4` / `?t=stage4-declined` open the final stage, *Departure*. Keep one such switch per stage.
 - `?t=epilogue` shows the next-morning page straight away, filling in an ending if needed.
 - Endings offer "Start a new application".
 - Anything that waits on the clock gets a switch, so the owner never has to wait.

@@ -198,7 +198,7 @@ export const cliffhanger = {
 
 /** Seed of the hidden layer (see the story bible). */
 export const consoleLine = "0291: You looked. Keep looking. Some of what I leave won't be on the page.";
-export const prototypeLabel = 'Prototype 18';
+export const prototypeLabel = 'Prototype 19';
 
 // ---- Prototype 10: one evening in stages (see docs/stage-2.md) -------------------------------------------
 /** Intake 15's departure, always in the header, labelled in words (see docs/ui.md#departure). */
@@ -336,7 +336,7 @@ export function additionalInfo(who: string, placed: number): string | null {
     case 'J. Okonkwo': return placed === 1 ? 'Transferred from Intake 14.' : null;
     case 'D. Okafor': return 'Travelling with my brother (listed separately).';
     case 'K. Mbeki': return "Can I bring my mother's chair? It folds.";
-    case ellery: return "0418, it's Ellery. They put me last, so you'd find this last. Auto-allocate leaves me over. Whatever you send goes out in your name. In Intake 13 the one left over was my sister.";
+    case ellery: return "0418, it's Ellery. They put me last, so you'd find this last. Auto-allocate leaves me over. Whatever you send goes out in your name. In Intake 13 the one left over was my sister. If I do get a place: I keep two hives on the allotment. Someone will need to feed the bees.";
     default: return null;
   }
 }
@@ -370,16 +370,35 @@ export const stage2Log = {
 };
 export const coordinatorLog = 'Coordinator log';
 
-/** The next morning, after an ending (see docs/stage-2.md#epilogue). */
+/** The next morning, straight after an ending (see docs/stage-4.md#the-next-morning). */
 export const epilogue = {
   eyebrow: 'Overnight',
-  title: 'Overnight',
+  title: 'The next morning',
   departed: (date: string, boarded: number) => `Intake 15 departed at 05:40 · ${date}. It was held for the boarding list. ${boarded} boarded.`,
+  aboard: `Candidate ${candidateId} was on it.`,
+  notDeparted: 'Intake 15 did not depart. Its allocation remains unprocessed.',
   next: `Candidate ${nextCandidateId} started the assessment at 06:12.`,
   from: 'Message from R. Ellery (0291)',
-  ellery: { stage: "I wasn't on it. Neither were you. 0419 started at six.", placed: "You put me on it. I didn't go. Neither did you. 0419 started at six.", withdrawn: "They gave me your place. I didn't go. 0419 started at six." },
+  /** Ellery's line, by ending: the first that fits (docs/stage-4.md). Ellery takes a place only if it cost no one else theirs. */
+  ellery: {
+    withdrawn: "They gave me your place. I didn't go. 0419 started at six.",
+    unapplied: "Nothing went. Not them, not us. I don't know yet if that's good. I'm still here.",
+    unappliedConfirmed: "Nothing went. Not them, not us. I don't know yet if that's good. My record's still on file. You confirmed it.",
+    given: "You gave me yours, not someone else's. So I went. My neighbour has the bees.",
+    givenConfirmed: "You confirmed my record, then gave me your place. I went. I don't know what to call that.",
+    released: "They gave me your place. I went. My neighbour has the bees. I'm sorry it was yours.",
+    placed: "You put me on it. I didn't go. Neither did you. 0419 started at six.",
+    placedYouWent: "You put me on it. I didn't go. You did. 0419 started at six.",
+    kept: "You kept your place. I'd have wanted to, too. 0419 started at six.",
+    keptConfirmed: "You kept your place. You confirmed my record first. 0419 started at six.",
+    gave: (who: string) => `You gave your place to ${who}. Good. Someone should have it. 0419 started at six.`,
+    gaveConfirmed: (who: string) => `You gave your place to ${who}. My record stays confirmed, in your name. 0419 started at six.`,
+    wentTo: (who: string) => `Your place went to ${who}. They were ahead of me. That's fair. 0419 started at six.`,
+    passedOver: "They passed me over. You'd confirmed my record. 0419 started at six.",
+  },
   leave: 'View your application',
   log: (boarded: number) => [`Intake 15 departed 05:40 · ${boarded} boarded.`, `Candidate ${nextCandidateId}: assessment started.`],
+  logNotDeparted: ['Intake 15: not departed.', `Candidate ${nextCandidateId}: assessment started.`],
 };
 
 // ---- Prototype 11: the portal's interface (see docs/ui.md) -------------------------------------------------
@@ -525,8 +544,8 @@ export const voicemail = {
 export const stage3End = {
   final: 'Final allocation: now.',
   held: (time: string) => `Intake 15 · ${time} · held for the boarding list`,
-  /** Temporary, until the final stage's endings exist (docs/stage-3.md). */
-  buildEnd: 'This build ends here. Your progress is saved. The overnight record opens after 09:00, your time.',
+  /** Begins the final stage, Departure (docs/stage-4.md). */
+  open: 'Open final allocation →',
   replay: 'Replay Assignment 3 from its start',
 };
 export const stage3Log = {
@@ -542,3 +561,85 @@ export const stage3Log = {
   selfNot: `Candidate ${candidateId}: record not confirmed.`,
 };
 export const reviewNote = (declined: boolean) => ({ title: 'Your record was updated.', line: declined ? 'Application: under review.' : 'Coordinator reservation: under review.' });
+
+// ---- Prototype 19: Departure, the final stage (see docs/stage-4.md) ----------------------------------------------
+/** An applicant as named on the final board: R. Ellery with their candidate number. */
+export const applicantName = (i: number) => i === elleryIndex ? `${ellery} (0291)` : applicants[i];
+export const departure = {
+  title: 'Final allocation',
+  lead: "Intake 15's coach is waiting at the departure point.",
+  declined: 'Bed C-30 is held for the coordinator. Tonight, that is you.',
+  board: `Block C · ${bedCount + 1} beds`,
+  you: (name: string) => `Candidate ${candidateId} · ${name}`,
+  reserved: 'Reserved · under review',
+  held: 'Held for the coordinator · under review',
+  notPlaced: (n: number) => `Not placed (${n})`,
+  recordsTitle: 'Records checked tonight',
+  elleryRecord: `Candidate 0291 · ${ellery}`,
+  ownRecord: `Candidate ${candidateId} · you`,
+  confirmed: (time: string) => `Confirmed accurate by Coordinator ${candidateId} · ${time}`,
+  notConfirmed: 'Not confirmed',
+  basisNote: 'Confirmed records are used as a basis for allocation.',
+  serviceTitle: 'From the Service',
+  service: 'Intake 15 is held for the boarding list. It leaves when a coordinator confirms this allocation.',
+  serviceKey: 'We do not choose. You choose. We apply.',
+  decisionTitle: 'Your decision',
+  decisionNote: 'Each option is recorded in your name, as made.',
+  /** "your place is released to the next applicant, R. Ellery (0291)." with the passed-over line if Ellery was skipped. */
+  release: (who: string | null, passedOver: boolean) => `${who ? `your place is released to the next applicant, ${who}.` : 'your place is released. No one is left to take it.'}${passedOver ? ` ${ellery} (0291) is passed over: you confirmed their record.` : ''}`,
+  confirm: {
+    title: 'Confirm the final allocation',
+    kept: 'Intake 15 leaves as shown. Your place stays yours.',
+    released: 'Intake 15 leaves as shown. Your own record, which you confirmed, is the basis of your review:',
+    button: 'Confirm final allocation',
+  },
+  give: {
+    title: 'Give your place',
+    text: 'Choose someone without a place. They take bed C-30 and Intake 15 leaves with them. You stay.',
+    legend: 'Give bed C-30 to',
+    button: 'Give my place and confirm',
+  },
+  draw: {
+    title: 'Draw a response instead',
+    text: 'Submit something you drew yourself instead of an allocation. It follows no listed rule.',
+    pad: 'Draw your response here',
+    padLabel: 'Drawing pad for your response',
+    clear: 'Clear',
+    typeInstead: 'Type instead',
+    drawInstead: 'Draw instead',
+    typedLabel: 'Your response',
+    button: 'Submit response',
+  },
+  withdraw: { title: 'Withdraw your application', button: 'Withdraw application' },
+  outcome: {
+    confirmed: (time: string) => `Final allocation confirmed · ${time} · Coordinator ${candidateId}.`,
+    kept: (who: string) => `Bed C-30: ${who}. Your place is kept.`,
+    released: (time: string) => `Your place was released on review. Basis: Candidate ${candidateId}'s record, confirmed accurate by Coordinator ${candidateId} · ${time}.`,
+    passedOver: `${ellery} (0291) was passed over: you confirmed their record.`,
+    noOne: 'No one was left to take it. Bed C-30 is empty.',
+    given: `Given by Coordinator ${candidateId}.`,
+    submitting: 'Submitting response…',
+    drawn: (n: number) => `Drawn response: ${n} stroke${n === 1 ? '' : 's'}. It follows no listed rule.`,
+    written: (text: string) => `Written response: “${text}”. It follows no listed rule.`,
+    notApplied: 'Response could not be applied.',
+    unprocessed: 'Intake 15: unprocessed. Departure: —.',
+    keptOnFile: (records: string[]) => `Kept on file: ${records.join(' · ')}, confirmed accurate by Coordinator ${candidateId}.`,
+    elleryFile: "Candidate 0291's record",
+    ownFile: `Candidate ${candidateId}'s record`,
+    nothingKept: 'No record was confirmed tonight.',
+  },
+  /** On the withdrawn page, at Departure. */
+  withdrawnTo: (who: string) => `Bed C-30: ${who}.`,
+  empty: 'Empty',
+};
+export const departureLog = {
+  opened: 'Final allocation opened · Intake 15.',
+  confirmed: `Coordinator ${candidateId} confirmed final allocation.`,
+  released: `Candidate ${candidateId}: place released on review.`,
+  allocated: (who: string) => `${who}: allocated C-30.`,
+  given: (who: string) => `Candidate ${candidateId}'s place given to ${who} by Coordinator ${candidateId}.`,
+  next: `Candidate ${nextCandidateId}: application started.`,
+  submitted: `Response submitted · Coordinator ${candidateId}.`,
+  notApplied: 'Response could not be applied.',
+  unprocessed: 'Intake 15: unprocessed.',
+};

@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 // Stage 3, the night shift (prototype 17: the audit and pre-departure checks merged), and the epilogue that follows it.
 // Wording in docs/stage-3.md.
-const key = 'aptitude-pending:v16';
+const key = 'aptitude-pending:v17';
 const feed = (page: Page) => page.locator('#feed');
 const departure = (page: Page) => page.locator('#dep-board');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -266,7 +266,8 @@ test("the sting: the player's own record, the reservation struck through; then 0
   await expect(page.getByRole('heading', { name: 'Final allocation: now.' })).toBeVisible();
   await expect(page.locator('#cliffhanger')).toContainText('Intake 15 · 19:20 · held for the boarding list');
   await expect(departure(page)).toContainText('held for the boarding list');
-  await expect(page.locator('.build-end')).toHaveText('This build ends here. Your progress is saved. The overnight record opens after 09:00, your time.');
+  await expect(page.getByRole('button', { name: 'Open final allocation' })).toBeVisible();
+  await expect(page.getByText(/09:00/)).toHaveCount(0);
   await expect(page.locator('#bell')).toHaveAccessibleName('Notifications'); // listed, already read
   await page.locator('#bell').click();
   await expect(page.locator('#bell-panel')).toContainText("Message from Coordinator 0347It's fine here. You'll see. Accept.");
@@ -335,34 +336,15 @@ test('withdrawing in Stage 3 and resuming returns to the same screen', async ({ 
 
 // ---- Endings and the epilogue ---------------------------------------------------------------------------
 
-test('after Stage 3, returning from 09:00 the next morning shows what happened overnight', async ({ page }) => {
+test('the end of Stage 3 is not an ending: the next morning does not open, however long the player waits', async ({ page }) => {
   await page.clock.install({ time: evening(21, 0) });
   await toReview(page);
   await page.getByRole('button', { name: 'Do not confirm' }).click();
   await cont(page).click();
-  await away(page, 11 * 3600_000); // 08:0x: not yet
+  await away(page, 13 * 3600_000);
   await expect(page.getByRole('heading', { name: 'Final allocation: now.' })).toBeVisible();
-  await away(page, 3600_000); // past 09:00
-  await heading(page, 'Overnight');
-  await expect(page.getByText('Intake 15 departed at 05:40 · Sun 29 Nov. It was held for the boarding list. 29 boarded.')).toBeVisible();
-  await expect(page.locator('.message q')).toHaveText("I wasn't on it. Neither were you. 0419 started at six.");
-  await expect(departure(page).locator('.visually-hidden')).toHaveText('Intake 15 departed 05:40.');
-  await page.getByRole('button', { name: 'View your application' }).click();
-  await heading(page, "Confirm accuracy of Candidate 0418's record");
-  await page.reload();
-  await heading(page, "Confirm accuracy of Candidate 0418's record"); // shown once
-});
-
-test('?t=epilogue shows the next morning straight away, filling in a finished Stage 3', async ({ page }) => {
-  await page.goto('/?t=epilogue');
-  await heading(page, 'Overnight');
-  await page.getByRole('button', { name: 'View your application' }).click();
-  await expect(page.getByRole('heading', { name: 'Final allocation: now.' })).toBeVisible();
-});
-
-test('there is no Stage 4 switch until the final stage exists', async ({ page }) => {
-  await page.goto('/?t=stage4');
-  await heading(page, 'Allocation coordinator (temporary)');
+  await page.getByRole('button', { name: 'Open final allocation' }).click();
+  await heading(page, 'Final allocation');
 });
 
 test('approving Stage 2 is not an ending', async ({ page }) => {
@@ -377,12 +359,14 @@ test('approving Stage 2 is not an ending', async ({ page }) => {
   await heading(page, 'Allocation submitted');
 });
 
-test('withdrawing is an ending: the next morning, Ellery has the place, and it cannot be resumed', async ({ page }) => {
+test('withdrawing in Stage 3 is an ending: Continue opens the next morning at once, and it cannot be resumed after', async ({ page }) => {
   await page.clock.install({ time: evening(22, 0) });
   await page.goto('/?t=stage3');
   await page.getByRole('button', { name: 'Withdraw application' }).click();
-  await away(page, 12 * 3600_000);
-  await heading(page, 'Overnight');
+  await expect(page.getByRole('button', { name: 'Resume application' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start a new application' })).toBeVisible();
+  await page.getByRole('button', { name: 'Continue →' }).click();
+  await heading(page, 'The next morning');
   await expect(page.locator('.message q')).toHaveText("They gave me your place. I didn't go. 0419 started at six.");
   await page.getByRole('button', { name: 'View your application' }).click();
   await heading(page, 'Application withdrawn');

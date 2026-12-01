@@ -16,10 +16,10 @@ Phase 7 of the pivot merged the built Stage 3 (the audit, prototypes 14–15) an
   > [Begin Assignment 3 →]
 
   *Replay Assignment 2 from its start* and *Start a new application* stay, until Assignment 3 begins.
-- Stage 3 is the last stage in this build. An **ending** is the end of Stage 3 (the player's own record answered), or a withdrawal. The final stage, *Departure*, follows in phase 10.
+- The final stage, *Departure* ([`stage-4.md`](stage-4.md)), follows straight away from the end of Stage 3. Stage 3's end is no longer an ending (since prototype 19).
 - **Withdraw** stays visible on every Stage 3 screen until the player has answered their own record.
 - **Coordinators online** stays at *1 · you* for the whole stage. There is no viewing chip.
-- **Playtest switches.** `?t=stage3` opens Assignment 3 straight away (the briefing), filling in Stages 1 and 2 if needed (accepted path, the criterion's allocation). `?t=stage3-declined` does the same on the declined path. `?t=epilogue` fills in a finished Stage 3. There is no `?t=stage4` until the final stage exists.
+- **Playtest switches.** `?t=stage3` opens Assignment 3 straight away (the briefing), filling in Stages 1 and 2 if needed (accepted path, the criterion's allocation). `?t=stage3-declined` does the same on the declined path. `?t=stage4` opens the final stage, filling in Stage 3 (both checks not confirmed).
 
 ## The deadline
 
@@ -129,7 +129,7 @@ Every line is something the player saw. Confirming it is accurate; it is also a 
 - **Confirm accuracy** → *"Record confirmed · {HH:MM} · Coordinator 0418."* Log (bold): **"R. Ellery (0291): record confirmed by Coordinator 0418."**
 - **Do not confirm** → *"Not confirmed · {HH:MM}. The record stands as it is."* Log: *"R. Ellery (0291): record not confirmed."*
 
-Either answer is kept as given: nothing is recorded differently. Then *[Continue →]*.
+Either answer is kept as given: nothing is recorded differently. Then *[Continue →]*. The answer comes back on the final stage's board (*Records checked tonight*) and changes who can be given a released place (see [`stage-4.md`](stage-4.md)).
 
 ### 4. The departure, then the voicemail
 
@@ -184,7 +184,7 @@ The same check, in the same format, about the player. A toast says it first: **Y
 - **Confirm accuracy** → *"Record confirmed · {HH:MM} · Coordinator 0418. Reservation under review."* Log (bold): **"Candidate 0418: record confirmed by Coordinator 0418."**
 - **Do not confirm** → *"Not confirmed · {HH:MM}. The record stands as it is."* Log: *"Candidate 0418: record not confirmed."*
 
-Either way the review stands. Log (bold, on entering the screen): **"Candidate 0418: reservation under review."** *(declined: "application under review.")*
+Either way the review stands. On the final stage, a confirmed record is the basis of that review: confirming the final allocation then releases the player's own place (see [`stage-4.md`](stage-4.md)). Log (bold, on entering the screen): **"Candidate 0418: reservation under review."** *(declined: "application under review.")*
 
 ### 6. The end: 0347's message, then *Final allocation: now.*
 
@@ -201,10 +201,10 @@ Then:
 > **Final allocation: now.**
 > Intake 15 · {the departure} · held for the boarding list *(only while the time has passed)*
 
-> *This build ends here. Your progress is saved. The overnight record opens after 09:00, your time.*
+> [Open final allocation →]
 > Replay Assignment 3 from its start · Start a new application
 
-The build note is temporary: it goes once the final stage, *Departure*, exists (phase 10, which also removes the 09:00 wait).
+*Open final allocation* begins the final stage, *Departure* ([`stage-4.md`](stage-4.md)). The build note that stood here (*"This build ends here… The overnight record opens after 09:00, your time."*) was removed in prototype 19, with the 09:00 wait.
 
 **Replay** returns to the briefing. Earlier stages are kept, the log adds *"Assignment 3 restarted. Previous checks kept."*, and the departure is not brought forward again.
 
@@ -223,7 +223,7 @@ The build note is temporary: it goes once the final stage, *Departure*, exists (
 
 ## Epilogue
 
-The epilogue follows the end of Stage 3 (or a withdrawal), with the same wording as before: Ellery's line after an assignment is *"I wasn't on it. Neither were you. 0419 started at six."*
+Since prototype 19 the next morning follows the final stage's endings, not the end of Stage 3 (see [`stage-4.md`](stage-4.md#the-next-morning)). A withdrawal during Stage 3 is still an ending.
 
 ## Playtest notes
 

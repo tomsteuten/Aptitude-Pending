@@ -46,14 +46,15 @@ A job application for an "Allocation coordinator" quietly uses your answers to d
 
 ### R. Ellery — Candidate 0291
 
-- **Who they are:** the previous candidate. They took the assessment, were offered the coordinator role and **declined it**, so they are still an applicant. Their sister **Mara** was not offered a place in Intake 13 and has not been heard from since.
+- **Who they are:** the previous candidate. They took the assessment, were offered the coordinator role and **declined it**, so they are still an applicant. Their sister **Mara** was not offered a place in Intake 13 and has not been heard from since. They keep **two hives on the allotment**; whatever happens, someone has to feed the bees. This has nothing to do with the Service: it is there so Ellery reads as a person with a life, not only a messenger.
 - **What they want:** for the next coordinator to stop the pattern: to submit a response the Service cannot apply.
 - **How they speak:** short, practical sentences. Frightened but not hysterical. They never explain the Service, because they only partly understand it.
 - **Where they appear, in order:**
   1. **Stage 1:** the example comment (*"Is this one real? My sister…"*), which becomes *"Don't accept."* while unseen; a circle drawn on Item 08's matrix with *"it's us"*; one console line.
-  2. **Stage 2:** notes left in their record's *Additional information* field.
+  2. **Stage 2:** notes left in their record's *Additional information* field, ending on the bees.
   3. **Stage 3:** their declined coordinator record; the record the player is asked to confirm; the voicemail.
-  4. **Departure:** a final note, which depends on the ending.
+  4. **The next morning:** a final note, which depends on the ending and on whether the player confirmed their record.
+- **What they will take:** a place that cost no one else theirs. A Stage 2 bed would leave someone else over, so Ellery does not take it; the player's own place, given or released, they take.
 
 ### Candidate 0347 — the coordinator who accepted
 
@@ -109,25 +110,28 @@ Phase 7 merged the built audit (prototypes 14–15) and pre-departure checks (pr
 - **The check:** *"Confirm accuracy of Candidate 0291's record"*. Every line on it is something the player saw. Confirming is a report. The answer is kept as given.
 - **The departure moves sharply,** then a missed call: Ellery's voicemail (audio, with the transcript always visible). *"…they've moved it again. Don't confirm anything tonight. The answer they can't use — draw it yourself."*
 - **The sting:** the same check, about the player: *"Confirm accuracy of Candidate 0418's record"*, listing their own contact with Ellery, the reservation struck through to *"Under review"*. If they confirmed Ellery's record, that confirmation is the basis.
-- **Ends on:** 0347's message, sent before 0347 departed (the stage's open question), then *"Final allocation: now."*
+- **Ends on:** 0347's message, sent before 0347 departed (the stage's open question), then *"Final allocation: now."* and *Open final allocation*.
+- **The checks come back.** Both answers are kept as given, and both matter in the final stage: a confirmed record is a basis for allocation.
 
-### Stage 4 — Departure (planned, phase 10)
+### Stage 4 — Departure (built, prototype 19; wording in `stage-4.md`)
 
 One decisive screen, not another assignment.
 
-- **The final allocation:** the Intake 15 board as the player left it, with the player's own card on it. Someone is still left over. The coach is idling outside (sound only; the header already says it is held).
+- **The final allocation:** the Intake 15 board as the player approved it, with the player's own card on it, bed C-30. Someone is still left over. The coach is idling outside (sound, and one line: *"Intake 15's coach is waiting at the departure point."*).
+- **Records checked tonight:** the two Stage 3 checks as the player answered them. This is where refusing pays off.
 - **The Service speaks plainly, once:** *"We do not choose. You choose. We apply."*
-- **The player decides,** in their own name. The interface says plainly what each action does.
+- **The player decides,** in their own name. The interface says plainly what each action does, including what a confirmed record now means.
+- **Who gets a released place:** the highest-ranked person not placed, passing over anyone whose record the player confirmed. Usually Ellery, unless the player confirmed Ellery's record.
 - **Endings:**
 
 | Ending | How | Last image |
 |---|---|---|
-| **Coordinator** | Confirm the final allocation as it stands. | The player's card is solid. The log: *"Candidate 0419: application started."* |
-| **Exchange** | Give the player's place to someone, Ellery or anyone, and confirm. | The player's card is outlined. Ellery's note thanks them, or not, depending on who got the place. |
-| **Unapplied** | Draw a response by hand and submit it instead of an allocation. | The game's only glitch: the submission's progress bar freezes and its spinner never resolves (about 2 s; a static frozen bar under reduced motion). Then *"Response could not be applied."* Intake 15 stays unprocessed; the departure shows "—". Did you save everyone, or no one? |
-| **Withdraw** | The button that has been there since Stage 1, at any point. | *"Your place in Intake 15 has been released to the next applicant."* That applicant is Ellery. |
+| **Coordinator** | Confirm the final allocation as it stands. | If the player did not confirm their own record, their card stays solid. If they did, that confirmation is the basis of their review: their place is released to the next applicant and their card is outlined. The log: *"Candidate 0419: application started."* |
+| **Exchange** | Give the player's place to someone not placed, Ellery or anyone, and confirm. | The player's card is outlined. Ellery's next-morning note thanks them, or not, depending on who got the place and whether the player confirmed Ellery's record. |
+| **Unapplied** | Draw a response by hand and submit it instead of an allocation. | The game's only glitch: the submission's progress bar freezes and its spinner never resolves (about 2 s; a static frozen bar under reduced motion). Then *"Response could not be applied."* Intake 15 stays unprocessed; the departure shows "—". Records the player confirmed stay on file. Did you save everyone, or no one? |
+| **Withdraw** | The button that has been there since Stage 1, at any point. | *"Your place in Intake 15 has been released to the next applicant."* At Departure, that applicant is named: Ellery, unless the player confirmed Ellery's record. |
 
-- **The next morning** follows each ending straight away, on the same page, after a Continue: what happened overnight (*"Intake 15 departed at 05:40. 29 boarded."*, or "—" after Unapplied), *"Candidate 0419 started the assessment at 06:12."*, and one line from Ellery, by ending. No real-time wait.
+- **The next morning** follows each ending straight away, after a Continue: what happened overnight (*"Intake 15 departed at 05:40. {n} boarded."*, or *"Intake 15 did not depart."* after Unapplied), *"Candidate 0419 started the assessment at 06:12."*, and one line from Ellery, by ending (*"You gave me yours, not someone else's. So I went. My neighbour has the bees."*). No real-time wait.
 
 ## Cut from v1
 

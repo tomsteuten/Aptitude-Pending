@@ -1,24 +1,45 @@
-// The epilogue: the next morning after an ending, what happened overnight. Wording in docs/stage-2.md#epilogue.
-import { candidateId, ellery, epilogue as text, coordinatorLog } from '../content';
+// The next morning, straight after an ending: what happened overnight, and Ellery's line. Wording in docs/stage-4.md#the-next-morning.
+import { candidateId, ellery, epilogue as text, coordinatorLog, applicants, elleryIndex } from '../content';
 import { portrait } from '../portrait';
-import { epilogueScreens, endedAt, departedAt, boardedCount, elleryBed, type Event, type State } from '../state';
-import { button, shortDate } from '../ui';
+import {
+  epilogueScreens, endedAt, departedAt, boardedCount, elleryBed, ending, onStage4, placeHolder, playerBoarded, elleryBoarded, elleryConfirmed,
+  ownConfirmed, finalChoice, nextApplicant, type Event, type State,
+} from '../state';
+import { button, shortDate, restartLink } from '../ui';
 import type { Stage } from './types';
+
+/** Ellery's line: the first that fits (docs/stage-4.md). Ellery takes a place only if it cost no one else theirs. */
+export function ellerysLine(s: State): string {
+  const k = ending(s), t = text.ellery, confirmed = elleryConfirmed(s);
+  if (k === 'withdraw' && !onStage4(s)) return t.withdrawn;
+  if (k === 'unapplied') return confirmed ? t.unappliedConfirmed : t.unapplied;
+  const holder = placeHolder(s);
+  if (holder === elleryIndex) return k === 'exchange' ? (confirmed ? t.givenConfirmed : t.given) : t.released;
+  if (elleryBed(s) !== null) return playerBoarded(s) ? t.placedYouWent : t.placed;
+  if (k === 'coordinator' && !ownConfirmed(s)) return confirmed ? t.keptConfirmed : t.kept;
+  if (k === 'exchange') return (confirmed ? t.gaveConfirmed : t.gave)(applicants[finalChoice(s)!.to!]);
+  // The place was released to someone ranked ahead of Ellery, or Ellery was passed over.
+  const next = nextApplicant(s);
+  return next.passedOver || holder === null || holder === 'you' ? t.passedOver : t.wentTo(applicants[holder]);
+}
 
 function activity(e: Event, s: State): string[] | null {
   if (e.type !== 'epilogue') return null;
-  const [departed, next] = text.log(boardedCount(s));
+  const [departed, next] = ending(s) === 'unapplied' ? text.logNotDeparted : text.log(boardedCount(s));
   return [`<strong>${departed}</strong>`, next];
 }
 
 function page(s: State, now: number) {
   const end = endedAt(s) ?? now;
-  const line = s.epilogueFrom === 'withdrawn' ? text.ellery.withdrawn : elleryBed(s) !== null ? text.ellery.placed : text.ellery.stage;
+  const departed = ending(s) === 'unapplied' ? text.notDeparted
+    : `${text.departed(shortDate(departedAt(end)), boardedCount(s))}${playerBoarded(s) ? ` ${text.aboard}` : ''}`;
+  // Outlined means out: Ellery's portrait is solid only if they left on Intake 15, or if nothing went.
+  const out = !(elleryBoarded(s) || ending(s) === 'unapplied');
   return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> ${text.eyebrow}</div><h1 tabindex="-1">${text.title}</h1>
-  <p class="lead">${text.departed(shortDate(departedAt(end)), boardedCount(s))}</p>
+  <p class="lead">${departed}</p>
   <p>${text.next}</p>
-  <figure class="message">${portrait(ellery, { size: 'md' })}<figcaption><strong>${text.from}</strong><q>${line}</q></figcaption></figure>
-  <div class="actions">${button(text.leave, 'leave-epilogue', true)}</div>`;
+  <figure class="message">${portrait(ellery, { size: 'md', out })}<figcaption><strong>${text.from}</strong><q>${ellerysLine(s)}</q></figcaption></figure>
+  <div class="actions">${button(text.leave, 'leave-epilogue', true)}</div>${restartLink()}`;
 }
 
 export const epilogueStage: Stage = {

@@ -4,8 +4,8 @@ import { candidateId, nextCandidateId, titles, secondWindow, restart, consoleLin
 import { strokePath, pointCount, maxStrokes, maxPoints, padWidth, padHeight } from './signature';
 import { setSound, isOn, preference, unlock, isUnlocked, setLoops, setHidden, cue, rememberOn, soundState } from './sound';
 import {
-  initial, restore, reduce, storageKey, startedAt, isItem, canWithdraw, canSubmitAbout, dayOneEndedAt, onStage2, playtestDay1, playtestStage2, playtestEnding,
-  departureAt, departedAt, endedAt, epilogueSeen, onlineCount, freshMove, approved, currentStage, type Action, type State, type Event,
+  initial, restore, reduce, storageKey, startedAt, isItem, canWithdraw, canSubmitAbout, dayOneEndedAt, onStage2, playtestDay1, playtestStage2, playtestStage3, playtestEnding,
+  departureAt, departedAt, endedAt, epilogueSeen, onlineCount, freshMove, approved, currentStage, finalChoice, notApplied, ending, type Action, type State, type Event,
 } from './state';
 import { pad, feedTime, noticeText, clock, hhmm, attachmentView } from './ui';
 import { bell, refreshBell, toggleBell, bellOpen, notifications, toast } from './ui/notify';
@@ -17,6 +17,7 @@ import { signTag } from './ui/tracker';
 import { stage1, signatureRegion, setTypingSignature, previousResponse } from './stages/stage1';
 import { stage2, bindStage2 } from './stages/stage2';
 import { stage3 } from './stages/stage3';
+import { stage4, bindStage4, refreshResponse, responseStroke } from './stages/stage4';
 import { epilogueStage } from './stages/epilogue';
 import type { Context, Stage } from './stages/types';
 
@@ -25,7 +26,7 @@ let storageAvailable = true;
 let state: State = initial(Date.now());
 try { state = restore(localStorage.getItem(storageKey), Date.now()); } catch { storageAvailable = false; }
 
-const stages: Stage[] = [stage1, stage2, stage3, epilogueStage];
+const stages: Stage[] = [stage1, stage2, stage3, stage4, epilogueStage];
 /** The stage that owns a screen. While withdrawn, the stage being resumed. */
 const stageOf = (s: State): Stage => { const where = s.screen === 'withdrawn' && s.resumeScreen ? s.resumeScreen : s.screen; return stages.find(d => d.screens.includes(where)) ?? stage1; };
 const button = (text: string, action: string, primary = false) => `<button type="button" data-action="${action}" class="${primary ? 'primary' : 'secondary'}">${text}</button>`;
@@ -48,6 +49,9 @@ function send(action: Action, redraw = true) {
     announceEvents(added, online !== onlineBefore ? `${ui.online(online)}.` : '');
     // The Stage 2 approval: the hum has just cut to silence (it is no longer wanted), then the stamp.
     if (added.some(e => e.type === 'approved')) cue('stamp', stampAfterMs);
+    // The final allocation, confirmed in the player's name. The Unapplied ending is silent: the coach stops, nothing else.
+    else if (added.some(e => e.type === 'final' && e.ending !== 'unapplied')) cue('stamp');
+    else if (added.some(e => e.type === 'final' || e.type === 'unapplied')) { /* silence */ }
     else if (added.some(e => e.type === 'voicemail')) cue('buzz');
     else if (added.some(e => e.type === 'applied' || e.type === 'submitted' || e.type === 'checked')) cue('print');
     else if (added.some(e => activity(e).length)) cue('tick');
@@ -126,7 +130,8 @@ function focusSoundToggle() {
 let chipShown = false, cardShown = false;
 function syncSound() {
   // The hum plays from Start application, cuts to silence at the Stage 2 approval, and is silent the next morning.
-  setLoops({ hum: !secondary && startedAt(state) !== null && !approved(state) && state.screen !== 'epilogue', typing: !!app.querySelector('.mail.typing') });
+  setLoops({ hum: !secondary && startedAt(state) !== null && !approved(state) && state.screen !== 'epilogue', typing: !!app.querySelector('.mail.typing'),
+    coach: !secondary && state.screen === 's4-final' && !finalChoice(state) });
   const chip = !!app.querySelector('.viewing'), card = !!app.querySelector('.dep-card .actions');
   if (chip && !chipShown) cue('joined');
   if (card && !cardShown) cue('flap');
@@ -147,6 +152,8 @@ function startSound() {
 function pillText(): DepartureText {
   const now = Date.now();
   const end = endedAt(state);
+  // After the Unapplied ending Intake 15 stays unprocessed: no departure time at all.
+  if (ending(state) === 'unapplied' && notApplied(state)) return { departed: false, time: '—', from: null, held: false };
   if (end !== null && epilogueSeen(state)) return { departed: true, time: hhmm(departedAt(end)), from: null, held: false };
   const at = departureAt(state, now);
   const move = freshMove(state);
@@ -229,6 +236,7 @@ app.addEventListener('click', e => {
   else if (action === 'sign-clear') { state = reduce(state, { type: 'sign', signature: null }); save(); refreshSignature('[data-action="sign-type"]'); }
   else if (action === 'reset') { if (confirm(restart.confirm)) { try { localStorage.removeItem(storageKey); } catch { /* storage unavailable */ } state = initial(now); save(); render(); document.title = titles.normal; } }
   else if (action === 'begin') { send({ type: 'begin', now }); scrollTo(0, 0); }
+  else if (action === 'morning') { send({ type: 'epilogue', now }); scrollTo(0, 0); }
   else if (action === 'confirm') { send({ type: 'confirm', now }, true); document.querySelector<HTMLElement>('#confirmed')?.focus(); }
   else if (action === 'next') { send({ type: 'next', now, considered: strongestConsidered(now) }); scrollTo(0, 0); }
   else if (['accept', 'decline', 'withdraw', 'resume', 'leave-epilogue'].includes(action)) { send({ type: action as 'accept', now }); scrollTo(0, 0); }
@@ -246,7 +254,7 @@ document.addEventListener('visibilitychange', () => {
     if (state.screen === 'example' && state.exampleAnswer !== null) changeComment();
     send({ type: 'hidden', now: Date.now() }, false);
     awayTitle(true); setHidden(true);
-  } else { setHidden(false); send({ type: 'visible', now: Date.now() }, false); awayTitle(false); morning(); }
+  } else { setHidden(false); send({ type: 'visible', now: Date.now() }, false); awayTitle(false); }
 });
 addEventListener('pagehide', () => { if (secondary) return; state = reduce(state, { type: 'hidden', now: Date.now() }); save(); });
 
@@ -327,21 +335,25 @@ function becomeSecondary() {
 }
 
 /** Signature pad: pointer, pen or touch strokes in viewBox units. */
-let drawing: { stroke: number[]; path: SVGPathElement } | null = null;
+let drawing: { stroke: number[]; path: SVGPathElement; kind: 'signature' | 'response' } | null = null;
 function padPoint(pad: SVGSVGElement, e: PointerEvent): [number, number] {
   const r = pad.getBoundingClientRect();
   const clamp = (v: number, max: number) => Math.max(0, Math.min(max, Math.round(v)));
   return [clamp((e.clientX - r.left) / r.width * padWidth, padWidth), clamp((e.clientY - r.top) / r.height * padHeight, padHeight)];
 }
-const drawnStrokes = () => state.signature?.kind === 'drawn' ? state.signature.strokes : [];
+/** Two pads: the signature (About you) and the final stage's drawn response. */
+type PadKind = 'signature' | 'response';
+const drawnStrokes = (kind: PadKind) => { const v = kind === 'signature' ? state.signature : state.response; return v?.kind === 'drawn' ? v.strokes : []; };
+const padOpen = (kind: PadKind) => kind === 'signature' ? state.screen === 'about' : state.screen === 's4-final' && !finalChoice(state);
 app.addEventListener('pointerdown', e => {
-  const pad = (e.target as Element).closest?.('#pad') as SVGSVGElement | null;
-  if (!pad || state.screen !== 'about' || drawnStrokes().length >= maxStrokes) return;
+  const pad = (e.target as Element).closest?.('#pad, #response-pad') as SVGSVGElement | null;
+  const kind: PadKind = pad?.id === 'response-pad' ? 'response' : 'signature';
+  if (!pad || !padOpen(kind) || drawnStrokes(kind).length >= maxStrokes) return;
   e.preventDefault();
   try { pad.setPointerCapture(e.pointerId); } catch { /* synthetic events */ }
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   pad.append(path);
-  drawing = { stroke: padPoint(pad, e), path };
+  drawing = { stroke: padPoint(pad, e), path, kind };
   path.setAttribute('d', strokePath(drawing.stroke));
   pad.parentElement?.querySelector('.pad-hint')?.remove();
 });
@@ -350,14 +362,16 @@ app.addEventListener('pointermove', e => {
   const pad = drawing.path.ownerSVGElement!;
   const [x, y] = padPoint(pad, e);
   const s = drawing.stroke;
-  if (Math.hypot(x - s[s.length - 2], y - s[s.length - 1]) < 6 || pointCount(drawnStrokes()) + s.length / 2 >= maxPoints) return;
+  if (Math.hypot(x - s[s.length - 2], y - s[s.length - 1]) < 6 || pointCount(drawnStrokes(drawing.kind)) + s.length / 2 >= maxPoints) return;
   s.push(x, y);
   drawing.path.setAttribute('d', strokePath(s));
 });
 function endStroke() {
   if (!drawing) return;
-  const strokes = [...drawnStrokes(), drawing.stroke];
+  const { kind } = drawing;
+  const strokes = [...drawnStrokes(kind), drawing.stroke];
   drawing = null;
+  if (kind === 'response') { send({ type: 'respond', response: { kind: 'drawn', strokes } }, false); refreshResponse(state); responseStroke(); return; }
   state = reduce(state, { type: 'sign', signature: { kind: 'drawn', strokes } }); save();
   refreshSignature();
 }
@@ -379,6 +393,7 @@ console.info(consoleLine);
 document.title = titles.normal;
 favicon(false);
 bindStage2(app, ctx);
+bindStage4(app, ctx);
 const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone';
 const switches = new URLSearchParams(location.search).get('t');
 /** `?t=stage2` (or `?t=stage2-declined`) opens Stage 2 straight away, filling in Stage 1 first if needed. */
@@ -403,16 +418,24 @@ if (switches === 'stage3' || switches === 'stage3-declined') {
     save();
   }
 }
+/** `?t=stage4` (or `?t=stage4-declined`) opens Departure, the final stage, filling in Stages 1–3 first if needed. */
+if (switches === 'stage4' || switches === 'stage4-declined') {
+  const now = Date.now();
+  if (currentStage(state) < 4) {
+    if (state.screen === 'epilogue') state = reduce(state, { type: 'leave-epilogue', now });
+    if (state.screen === 'withdrawn') state = reduce(state, { type: 'resume', now });
+    state = playtestStage3(now, zone(), switches === 'stage4', dayOneEndedAt(state) === null || state.screen === 'withdrawn' ? null : state);
+    state = reduce(state, { type: 'begin', now });
+    save();
+  }
+}
 /** `?t=epilogue` shows the next morning straight away, filling in an ending first if needed. */
-if (switches === 'epilogue' && endedAt(state) === null) { state = playtestEnding(Date.now(), zone()); save(); }
+if (switches === 'epilogue') {
+  if (endedAt(state) === null) state = playtestEnding(Date.now(), zone());
+  state = reduce(state, { type: 'epilogue', now: Date.now() });
+  save();
+}
 /** Playtest switches that fill in earlier stages leave nothing unread. */
 if (switches) { state = reduce(state, { type: 'read', ids: notifications(state).map(n => n.id) }); save(); }
-/** The epilogue opens from 09:00 the morning after an ending, on load or on returning to the tab. */
-function morning() {
-  const landed = state.screen;
-  send({ type: 'epilogue', now: Date.now(), force: switches === 'epilogue' }, false);
-  if (state.screen !== landed) { render(); scrollTo(0, 0); }
-}
 render(null);
 if (document.visibilityState === 'visible') send({ type: 'visible', now: Date.now() }, false);
-morning();

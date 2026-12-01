@@ -25,18 +25,21 @@ Contains spoilers. This document fixes what the game sounds like, when each soun
 | `notice` | A toast appears (stings, and the first-start toast). | One-off |
 | `joined` | Coordinator 0347's *"viewing"* chip appears. | One-off, soft |
 | `typing-loop` | While a Stage 2 typing indicator (*"{name} is typing…"*) is on screen; it stops when the message arrives. | Quiet loop |
-| `stamp` | **Approve allocation**: the player approves the Stage 2 allocation in their own name. | One-off |
+| `stamp` | **Approve allocation**: the player approves the Stage 2 allocation in their own name; and in the final stage, **Confirm final allocation** or **Give my place and confirm**. | One-off |
+| `coach-idle-loop` | The final stage, *Departure*: a diesel coach idling outside (see below). | Starts quiet, rises to the hum's level |
 | `flap` | A departure-move card appears (*"Intake 15's departure has been brought forward."*). | One-off |
 | `phone-buzz` | Stage 3: the missed call from R. Ellery arrives (two vibration pulses). | One-off |
 | `voicemail-mix` | Stage 3: only when the player presses Play in the voicemail's own player. Not a game sound (see below). | The player's own volume |
 
 **The Stage 2 approval.** At the moment the allocation is approved, the hum **cuts to silence**: no fade. A beat later (about 0.7 s), the stamp. The office stays silent for the rest of that attempt; the hum returns when the next stage begins (Assignment 3), or on *Replay*.
 
+**Departure (prototype 19).** `coach-idle-loop` fades in when the final stage opens, under the hum, and rises a little with each thing the player does on the screen (choosing someone to give their place to, each stroke drawn, typing a response), never by a timer, reaching the hum's level after four steps. It stops at the ending, whichever it is. After **Submit response** (the Unapplied ending) nothing plays: not at the frozen bar, and not at *"Response could not be applied."*. On screen, the coach's equivalent is the lead line *"Intake 15's coach is waiting at the departure point."* and the header's *held for the boarding list*. It is fetched only when the final stage opens, never before.
+
 The next-morning epilogue is silent: the office is empty and the night is over.
 
 ## Rules
 
-- **Nothing depends on sound.** Every sound has an on-screen equivalent: the toast, the chip, the typing indicator, the tracker's *Approved*, the departure card, the log entry. The game is complete with sound off.
+- **Nothing depends on sound.** Every sound has an on-screen equivalent: the toast, the chip, the typing indicator, the tracker's *Approved*, the departure card, the log entry, the coach's lead line. The game is complete with sound off.
 - **Load only when playing.** No sound file is requested before Start application (or, for a returning player, their first click), and none after the player turns sound off. Files are fetched once, then reused.
 - **Loops stop when the tab is hidden** and resume when the player returns.
 - **No network beyond the game's own files.** Sounds are served with the game, like the images.
@@ -50,10 +53,3 @@ The next-morning epilogue is silent: the office is empty and the night is over.
   - The **transcript is always visible** beside it, not behind a disclosure. It matches the recording (`assets/raw/sound/voicemail-transcript.txt`: *"…they've moved it again…"*), including the faint announcement, labelled as background.
   - **Playable even if game sound is off.** It is the player's own choice to press Play; the game-sound switch governs only the portal's ambient and interface sounds.
   - It is never autoplayed, and nothing in Stage 3 requires listening to it. It uses `preload="none"`, so nothing is fetched until Play.
-
-## Deferred (planned, not yet built)
-
-### Phase 10 — Departure, the final stage: the coach
-
-- `coach-idle-loop`: a diesel coach idling outside. It fades in as the final stage begins, under the hum, and **rises gradually** as the stage goes on (by the player's steps, never by a timer), reaching the hum's level by the final allocation. It stops at the ending.
-- On screen: the departure pill already carries the meaning; the coach adds nothing the player must hear.

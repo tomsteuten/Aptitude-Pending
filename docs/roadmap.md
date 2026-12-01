@@ -51,10 +51,12 @@ So, for v1:
 
 ### Next
 
+Phase 10 now comes before the review round (phase 9): reviews of an unfinished game mostly report that it ends too early. An AI playtest of prototype 18 also asked for two changes, folded into phase 10.
+
 | # | Phase | Done when |
 |---|---|---|
-| 9 | **Review round.** Play Stages 1–3 end to end: human playtesters if any are available, otherwise AI reviewers given the live site. Collect where players skim, get confused or stop caring. Fix the clear problems; list the rest for the owner. | A short findings note in `docs/playtest.md`; fixes merged |
-| 10 | **Departure: the final stage and endings.** One screen: the final allocation, with the player's own card on the board. The Service speaks plainly, once. Four endings (Coordinator, Exchange, Unapplied, Withdraw), each followed straight away by *"The next morning"*. The Unapplied ending carries the game's only glitch. Sound: `coach-idle-loop` rises with the player's steps. Write `stage-4.md` first. | Every ending reachable and tested; the old 09:00 wait removed |
+| 10 | **Departure: the final stage and endings.** One screen: the final allocation, with the player's own card on the board. The Service speaks plainly, once. Four endings (Coordinator, Exchange, Unapplied, Withdraw), each followed straight away by *"The next morning"*. The Unapplied ending carries the game's only glitch. Sound: `coach-idle-loop` rises with the player's steps. Write `stage-4.md` first. **From the AI playtest:** (1) a personal detail for Ellery, unrelated to the mystery, in their Stage 2 note, so they read as a person worth saving; (2) the record checks matter: whether the player confirmed Ellery's record and their own in Stage 3 is visible on the Departure screen and changes the endings, so refusing has a consequence the player can see. | Every ending reachable and tested; the old 09:00 wait removed |
+| 9 | **Review round.** Play the whole game end to end: human playtesters if any are available, otherwise AI reviewers given the live site. Collect where players skim, get confused or stop caring. Fix the clear problems; list the rest for the owner. | A short findings note in `docs/playtest.md`; fixes merged |
 | 11 | **Release.** A final review pass, a short playtest kit in `docs/`, and a zip for itch.io attached to a release. | Release published |
 
 ### Later, only if v1 lands

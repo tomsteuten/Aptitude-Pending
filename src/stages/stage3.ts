@@ -8,7 +8,7 @@ import { portrait } from '../portrait';
 import {
   stage3Screens, offerOutcome, stageStartedAt, departureAtStageStart, departureAt, audited, auditedCount, intake14DepartedAt, watcherSentAt,
   recordChecked, selfChecked, voicemailAt, listened, reviewAt, sharpThisAttempt, sharpMove, stageMove, departureNoted, elleryViewed, releasedSeen,
-  recordCount, releasedRecord, elleryBed, type Event, type State,
+  recordCount, releasedRecord, elleryBed, currentStage, type Event, type State,
 } from '../state';
 import { button, greeting, hhmm, clock, noticeSlot, departureCard, restartLink, escape } from '../ui';
 import { strikeAttrs } from '../ui/strike';
@@ -128,8 +128,8 @@ function finalBlock(s: State, now: number) {
   const dep = departureAt(s, now);
   return `<section class="cliffhanger" id="cliffhanger" tabindex="-1" aria-labelledby="final-title">${watcherNote(s, now)}
   <div class="final"><h2 id="final-title">${stage3End.final}</h2>${now >= dep ? `<p>${stage3End.held(clock(dep, now))}</p>` : ''}</div></section>
-  <p class="build-end">${stage3End.buildEnd}</p>
-  <p class="restart"><button type="button" class="link" data-action="replay">${stage3End.replay}</button></p>${restartLink()}`;
+  ${currentStage(s) === 3 ? `<div class="actions">${button(stage3End.open, 'begin', true)}</div>
+  <p class="restart"><button type="button" class="link" data-action="replay">${stage3End.replay}</button></p>${restartLink()}` : ''}`;
 }
 function endPage(s: State, now: number) {
   const review = reviewAt(s)!, done = selfChecked(s), ellerysCheck = recordChecked(s);
