@@ -110,16 +110,18 @@ header{min-height:68px;padding:var(--s-3) max(24px,4%);display:flex;align-items:
 .bell-panel .empty{margin:0;padding:var(--s-4);font-size:13px;color:var(--muted)}
 
 /* Toasts */
-.toasts{position:fixed;right:24px;bottom:24px;z-index:50;display:flex;flex-direction:column;gap:var(--s-2);width:min(380px,calc(100vw - 24px));pointer-events:none}
-.toast{pointer-events:auto;display:flex;align-items:flex-start;gap:var(--s-3);padding:var(--s-3) var(--s-2) var(--s-3) var(--s-4);background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:var(--r-3);box-shadow:var(--shadow-3);animation:toast-in var(--dur) var(--ease) both}
+/* A toast takes the header bar's place, one at a time, so it never sits over the page (prototype 20; docs/ui.md) */
+.toasts{position:fixed;top:0;left:0;right:0;z-index:50;pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:var(--s-3);min-height:68px;padding:var(--s-2) max(24px,4%);background:var(--surface);border-bottom:1px solid var(--line);border-left:4px solid var(--brand);box-shadow:var(--shadow-2);animation:toast-in var(--dur) var(--ease) both}
+.toast:not(:last-child){display:none}
 .toast.leaving{animation:toast-out 200ms ease-in both}
-@keyframes toast-in{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
-@keyframes toast-out{to{transform:translateY(8px);opacity:0}}
-.toast-icon{display:grid;place-items:center;flex-shrink:0;width:24px;height:24px;margin-top:1px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:13px;font-weight:700}
-.toast-text{margin:0;flex:1;font-size:14px;line-height:1.45}
-.toast-text strong{display:block;font-weight:600}
-.toast-text span{color:var(--ink-2);font-size:13px}
-.toast-close{flex-shrink:0;width:var(--tap);height:var(--tap);margin:-8px -2px -8px 0;border:0;border-radius:50%;background:none;color:var(--muted);font-size:20px;line-height:1}
+@keyframes toast-in{from{transform:translateY(-100%)}to{transform:none}}
+@keyframes toast-out{to{transform:translateY(-100%)}}
+.toast-icon{display:grid;place-items:center;flex-shrink:0;width:24px;height:24px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:13px;font-weight:700}
+.toast-text{margin:0;flex:1;font-size:14px;line-height:1.4}
+.toast-text strong{font-weight:600}
+.toast-text span{color:var(--ink-2)}
+.toast-close{flex-shrink:0;width:var(--tap);height:var(--tap);border:0;border-radius:50%;background:none;color:var(--muted);font-size:20px;line-height:1}
 .toast-close:hover{background:var(--surface-3)}
 .toast-action{flex-shrink:0;align-self:center;min-height:var(--tap);padding:0 var(--s-3);font-size:13px;white-space:nowrap}
 
@@ -495,7 +497,10 @@ table.allocated-beds th,table.allocated-beds td{padding:6px 12px}
   .dep.held .dep-from{display:none}
   .header-sound{display:none}
   .bell-panel{position:fixed;left:12px;right:12px;top:64px;width:auto}
-  .toasts{left:12px;right:12px;bottom:12px;width:auto}
+  .toast{min-height:60px;gap:var(--s-2);padding:6px 4px 6px 14px}
+  .toast-icon{display:none}
+  .toast-text{font-size:13px;line-height:1.35}
+  .toast-action{padding:0 10px}
   .layout{display:block;margin:var(--s-4) auto var(--s-6);padding:0 var(--s-4)}
   .status-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);padding:6px 6px 6px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-2);box-shadow:var(--shadow-1)}
   .status-text{margin:0;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums;min-width:0}
@@ -558,7 +563,10 @@ table.allocated-beds th,table.allocated-beds td{padding:6px 12px}
 
 /* ---- Departure, the final stage (prototype 19) ---- */
 .final-board h2{margin:var(--s-5) 0 var(--s-3)}
-.bed-grid li.c30{grid-column:span 2}
+.final-board .caption{margin:0 0 var(--s-3)}
+.your-place h2{margin:var(--s-5) 0 var(--s-3);font-size:17px}
+.your-place .c30{max-width:420px}
+.records-line{font-size:15px;font-weight:600}
 .bed.mine{border-color:var(--brand);background:var(--brand-soft);min-height:68px}
 .bed.mine .bed-who{font-size:13px}
 .bed.mine .bed-who>span{display:flex;flex-direction:column;gap:2px}

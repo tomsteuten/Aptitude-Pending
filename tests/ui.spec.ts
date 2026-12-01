@@ -131,7 +131,7 @@ test('a sting arrives as a toast and in the bell; it stays about 6 s, pausing wh
   await toasts(page).hover();
   await page.clock.runFor(9000);
   await expect(toasts(page)).toHaveCount(1); // paused while hovered
-  await page.mouse.move(5, 5);
+  await page.mouse.move(640, 500); // off the toast, which now sits in the header bar's place
   await page.clock.runFor(6500);
   await expect(toasts(page)).toHaveCount(0);
   await expect(bellButton(page)).toHaveAccessibleName('Notifications');
@@ -555,6 +555,58 @@ test('Stage 2 screens and the epilogue have no serious or critical axe violation
 });
 
 // ---- Phone ------------------------------------------------------------------------------------------------
+
+/** Whether two boxes overlap. */
+const overlaps = (a: { x: number; y: number; width: number; height: number }, b: typeof a) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+for (const [where, size] of [['on a phone', { width: 390, height: 844 }], ['on a desktop', { width: 1280, height: 800 }]] as const) test(`${where} the first-start toast takes the header bar's place, not the About you form`, async ({ page }) => {
+  await page.setViewportSize(size);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start application' }).click();
+  await heading(page, 'About you');
+  const toast = page.locator('#toasts .toast[data-note="sound-on"]');
+  await expect(toast).toBeVisible();
+  await expect(toast.getByRole('button', { name: 'Turn sound off' })).toBeVisible();
+  const t = (await toast.boundingBox())!, h = (await page.locator('header').boundingBox())!;
+  expect(t.y).toBeLessThanOrEqual(1);
+  expect(t.y + t.height).toBeLessThanOrEqual(h.y + h.height + 1);
+  // Nothing in the main column is covered: not the name field, not a single option or button.
+  for (const el of await page.locator('main').locator('input, label, button, h1, p').all()) {
+    const b = await el.boundingBox();
+    if (b && b.height) expect(overlaps(t, b), await el.evaluate(e => e.outerHTML.slice(0, 60))).toBe(false);
+  }
+  await expect(page.getByLabel('First name (optional)')).toBeInViewport();
+});
+
+test('on a phone a sting toast sits in the header bar\'s place, one at a time, and never over the page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install({ time: evening() });
+  await toReceipt(page);
+  await expect(toasts(page)).toHaveCount(1);
+  const t = (await toasts(page).boundingBox())!, h = (await page.locator('header').boundingBox())!;
+  expect(t.y + t.height).toBeLessThanOrEqual(h.y + h.height + 1);
+  for (const el of await page.locator('main').locator('button, h1, p, td, th').all()) {
+    const b = await el.boundingBox();
+    if (b && b.height) expect(overlaps(t, b)).toBe(false);
+  }
+  // Scrolled down, it is still at the top, over the header only.
+  await page.mouse.wheel(0, 600);
+  const after = (await toasts(page).boundingBox())!;
+  expect(after.y).toBeLessThanOrEqual(1);
+  expect(await page.locator('#toasts .toast:visible').count()).toBe(1);
+});
+
+test('toasts are cleared when the page changes; the bell keeps them', async ({ page }) => {
+  await page.clock.install({ time: evening() });
+  await toReceipt(page);
+  await expect(toasts(page)).toHaveCount(1);
+  await page.locator('main').getByRole('button', { name: /^Continue/ }).click();
+  await expect(page.getByRole('heading', { name: 'Response recorded', level: 1 })).toHaveCount(0);
+  await expect(page.locator('#toasts .toast')).toHaveCount(0);
+  await bellButton(page).click();
+  await expect(page.locator('#bell-panel')).toContainText('Item 03 was applied to Intake 14.');
+});
 
 test('on a phone the header, toasts, bell list and dialogs fit with no sideways scroll', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

@@ -8,7 +8,7 @@ import {
   departureAt, departedAt, endedAt, epilogueSeen, onlineCount, freshMove, approved, currentStage, finalChoice, notApplied, ending, type Action, type State, type Event,
 } from './state';
 import { pad, feedTime, noticeText, clock, hhmm, attachmentView } from './ui';
-import { bell, refreshBell, toggleBell, bellOpen, notifications, toast } from './ui/notify';
+import { bell, refreshBell, toggleBell, bellOpen, notifications, toast, clearToasts } from './ui/notify';
 import { departurePill, syncDeparture, type DepartureText } from './ui/departure';
 import { onlineLine } from './ui/presence';
 import { playStrikes, resetStrikes } from './ui/strike';
@@ -138,13 +138,14 @@ function syncSound() {
   chipShown = chip; cardShown = card;
 }
 new MutationObserver(() => syncSound()).observe(app, { childList: true, subtree: true });
-/** The first start: sound begins with this click. The first time ever, one toast says so, with the off switch in it. */
+/** The first start: sound begins with this click. The first time ever, one toast says so, with the off switch in it.
+ * The toast is shown once About you is on screen, so a page change does not clear it. */
 function startSound() {
   const first = preference() === null;
   unlock();
-  if (!first || !isOn()) return;
+  if (!first || !isOn()) return () => undefined;
   rememberOn();
-  toast({ id: 'sound-on', at: Date.now(), title: ui.soundToast.title, line: ui.soundToast.line, toast: true }, () => undefined,
+  return () => toast({ id: 'sound-on', at: Date.now(), title: ui.soundToast.title, line: ui.soundToast.line, toast: true }, () => undefined,
     { label: ui.soundToast.off, run: () => { setSound(false); refreshSound(); focusSoundToggle(); } });
 }
 
@@ -170,8 +171,11 @@ function refreshChrome() {
   if (n) { n.textContent = noticeText(state.notice); n.hidden = !state.notice; }
 }
 
+let renderedScreen: string | null = null;
 function render(focus: string | null = 'h1') {
   resetStrikes();
+  if (renderedScreen !== null && renderedScreen !== state.screen) clearToasts();
+  renderedScreen = state.screen;
   app.innerHTML = `<header><span class="brand"><span class="brand-mark" aria-hidden="true">a<span>p</span></span><span class="brand-name">APTITUDE<span class="brand-light">PENDING</span></span></span>
   <span class="header-label"><span class="header-portal">Candidate portal <span class="dot"></span> <span class="header-session">Candidate ${candidateId}</span></span>${departurePill(pillText())}${bell(state)}<span class="header-sound">${soundToggle()}</span></span></header>
   <div class="layout">${statusRow()}${sidebar()}<main id="main" tabindex="-1">${storageAvailable ? '' : `<p class="observed storage">${ui.storage}</p>`}${content()}</main></div>
@@ -225,7 +229,7 @@ app.addEventListener('click', e => {
     return;
   }
   if (action === 'continue-departure') { send({ type: 'continue-departure', now }); document.querySelector<HTMLElement>('#cliffhanger')?.focus(); return; }
-  if (action === 'start') { startSound(); send({ type: 'start', now, zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone' }); }
+  if (action === 'start') { const soundToast = startSound(); send({ type: 'start', now, zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone' }); soundToast(); }
   else if (action === 'sound') {
     const inDetails = el.classList.contains('with-text');
     setSound(!isOn()); if (startedAt(state) !== null) unlock(); refreshSound();
