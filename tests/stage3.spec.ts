@@ -151,6 +151,9 @@ test("the record check: Ellery's record lists what the player saw; confirming is
   const ellery = page.getByRole('article', { name: 'Candidate 0291 · R. Ellery' });
   await expect(ellery).toContainText('Applicant · Intake 15 · notified: no place');
   await expect(ellery.locator('.contact li')).toHaveText(['Comment on the example item (changed tonight)', "Annotation on Item 08 of Candidate 0418's assessment", 'Note in own record (Additional information)']);
+  // Every player who reaches the check meets Ellery's bees, in Ellery's own words (prototype 20).
+  await expect(ellery).toContainText('Dependants who would relocate');
+  await expect(ellery.locator('.additional')).toHaveText('“None. Two hives on the allotment, if bees count.”');
   await expect(page.getByText('Confirmed records are used as a basis for allocation.')).toBeVisible();
   await page.getByRole('button', { name: 'Confirm accuracy' }).focus();
   await page.keyboard.press('Enter');
@@ -188,12 +191,12 @@ test('past the record check the departure is brought forward to within the hour,
   await page.keyboard.press('Enter');
   await expect(page.locator('#call')).toBeFocused();
   await expect(page.locator('#call')).toContainText('Missed call · R. Ellery (0291)');
-  await expect(page.locator('#call')).toContainText('19:02 · Voicemail · 0:19');
+  await expect(page.locator('#call')).toContainText('19:02 · Voicemail · 0:18');
   await expect(feed(page)).toContainText('Voicemail received · R. Ellery (0291).');
-  // A native player, never autoplayed, nothing fetched until Play; the transcript is always visible.
+  // A native player, never autoplayed; it loads only its length up front (prototype 20); the transcript is always visible.
   const audio = page.locator('audio');
   await expect(audio).toHaveAttribute('controls', '');
-  await expect(audio).toHaveAttribute('preload', 'none');
+  await expect(audio).toHaveAttribute('preload', 'metadata');
   await expect(audio).toHaveAccessibleName('Voicemail from R. Ellery (0291)');
   expect(await audio.evaluate((a: HTMLAudioElement) => a.paused && !a.autoplay)).toBe(true);
   const transcript = page.getByRole('region', { name: 'Transcript' });
@@ -204,7 +207,7 @@ test('past the record check the departure is brought forward to within the hour,
   // Listed in the bell, already read.
   await expect(page.locator('#bell')).toHaveAccessibleName('Notifications');
   await page.locator('#bell').click();
-  await expect(page.locator('#bell-panel')).toContainText('Missed call · R. Ellery (0291)Voicemail · 0:19');
+  await expect(page.locator('#bell-panel')).toContainText('Missed call · R. Ellery (0291)Voicemail · 0:18');
 });
 
 test('pressing Play is recorded once, whatever the game-sound setting', async ({ page }) => {
@@ -216,12 +219,19 @@ test('pressing Play is recorded once, whatever the game-sound setting', async ({
   await expect(feed(page).getByText('Voicemail played · Coordinator 0418.')).toHaveCount(1);
 });
 
-test('the missed call buzzes, and the voicemail itself is not fetched before Play', async ({ page }) => {
-  const requested: string[] = [];
-  page.on('request', r => { if (r.url().includes('/sound/')) requested.push(r.url()); });
+test('the missed call buzzes, and the voicemail player knows its length before Play', async ({ page }) => {
   await toCall(page);
   await expect.poll(async () => (await sound(page)).played).toContain('buzz');
-  expect(requested.some(u => u.includes('voicemail-mix'))).toBe(false);
+  // preload="metadata": the player shows its length straight away, without playing anything, and it matches the label.
+  await expect.poll(() => page.locator('audio').evaluate((a: HTMLAudioElement) => Math.floor(a.duration || 0))).toBe(18);
+  await expect(page.locator('#call')).toContainText('Voicemail · 0:18');
+  expect(await page.locator('audio').evaluate((a: HTMLAudioElement) => a.paused)).toBe(true);
+});
+
+test('with game sound off, the voicemail still shows its length', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('aptitude-pending:sound', 'off'));
+  await toCall(page);
+  await expect.poll(() => page.locator('audio').evaluate((a: HTMLAudioElement) => Math.round(a.duration || 0))).toBeGreaterThan(15);
 });
 
 // ---- The sting and the end ---------------------------------------------------------------------------------

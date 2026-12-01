@@ -94,7 +94,7 @@ function recordPage(s: State) {
   <p class="intro">${recordCheck.assigned} ${recordCheck.intro}</p>
   <article class="coord open check-record" aria-labelledby="check-title"><div class="coord-head">${portrait(ellery, { size: 'md', out: true })}
     <span class="coord-name"><strong id="check-title">Candidate 0291 · ${ellery}</strong></span></div>
-    <div class="coord-body">${fields([...recordCheck.ellery(recordsPage.elleryStatus(ellerysBed(s))), [recordCheck.elleryContact, list(recordCheck.elleryLines)]])}</div></article>
+    <div class="coord-body">${fields([...recordCheck.ellery(recordsPage.elleryStatus(ellerysBed(s))), [recordCheck.elleryDependants[0], `<span class="additional">“${recordCheck.elleryDependants[1]}”</span>`], [recordCheck.elleryContact, list(recordCheck.elleryLines)]])}</div></article>
   ${done ? `${checkOutcome(done, false)}<div class="actions">${button('Continue →', 'next', true)}</div>` : checkButtons()}`;
 }
 
@@ -107,7 +107,7 @@ function callPage(s: State, now: number) {
   <section class="call" id="call" tabindex="-1" aria-labelledby="call-title"><div class="call-head">${portrait(ellery, { size: 'md', out: true })}
     <span><strong id="call-title">${voicemail.missed}</strong><span class="caption">${clock(at, now)} · ${voicemail.length}</span></span></div>
     <figure class="voicemail"><figcaption class="visually-hidden">${voicemail.player}</figcaption>
-    <audio controls preload="none" src="${soundUrl('voicemail-mix')}" aria-label="${voicemail.player}"></audio></figure>
+    <audio controls preload="metadata" src="${soundUrl('voicemail-mix')}" aria-label="${voicemail.player}"></audio></figure>
     <section class="transcript" aria-labelledby="transcript-title"><h2 id="transcript-title">${voicemail.transcript}</h2>
     <dl>${voicemail.lines.map(([who, text]) => `<dt>${who}</dt><dd${who === ellery ? ' class="words"' : ''}>${text}</dd>`).join('')}</dl></section></section>
   <div class="actions">${button('Continue →', 'next', true)}</div>`;

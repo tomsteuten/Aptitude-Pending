@@ -6,7 +6,7 @@ export const nextCandidateId = '0419';
 
 export const posting = {
   title: 'Allocation coordinator (temporary)',
-  text: 'Thank you for your interest in this position. The application takes about eight minutes. Responses are recorded and may be applied.',
+  text: 'Thank you for your interest in this position. The application takes about eight minutes; if you are appointed, the role starts this evening, straight after. Responses are recorded and may be applied.',
   hook: ['Re-advertised (4th time) · Previous appointees: 0291, 0347, 0402', 'Closing tonight, 23:59 (your time)'],
 };
 
@@ -198,7 +198,7 @@ export const cliffhanger = {
 
 /** Seed of the hidden layer (see the story bible). */
 export const consoleLine = "0291: You looked. Keep looking. Some of what I leave won't be on the page.";
-export const prototypeLabel = 'Prototype 19';
+export const prototypeLabel = 'Prototype 20';
 
 // ---- Prototype 10: one evening in stages (see docs/stage-2.md) -------------------------------------------
 /** Intake 15's departure, always in the header, labelled in words (see docs/ui.md#departure). */
@@ -506,6 +506,8 @@ export const recordCheck = {
   confirmed: (time: string) => `Record confirmed · ${time} · Coordinator ${candidateId}.`,
   notConfirmed: (time: string) => `Not confirmed · ${time}. The record stands as it is.`,
   ellery: (status: string) => [['Candidate', `0291 · ${ellery}`], ['Status', status], ['Offered', 'Allocation coordinator · Intake 13 · declined']] as [string, string][],
+  /** Ellery's own answer from About you, so every player meets the bees (prototype 20). */
+  elleryDependants: ['Dependants who would relocate', 'None. Two hives on the allotment, if bees count.'] as [string, string],
   elleryContact: `Contact with Coordinator ${candidateId}`,
   elleryLines: ['Comment on the example item (changed tonight)', `Annotation on Item 08 of Candidate ${candidateId}'s assessment`, 'Note in own record (Additional information)'],
   /** The player's own record (the sting). */
@@ -530,7 +532,7 @@ export const recordCheck = {
 export const voicemail = {
   eyebrow: 'Notice',
   missed: `Missed call · ${ellery} (0291)`,
-  length: 'Voicemail · 0:19',
+  length: 'Voicemail · 0:18',
   player: `Voicemail from ${ellery} (0291)`,
   transcript: 'Transcript',
   /** Matches assets/raw/sound/voicemail-transcript.txt. */
@@ -569,19 +571,27 @@ export const departure = {
   title: 'Final allocation',
   lead: "Intake 15's coach is waiting at the departure point.",
   declined: 'Bed C-30 is held for the coordinator. Tonight, that is you.',
-  board: `Block C · ${bedCount + 1} beds`,
+  board: 'Block C',
   you: (name: string) => `Candidate ${candidateId} · ${name}`,
   reserved: 'Reserved · under review',
   held: 'Held for the coordinator · under review',
   notPlaced: (n: number) => `Not placed (${n})`,
+  boardNote: 'Beds C-01 to C-29, as you approved them.',
+  yourPlace: 'Your place',
   recordsTitle: 'Records checked tonight',
+  /** One plain sentence: which records the player confirmed. It also closes every ending (prototype 20). */
+  records: (elleryDone: boolean, ownDone: boolean) => elleryDone
+    ? (ownDone ? `Tonight you confirmed both records: ${ellery}'s and your own.` : `Tonight you confirmed ${ellery}'s record, not your own.`)
+    : (ownDone ? `Tonight you confirmed your own record, not ${ellery}'s.` : `Tonight you confirmed neither record: not ${ellery}'s, not your own.`),
   elleryRecord: `Candidate 0291 · ${ellery}`,
   ownRecord: `Candidate ${candidateId} · you`,
-  confirmed: (time: string) => `Confirmed accurate by Coordinator ${candidateId} · ${time}`,
-  notConfirmed: 'Not confirmed',
-  basisNote: 'Confirmed records are used as a basis for allocation.',
+  confirmed: (time: string) => `Confirmed by you · ${time}.`,
+  notConfirmed: (time: string) => `Not confirmed · you chose <em>Do not confirm</em> at ${time}.`,
+  elleryMeans: { confirmed: (passed: boolean) => `A confirmed record is a basis for allocation${passed ? `: ${ellery} is passed over for any place released tonight` : ''}.`, not: 'It is not a basis for anything tonight.' },
+  ownMeans: { confirmed: 'It is the basis of your review: if you confirm the allocation, your place is released.', not: 'Your review has no basis: your place stays yours unless you give it up.' },
   serviceTitle: 'From the Service',
   service: 'Intake 15 is held for the boarding list. It leaves when a coordinator confirms this allocation.',
+  serviceProtection: 'A place is protection. That is why the departure has moved earlier all evening: what it protects against is coming sooner.',
   serviceKey: 'We do not choose. You choose. We apply.',
   decisionTitle: 'Your decision',
   decisionNote: 'Each option is recorded in your name, as made.',
@@ -589,8 +599,8 @@ export const departure = {
   release: (who: string | null, passedOver: boolean) => `${who ? `your place is released to the next applicant, ${who}.` : 'your place is released. No one is left to take it.'}${passedOver ? ` ${ellery} (0291) is passed over: you confirmed their record.` : ''}`,
   confirm: {
     title: 'Confirm the final allocation',
-    kept: 'Intake 15 leaves as shown. Your place stays yours.',
-    released: 'Intake 15 leaves as shown. Your own record, which you confirmed, is the basis of your review:',
+    kept: 'Intake 15 leaves as you approved it. Your place stays yours.',
+    released: 'Intake 15 leaves as you approved it. Your own record, which you confirmed, is the basis of your review:',
     button: 'Confirm final allocation',
   },
   give: {
@@ -613,9 +623,10 @@ export const departure = {
   withdraw: { title: 'Withdraw your application', button: 'Withdraw application' },
   outcome: {
     confirmed: (time: string) => `Final allocation confirmed · ${time} · Coordinator ${candidateId}.`,
-    kept: (who: string) => `Bed C-30: ${who}. Your place is kept.`,
+    kept: (who: string) => `Bed C-30: ${who}. Your place is kept: you did not confirm your own record, so your review had no basis.`,
     released: (time: string) => `Your place was released on review. Basis: Candidate ${candidateId}'s record, confirmed accurate by Coordinator ${candidateId} · ${time}.`,
     passedOver: `${ellery} (0291) was passed over: you confirmed their record.`,
+    notPassedOver: `${ellery} (0291) was not passed over: you did not confirm their record.`,
     noOne: 'No one was left to take it. Bed C-30 is empty.',
     given: `Given by Coordinator ${candidateId}.`,
     submitting: 'Submitting response…',
@@ -626,7 +637,6 @@ export const departure = {
     keptOnFile: (records: string[]) => `Kept on file: ${records.join(' · ')}, confirmed accurate by Coordinator ${candidateId}.`,
     elleryFile: "Candidate 0291's record",
     ownFile: `Candidate ${candidateId}'s record`,
-    nothingKept: 'No record was confirmed tonight.',
   },
   /** On the withdrawn page, at Departure. */
   withdrawnTo: (who: string) => `Bed C-30: ${who}.`,

@@ -40,7 +40,7 @@ The next-morning epilogue is silent: the office is empty and the night is over.
 ## Rules
 
 - **Nothing depends on sound.** Every sound has an on-screen equivalent: the toast, the chip, the typing indicator, the tracker's *Approved*, the departure card, the log entry, the coach's lead line. The game is complete with sound off.
-- **Load only when playing.** No sound file is requested before Start application (or, for a returning player, their first click), and none after the player turns sound off. Files are fetched once, then reused.
+- **Load only when playing.** No sound file is requested before Start application (or, for a returning player, their first click), and none after the player turns sound off. Files are fetched once, then reused. The one exception is the voicemail's length (below): it is not a game sound.
 - **Loops stop when the tab is hidden** and resume when the player returns.
 - **No network beyond the game's own files.** Sounds are served with the game, like the images.
 - **Levels.** One-off sounds peak around −3 dBFS in the masters and play at about half volume; the hum plays well below them (about a quarter of their level). Nothing is ever louder than the notice chime.
@@ -52,4 +52,5 @@ The next-morning epilogue is silent: the office is empty and the night is over.
   - Played in a **native audio player** (`<audio controls>`), so the player starts, pauses and scrubs it themselves.
   - The **transcript is always visible** beside it, not behind a disclosure. It matches the recording (`assets/raw/sound/voicemail-transcript.txt`: *"…they've moved it again…"*), including the faint announcement, labelled as background.
   - **Playable even if game sound is off.** It is the player's own choice to press Play; the game-sound switch governs only the portal's ambient and interface sounds.
-  - It is never autoplayed, and nothing in Stage 3 requires listening to it. It uses `preload="none"`, so nothing is fetched until Play.
+  - It is never autoplayed, and nothing in Stage 3 requires listening to it.
+  - It uses `preload="metadata"` (since prototype 20; it was `preload="none"`): when the voicemail screen opens, the browser fetches just enough of the game's own file to show the recording's length (0:18) in the player, whether or not game sound is on. With `none`, the player showed no length until Play and looked empty. The recording itself is fetched when the player presses Play. The label beside it reads *Voicemail · 0:18* to match what the player shows (the recording is 18.6 seconds; it said 0:19 until the player showed its own length).

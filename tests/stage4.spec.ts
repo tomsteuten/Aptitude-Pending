@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-// Stage 4, Departure (prototype 19): one screen, four endings, the next morning straight after. Wording in docs/stage-4.md.
+// Stage 4, Departure (prototype 19; phase 9 review changes in prototype 20): one screen, four endings, the next morning straight after. Wording in docs/stage-4.md.
 const key = 'aptitude-pending:v17';
 const feed = (page: Page) => page.locator('#feed');
 const departure = (page: Page) => page.locator('#dep-board');
@@ -35,12 +35,13 @@ async function toDeparture(page: Page, opts: { ellery?: boolean; self?: boolean;
 
 // ---- The screen -----------------------------------------------------------------------------------------------
 
-test('the end of Stage 3 opens Departure: the board with the player on it, the checks, the Service, four plain options', async ({ page }) => {
+test('the end of Stage 3 opens Departure: the checks, the Service, the player\'s place, four plain options, then the board', async ({ page }) => {
   await page.clock.install({ time: evening() });
   await toDeparture(page);
   await expect(main(page).locator('.eyebrow').first()).toHaveText('Intake 15 / Departure');
   await expect(main(page)).toContainText("Intake 15's coach is waiting at the departure point.");
-  await expect(page.locator('.bed-grid > li')).toHaveCount(30);
+  await expect(page.locator('.bed-grid > li')).toHaveCount(29);
+  await expect(page.getByRole('region', { name: 'Your place' }).locator('#c30')).toBeVisible();
   await expect(c30(page)).toContainText('C-30');
   await expect(c30(page)).toContainText('Candidate 0418 · You');
   await expect(c30(page)).toContainText('Reserved · under review');
@@ -48,11 +49,19 @@ test('the end of Stage 3 opens Departure: the board with the player on it, the c
   await expect(page.getByRole('heading', { name: 'Not placed (1)' })).toBeVisible();
   await expect(page.locator('.not-placed')).toContainText('R. Ellery (0291)');
   const records = page.getByRole('region', { name: 'Records checked tonight' });
-  await expect(records.locator('dd')).toHaveText(['Not confirmed', 'Not confirmed']);
+  // Refusing is stated plainly, with what it now means (prototype 20).
+  await expect(records.locator('.records-line')).toHaveText("Tonight you confirmed neither record: not R. Ellery's, not your own.");
+  await expect(records.locator('#ellery-check')).toHaveText('Not confirmed · you chose Do not confirm at 19:30. It is not a basis for anything tonight.');
+  await expect(records.locator('#own-check')).toHaveText('Not confirmed · you chose Do not confirm at 19:30. Your review has no basis: your place stays yours unless you give it up.');
   const service = page.getByRole('region', { name: 'From the Service' });
+  await expect(service).toContainText('A place is protection. That is why the departure has moved earlier all evening: what it protects against is coming sooner.');
   await expect(service.locator('.service-key')).toHaveText('We do not choose. You choose. We apply.');
   await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Confirm the final allocation', 'Give your place', 'Draw a response instead', 'Withdraw your application']);
-  await expect(choice(page, 'Confirm the final allocation')).toContainText('Intake 15 leaves as shown. Your place stays yours.');
+  await expect(choice(page, 'Confirm the final allocation')).toContainText('Intake 15 leaves as you approved it. Your place stays yours.');
+  // The choices come before the bed list (prototype 20).
+  const top = async (sel: string) => (await page.locator(sel).boundingBox())!.y;
+  expect(await top('#decision')).toBeLessThan(await top('.final-board'));
+  expect(await top('.your-place')).toBeLessThan(await top('#decision'));
   await expect(choice(page, 'Withdraw your application')).toContainText('Your place is released to the next applicant, R. Ellery (0291).');
   await expect(page.getByRole('button', { name: 'Give my place and confirm' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Submit response' })).toBeDisabled();
@@ -81,14 +90,15 @@ test('Coordinator: confirmed by keyboard, the place is kept; Continue opens the 
   await page.keyboard.press('Enter');
   await expect(page.locator('#outcome')).toBeFocused();
   await expect(page.locator('#outcome')).toContainText('Final allocation confirmed · 21:00 · Coordinator 0418.');
-  await expect(page.locator('#outcome')).toContainText('Bed C-30: Candidate 0418 · You. Your place is kept.');
+  await expect(page.locator('#outcome')).toContainText('Bed C-30: Candidate 0418 · You. Your place is kept: you did not confirm your own record, so your review had no basis.');
+  await expect(page.locator('#outcome .records-line')).toHaveText("Tonight you confirmed neither record: not R. Ellery's, not your own.");
   await expect(main(page)).toContainText('Responses are recorded as applied.');
   await expect(feed(page)).toContainText('Coordinator 0418 confirmed final allocation.');
   await expect(feed(page)).toContainText('Candidate 0419: application started.');
   await expect(page.getByRole('button', { name: 'Withdraw application' })).toHaveCount(0);
   await expect(page.locator('#decision')).toHaveCount(0);
   await page.reload();
-  await expect(page.locator('#outcome')).toContainText('Your place is kept.');
+  await expect(page.locator('#outcome')).toContainText('Your place is kept:');
   await morning(page).focus();
   await page.keyboard.press('Enter');
   await heading(page, 'The next morning');
@@ -110,7 +120,9 @@ test('the record checks matter: having confirmed both, confirming releases the p
   await page.clock.install({ time: evening() });
   await toDeparture(page, { ellery: true, self: true });
   const records = page.getByRole('region', { name: 'Records checked tonight' });
-  await expect(records.locator('dd')).toHaveText(['Confirmed accurate by Coordinator 0418 · 19:30', 'Confirmed accurate by Coordinator 0418 · 19:30']);
+  await expect(records.locator('.records-line')).toHaveText("Tonight you confirmed both records: R. Ellery's and your own.");
+  await expect(records.locator('#ellery-check')).toHaveText('Confirmed by you · 19:30. A confirmed record is a basis for allocation: R. Ellery is passed over for any place released tonight.');
+  await expect(records.locator('#own-check')).toHaveText('Confirmed by you · 19:30. It is the basis of your review: if you confirm the allocation, your place is released.');
   // The interface says plainly what a confirmed record now means.
   await expect(choice(page, 'Confirm the final allocation')).toContainText('Your own record, which you confirmed, is the basis of your review: your place is released. No one is left to take it. R. Ellery (0291) is passed over: you confirmed their record.');
   await page.getByRole('button', { name: 'Confirm final allocation' }).click();
@@ -118,6 +130,7 @@ test('the record checks matter: having confirmed both, confirming releases the p
   await expect(outcome).toContainText("Your place was released on review. Basis: Candidate 0418's record, confirmed accurate by Coordinator 0418 · 19:30.");
   await expect(outcome).toContainText('R. Ellery (0291) was passed over: you confirmed their record.');
   await expect(outcome).toContainText('No one was left to take it. Bed C-30 is empty.');
+  await expect(outcome.locator('.records-line')).toHaveText("Tonight you confirmed both records: R. Ellery's and your own.");
   await expect(c30(page).locator('del')).toHaveText('Candidate 0418 · You');
   await expect(c30(page).locator('.recorded-value')).toHaveText('Empty');
   await expect(c30(page).locator('.portrait.out')).toHaveCount(1);
@@ -135,6 +148,9 @@ test('having confirmed only their own record, confirming gives the player\'s pla
   await page.getByRole('button', { name: 'Confirm final allocation' }).click();
   await expect(c30(page).locator('.recorded-value')).toHaveText('R. Ellery (0291)');
   await expect(page.getByRole('heading', { name: 'Not placed (0)' })).toBeVisible();
+  // Refusing Ellery's record mattered: they were not passed over.
+  await expect(page.locator('#outcome')).toContainText('R. Ellery (0291) was not passed over: you did not confirm their record.');
+  await expect(page.locator('#outcome .records-line')).toHaveText("Tonight you confirmed your own record, not R. Ellery's.");
   await expect(feed(page)).toContainText('R. Ellery (0291): allocated C-30.');
   await morning(page).click();
   await expect(main(page)).toContainText('30 boarded.');
@@ -203,7 +219,8 @@ test('Unapplied: a typed response hangs, then cannot be applied; the departure s
   await expect(page.locator('#not-applied')).toHaveText('Response could not be applied.');
   await expect(page.locator('#not-applied')).toBeFocused();
   await expect(page.locator('#outcome')).toContainText('Intake 15: unprocessed. Departure: —.');
-  await expect(page.locator('#outcome')).toContainText('No record was confirmed tonight.');
+  await expect(page.locator('#outcome .records-line')).toHaveText("Tonight you confirmed neither record: not R. Ellery's, not your own.");
+  await expect(page.locator('#outcome')).not.toContainText('Kept on file');
   await expect(feed(page)).toContainText('Response could not be applied.');
   await expect(departure(page).locator('.dep-time')).toHaveText('—');
   await page.reload();
@@ -231,6 +248,7 @@ test('Unapplied: a drawn response is shown with its text; confirmed records stay
   await expect(page.locator('#outcome')).toContainText('Drawn response: 1 stroke. It follows no listed rule.');
   await page.clock.fastForward(2500);
   await expect(page.locator('#outcome')).toContainText("Kept on file: Candidate 0291's record, confirmed accurate by Coordinator 0418.");
+  await expect(page.locator('#outcome .records-line')).toHaveText("Tonight you confirmed R. Ellery's record, not your own.");
   await morning(page).click();
   await expect(page.locator('.message q')).toHaveText("Nothing went. Not them, not us. I don't know yet if that's good. My record's still on file. You confirmed it.");
 });
@@ -241,7 +259,8 @@ test('Withdraw at Departure: the place goes to Ellery by name, it is final, and 
   await page.goto('/?t=stage4');
   await choice(page, 'Withdraw your application').getByRole('button', { name: 'Withdraw application' }).click();
   await heading(page, 'Application withdrawn');
-  await expect(main(page)).toContainText('Bed C-30: R. Ellery (0291).');
+  await expect(main(page)).toContainText('Bed C-30: R. Ellery (0291). R. Ellery (0291) was not passed over: you did not confirm their record.');
+  await expect(main(page).locator('.records-line')).toHaveText("Tonight you confirmed neither record: not R. Ellery's, not your own.");
   await expect(page.getByRole('button', { name: 'Resume application' })).toHaveCount(0);
   await expect(feed(page)).toContainText('R. Ellery (0291): allocated C-30.');
   await page.reload();
@@ -255,6 +274,7 @@ test("Withdraw at Departure after confirming Ellery's record: Ellery is passed o
   await toDeparture(page, { ellery: true });
   await page.locator('aside').getByRole('button', { name: 'Withdraw application' }).click();
   await expect(main(page)).toContainText('No one was left to take it. Bed C-30 is empty. R. Ellery (0291) was passed over: you confirmed their record.');
+  await expect(main(page).locator('.records-line')).toHaveText("Tonight you confirmed R. Ellery's record, not your own.");
   await morning(page).click();
   await expect(main(page)).toContainText('29 boarded.');
   await expect(page.locator('.message q')).toHaveText("They passed me over. You'd confirmed my record. 0419 started at six.");
@@ -278,7 +298,7 @@ test('?t=epilogue fills in the Coordinator ending and shows the next morning; pl
   await heading(page, 'The next morning');
   await expect(page.locator('#bell')).toHaveAccessibleName('Notifications');
   await page.getByRole('button', { name: 'View your application' }).click();
-  await expect(page.locator('#outcome')).toContainText('Your place is kept.');
+  await expect(page.locator('#outcome')).toContainText('Your place is kept:');
 });
 
 test('invalid Departure saves start fresh', async ({ page }) => {
@@ -314,6 +334,10 @@ test('Departure, its endings and the next morning fit on a phone, with the statu
   expect(await fits(page)).toBe(true);
   await expect(page.locator('#status-row .status-text')).toHaveText('Departure · Final allocation');
   await expect(page.locator('.status-withdraw').getByRole('button', { name: 'Withdraw application' })).toBeVisible();
+  // The decision is reached before the bed list, well within the first few screens (it was after all 29 beds).
+  const decisionTop = (await page.locator('#decision').boundingBox())!.y;
+  expect(decisionTop).toBeLessThan((await page.locator('.final-board').boundingBox())!.y);
+  expect(decisionTop).toBeLessThan(844 * 2.5);
   await page.getByRole('button', { name: 'Type instead' }).click();
   await page.getByLabel('Your response').fill('no');
   await page.getByRole('button', { name: 'Submit response' }).click();

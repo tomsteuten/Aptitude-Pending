@@ -96,8 +96,9 @@ The footer is removed: no *"Fictional assessment · Runs entirely in your browse
 
 ### Toasts
 
-- A sting arrives as a toast in the corner (bottom right; full width above the bottom edge on a phone).
+- A sting arrives as a toast. **Since prototype 20 it takes the header bar's place** at the top of the screen, on every screen size, for as long as it stays; then the header returns. It never sits over the page. The AI playtest found phone toasts covering the main column's text and controls, and the first-start toast sitting over the About you form; the old corner toast (bottom right) did the same on a 1280 desktop, over the right of the main column. One toast shows at a time (the newest); the bell keeps the rest. While it shows, it covers the header's departure, bell and sound button; it has its own close button, and the first-start toast its own *Turn sound off*.
 - It stays about 6 seconds, pauses while it is hovered or focused, and has a close button (*"Dismiss notification"*).
+- **Toasts are cleared when the page changes** (since prototype 20): a toast belongs to the page it arrived on. The bell keeps them.
 - Each toast is announced through a polite live region: *"{title}. {line}"*.
 - Toasts appear only when the event happens. A reload never replays them; the bell keeps them.
 - A toast plays the *notice* chime when sound is on (see [`sound.md`](sound.md)). The first-start sound toast is the only toast not kept in the bell.
@@ -113,7 +114,7 @@ Only stings and direct messages. Everything else stays in the log.
 | Stage 1 ends | Message from R. Ellery (0291) | They'll ask you about me next. | No (shown on the page; listed read) |
 | Stage 2 message delivered | Message from {M. Haddad / J. Okonkwo} | Intake 15 applicant | No (delivered while open; listed read) |
 | Stage 2 approved (by the player) | Your allocation was approved. | {names} notified: no place. | Yes |
-| Stage 3 voicemail arrives | Missed call · R. Ellery (0291) | Voicemail · 0:19 | No (shown on the page; listed read) |
+| Stage 3 voicemail arrives | Missed call · R. Ellery (0291) | Voicemail · 0:18 | No (shown on the page; listed read) |
 | Stage 3 review (the player's own record) | Your record was updated. | Coordinator reservation: under review. *(declined: "Application: under review.")* | Yes |
 | Stage 3 ends (after its last departure card) | Message from Coordinator 0347 | It's fine here. You'll see. Accept. | No (shown on the page; listed read) |
 | Epilogue | Message from R. Ellery (0291) | {Ellery's epilogue line} | No (shown on the page; listed read) |

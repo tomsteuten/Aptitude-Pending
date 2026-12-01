@@ -2,12 +2,12 @@
 // checks as answered in Stage 3, the Service's one plain line, and four options: Coordinator, Exchange, Unapplied, Withdraw.
 // Each ending is shown in place, then Continue opens the next morning. Wording in docs/stage-4.md.
 import {
-  departure as t, departureLog as log, applicants, applicantName, bedName, bedCount, recordedAsApplied, coordinatorLog,
+  departure as t, departureLog as log, applicants, applicantName, bedName, bedCount, recordedAsApplied, coordinatorLog, elleryIndex,
 } from '../content';
 import { portrait } from '../portrait';
 import { strokePath, padWidth, padHeight, type Signature } from '../signature';
 import {
-  stage4Screens, offerOutcome, recordedAllocation, notPlaced, finalChoice, notApplied, lastCheck, ownConfirmed, nextApplicant, releasedOnReview,
+  stage4Screens, offerOutcome, recordedAllocation, notPlaced, finalChoice, notApplied, lastCheck, ownConfirmed, elleryConfirmed, nextApplicant, releasedOnReview,
   placeHolder, unappliedDelay, type Event, type State,
 } from '../state';
 import { button, hhmm, escape, you, noticeSlot, restartLink } from '../ui';
@@ -41,7 +41,7 @@ function activity(e: Event, s: State): string[] | null {
   }
 }
 
-// ---- The board: the approved allocation, then bed C-30, the player's own card ------------------------------------------
+// ---- Bed C-30, the player's own place, just above the decision; the approved board after it (prototype 20) ------------
 function placeCell(s: State) {
   const f = final(s), h = placeHolder(s);
   const label = declined(s) ? t.held : t.reserved;
@@ -55,12 +55,14 @@ function placeCell(s: State) {
     <span class="bed-who">${portrait('Candidate 0418', { out: true })}<span ${strikeAttrs(`c30-${f.at}`, s.played, 'place-change')}><del>${me}</del><span class="visually-hidden"> (removed)</span>
     <strong class="recorded-value">${h === null ? '' : portrait(applicants[h])}${holderName(h)}</strong></span></span></div>`;
 }
+const placeSection = (s: State) => `<section class="your-place" aria-labelledby="your-place-title"><h2 id="your-place-title">${t.yourPlace}</h2>
+  <div class="c30" id="c30">${placeCell(s)}</div></section>`;
 function boardSection(s: State) {
   const beds = recordedAllocation(s) ?? [];
   const cell = (x: number | null, b: number) => `<li><div class="bed${x === null ? ' empty' : ''}"><span class="bed-no">${bedName(b)}</span>${x === null
     ? `<span class="bed-empty">${t.empty}</span>` : `<span class="bed-who">${portrait(applicants[x])}<span>${applicants[x]}</span></span>`}</div></li>`;
   return `<section class="final-board" aria-labelledby="final-board-title"><h2 id="final-board-title">${t.board}</h2>
-  <ol class="bed-grid">${beds.map(cell).join('')}<li class="c30" id="c30">${placeCell(s)}</li></ol></section>`;
+  <p class="caption">${t.boardNote}</p><ol class="bed-grid">${beds.map(cell).join('')}</ol></section>`;
 }
 /** Everyone without a bed, by face, outlined. Whoever takes bed C-30 leaves the list. */
 function notPlacedSection(s: State) {
@@ -71,15 +73,23 @@ function notPlacedSection(s: State) {
 }
 
 // ---- Records checked tonight: the two Stage 3 checks, as last answered -----------------------------------------------------
+/** "Tonight you confirmed neither record: not R. Ellery's, not your own." Also the last line of every ending. */
+export const recordsLine = (s: State) => t.records(elleryConfirmed(s), ownConfirmed(s));
 function recordsSection(s: State) {
-  const line = (self: boolean) => { const c = lastCheck(s, self); return c?.confirmed ? `<strong>${t.confirmed(hhmm(c.at))}</strong>` : t.notConfirmed; };
+  const line = (self: boolean) => {
+    const c = lastCheck(s, self);
+    const said = c?.confirmed ? t.confirmed(hhmm(c.at)) : c ? t.notConfirmed(hhmm(c.at)) : t.notConfirmed('—');
+    const means = self ? (c?.confirmed ? t.ownMeans.confirmed : t.ownMeans.not)
+      : c?.confirmed ? t.elleryMeans.confirmed(notPlaced(recordedAllocation(s) ?? []).includes(elleryIndex)) : t.elleryMeans.not;
+    return `<strong>${said}</strong> ${means}`;
+  };
   return `<section class="records-checked" aria-labelledby="records-checked-title"><h2 id="records-checked-title">${t.recordsTitle}</h2>
-  <dl class="fields"><dt>${t.elleryRecord}</dt><dd>${line(false)}</dd><dt>${t.ownRecord}</dt><dd>${line(true)}</dd></dl>
-  <p class="caption">${t.basisNote}</p></section>`;
+  <p class="records-line">${recordsLine(s)}</p>
+  <dl class="fields"><dt>${t.elleryRecord}</dt><dd id="ellery-check">${line(false)}</dd><dt>${t.ownRecord}</dt><dd id="own-check">${line(true)}</dd></dl></section>`;
 }
 
 const serviceBlock = () => `<section class="service" aria-labelledby="service-title"><h2 id="service-title">${t.serviceTitle}</h2>
-  <p>${t.service}</p><p class="service-key"><strong>${t.serviceKey}</strong></p></section>`;
+  <p>${t.service}</p><p>${t.serviceProtection}</p><p class="service-key"><strong>${t.serviceKey}</strong></p></section>`;
 
 // ---- Your decision ---------------------------------------------------------------------------------------------
 /** Who the player has chosen to give bed C-30 to (this page view). */
@@ -119,6 +129,12 @@ function decision(s: State) {
 }
 
 // ---- The endings, in place ------------------------------------------------------------------------------------------
+/** When the player's place is released: whether R. Ellery was passed over (confirmed) or not (refused), if it mattered. */
+export function passedLine(s: State): string | null {
+  const n = nextApplicant(s);
+  if (n.passedOver) return t.outcome.passedOver;
+  return n.to === elleryIndex ? t.outcome.notPassedOver : null;
+}
 const finish = () => `<p class="caption">${recordedAsApplied}</p><div class="actions">${button('Continue →', 'morning', true)}</div>${restartLink()}`;
 /** The player's drawn response, in their own ink, as an image with its text on the page. */
 function responseFigure(r: Signature) {
@@ -129,7 +145,7 @@ function responseFigure(r: Signature) {
 function unappliedResult(s: State) {
   const files = [...(lastCheck(s, false)?.confirmed ? [t.outcome.elleryFile] : []), ...(ownConfirmed(s) ? [t.outcome.ownFile] : [])];
   return `<p class="not-applied" id="not-applied" tabindex="-1"><span class="tag amber">${t.outcome.notApplied}</span></p>
-  <p>${t.outcome.unprocessed}</p><p class="caption">${files.length ? t.outcome.keptOnFile(files) : t.outcome.nothingKept}</p>${finish()}`;
+  <p>${t.outcome.unprocessed}</p>${files.length ? `<p class="caption">${t.outcome.keptOnFile(files)}</p>` : ''}<p class="records-line">${recordsLine(s)}</p>${finish()}`;
 }
 function outcome(s: State) {
   const f = final(s)!;
@@ -146,18 +162,19 @@ function outcome(s: State) {
   else if (releasedOnReview(s)) {
     const c = lastCheck(s, true)!;
     lines.push(t.outcome.released(hhmm(c.at)));
-    if (nextApplicant(s).passedOver) lines.push(t.outcome.passedOver);
+    const passed = passedLine(s); if (passed) lines.push(passed);
     lines.push(h === null ? t.outcome.noOne : t.withdrawnTo(holderName(h as number)));
   } else lines.push(t.outcome.kept(t.you(you(s))));
   return `<section class="outcome" id="outcome" tabindex="-1" aria-labelledby="outcome-title"><h2 id="outcome-title" class="visually-hidden">${t.decisionTitle}</h2>
-  <p class="notice"><strong>${t.outcome.confirmed(hhmm(f.at))}</strong>${lines.map(l => `<span>${l}</span>`).join(' ')}</p>${finish()}</section>`;
+  <p class="notice"><strong>${t.outcome.confirmed(hhmm(f.at))}</strong>${lines.map(l => `<span>${l}</span>`).join(' ')}</p><p class="records-line">${recordsLine(s)}</p>${finish()}</section>`;
 }
 
 function page(s: State) {
   return `${noticeSlot(s)}<div class="eyebrow">Intake 15 <span>/</span> Departure</div><h1 tabindex="-1">${t.title}</h1>
   <p class="lead">${t.lead}${declined(s) ? ` ${t.declined}` : ''}</p>
-  ${boardSection(s)}${notPlacedSection(s)}${recordsSection(s)}${serviceBlock()}
-  ${final(s) ? outcome(s) : decision(s)}`;
+  ${recordsSection(s)}${serviceBlock()}${placeSection(s)}
+  ${final(s) ? outcome(s) : decision(s)}
+  ${boardSection(s)}${notPlacedSection(s)}`;
 }
 
 // ---- The glitch: the Unapplied submission hangs, then "Response could not be applied." ----------------------------------

@@ -52,7 +52,7 @@ A job application for an "Allocation coordinator" quietly uses your answers to d
 - **Where they appear, in order:**
   1. **Stage 1:** the example comment (*"Is this one real? My sister…"*), which becomes *"Don't accept."* while unseen; a circle drawn on Item 08's matrix with *"it's us"*; one console line.
   2. **Stage 2:** notes left in their record's *Additional information* field, ending on the bees.
-  3. **Stage 3:** their declined coordinator record; the record the player is asked to confirm; the voicemail.
+  3. **Stage 3:** their declined coordinator record; the record the player is asked to confirm, which since prototype 20 carries their own answer about dependants (*"None. Two hives on the allotment, if bees count."*), so every player meets the bees; the voicemail.
   4. **The next morning:** a final note, which depends on the ending and on whether the player confirmed their record.
 - **What they will take:** a place that cost no one else theirs. A Stage 2 bed would leave someone else over, so Ellery does not take it; the player's own place, given or released, they take.
 
@@ -77,7 +77,7 @@ The next applicant. A second window on the same device is registered as 0419. In
 ### The Service
 
 - **Voice:** passive and polite. It never says "I". It never threatens, and it never explains itself, until the final stage.
-- **Departure:** it says "We" exactly once. Key line: *"We do not choose. You choose. We apply."*
+- **Departure:** it says "We" exactly once. Key line: *"We do not choose. You choose. We apply."* The same block says, once, that a place is protection.
 
 ## One evening, four stages
 
@@ -118,8 +118,8 @@ Phase 7 merged the built audit (prototypes 14–15) and pre-departure checks (pr
 One decisive screen, not another assignment.
 
 - **The final allocation:** the Intake 15 board as the player approved it, with the player's own card on it, bed C-30. Someone is still left over. The coach is idling outside (sound, and one line: *"Intake 15's coach is waiting at the departure point."*).
-- **Records checked tonight:** the two Stage 3 checks as the player answered them. This is where refusing pays off.
-- **The Service speaks plainly, once:** *"We do not choose. You choose. We apply."*
+- **Records checked tonight:** the two Stage 3 checks as the player answered them, said in plain sentences, with what each now means. This is where refusing pays off, and every ending says which records the player confirmed.
+- **The Service speaks plainly, once:** *"We do not choose. You choose. We apply."* Before it, one line says what a place is and why the departure kept moving: *"A place is protection. That is why the departure has moved earlier all evening: what it protects against is coming sooner."* The Interruption is still not named.
 - **The player decides,** in their own name. The interface says plainly what each action does, including what a confirmed record now means.
 - **Who gets a released place:** the highest-ranked person not placed, passing over anyone whose record the player confirmed. Usually Ellery, unless the player confirmed Ellery's record.
 - **Endings:**

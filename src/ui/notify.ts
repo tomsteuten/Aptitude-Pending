@@ -79,6 +79,8 @@ const host = () => {
   return h;
 };
 const toasts = () => [...document.querySelectorAll<HTMLElement>('#toasts .toast')];
+/** A toast belongs to the page it arrived on: when the page changes, any still showing go (the bell keeps them). */
+export function clearToasts() { toasts().forEach(t => t.remove()); }
 
 /** Show a toast, with the notice chime when sound is on. `onClose` runs when the player closes it (not when it times out).
  * An optional `action` adds one button that does something and closes the toast. */
