@@ -208,7 +208,7 @@ async function stage2(page, rec) {
   await snap('Clicked Approve allocation', { wait: 1000 });
   const go = button(page, 'Continue', true);
   if (await go.count()) await go.click();
-  await page.getByText('Assignment 3 begins now.').waitFor();
+  await button(page, 'Begin Assignment 3').waitFor();
   await snap('Clicked Continue');
 }
 
