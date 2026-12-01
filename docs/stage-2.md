@@ -208,7 +208,7 @@ Attachment: the corridor.
 | Submitted | {HH:MM} · Coordinator 0418 |
 | Approval | Awaiting your approval |
 
-The approval tracker shows *Submitted · {HH:MM}* (done) → **Under review** (current) → *Approved*, with *"Reviewer: Coordinator 0418 · {name}"* *(no name: "Coordinator 0418 · you")* beside an amber **Sign here** tag. *"Coordinator 0347 is viewing this allocation"* sits above it until the approval. Nothing advances on its own.
+The approval tracker shows *Submitted · {HH:MM}* (done) → **Under review** (current) → *Approved*, with *"Reviewer: Coordinator 0418 · {name}"* *(no name: "Coordinator 0418 · you")* beside an amber **Sign here** tag. Nothing advances on its own.
 
 > **Recorded as submitted.**
 
@@ -236,7 +236,7 @@ Every bed is exactly as the player left it. A bed left empty stays empty.
 - The button is replaced by *"Approved · {HH:MM} · Coordinator 0418"*.
 - Log (bold): **"Coordinator 0418 approved allocation."** and **"{names} notified: no place."** (up to three names, joined with commas; more than three: *"{n} applicants notified: no place."*).
 - Toast: **"Your allocation was approved."** · *{names} notified: no place.*
-- *Coordinators online* drops to *1 · you*; the chip goes; the hum cuts to silence and the stamp sounds.
+- *Coordinators online* drops to *1 · you*; the hum cuts to silence and the stamp sounds.
 
 Approving completes the stage:
 
@@ -300,8 +300,8 @@ The portal's shared components are specified in [`ui.md`](ui.md). In Stage 2 the
 ### Allocation submitted
 
 - *Approval* is an approval tracker (since prototype 18 it waits for the player; see [5](#5-allocation-submitted-the-sting)).
-- While awaiting approval: *"Coordinator 0347 is viewing this allocation"*.
-- On approval: the toast **"Your allocation was approved."** · *{names} notified: no place.*; *Coordinators online* drops to *1 · you*; the chip goes.
+- No *viewing* chip on the submitted allocation (since prototype 12).
+- On approval: the toast **"Your allocation was approved."** · *{names} notified: no place.*; *Coordinators online* drops to *1 · you*.
 
 ### Presence
 
