@@ -34,6 +34,8 @@ The interface stays plain: no glitches and no villain. The AI, the purpose of th
 > Thank you for your interest in this position. The application takes about six minutes. Responses are recorded and may be applied.
 > [Start application]
 
+*(Now: "…about eight minutes; if you are appointed, the role starts this evening, straight after. …" See [Prototype 20 changes](#prototype-20-changes-phase-9-review).)*
+
 ### 2. About you
 
 - First name (optional, used only in this browser).
@@ -558,3 +560,12 @@ The synthesised hum, printer and tick are replaced by the recorded sound pack, a
   It appears once, and never if the player has already turned sound off.
 - The sound button (header on desktop, **Details** on a phone) turns it off. An "off" choice is remembered and always respected.
 - In Stage 1: the hum, very quiet, under everything; the printer when a response is applied (Items 03 and 08); the chime with their toasts; a soft tick for other log entries; the split-flap clack when the departure card appears at the end of Stage 1.
+
+## Prototype 20 changes (phase 9 review)
+
+From the AI playtest reviews (see [`playtest.md`](playtest.md)).
+
+- **The posting says the role continues this evening.** *"About eight minutes"* read as the length of the whole game, so Stage 2 felt like an unexpected extension. The posting now reads:
+  > Thank you for your interest in this position. The application takes about eight minutes; if you are appointed, the role starts this evening, straight after. Responses are recorded and may be applied.
+  It stays true on the declined path: a declined applicant is still asked to assist straight after.
+- **The first-start toast** (*"Sound is on."*) no longer sits over the About you form on a phone: phone toasts take the header bar's place (see [`ui.md`](ui.md#toasts)).

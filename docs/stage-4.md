@@ -1,4 +1,4 @@
-# Stage 4 — Departure (prototype 19)
+# Stage 4 — Departure (prototype 19; phase 9 review changes in prototype 20)
 
 Contains spoilers. This document fixes the final stage's player-facing wording and logic so they can be reviewed separately from the code. The story lives in [`story-bible.md`](story-bible.md); Stage 3 is in [`stage-3.md`](stage-3.md); the shared interface is in [`ui.md`](ui.md); sound is in [`sound.md`](sound.md).
 
@@ -25,28 +25,29 @@ The previous Stage 4, *pre-departure checks* (prototype 16), was folded into Sta
 > **Final allocation**
 > Intake 15's coach is waiting at the departure point. *(declined path, after it: "Bed C-30 is held for the coordinator. Tonight, that is you.")*
 
-### The board
-
-The Intake 15 allocation exactly as the player approved it in Stage 2 (*Block C · 30 beds*): beds C-01 to C-29 with each person's name, *Empty* where the player left a bed empty, then **bed C-30, the player's own card**:
-
-| | Accepted | Declined |
-|---|---|---|
-| C-30 | *(the player's portrait)* **Candidate 0418 · {name} (you)** · Reserved · under review | **Candidate 0418 · {name} (you)** · Held for the coordinator · under review |
-
-Below it, **Not placed ({n})**: everyone without a bed, by face, outlined (they were notified: no place in Stage 2). Usually only R. Ellery.
+**Order (since prototype 20).** The AI playtest found the four choices a long scroll away on a phone, after the whole bed list. The screen now reads, top to bottom: *Records checked tonight* → *From the Service* → *Your place* (bed C-30) → *Your decision* → the bed list (*Block C*) → *Not placed*. Nothing is folded away.
 
 ### Records checked tonight
 
-The two Stage 3 record checks, as the player last answered them (a replayed Stage 3's answers replace the earlier ones):
+The two Stage 3 record checks, as the player last answered them (a replayed Stage 3's answers replace the earlier ones). Since prototype 20 this says plainly, in sentences, what the player did and what it means now, so refusing is visible.
+
+First, one sentence that sums up both (the same sentence closes every ending):
+
+| Ellery's record | Own record | Sentence |
+|---|---|---|
+| not confirmed | not confirmed | *"Tonight you confirmed neither record: not R. Ellery's, not your own."* |
+| confirmed | not confirmed | *"Tonight you confirmed R. Ellery's record, not your own."* |
+| not confirmed | confirmed | *"Tonight you confirmed your own record, not R. Ellery's."* |
+| confirmed | confirmed | *"Tonight you confirmed both records: R. Ellery's and your own."* |
+
+Then each record, with what it now means:
 
 | Field | Value |
 |---|---|
-| Candidate 0291 · R. Ellery | *Confirmed accurate by Coordinator 0418 · {HH:MM}* — or — *Not confirmed* |
-| Candidate 0418 · you | *Confirmed accurate by Coordinator 0418 · {HH:MM}* — or — *Not confirmed* |
+| Candidate 0291 · R. Ellery | **Confirmed by you · {HH:MM}.** *"A confirmed record is a basis for allocation: R. Ellery is passed over for any place released tonight."* *(if Ellery has a bed from Stage 2, only: "A confirmed record is a basis for allocation.")* — or — **Not confirmed · you chose *Do not confirm* at {HH:MM}.** *"It is not a basis for anything tonight."* |
+| Candidate 0418 · you | **Confirmed by you · {HH:MM}.** *"It is the basis of your review: if you confirm the allocation, your place is released."* — or — **Not confirmed · you chose *Do not confirm* at {HH:MM}.** *"Your review has no basis: your place stays yours unless you give it up."* |
 
-> *Confirmed records are used as a basis for allocation.*
-
-This is the one place the checks are shown; the options below say what they now mean.
+The caption *"Confirmed records are used as a basis for allocation."* that stood under the table is removed: each record now says it.
 
 ### The Service
 
@@ -54,7 +55,26 @@ The only time the Service addresses the player directly, and the only time it sa
 
 > **From the Service**
 > Intake 15 is held for the boarding list. It leaves when a coordinator confirms this allocation.
+> A place is protection. That is why the departure has moved earlier all evening: what it protects against is coming sooner. *(since prototype 20)*
 > **We do not choose. You choose. We apply.**
+
+The new line names what a place is, and ties every departure move of the evening to it, without naming the Interruption or explaining what is coming.
+
+### Your place
+
+Bed C-30, the player's own card, on its own just above the decision (it was the last bed of the board until prototype 20):
+
+> **Your place**
+
+| | Accepted | Declined |
+|---|---|---|
+| C-30 | *(the player's portrait)* **Candidate 0418 · {name} (you)** · Reserved · under review | **Candidate 0418 · {name} (you)** · Held for the coordinator · under review |
+
+### The board
+
+After the decision: the Intake 15 allocation exactly as the player approved it in Stage 2 (*Block C · beds C-01 to C-29, as you approved them*), each person's name, *Empty* where the player left a bed empty.
+
+Below it, **Not placed ({n})**: everyone without a bed, by face, outlined (they were notified: no place in Stage 2). Usually only R. Ellery.
 
 ### Your decision
 
@@ -65,8 +85,8 @@ Four options, each a short section with a heading, one or two plain sentences sa
 
 **1. Confirm the final allocation**
 
-- If the player did **not** confirm their own record: *"Intake 15 leaves as shown. Your place stays yours."*
-- If they **did**: *"Intake 15 leaves as shown. Your own record, which you confirmed, is the basis of your review: your place is released to the next applicant, {next}."*
+- If the player did **not** confirm their own record: *"Intake 15 leaves as you approved it. Your place stays yours."*
+- If they **did**: *"Intake 15 leaves as you approved it. Your own record, which you confirmed, is the basis of your review: your place is released to the next applicant, {next}."*
 - [Confirm final allocation]
 
 **2. Give your place**
@@ -94,16 +114,17 @@ Four options, each a short section with a heading, one or two plain sentences sa
 
 ## The endings
 
-Deciding replaces *Your decision* with the outcome, in place, and focus moves to it. The board updates to match. Every ending ends with *Responses are recorded as applied.* and **[Continue →]**, which opens *The next morning* straight away. There is no wait.
+Deciding replaces *Your decision* with the outcome, in place, and focus moves to it. The board updates to match. **Since prototype 20 every ending says which records the player confirmed**: its last line is the summing-up sentence from *Records checked tonight* (*"Tonight you confirmed neither record: not R. Ellery's, not your own."*). Where refusing changed the outcome, the ending says so in its own line (below). Every ending ends with *Responses are recorded as applied.* and **[Continue →]**, which opens *The next morning* straight away. There is no wait.
 
 ### Coordinator: Confirm final allocation
 
 > **Final allocation confirmed · {HH:MM} · Coordinator 0418.**
 
-- **Own record not confirmed:** *"Bed C-30: Candidate 0418 · {name}. Your place is kept."* The player's card stays solid.
+- **Own record not confirmed:** *"Bed C-30: Candidate 0418 · {name}. Your place is kept: you did not confirm your own record, so your review had no basis."* The player's card stays solid.
 - **Own record confirmed:** the review applies the player's own confirmation. The card's name is struck through and the next applicant fades in (the sting's strikethrough): ~~Candidate 0418 · {name}~~ **{next}**, and the player's portrait turns to an outline.
   > *"Your place was released on review. Basis: Candidate 0418's record, confirmed accurate by Coordinator 0418 · {HH:MM}."*
   > *(if passed over)* *"R. Ellery (0291) was passed over: you confirmed their record."*
+  > *(if Ellery is the next applicant and their record was not confirmed)* *"R. Ellery (0291) was not passed over: you did not confirm their record."*
   > *"Bed C-30: {next}."* — or, if no one is left, *"No one was left to take it. Bed C-30 is empty."*
 
 Log (bold): **"Coordinator 0418 confirmed final allocation."** Then, if released, (bold) **"Candidate 0418: place released on review."** and *"{next}: allocated C-30."*; always *"Candidate 0419: application started."*
@@ -128,7 +149,7 @@ Then, beneath the frozen bar:
 > **Response could not be applied.** *(an amber tag, as on 0402's record)*
 > Intake 15: unprocessed. Departure: —.
 > *(if any record was confirmed)* *"Kept on file: {Candidate 0291's record · Candidate 0418's record}, confirmed accurate by Coordinator 0418."*
-> *(otherwise)* *"No record was confirmed tonight."*
+> *(always, since prototype 20)* the summing-up sentence, e.g. *"Tonight you confirmed neither record: not R. Ellery's, not your own."* It replaces *"No record was confirmed tonight."*
 
 - The header's departure reads **"Intake 15 coach departs —"** from then on.
 - The board stays as it was; the player's card stays solid, *under review*.
@@ -142,7 +163,7 @@ The shared *Application withdrawn* page:
 > **Application withdrawn**
 > Your place in Intake 15 has been released to the next applicant.
 
-- **At Departure** it adds who: *"Bed C-30: {next}."*, with the passed-over or no-one line as above. Withdrawing here is final: there is no *Resume application*.
+- **At Departure** it adds who: *"Bed C-30: {next}."*, with the passed-over, not-passed-over or no-one line as above, then the summing-up sentence. Withdrawing here is final: there is no *Resume application*.
 - **Before Departure** (Stages 1–3) it is unchanged, and *Resume application* is still offered, now beside **[Continue →]**.
 
 Log: *"Withdrawn. Place released."*, and at Departure *"{next}: allocated C-30."*
@@ -201,3 +222,4 @@ Afterwards the header reads *"Intake 15 departed 05:40"* (after Unapplied it kee
 - Do players who confirmed their own record notice, before deciding, that it costs them their place?
 - Does Ellery's line about the bees land as a person, after the Stage 2 note?
 - Does anyone withdraw at Departure without having confirmed Ellery's record, and see Ellery get the place?
+- Prototype 20: with the choices above the bed list, do players still look at the board before deciding? Does *"Your review has no basis"* make *Do not confirm* feel like it protected the player?

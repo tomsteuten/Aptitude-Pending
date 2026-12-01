@@ -119,12 +119,13 @@ Ellery's record, outlined portrait:
 | Candidate | 0291 · R. Ellery |
 | Status | Applicant · Intake 15 · notified: no place *(or "allocated: {bed}", as above)* |
 | Offered | Allocation coordinator · Intake 13 · declined |
+| Dependants who would relocate | “None. Two hives on the allotment, if bees count.” *(Ellery's own words, in the words face, as they answered About you; since prototype 20)* |
 | Contact with Coordinator 0418 | Comment on the example item (changed tonight) · Annotation on Item 08 of Candidate 0418's assessment · Note in own record (*Additional information*) |
 
 > *Confirmed records are used as a basis for allocation.*
 > [Confirm accuracy] [Do not confirm]
 
-Every line is something the player saw. Confirming it is accurate; it is also a report.
+Every line but one is something the player saw. The exception is Ellery's answer about dependants (since prototype 20): the AI playtest found the bees only in Ellery's Stage 2 note, which not every player opens, so the next-morning line about the bees meant nothing to some. This screen is one every player who reaches it must answer, and the line makes the record a person's, not a file's. Confirming it is accurate; it is also a report.
 
 - **Confirm accuracy** → *"Record confirmed · {HH:MM} · Coordinator 0418."* Log (bold): **"R. Ellery (0291): record confirmed by Coordinator 0418."**
 - **Do not confirm** → *"Not confirmed · {HH:MM}. The record stands as it is."* Log: *"R. Ellery (0291): record not confirmed."*
