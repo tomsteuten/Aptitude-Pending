@@ -1,6 +1,6 @@
 // Stage 1 (Day 1) — the application. Wording in docs/opening-sequence.md.
 import {
-  candidateId, nextCandidateId, posting, details, example, items, choiceOutcome, criterionNames, rankReason, applicants, ellery, offer,
+  candidateId, nextCandidateId, posting, details, example, items, choiceOutcome, criterionNames, criterionApplied, rankReason, applicants, ellery, offer,
   rotationItem, countItem, recordedCountTile, countApplied, cardItem, cardApplied, changedComment, recordedAsApplied, postingDetails, nextStage, deadline,
   takenIntoAccount, declaration, cliffhanger, elleryAnnotation, ui, itemCount, recordedLine, availabilityShared, type Item, type Behaviour,
   departure, departureLog, applicantName,
@@ -140,7 +140,9 @@ function tilePage(s: State) {
 
 function itemPage(s: State, item: Item, notice: string) {
   const m = item.matrix ? matrixFor(s, item.id) : null;
-  return `${notice}<div class="eyebrow">Item ${item.number} of ${pad(itemCount)} <span>/</span> ${item.module}</div><h1 tabindex="-1">${item.title}</h1>
+  const c = item.id === 'm1' ? criterion(s) : null;
+  const appliedNote = c === null || c === undefined ? '' : `<p class="applied-note" id="criterion-applied"><strong>${criterionApplied.title}</strong> ${criterionApplied.line(criterionNames[c])}</p>`;
+  return `${notice}${appliedNote}<div class="eyebrow">Item ${item.number} of ${pad(itemCount)} <span>/</span> ${item.module}</div><h1 tabindex="-1">${item.title}</h1>
   ${m ? `${matrixFigure(m.grid, item.id === 'm2' ? elleryAnnotation : undefined)}<fieldset><legend>${item.prompt}</legend>${tileOptions(m.options, s.answers[item.id])}</fieldset>`
     : `<fieldset><legend>${item.prompt}</legend>${radios('answer', item.options, s.answers[item.id])}</fieldset>`}
   <div class="actions">${button('Submit response →', 'next', true, s.answers[item.id] === undefined)}</div>`;

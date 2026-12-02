@@ -333,3 +333,14 @@ Cut from prototype 09: K. Mbeki's message, replies sent on the player's behalf, 
 - Do players hesitate before *Approve allocation*? Does anyone go back (Replay) to give the last bed to someone else?
 - Do the applicants' lines back make the replies feel like talking to a person?
 - Does anyone come back the next morning?
+
+## Prototype 21: bed C-30 says why
+
+From the first blind AI playtest (see [`playtest.md`](playtest.md#blind-ai-review-1-after-prototype-20)): clicking C-30 did nothing, with no feedback, so it read as broken. It is the most obvious "clever" move on the board.
+
+- Bed C-30 is now a button, like the other beds, and it can be reached by keyboard. Selecting it never places anyone and leaves any selected card selected.
+- It shows one line beneath the board, and screen readers hear it:
+  - **Accepted:** *"Bed C-30 is your reserved place. It cannot be allocated from this board."*
+  - **Declined:** *"Bed C-30 is held for the coordinator. It cannot be allocated from this board."*
+- Nothing is logged.
+

@@ -26,14 +26,19 @@ const at0540 = (ms: number, days = 0) => { const d = new Date(localDay(ms, days)
 
 // ---- Activity feed ---------------------------------------------------------------------------------
 /** Who the latest submission leaves without a bed, by name. */
-const leftOverNames = (s: State) => notPlaced(submitted(s)?.beds ?? []).map(i => applicants[i]);
+/** Who an approval left over: the allocation submitted just before it, so the log line never changes later (prototype 21). */
+function leftOverAt(s: State, approval: Event) {
+  const before = s.events.slice(0, s.events.indexOf(approval));
+  const sub = [...before].reverse().find((e): e is Extract<Event, { type: 'submitted' }> => e.type === 'submitted');
+  return notPlaced(sub?.beds ?? []).map(i => applicants[i]);
+}
 function activity(e: Event, s: State): string[] | null {
   switch (e.type) {
     case 'stage': return e.stage === 2 ? [e.replay ? stage2Log.restarted : stage2Log.started] : null;
     case 'replied': return [stage2Log.replied(senderNames[e.from])];
     case 'viewed': return [stage2Log.viewed];
     case 'auto': case 'submitted': case 'answered': return [];
-    case 'approved': return [`<strong>${stage2Log.approved}</strong>`, `<strong>${notifiedLine(leftOverNames(s))}</strong>`];
+    case 'approved': return [`<strong>${stage2Log.approved}</strong>`, `<strong>${notifiedLine(leftOverAt(s, e))}</strong>`];
     case 'moved': return [`<strong>${ui.movedLog}</strong>`];
     case 'delivered': case 'placed': return [];
     default: return null;
@@ -195,7 +200,8 @@ function boardRegion(s: State, now = Date.now()) {
     ${pool.length ? `<ul class="cards">${pool.map(card).join('')}</ul>` : '<p class="caption">Everyone has a bed.</p>'}</section>
   <section class="beds" id="beds" aria-labelledby="beds-title"><h2 id="beds-title">${boardText.beds}</h2>
     <ol class="bed-grid">${s.board.map(bed).join('')}
-    <li><div class="bed reserved"><span class="bed-no">${bedName(bedCount)}</span><span class="bed-empty">${accepted(s) ? boardText.reserved(you(s)) : boardText.held}</span></div></li></ol></section>
+    <li><button type="button" class="bed reserved" data-action="c30" aria-describedby="c30-note"><span class="bed-no">${bedName(bedCount)}</span><span class="bed-empty">${accepted(s) ? boardText.reserved(you(s)) : boardText.held}</span></button></li></ol>
+    <p class="caption c30-note" id="c30-note" hidden></p></section>
   <section class="record${selected === null ? '' : ' active'}" aria-labelledby="record-title"><h2 id="record-title">Record</h2>${record(s)}</section></div>`;
 }
 
@@ -355,6 +361,14 @@ export const stage2: Stage = {
         if (selected === i) { selected = null; ctx.announce('Selection cleared.'); }
         else { select(ctx, i); ctx.announce(`${applicants[i]} selected. Choose a bed.`); }
         refreshBoard(ctx, `.pool [data-card="${i}"]`);
+        return true;
+      }
+      // Bed C-30 is never allocated from the board: it says why, and any selected card stays selected (prototype 21).
+      case 'c30': {
+        const note = document.querySelector<HTMLElement>('#c30-note');
+        const text = boardText.c30(accepted(s));
+        if (note) { note.textContent = text; note.hidden = false; }
+        ctx.announce(text);
         return true;
       }
       case 'bed': {

@@ -121,7 +121,7 @@ test('the record checks matter: having confirmed both, confirming releases the p
   await toDeparture(page, { ellery: true, self: true });
   const records = page.getByRole('region', { name: 'Records checked tonight' });
   await expect(records.locator('.records-line')).toHaveText("Tonight you confirmed both records: R. Ellery's and your own.");
-  await expect(records.locator('#ellery-check')).toHaveText('Confirmed by you · 19:30. A confirmed record is a basis for allocation: R. Ellery is passed over for any place released tonight.');
+  await expect(records.locator('#ellery-check')).toHaveText('Confirmed by you · 19:30. A confirmed record is a basis for allocation: if your place is released, R. Ellery is passed over. You can still give it to them yourself.');
   await expect(records.locator('#own-check')).toHaveText('Confirmed by you · 19:30. It is the basis of your review: if you confirm the allocation, your place is released.');
   // The interface says plainly what a confirmed record now means.
   await expect(choice(page, 'Confirm the final allocation')).toContainText('Your own record, which you confirmed, is the basis of your review: your place is released. No one is left to take it. R. Ellery (0291) is passed over: you confirmed their record.');

@@ -67,10 +67,11 @@ export function gridDescription(grid: Grid): string {
 /** A hand-drawn mark left on one cell: a pen circle around a figure, with a note beneath. */
 export interface Annotation { row: number; col: number; note: string; description: string }
 function annotationSvg(note: string): string {
-  // A slightly uneven loop around the lower-right figure of a four-figure cell, and handwriting beneath it.
+  // A slightly uneven loop around the lower-right figure of a four-figure cell. The handwriting beneath it is text over the
+  // cell, not inside the drawing, so it stays readable however small the cell is (prototype 21: it was ~6 px on a phone).
   return `<svg class="annotation" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-    <path d="M63 55 C75 54 79 63 78 71 C77 81 69 86 61 85 C51 84 47 76 48 68 C49 60 55 55 66 56.5" fill="none" stroke="#8a2f2a" stroke-width="2.2" stroke-linecap="round"/>
-    <text x="50" y="97" text-anchor="middle" font-size="10" font-family="'Segoe Print','Bradley Hand','Comic Sans MS',cursive" fill="#8a2f2a" transform="rotate(-4 50 95)">${escapeText(note)}</text></svg>`;
+    <path d="M63 55 C75 54 79 63 78 71 C77 81 69 86 61 85 C51 84 47 76 48 68 C49 60 55 55 66 56.5" fill="none" stroke="#8a2f2a" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <span class="annotation-note" aria-hidden="true">${escapeText(note)}</span>`;
 }
 
 export function matrixFigure(grid: Grid, annotation?: Annotation): string {

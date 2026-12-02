@@ -323,6 +323,7 @@ svg.tile{display:block;width:100%;height:auto;color:var(--ink)}
 .matrix .cell{position:relative;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-1);aspect-ratio:1;padding:8px;display:grid;place-items:center}
 .matrix .cell.missing{border:2px dashed var(--subtle);color:var(--subtle);font:28px var(--font-words)}
 .annotation{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);pointer-events:none}
+.annotation-note{position:absolute;left:0;right:0;bottom:-3px;text-align:center;font:15px/1 'Segoe Print','Bradley Hand','Comic Sans MS',cursive;color:#8a2f2a;transform:rotate(-4deg);pointer-events:none;white-space:nowrap}
 .options.tiles{grid-template-columns:repeat(3,minmax(0,150px));gap:10px}
 .tile-option{flex-direction:column;align-items:stretch;gap:6px;min-height:0;padding:10px;position:relative}
 .tile-option input{position:absolute;top:10px;left:10px}
@@ -414,6 +415,8 @@ table.timetable tr.mark td,table.timetable tr.mark th{background:var(--amber-sof
 .bed-empty{color:var(--subtle)}
 .bed-who{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.3}
 .bed.reserved{background:var(--surface-3);border-style:solid;cursor:default}
+.c30-note{margin:var(--s-2) 0 0}
+.applied-note{margin:0 0 var(--s-4);font-size:15px}
 .record{padding:var(--s-1) var(--s-4) var(--s-3);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-3)}
 .record .fields{grid-template-columns:180px minmax(0,1fr);font-size:13px;margin:6px 0 0}
 .record .fields dt,.record .fields dd{padding:var(--s-1) 0}
@@ -532,6 +535,7 @@ table.allocated-beds th,table.allocated-beds td{padding:6px 12px}
   .declaration{padding:14px}
   svg.signature{width:140px;height:42px}
   .annotation{inset:5px;width:calc(100% - 10px);height:calc(100% - 10px)}
+  .annotation-note{font-size:14px;bottom:-4px}
   .matrix{grid-template-columns:repeat(3,minmax(0,84px));padding:6px;gap:4px}
   .matrix .cell{padding:5px}
   .options.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2)}

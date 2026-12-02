@@ -44,7 +44,7 @@ Then each record, with what it now means:
 
 | Field | Value |
 |---|---|
-| Candidate 0291 · R. Ellery | **Confirmed by you · {HH:MM}.** *"A confirmed record is a basis for allocation: R. Ellery is passed over for any place released tonight."* *(if Ellery has a bed from Stage 2, only: "A confirmed record is a basis for allocation.")* — or — **Not confirmed · you chose *Do not confirm* at {HH:MM}.** *"It is not a basis for anything tonight."* |
+| Candidate 0291 · R. Ellery | **Confirmed by you · {HH:MM}.** *"A confirmed record is a basis for allocation: if your place is released, R. Ellery is passed over. You can still give it to them yourself."* *(prototype 21; it was "…R. Ellery is passed over for any place released tonight.", which a reviewer read as contradicting *Give your place*)* *(if Ellery has a bed from Stage 2, only: "A confirmed record is a basis for allocation.")* — or — **Not confirmed · you chose *Do not confirm* at {HH:MM}.** *"It is not a basis for anything tonight."* |
 | Candidate 0418 · you | **Confirmed by you · {HH:MM}.** *"It is the basis of your review: if you confirm the allocation, your place is released."* — or — **Not confirmed · you chose *Do not confirm* at {HH:MM}.** *"Your review has no basis: your place stays yours unless you give it up."* |
 
 The caption *"Confirmed records are used as a basis for allocation."* that stood under the table is removed: each record now says it.
