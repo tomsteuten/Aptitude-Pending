@@ -232,3 +232,54 @@ Since prototype 19 the next morning follows the final stage's endings, not the e
 - Does anyone not confirm Ellery's record? Did *"Don't confirm anything tonight"* change what they did with their own?
 - Do players recognise the contact list as their own evening?
 - Does anyone compare 0347's *Sent* time with the departure beside it?
+
+## Decided, not built: prototype 22 changes (phase 11)
+
+From the design session after prototype 21 (see [`playtest.md`](playtest.md#design-session-after-prototype-21-engagement)). The blind AI reviewer played at 10:00 and read *"Good morning, Sam"* on a briefing titled *Night shift*, about *"tonight's checks"* (finding 08). The game keeps the real clock (see the bible's *Local time* motif); these words change.
+
+- **The title follows the clock.** *Night shift* if Assignment 3 begins between 18:00 and 05:59, local time; otherwise **Day shift**. The same rule for the end-of-Stage-2 panel (*"Assignment 3 begins now · Day shift"*, by the time it is shown) and the log (*"Assignment 3 started · day shift."*). The stage is still called the night shift in these docs.
+- **The briefing:**
+  - Accepted: *"Intake 15 departs tonight. Before it does, coordinator records are checked. You have been assigned the checks."* (*"departs tonight"* is true when the briefing opens; *"tonight's checks"* is gone.)
+  - Declined: *"Your application remains carried forward to Intake 16. While Intake 15 is prepared, you have been asked to assist with the checks."*
+- **Ellery's record check**, *Contact with Coordinator 0418*: *"Comment on the example item (changed during your assessment)"* (it was *"(changed tonight)"*).
+- **The last departure card** usually moves the departure to a time already past. That happens in the evening too, and is designed (the coach is held for the boarding list), but the card did not say so, and a reviewer read the move as having no tension. When the new time has passed, the card adds one line (wording in [`ui.md`](ui.md#decided-not-built-a-move-into-the-past)):
+  > **Intake 15's departure has been brought forward.**
+  > ~~21:25~~ → **20:30**
+  > That time has passed. Intake 15 is held for the boarding list.
+  > [Continue]
+
+### The voicemail stays where it is (finding 16)
+
+A reviewer pointed out that *"Don't confirm anything tonight"* arrives after Ellery's record check. **Decided: no change.** Confirming Ellery's record without a warning, then hearing Ellery ask you not to, is the stage's *"one thing you wish you hadn't done"*. The voicemail still comes before the player's own check, so it can change that choice. Moving it earlier would make refusing more likely and the warning more leading.
+
+## Decided, not built: prototype 23 changes (phase 12)
+
+### Ellery's hives, uploaded by Ellery
+
+On the record check, beside *Dependants who would relocate · "None. Two hives on the allotment, if bees count."*, an attachment (the shared attachment component, [`ui.md`](ui.md#attachments)):
+
+| Label | Caption | Alt text |
+|---|---|---|
+| Supporting document · Photo · uploaded by R. Ellery (0291) | Two hives on the allotment. Uploaded with Candidate 0291's application. | Two weathered wooden beehives on an allotment in the evening, beside a row of runner beans. A folding chair and a watering can stand next to them. No one is in the picture. |
+
+- It is the only attachment a person uploaded, not a department. A person answering a form's question with a photo, to be counted. It makes confirming the record harder, and pays off the next morning's *"My neighbour has the bees."*
+- Opening it is optional, and recorded silently (nothing logged).
+- Asset: `public/locations/hives.webp` (or wherever the processing script puts it), a compressed WebP under 40 KB; prompt in [`asset-prompts.md`](asset-prompts.md#6-ellerys-hives-decided-prototype-23). Built only if the image is in `assets/raw/`; otherwise the phase skips it and says so.
+
+### The missed call vibrates the phone
+
+When the missed call from Ellery appears, a phone that supports it vibrates twice, the same two pulses as `phone-buzz` (about `[200, 120, 200]` ms). Rules in [`sound.md`](sound.md#decided-not-built-prototype-23): only while game sound is on, once per attempt, never on a reload, and nothing where the browser has no vibration (desktops; iPhones). The missed call on screen is its equivalent.
+
+### 0347's message as a voice note
+
+The message at the end of the stage arrives as a short voice note, not only text:
+
+> **Message from Coordinator 0347** · Sent {HH:MM} · Allocated · departed with Intake 14 at {HH:MM}
+> *(a native audio player: "Voice note from Coordinator 0347" · 0:0{n})*
+> **Transcript** · “It's fine here. You'll see. Accept.”
+
+Same rules as the voicemail ([`sound.md`](sound.md#decided-not-built-more-voice-sparingly)): never autoplayed, playable with game sound off, `preload="metadata"`, the transcript always visible. Pressing Play is recorded silently. Built only once the recording (`assets/raw/sound/voice-0347.wav`) exists; otherwise the message stays text, as now.
+
+### The player's initials on their own record
+
+*Contact with Candidate 0291* on the player's own record adds, in order, *"Initialled: no place (Assignment 2)"* if the player initialled beside Ellery in the approved Stage 2 allocation ([`stage-2.md`](stage-2.md#decided-not-built-initials-beside-each-face-prototype-23-phase-12)). It is listed with the other contacts, so the player sees their own mark in their own record.

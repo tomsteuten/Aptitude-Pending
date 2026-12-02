@@ -585,9 +585,9 @@ From the first blind AI playtest (see [`playtest.md`](playtest.md#blind-ai-revie
   On a phone, the criterion's only trace had been the log inside *Details*. It is not a receipt screen like Items 03 and 08: those show something recorded differently, and Item 05 is recorded exactly as chosen.
 - **Ellery's *"it's us"* is readable on a phone.** The words beneath the circle on Item 08 are written over the cell at about 14 px on every screen (they were about 6 px on a phone), still in Ellery's red pen and slightly tilted.
 
-## Proposed (not built): the offer
+## Decided, not built: the offer
 
-From a human playtest after prototype 20 (see [`playtest.md`](playtest.md#human-playtest-after-prototype-20-one-player)). **Not built.** To be considered in phase 11, or in a small phase of its own; wording first, as usual.
+From a human playtest after prototype 20 (see [`playtest.md`](playtest.md#human-playtest-after-prototype-20-one-player)); decided in the design session after prototype 21. **For prototype 22 (roadmap phase 11).**
 
 The offer currently reads:
 
@@ -599,10 +599,42 @@ Two problems:
 1. **The ranking and the offer are not linked.** A player who has just been ranked 31 of 31 reads the offer as a contradiction or a mistake. One line makes it deliberate without explaining why.
 2. **The Service says "We".** The bible says it does so exactly once, at *Departure* (*"We do not choose. You choose. We apply."*). Using it here weakens that line.
 
-Proposed:
+Decided:
 
 > **Offer of position**
 > Candidates ranked last are offered this position. The position of Allocation coordinator is offered to you. Coordinators are not subject to allocation. One place in Intake 15 is reserved for the coordinator.
 
 - Tests that check the offer's key strings need updating with it.
 - The job title stays in sentence case (*Allocation coordinator*), the portal's house style. One tester flagged the lower-case c; revisit only if others do.
+
+## Decided, not built: prototype 22 changes (phase 11)
+
+From the design session after prototype 21 (see [`playtest.md`](playtest.md#design-session-after-prototype-21-engagement)). The offer is above.
+
+### Sound is on: a line, not a toast
+
+The first-start toast (*"Sound is on."*) took the header bar's place, so it hid Intake 15's departure for the player's first look at the form (blind AI review, finding 19). A toast is for stings; this is not one. Instead, on About you only, a small line above the heading:
+
+> Sound is on. [Turn sound off]
+
+- *Turn sound off* is a native button; it turns sound off and the line then reads *"Sound is off."* with *[Turn sound on]*.
+- It shows on About you on the first start only, as the toast did, and never if the player has already turned sound off. It goes when the player leaves About you. It is not in the bell.
+- No toast, and so no chime, on first start. The header's sound button is unchanged.
+
+### The posting: true at any hour
+
+> Thank you for your interest in this position. The application takes about eight minutes; if you are appointed, the role starts straight after. Responses are recorded and may be applied.
+
+(*"…the role starts this evening, straight after…"* read wrongly to anyone playing in the morning; *"straight after"* still says the game goes on.) *"Closing tonight, 23:59 (your time)"* is unchanged: it is true at any hour.
+
+### Declining is acknowledged, by Ellery
+
+A reviewer who declined because they *"didn't want to be the one choosing"* found that nothing acknowledged it (finding 12). On the declined path only, Ellery's message at the end of Stage 1 becomes:
+
+> **Message from R. Ellery (0291)** — "You said no. So did I. They'll ask you about me anyway."
+
+The accepted path keeps *"They'll ask you about me next."* The bell lists whichever was shown. It pays off in Stage 3, where Ellery's record shows they declined too (*"I'd be the one choosing."*).
+
+## Decided, not built: Item 07 comes back (prototype 23, phase 12)
+
+Item 07 (*Working style*) is unchanged. Its answer is quoted back by the Service at *Departure* (see [`stage-4.md`](stage-4.md#decided-not-built-item-07-comes-back)). The blind AI reviewer skimmed the ordinary items but liked having their own answers used against them; this gives one ordinary item a payoff, without making the application longer. Items 01, 02 and 04 stay as they are: they are the camouflage that makes it read as an ordinary application. If later playtests still find them a chore, Item 02 is the first to consider cutting (it would renumber Item 03, which is quoted throughout).

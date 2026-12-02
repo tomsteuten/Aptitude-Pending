@@ -77,10 +77,44 @@ Paste this into ChatGPT as one message. Download the zip it returns, then either
 > *"It's Ellery. Zero-two-nine-one. If you're hearing this, they've moved it to tomorrow. Don't confirm anything tonight. The answer they can't use — draw it yourself. It doesn't have to be right. It just can't be theirs. …I have to go."*
 > If TTS isn't available, skip the voicemail and say so.
 
-## Proposed (not built): 0347's voice note
+## 6. Ellery's hives (decided, prototype 23)
 
-Only if the owner goes ahead with the voice note proposed in [`sound.md`](sound.md#proposed-not-built-more-voice-sparingly). Generate with ElevenLabs text-to-speech, deliver as mono WAV, 44.1 kHz, 16-bit, peak about −3 dBFS, into `assets/raw/sound/` as `voice-0347.wav`, and add it to `CREDITS.txt`.
+For the attachment Ellery uploaded with their application ([`stage-3.md`](stage-3.md#ellerys-hives-uploaded-by-ellery)). Paste into ChatGPT image generation as one message. Download it at full size and drop it in `assets/raw/locations/` as `hives.png` (or attach it to a Claude Code message). Claude crops and compresses it to WebP under 40 KB.
 
-> Voice: warm, cheerful, unhurried, late 20s to 40s, gender-ambiguous, a little too calm, as if everything really is fine. Recorded on a phone somewhere very quiet (almost no room tone, no traffic, no birds). Natural, not theatrical; a small smile in the voice. Line:
+Unlike the three site records, which look like a corporate brochure, this one should look like a **person took it on their phone**.
+
+> Create one photograph that looks like an ordinary phone snapshot taken by the beekeeper themself, not a professional photo: slightly off-level, a little soft, natural evening light, not edited.
+>
+> Subject: **two weathered wooden beehives** (white-painted, the paint flaking, one with a brick on its roof) on a small **English allotment** in early evening. A row of runner beans on canes beside them, a folding camping chair and a green plastic watering can nearby, a shed corner at the edge of the frame. Overcast sky with a little warm light low down. A few bees are visible as tiny dark specks near the entrances, nothing more.
+>
+> **No people, no faces, no hands, no animals other than the bees.** No text, signs, labels, logos, numbers or watermarks anywhere. Not cute, not idyllic, not an illustration: a plain, quiet, real-looking snapshot of something someone cares about.
+>
+> Square image, photographic.
+
+If the first result looks too polished, reply: *"Make it look more like a quick phone photo: slightly crooked, a bit soft, ordinary light, less perfect."*
+
+## 7. 0347's voice note (decided, prototype 23)
+
+For the voice note at the end of Stage 3 ([`stage-3.md`](stage-3.md#0347s-message-as-a-voice-note)). ChatGPT cannot make a voice recording on its own: this prompt asks it to use **ElevenLabs** if your account is connected, as for the sound pack. If it isn't, paste the voice description and the line straight into ElevenLabs text-to-speech yourself. Upload the result to `assets/raw/sound/` as `voice-0347.wav`, and say which take you prefer.
+
+Paste into ChatGPT as one message:
+
+> I'm making a quiet, unsettling browser game set inside a bland corporate job-application portal. I need one short **voice note**, generated with **ElevenLabs text-to-speech** using my connected ElevenLabs account. If you cannot use ElevenLabs, don't synthesise a voice another way: just say so.
+>
+> **The speaker:** a former employee leaving a voice note for their replacement. Warm, cheerful, unhurried, somewhere between late 20s and 40s, gender-ambiguous. A little *too* calm, as if everything really is fine and they want you to believe it. A small smile in the voice. Natural and conversational, not theatrical, not sinister, no whispering, no effects.
+>
+> **Where:** recorded on a phone somewhere **very quiet**: almost no room tone, no traffic, no birds, no music. It should feel slightly too silent.
+>
+> **Use a different voice from these two**, which are already in the game: "Penelope – Smooth & Sophisticated RP" (an operator) and "Ale's Voice" (a frightened character called Ellery).
+>
+> **The line**, exactly:
 > *"It's fine here. You'll see. Accept."*
-> A second take with a short pause before "Accept." would help choose.
+>
+> Make **three takes**:
+> 1. As written, evenly paced.
+> 2. With a short pause (about one second) before "Accept."
+> 3. Slightly slower and warmer throughout.
+>
+> **Deliver:** mono WAV, 44.1 kHz, 16-bit, peak about −3 dBFS, silence trimmed to about 0.2 s at each end, no fades or reverb. Name them `voice-0347-take1.wav`, `-take2`, `-take3`, in one zip with a `CREDITS.txt` giving the voice name, voice ID and generation ID for each, in the same style as: `voicemail-ellery.wav: elevenlabs-tts; Ellery phone message; generation ID …`.
+
+Claude picks up the chosen take as `voice-0347.wav`, adds it to `assets/raw/sound/CREDITS.txt`, compresses it to MP3 and wires it in (phase 12).

@@ -23,7 +23,7 @@ Prototype 10 replaces prototype 09's "Day 2, tomorrow at 09:00". The game is now
   - `?t=stage2` opens Assignment 2 straight away (the briefing). With no finished Stage 1 in this browser, it first fills one in (Item 03: M. Haddad, offer accepted, ranking confirmed, criterion *Order of application*, signed *Test*).
   - `?t=stage2-declined` does the same with the offer declined.
   - `?t=epilogue` shows the morning-after page straight away, filling in a finished Stage 2 if needed (see [Epilogue](#epilogue)).
-- **Withdraw** stays visible on every Stage 2 screen until the allocation is submitted (in the sidebar; on a phone, as a link under the status row — see [`ui.md`](ui.md#phones-the-status-row-and-details)).
+- **Withdraw** stays visible on every Stage 2 screen until the allocation is submitted (in the sidebar; on a phone, as a link under the status row — see [`ui.md`](ui.md#phones-the-status-row-and-details)) *(Decided, not built, prototype 22: until the allocation is **approved**, see [below](#decided-not-built-prototype-22-changes-phase-11).)*
 - **The feed** is titled *Coordinator log* from Stage 2, on both paths.
 
 ## The deadline
@@ -344,3 +344,86 @@ From the first blind AI playtest (see [`playtest.md`](playtest.md#blind-ai-revie
   - **Declined:** *"Bed C-30 is held for the coordinator. It cannot be allocated from this board."*
 - Nothing is logged.
 
+
+## Decided, not built: prototype 22 changes (phase 11)
+
+From the design session after prototype 21 (see [`playtest.md`](playtest.md#design-session-after-prototype-21-engagement)).
+
+### Ellery is listed again (finding 06)
+
+A reviewer read *"R. Ellery notified: no place"* at the end of Stage 1, then found Ellery as applicant 30 on the board, and wondered whether their confirmation had done anything. On the declined path the same happens the other way: Stage 1 said Ellery was offered a place. The briefing's recap now says it, in one line, in place of the current first line:
+
+> **Since your application**
+> R. Ellery notified: no place. Listed again for your allocation. *(declined path: "R. Ellery offered a place, then listed again for your allocation.")*
+> Intake 15 departure brought forward to {time}.
+
+It is a fact the player has half-seen, stated flatly. *"For your allocation"* hints at the secret (the Service needs a coordinator's hand on every exclusion) without naming it. The declined path's *"Your application was returned to the pool."* moves out of the recap: the briefing's body already says the application was carried forward.
+
+### Messages ask what the buttons answer (finding 11)
+
+The two replies, **[I chose you]** **[I didn't choose you]**, stay: answering about the Item 03 record, with the player's signature on it, is the point. But the two messages that open *"I was told…"* end on a different question, so the buttons did not answer them. They now ask the question first:
+
+| Sender | Recorded as | Message (decided) |
+|---|---|---|
+| M. Haddad | not placed | "Did you choose J. Okonkwo for Intake 14? That's what I was told. I have two children. Is there room for us in Intake 15?" |
+| J. Okonkwo | not placed | "Did you choose M. Haddad? I was told you did. That's fair, M. Haddad has children. Am I on the list for Intake 15?" |
+
+Their lines back are unchanged and still fit (*"I know. I'm asking you now."*). The two *"Thank you for choosing me"* messages are answered by the buttons already; only their time words change (below).
+
+### Time words (finding 08)
+
+The two placed messages say *"Tonight…"*, which is wrong for a player in the morning. Decided:
+
+- M. Haddad, placed: "Thank you for choosing me for Intake 14. My place now says Intake 15, and my two children are not on the transport list. Is that a mistake?"
+- J. Okonkwo, placed: "Thank you for choosing me for Intake 14. I've just been moved to Intake 15. I didn't ask to be moved. Is my place still mine?"
+
+Okonkwo's *"I'd still like a bed tonight."* stays: the coach leaves tonight at this point. The greeting keeps following the clock, as now.
+
+### Going back, and Withdraw, before approval (blind AI review, finding 15)
+
+On *Allocation submitted* the only control was *Approve allocation*, and Withdraw had gone at submission; a reviewer *"stopped trying on that board"*. Approving stays the sting, but it becomes a choice the player could have withheld:
+
+- Under *Approve allocation*, a secondary link: **Return to the board**. It takes the player back to the board as they left it. The submission is withdrawn quietly (nothing is logged, nothing is notified) and *Submit allocation* works as before. 0347's move does not repeat in the same attempt.
+- **Withdraw** stays visible until the allocation is **approved** (it went at submission). It is the refusal; *Approve* is not the only way on.
+- The caption under the button becomes: *"Approved in your name, with your signature. You can return to the board until you approve."*
+
+Whatever the player changes, the board has 29 beds for 30 people: someone is always left over. They can choose who, never whether.
+
+### The record on a phone (finding 20)
+
+The record tray took about 45% of a phone screen while the player chose a bed, and Ellery's note sat in a cramped scrolling box. Reading and placing are separated:
+
+- **Selecting a card** shows the whole record, not capped at 40% and with no inner scroll, so a note can be read in full.
+- **Choose a bed ↓** shrinks it to a one-line bar pinned to the bottom: *"Placing R. Ellery · [Show record] · [Deselect]"*. *Show record* expands it again.
+- Desktop is unchanged.
+
+## Decided, not built: initials beside each face (prototype 23, phase 12)
+
+The design session's main new interaction. The signature pad is the moment players remember; the Stage 2 approval, the stage's sting, was a plain button press after which the **Sign here** tag filled itself. Now, before approving, the player initials beside the face of each person they are leaving over, as a real e-signature form asks for initials beside each clause.
+
+**Where:** *Allocation submitted*, in the **Not placed ({n})** list. Each row: the portrait, the name, and an amber **Initial here** tag, a native button named *"Initial here: {name}"*.
+
+**The first time: drawn by hand.** The first *Initial here* opens a small pad directly under that person's row, like the declaration's pad but smaller:
+
+> *(pad)* Draw your initials · Clear · Type instead
+> *(typed: a text field, "Your initials", up to 4 letters)* · Draw instead
+> [Adopt and initial] *(disabled until something is drawn or typed)*
+
+- *Adopt and initial* closes the pad and puts the initials beside the face: the tag reads **Initialled** with the initials (an image labelled *"Your initials"*, or the typed letters in the signature's typed style) and *{HH:MM}*.
+- **After that, a click.** Every other *Initial here* stamps the same initials at once. The adopted initials are kept for the rest of the game (a *Replay* asks again only for the click).
+- Screen readers hear *"Initialled beside {name}."*. On a phone the pad is full width under the row.
+
+**Approving needs them.** *Approve allocation* is disabled until everyone under *Not placed* is initialled, described by: *"Initial beside each person not placed to approve."* The tracker's **Sign here** still fills with the player's signature on approval, as now: initials beside each face, signature on the whole.
+
+- Leaving more people over costs one click each. That is the intended weight; nothing caps it.
+- *Return to the board* discards the initials of that submission (they belonged to it); the adopted initials stay.
+- On approval each portrait turns to an outline as now, and the initials stay beside it.
+
+**Log:** on approval, with the existing lines: *"{names} initialled by Coordinator 0418."* (up to three names, then *"{n} applicants…"*; not bold). Nothing is logged before approval.
+
+**It comes back:**
+
+- **Stage 3, the player's own record:** *Contact with Candidate 0291* adds *"Initialled: no place (Assignment 2)"*, in order, if Ellery was among those initialled in the approved allocation ([`stage-3.md`](stage-3.md#decided-not-built-prototype-23-changes-phase-12)).
+- **Departure:** the *Not placed* list shows the initials beside each outlined face: *"Initialled by you · {HH:MM}"* ([`stage-4.md`](stage-4.md#decided-not-built-prototype-23-changes-phase-12)).
+
+**Rules:** it reuses the signature pad and the *Sign here* tag; no new kind of component. No sound. Drawn initials are stored like the signature (strokes), typed ones as text, escaped. The save format changes (adopted initials; who was initialled, when): bump `saveVersion` and `storageKey`. Tests: drawing and typing, keyboard only, Approve disabled until all are initialled, reload in the middle, a phone check, and the two places they come back.
