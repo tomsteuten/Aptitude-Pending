@@ -252,6 +252,16 @@ When a departure move lands on a time that has already passed (usually the last 
 
 Screen readers hear it with the card. The header already says *held for the boarding list*; the card now says it where the player is looking. A note after time away that lands in the past adds the same sentence.
 
+## Decided, not built: installing on Android (Release)
+
+The owner plays on an Android phone; Chrome should offer **Install app**, giving the game its own home-screen icon and a full-screen window, always on the latest version.
+
+- **A web app manifest** (`public/manifest.webmanifest`, linked from `index.html`): name *Aptitude Pending*, short name *Aptitude*, `start_url` and `scope` `/Aptitude-Pending/`, `display: standalone`, `theme_color` `#193f37` (as now) and a `background_color` matching the page.
+- **Icons:** the header's green **ap** brand mark, as PNGs at 192 and 512 px, plus a maskable 512 px version with safe-zone padding, and an `apple-touch-icon`. Made in code from the mark, not generated art.
+- **No service worker, no offline cache.** The installed app loads from GitHub Pages each time it opens, so every merge to `main` reaches it (within Pages' few minutes of caching). An offline cache would make updates arrive a launch late and need update handling; the game is played in one sitting, online.
+- Saves are shared with the site in Chrome (same origin). Nothing is fetched beyond the game's own files. The tab title while away (*"please return"*) is not visible in a standalone window; nothing else changes.
+- Test: the manifest is linked and valid (name, icons at both sizes, scope), and the icons exist. Check on the owner's phone that *Install app* appears.
+
 ## The one glitch
 
 Only the **Unapplied** ending (the final stage, *Departure*: the player submits a response they drew themselves; built in prototype 19, wording in [`stage-4.md`](stage-4.md#unapplied-submit-response-the-games-only-glitch)) may look broken, once:
