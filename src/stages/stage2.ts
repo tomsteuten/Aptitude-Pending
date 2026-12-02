@@ -2,7 +2,7 @@
 import {
   applicants, ellery, elleryIndex, criterionNames, bedCount, bedName, briefing, locations, messages, messagePage, senderNames, timetable, board as boardText,
   dependantsListed, additionalInfo, submittedPage, stage2Log, coordinatorLog, recordedAsApplied, candidateId, items, ui, recap, nextStage3,
-  answerBack, notifiedLine,
+  answerBack, notifiedLine, shiftName,
 } from '../content';
 import { portrait } from '../portrait';
 import { signatureSvg } from '../signature';
@@ -50,7 +50,7 @@ function briefPage(s: State, now: number) {
   const ok = accepted(s);
   return `${noticeSlot(s)}${eyebrow('Briefing')}<h1 tabindex="-1">${briefing.title}</h1>
   <section class="recap" aria-labelledby="recap-title"><h2 id="recap-title">${recap.first}</h2>
-  <ul><li>${ok ? recap.noPlace : recap.returned}</li><li>${recap.departure(clock(departureAtStageStart(s, now), now))}</li></ul></section>
+  <ul><li>${ok ? recap.noPlace : recap.offeredPlace}</li><li>${recap.departure(clock(departureAtStageStart(s, now), now))}</li></ul></section>
   <p class="greeting">${greeting(s, stageStartedAt(s) ?? now)}</p>
   <p class="lead">${ok ? briefing.accepted : briefing.declined}</p>
   <dl class="fields"><dt>Places</dt><dd>${briefing.places(ok)}</dd><dt>Beds to allocate</dt><dd>${bedCount}</dd><dt>Applicants</dt><dd>${applicants.length}</dd><dt>Criterion</dt><dd>${criterionName(s)} (your Item 05)</dd></dl>
@@ -169,18 +169,22 @@ function timetablePage(s: State, now: number) {
 // ---- 4. The allocation board ----------------------------------------------------------------------------
 /** The applicant picked up for placing (this page view only). */
 let selected: number | null = null;
+/** On a phone, the record shrinks to a one-line bar while the player chooses a bed (prototype 22). Desktop ignores it. */
+let placing = false;
 const placedCount = (s: State) => s.board.filter(x => x !== null).length;
 
-/** The selected applicant's record: a tray pinned to the bottom of the screen, so the beds stay in view. */
+/** The selected applicant's record: a tray pinned to the bottom of the screen, so the beds stay in view.
+ * On a phone it shows in full to be read, then, while placing, a one-line bar (prototype 22). */
 function record(s: State) {
   if (selected === null) return `<p class="caption">${boardText.noRecord}</p>`;
   const who = applicants[selected];
   const info = additionalInfo(who, intake14Placed(s));
-  return `${selected === elleryIndex ? `<div class="record-meta">${viewing(s, 'record')}</div>` : ''}<div class="record-head"><span class="person">${portrait(who)}<strong>${who}${selected === elleryIndex ? ' · Candidate 0291' : ''}</strong></span>
+  return `<p class="record-bar"><span class="record-bar-who">${boardText.placing(who)}</span> <span aria-hidden="true">·</span> <button type="button" class="link" data-action="show-record">${boardText.showRecord}</button> <span aria-hidden="true">·</span> <button type="button" class="link" data-action="deselect">${boardText.deselect}</button></p>
+  <div class="record-full">${selected === elleryIndex ? `<div class="record-meta">${viewing(s, 'record')}</div>` : ''}<div class="record-head"><span class="person">${portrait(who)}<strong>${who}${selected === elleryIndex ? ' · Candidate 0291' : ''}</strong></span>
     <span class="record-actions">${button(boardText.toBeds, 'to-beds')}<button type="button" class="link" data-action="deselect">${boardText.deselect}</button></span></div>
     <dl class="fields record-fields"><dt>Rank under your criterion</dt><dd>${selected + 1} of ${applicants.length}</dd>
     <dt>Dependants listed</dt><dd>${dependantsListed[selected]}</dd>
-    <dt>Additional information</dt><dd class="additional">${info ?? '—'}</dd></dl>`;
+    <dt>Additional information</dt><dd class="additional">${info ?? '—'}</dd></dl></div>`;
 }
 
 function boardRegion(s: State, now = Date.now()) {
@@ -202,7 +206,7 @@ function boardRegion(s: State, now = Date.now()) {
     <ol class="bed-grid">${s.board.map(bed).join('')}
     <li><button type="button" class="bed reserved" data-action="c30" aria-describedby="c30-note"><span class="bed-no">${bedName(bedCount)}</span><span class="bed-empty">${accepted(s) ? boardText.reserved(you(s)) : boardText.held}</span></button></li></ol>
     <p class="caption c30-note" id="c30-note" hidden></p></section>
-  <section class="record${selected === null ? '' : ' active'}" aria-labelledby="record-title"><h2 id="record-title">Record</h2>${record(s)}</section></div>`;
+  <section class="record${selected === null ? '' : ' active'}${selected !== null && placing ? ' placing' : ''}" aria-labelledby="record-title"><h2 id="record-title">Record</h2>${record(s)}</section></div>`;
 }
 
 function boardPage(s: State) {
@@ -257,8 +261,9 @@ function watchMove(ctx: Context) {
   }, Math.max(0, due - ctx.now()));
 }
 
-function select(ctx: Context, i: number) {
+function select(ctx: Context, i: number, toPlace = false) {
   selected = i;
+  placing = toPlace;
   ctx.send({ type: 'view', now: ctx.now(), applicant: i }, false);
 }
 
@@ -282,11 +287,11 @@ function afterApproval(s: State) {
   const move = stageMove(s, 2);
   const noted = !move || departureNoted(s, 2);
   return `<p class="notice" id="approved-notice" tabindex="-1"><strong>${submittedPage.approved(hhmm(ok.at))}</strong></p>
-  ${move ? departureCard(move.from, move.to, noted) : ''}${noted ? `<section class="cliffhanger" id="cliffhanger" tabindex="-1" aria-labelledby="next-title"><h2 id="next-title" class="visually-hidden">What happens next</h2>
+  ${move ? departureCard(move, noted) : ''}${noted ? `<section class="cliffhanger" id="cliffhanger" tabindex="-1" aria-labelledby="next-title"><h2 id="next-title" class="visually-hidden">What happens next</h2>
   <p class="lead">${accepted(s) ? submittedPage.accepted : submittedPage.declined}</p>
 </section>
   ${currentStage(s) === 2 ? `<section class="shift" id="shift" aria-labelledby="shift-title"><h2 id="shift-title">${nextStage3.title}</h2>
-  <p><strong>${nextStage3.what}</strong></p>
+  <p><strong>${shiftName(Date.now())}</strong></p>
   <div class="actions">${button(nextStage3.begin, 'begin', true)}</div></section>` : ''}
   <p class="restart"><button type="button" class="link" data-action="replay">${submittedPage.replay}</button></p>${restartLink()}` : ''}`;
 }
@@ -299,7 +304,7 @@ function endPage(s: State) {
   ${recordedTable(sub.beds)}
   ${notPlacedList(s)}
   <p class="caption">${recordedAsApplied}</p>
-  ${ok ? afterApproval(s) : `<div class="actions">${button(submittedPage.approve, 'approve', true, false, 'aria-describedby="approve-note"')}</div><p class="caption" id="approve-note">${submittedPage.approveNote}</p>`}`;
+  ${ok ? afterApproval(s) : `<div class="actions wrap">${button(submittedPage.approve, 'approve', true, false, 'aria-describedby="approve-note"')}<button type="button" class="link" data-action="unsubmit">${submittedPage.back}</button></div><p class="caption" id="approve-note">${submittedPage.approveNote}</p>`}`;
 }
 
 // ---- Stage -----------------------------------------------------------------------------------------------
@@ -374,18 +379,27 @@ export const stage2: Stage = {
       case 'bed': {
         const b = Number(el.dataset.bed), occ = s.board[b];
         if (selected !== null) { place(ctx, selected, b); }
-        else if (occ !== null) { ctx.send({ type: 'place', applicant: occ, bed: null, now: ctx.now() }, false); watchMove(ctx); select(ctx, occ); ctx.announce(`${applicants[occ]} picked up from ${bedName(b)}. Choose a bed.`); }
+        else if (occ !== null) { ctx.send({ type: 'place', applicant: occ, bed: null, now: ctx.now() }, false); watchMove(ctx); select(ctx, occ, true); ctx.announce(`${applicants[occ]} picked up from ${bedName(b)}. Choose a bed.`); }
         else ctx.announce('Select an applicant first.');
         refreshBoard(ctx, `[data-bed="${b}"]`);
         return true;
       }
       case 'to-beds': {
+        // On a phone the record becomes a one-line bar, so the beds are in view.
+        placing = true;
+        document.querySelector('.record.active')?.classList.add('placing');
         const empty = s.board.indexOf(null);
         const target = document.querySelector<HTMLElement>(`[data-bed="${empty < 0 ? 0 : empty}"]`);
         target?.focus({ preventScroll: true });
         target?.scrollIntoView({ block: 'center' });
         return true;
       }
+      case 'show-record': {
+        placing = false;
+        refreshBoard(ctx, '.record [data-action="to-beds"]');
+        return true;
+      }
+      case 'unsubmit': selected = null; placing = false; ctx.send({ type: 'unsubmit', now: ctx.now() }); scrollTo(0, 0); return true;
       case 'deselect': {
         const was = selected;
         selected = null; ctx.announce('Selection cleared.');

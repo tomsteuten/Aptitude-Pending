@@ -65,15 +65,17 @@ export const attachmentView = (key: keyof typeof locations) => {
 // ---- Noticing: one note at the top of the next screen ------------------------------------------------
 export function noticeText(n: Notice | null) {
   if (!n) return '';
-  if (n.kind === 'away') return n.moved ? `${deadline.away(duration(n.duration))} ${departureChange(...n.moved)}.` : `You left this page for ${duration(n.duration)}. Your place in the queue was held.`;
+  if (n.kind === 'away') return n.moved ? `${deadline.away(duration(n.duration))} ${departureChange(...n.moved)}.${n.moved[1] <= Date.now() ? ` ${deadline.passed}` : ''}` : `You left this page for ${duration(n.duration)}. Your place in the queue was held.`;
   if (n.kind === 'changed') return `You changed your answer to Item ${itemNumber(n.item)}. Both responses have been kept.`;
   if (n.kind === 'considered') return `You considered ${optionName(n.item, n.option)} for ${plural(n.seconds, 'second')}.`;
   return `You took ${n.seconds} seconds on Item ${itemNumber(n.item)}. Most candidates take 9.`;
 }
 export const noticeSlot = (s: State) => `<p id="notice" class="observed" ${s.notice ? '' : 'hidden'}>${noticeText(s.notice)}</p>`;
 
-/** The card in the click path at the end of a stage: the departure has been brought forward. The player continues past it. */
-export const departureCard = (from: number, to: number, noted: boolean) => `<section class="dep-card" id="dep-card" aria-labelledby="dep-card-title"${noted ? '' : ' tabindex="-1"'}>
+/** The card in the click path at the end of a stage: the departure has been brought forward. The player continues past it.
+ * When the new time had already passed as the move was made, one line says so (prototype 22). */
+export const departureCard = ({ from, to, at }: { from: number; to: number; at: number }, noted: boolean) => `<section class="dep-card" id="dep-card" aria-labelledby="dep-card-title"${noted ? '' : ' tabindex="-1"'}>
   <h2 id="dep-card-title">${deadline.movedTitle}</h2>
   <p class="dep-card-change"><del>${clock(from, from)}</del><span class="visually-hidden"> (was)</span> <span aria-hidden="true">→</span><span class="visually-hidden"> now</span> <strong>${clock(to, from)}</strong></p>
+  ${to <= at ? `<p class="dep-card-passed">${deadline.passed}</p>` : ''}
   ${noted ? '' : `<div class="actions">${button(deadline.continue, 'continue-departure', true)}</div>`}</section>`;

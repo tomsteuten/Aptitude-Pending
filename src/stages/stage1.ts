@@ -9,7 +9,7 @@ import { portrait, person } from '../portrait';
 import { strokePath, padWidth, padHeight } from '../signature';
 import { matrixFigure, tileOptions, tileSvg, describe, type Tile } from '../matrix';
 import { passedLine, recordsLine } from './stage4';
-import { stage1Screens, startedAt, criterion, confirmed, applied, canSubmitAbout, dayOneEndedAt, onStage2, epilogueSeen, stageMove, departureNoted, withdrewAtDeparture, nextApplicant, type Event, type State } from '../state';
+import { stage1Screens, offerOutcome, startedAt, criterion, confirmed, applied, canSubmitAbout, dayOneEndedAt, onStage2, epilogueSeen, stageMove, departureNoted, withdrewAtDeparture, nextApplicant, type Event, type State } from '../state';
 import { escape, hhmm, duration, nameOf, thanks, you, itemNumber, optionName, button, radios, approvedBy, restartLink, noticeSlot, departureChange, departureCard, pad } from '../ui';
 import type { Stage } from './types';
 import { viewing } from '../ui/presence';
@@ -226,12 +226,12 @@ function returnedPage(s: State) {
 function stageEnd(s: State, lead: string) {
   const move = stageMove(s, 1);
   const noted = !move || departureNoted(s, 1);
-  return `${move ? departureCard(move.from, move.to, noted) : ''}${noted ? cliffhangerBlock(s, lead) : ''}`;
+  return `${move ? departureCard(move, noted) : ''}${noted ? cliffhangerBlock(s, lead) : ''}`;
 }
 function cliffhangerBlock(s: State, lead: string) {
   return `<section class="cliffhanger" id="cliffhanger" tabindex="-1" aria-labelledby="next-title"><h2 id="next-title" class="visually-hidden">What happens next</h2>
   <p class="lead">${lead}</p>
-  <figure class="message">${portrait(ellery, { size: 'md' })}<figcaption><strong>${cliffhanger.from}</strong><q>${cliffhanger.ellery}</q></figcaption></figure></section>
+  <figure class="message">${portrait(ellery, { size: 'md' })}<figcaption><strong>${cliffhanger.from}</strong><q>${offerOutcome(s) === false ? cliffhanger.elleryDeclined : cliffhanger.ellery}</q></figcaption></figure></section>
   ${dayOneEndedAt(s) !== null && !onStage2(s) ? `<section class="shift" id="shift" aria-labelledby="shift-title"><h2 id="shift-title">${nextStage.title}</h2>
   <p><strong>${nextStage.what}</strong></p>
   <div class="actions">${button(nextStage.begin, 'begin', true)}</div></section>` : ''}${restartLink()}`;

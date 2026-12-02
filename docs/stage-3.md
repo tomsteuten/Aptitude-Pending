@@ -33,7 +33,7 @@ Stage 3 moves the departure twice. Both moves happen once, however often the sta
 ### 1. Briefing
 
 > Assignment 3 / Briefing
-> **Night shift**
+> **Night shift** *(or **Day shift**, by the clock: since prototype 22)*
 
 > **Since your last assignment**
 > Coordinator 0418 approved allocation.
@@ -41,8 +41,8 @@ Stage 3 moves the departure twice. Both moves happen once, however often the sta
 
 > Good evening, {name}.
 
-- **Accepted:** *"Intake 15 departs tonight. Before it does, coordinator records are checked. You have been assigned tonight's checks."*
-- **Declined:** *"Your application remains carried forward to Intake 16. While Intake 15 is prepared, you have been asked to assist with tonight's checks."*
+- **Accepted:** *"Intake 15 departs tonight. Before it does, coordinator records are checked. You have been assigned the checks."*
+- **Declined:** *"Your application remains carried forward to Intake 16. While Intake 15 is prepared, you have been asked to assist with the checks."*
 
 | Field | Value |
 |---|---|
@@ -55,7 +55,7 @@ Stage 3 moves the departure twice. Both moves happen once, however often the sta
 > 3. Review your own record.
 > [Begin →]
 
-Log: *"Assignment 3 started · night shift."*
+Log: *"Assignment 3 started · night shift."* (or *"· day shift."*)
 
 ### 2. Coordinator records
 
@@ -120,7 +120,7 @@ Ellery's record, outlined portrait:
 | Status | Applicant · Intake 15 · notified: no place *(or "allocated: {bed}", as above)* |
 | Offered | Allocation coordinator · Intake 13 · declined |
 | Dependants who would relocate | “None. Two hives on the allotment, if bees count.” *(Ellery's own words, in the words face, as they answered About you; since prototype 20)* |
-| Contact with Coordinator 0418 | Comment on the example item (changed tonight) · Annotation on Item 08 of Candidate 0418's assessment · Note in own record (*Additional information*) |
+| Contact with Coordinator 0418 | Comment on the example item (changed during your assessment) · Annotation on Item 08 of Candidate 0418's assessment · Note in own record (*Additional information*) |
 
 > *Confirmed records are used as a basis for allocation.*
 > [Confirm accuracy] [Do not confirm]
@@ -130,7 +130,7 @@ Every line but one is something the player saw. The exception is Ellery's answer
 - **Confirm accuracy** → *"Record confirmed · {HH:MM} · Coordinator 0418."* Log (bold): **"R. Ellery (0291): record confirmed by Coordinator 0418."**
 - **Do not confirm** → *"Not confirmed · {HH:MM}. The record stands as it is."* Log: *"R. Ellery (0291): record not confirmed."*
 
-Either answer is kept as given: nothing is recorded differently. Then *[Continue →]*. The answer comes back on the final stage's board (*Records checked tonight*) and changes who can be given a released place (see [`stage-4.md`](stage-4.md)).
+Either answer is kept as given: nothing is recorded differently. Then *[Continue →]*. The answer comes back on the final stage's board (*Records you checked*) and changes who can be given a released place (see [`stage-4.md`](stage-4.md)).
 
 ### 4. The departure, then the voicemail
 
@@ -233,7 +233,7 @@ Since prototype 19 the next morning follows the final stage's endings, not the e
 - Do players recognise the contact list as their own evening?
 - Does anyone compare 0347's *Sent* time with the departure beside it?
 
-## Decided, not built: prototype 22 changes (phase 11)
+## Prototype 22 changes (phase 11)
 
 From the design session after prototype 21 (see [`playtest.md`](playtest.md#design-session-after-prototype-21-engagement)). The blind AI reviewer played at 10:00 and read *"Good morning, Sam"* on a briefing titled *Night shift*, about *"tonight's checks"* (finding 08). The game keeps the real clock (see the bible's *Local time* motif); these words change.
 
@@ -242,7 +242,7 @@ From the design session after prototype 21 (see [`playtest.md`](playtest.md#desi
   - Accepted: *"Intake 15 departs tonight. Before it does, coordinator records are checked. You have been assigned the checks."* (*"departs tonight"* is true when the briefing opens; *"tonight's checks"* is gone.)
   - Declined: *"Your application remains carried forward to Intake 16. While Intake 15 is prepared, you have been asked to assist with the checks."*
 - **Ellery's record check**, *Contact with Coordinator 0418*: *"Comment on the example item (changed during your assessment)"* (it was *"(changed tonight)"*).
-- **The last departure card** usually moves the departure to a time already past. That happens in the evening too, and is designed (the coach is held for the boarding list), but the card did not say so, and a reviewer read the move as having no tension. When the new time has passed, the card adds one line (wording in [`ui.md`](ui.md#decided-not-built-a-move-into-the-past)):
+- **The last departure card** usually moves the departure to a time already past. That happens in the evening too, and is designed (the coach is held for the boarding list), but the card did not say so, and a reviewer read the move as having no tension. When the new time has passed, the card adds one line (wording in [`ui.md`](ui.md#a-move-into-the-past)):
   > **Intake 15's departure has been brought forward.**
   > ~~21:25~~ → **20:30**
   > That time has passed. Intake 15 is held for the boarding list.

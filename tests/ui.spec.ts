@@ -8,11 +8,11 @@ async function pastMessages(page: Page) {
 }
 
 // The portal's interface (prototype 11). Wording in docs/ui.md.
-const key = 'aptitude-pending:v17';
+const key = 'aptitude-pending:v18';
 const feed = (page: Page) => page.locator('#feed');
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 /** Sting toasts (the first-start sound toast is tested in sound.spec.ts). */
-const toasts = (page: Page) => page.locator('#toasts .toast:not([data-note="sound-on"])');
+const toasts = (page: Page) => page.locator('#toasts .toast');
 const bellButton = (page: Page) => page.locator('#bell');
 const card = (page: Page, name: string) => page.locator('.pool').getByRole('button', { name: new RegExp(`^${name.replace('.', '\\.')}`) });
 const bed = (page: Page, n: string) => page.locator('.bed-grid').getByRole('button', { name: new RegExp(`^${n}`) });
@@ -416,7 +416,7 @@ test('applicants type before their messages appear, and see them read', async ({
   await expect(page.locator('.mail').first().locator('.receipt')).toHaveText('Seen 22:13');
   await expect(page.getByText('M. Haddad is typing…')).toBeVisible();
   await page.clock.runFor(1300);
-  await expect(page.getByText('I was told you chose J. Okonkwo', { exact: false })).toBeVisible();
+  await expect(page.getByText('Did you choose J. Okonkwo for Intake 14?', { exact: false })).toBeVisible();
   await expect(page.locator('.typing-line')).toHaveCount(0);
   // Typing is for people only.
   await expect(page.getByText(/Service is typing|is typing/)).toHaveCount(0);
@@ -560,23 +560,20 @@ test('Stage 2 screens and the epilogue have no serious or critical axe violation
 const overlaps = (a: { x: number; y: number; width: number; height: number }, b: typeof a) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
-for (const [where, size] of [['on a phone', { width: 390, height: 844 }], ['on a desktop', { width: 1280, height: 800 }]] as const) test(`${where} the first-start toast takes the header bar's place, not the About you form`, async ({ page }) => {
+for (const [where, size] of [['on a phone', { width: 390, height: 844 }], ['on a desktop', { width: 1280, height: 800 }]] as const) test(`${where} sound being on is a line on About you, and nothing covers the departure`, async ({ page }) => {
   await page.setViewportSize(size);
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await heading(page, 'About you');
-  const toast = page.locator('#toasts .toast[data-note="sound-on"]');
-  await expect(toast).toBeVisible();
-  await expect(toast.getByRole('button', { name: 'Turn sound off' })).toBeVisible();
-  const t = (await toast.boundingBox())!, h = (await page.locator('header').boundingBox())!;
-  expect(t.y).toBeLessThanOrEqual(1);
-  expect(t.y + t.height).toBeLessThanOrEqual(h.y + h.height + 1);
-  // Nothing in the main column is covered: not the name field, not a single option or button.
-  for (const el of await page.locator('main').locator('input, label, button, h1, p').all()) {
-    const b = await el.boundingBox();
-    if (b && b.height) expect(overlaps(t, b), await el.evaluate(e => e.outerHTML.slice(0, 60))).toBe(false);
-  }
+  // Prototype 22: a line above the heading, not a toast.
+  const line = page.locator('main #sound-line');
+  await expect(line).toBeInViewport(); // the page starts at the top, whatever was scrolled on the posting
+  await expect(line.getByRole('button', { name: 'Turn sound off' })).toBeVisible();
+  await expect(page.locator('#toasts .toast')).toHaveCount(0);
+  await expect(page.locator('#dep-board')).toBeInViewport();
   await expect(page.getByLabel('First name (optional)')).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: `test-results/about-sound-line-${size.width}.png` });
 });
 
 test('on a phone a sting toast sits in the header bar\'s place, one at a time, and never over the page', async ({ page }) => {

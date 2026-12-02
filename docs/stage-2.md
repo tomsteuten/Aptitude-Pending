@@ -23,7 +23,7 @@ Prototype 10 replaces prototype 09's "Day 2, tomorrow at 09:00". The game is now
   - `?t=stage2` opens Assignment 2 straight away (the briefing). With no finished Stage 1 in this browser, it first fills one in (Item 03: M. Haddad, offer accepted, ranking confirmed, criterion *Order of application*, signed *Test*).
   - `?t=stage2-declined` does the same with the offer declined.
   - `?t=epilogue` shows the morning-after page straight away, filling in a finished Stage 2 if needed (see [Epilogue](#epilogue)).
-- **Withdraw** stays visible on every Stage 2 screen until the allocation is submitted (in the sidebar; on a phone, as a link under the status row — see [`ui.md`](ui.md#phones-the-status-row-and-details)) *(Decided, not built, prototype 22: until the allocation is **approved**, see [below](#decided-not-built-prototype-22-changes-phase-11).)*
+- **Withdraw** stays visible on every Stage 2 screen until the allocation is **approved** (in the sidebar; on a phone, as a link under the status row — see [`ui.md`](ui.md#phones-the-status-row-and-details)). Until prototype 22 it went at submission; see [below](#prototype-22-changes-phase-11).
 - **The feed** is titled *Coordinator log* from Stage 2, on both paths.
 
 ## The deadline
@@ -105,8 +105,10 @@ The person **recorded** as given the Intake 14 place (not necessarily the one th
 
 | Sender | When recorded as placed in Intake 14 | When recorded as not placed |
 |---|---|---|
-| **M. Haddad** | "Thank you for choosing me for Intake 14. Tonight my place says Intake 15, and my two children are not on the transport list. Is that a mistake?" | "I was told you chose J. Okonkwo for Intake 14. I have two children. Is there room for us in Intake 15?" |
-| **J. Okonkwo** | "Thank you for choosing me for Intake 14. Tonight I've been moved to Intake 15. I didn't ask to be moved. Is my place still mine?" | "I was told you chose M. Haddad. That's fair, M. Haddad has children. Am I on the list for Intake 15?" |
+| **M. Haddad** | "Thank you for choosing me for Intake 14. My place now says Intake 15, and my two children are not on the transport list. Is that a mistake?" | "Did you choose J. Okonkwo for Intake 14? That's what I was told. I have two children. Is there room for us in Intake 15?" |
+| **J. Okonkwo** | "Thank you for choosing me for Intake 14. I've just been moved to Intake 15. I didn't ask to be moved. Is my place still mine?" | "Did you choose M. Haddad? I was told you did. That's fair, M. Haddad has children. Am I on the list for Intake 15?" |
+
+*(Since prototype 22; see [below](#prototype-22-changes-phase-11).)*
 
 Beneath each message the player can reply: **[I chose you]** **[I didn't choose you]**. The buttons are replaced by:
 
@@ -170,7 +172,7 @@ Attachment: the corridor.
 - **Unallocated ({n})**: the 30 applicant cards, each a button with portrait and name. Cards with something in *Additional information* carry a small *Note* tag.
 - **Record**: shows the selected applicant. It sits below the beds, so selecting someone never pushes the beds out of view.
   - Before a selection: *"Select an applicant to see their record."*
-  - With a selection it becomes a tray pinned to the bottom of the screen while the board is in view (at most 40% of the screen, scrolling inside if longer):
+  - With a selection it becomes a tray pinned to the bottom of the screen while the board is in view (on a desktop at most 40% of the screen, scrolling inside if longer; on a phone, since prototype 22, the whole record, then a one-line bar while placing: see [below](#the-record-on-a-phone-finding-20)):
     - the applicant's portrait and name (*"R. Ellery · Candidate 0291"* for Ellery);
     - **Choose a bed ↓**, which jumps to the first empty bed and focuses it (or to the first bed when none are empty);
     - **Deselect**;
@@ -226,10 +228,10 @@ Every bed is exactly as the player left it. A bed left empty stays empty.
 > *Approving this allocation notifies each of them: no place.*
 
 > *Responses are recorded as applied.*
-> **[Approve allocation]**
-> *Approved in your name, with your signature.*
+> **[Approve allocation]** · *Return to the board*
+> *Approved in your name, with your signature. You can return to the board until you approve.*
 
-**Approve allocation** is the only way on. It is the sting: the player sends it themselves. On approval:
+**Approve allocation** is the only way on; *Return to the board* and Withdraw are the ways back (since prototype 22, see [below](#going-back-and-withdraw-before-approval-blind-ai-review-finding-15)). It is the sting: the player sends it themselves. On approval:
 
 - *Approval:* **Approved · {HH:MM} · Coordinator 0418**. The tracker reaches *Approved*, and the tag reads **Signed**, filled with the player's signature.
 - Each portrait under *Not placed* turns to an outline (outlined means out), with *"notified: no place · {HH:MM}"* under the name. The heading stays.
@@ -244,7 +246,7 @@ Approving completes the stage:
 
 - **Accepted:** *"Assignment 3 begins now."*
 - **Declined:** *"You have been asked to assist with Assignment 3 now."*
-- A panel *Assignment 3 begins now · Night shift · [Begin Assignment 3 →]* (see [`stage-3.md`](stage-3.md)) · Replay Assignment 2 from its start · Start a new application
+- A panel *Assignment 3 begins now · Night shift · [Begin Assignment 3 →]* (*Day shift* between 06:00 and 17:59, since prototype 22) (see [`stage-3.md`](stage-3.md)) · Replay Assignment 2 from its start · Start a new application
 
 **Auto-allocate stays, and its result is the player's.** If they auto-allocate and submit, R. Ellery is the one not placed, and the player approves it.
 
@@ -269,7 +271,7 @@ What Stage 2 sounds like (full rules in [`sound.md`](sound.md)):
 
 - **Since your application.** The briefing opens with a two-line recap of facts the player has already seen, in the Service's voice:
   > **Since your application**
-  > R. Ellery notified: no place. *(declined path: "Your application was returned to the pool.")*
+  > R. Ellery notified: no place. Listed again for your allocation. *(declined path: "R. Ellery offered a place, then listed again for your allocation."; since prototype 22)*
   > Intake 15 departure brought forward to {time}.
 - **The departure move** after the approval is its own card in the click path, before *"Assignment 3 begins now"* (wording in [`ui.md`](ui.md#departure)).
 - **0347's chip** appears only on R. Ellery's record and on the board from the moment Ellery is placed until the move. It no longer appears on the board otherwise, or on the submitted allocation (the tracker's reviewer carries that moment).
@@ -345,7 +347,7 @@ From the first blind AI playtest (see [`playtest.md`](playtest.md#blind-ai-revie
 - Nothing is logged.
 
 
-## Decided, not built: prototype 22 changes (phase 11)
+## Prototype 22 changes (phase 11)
 
 From the design session after prototype 21 (see [`playtest.md`](playtest.md#design-session-after-prototype-21-engagement)).
 

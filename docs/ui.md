@@ -33,7 +33,7 @@ Playtesters felt the game's confusion as frustration ("I must have missed someth
 > **ap** APTITUDE PENDING · Candidate 0418 · *(departure)* · *(bell)* · *(sound)*
 
 - The departure is shown **only here** (not in the sidebar). The log keeps its history.
-- Sound is an icon button (*"Sound off"* / *"Sound on"* as its name). It is **on by default** from *Start application* (prototype 13); the button turns it off, and an "off" choice is remembered and always respected. On first start one toast says so: *"Sound is on. You can turn it off at any time."*, with a *Turn sound off* button inside it. *(Decided, not built, prototype 22: a line on About you instead of the toast; see [below](#decided-not-built-prototype-22-changes).)* What plays, and when: [`sound.md`](sound.md).
+- Sound is an icon button (*"Sound off"* / *"Sound on"* as its name). It is **on by default** from *Start application* (prototype 13); the button turns it off, and an "off" choice is remembered and always respected. On first start a line at the top of About you says so: *"Sound is on. [Turn sound off]"* (since prototype 22; until then a toast, which covered the departure; see [below](#prototype-22-changes)). What plays, and when: [`sound.md`](sound.md).
 - On a phone the header keeps the brand mark, the departure and the bell; the sound button moves into **Details**.
 
 ### Departure
@@ -111,7 +111,7 @@ Only stings and direct messages. Everything else stays in the log.
 |---|---|---|---|
 | Item 03 applied | Response recorded | Item 03 was applied to Intake 14. | Yes |
 | Item 08 applied | Response recorded | Item 08 was applied to Intake 15. | Yes |
-| Stage 1 ends | Message from R. Ellery (0291) | They'll ask you about me next. | No (shown on the page; listed read) |
+| Stage 1 ends | Message from R. Ellery (0291) | They'll ask you about me next. *(declined: "You said no. So did I. They'll ask you about me anyway.")* | No (shown on the page; listed read) |
 | Stage 2 message delivered | Message from {M. Haddad / J. Okonkwo} | Intake 15 applicant | No (delivered while open; listed read) |
 | Stage 2 approved (by the player) | Your allocation was approved. | {names} notified: no place. | Yes |
 | Stage 3 voicemail arrives | Missed call · R. Ellery (0291) | Voicemail · 0:18 | No (shown on the page; listed read) |
@@ -233,7 +233,7 @@ The hives photo is the only attachment uploaded by a person, not a department; s
 - Unallocated, when everyone has a bed: *"Everyone has a bed."*
 - The record tray before a selection: *"Select an applicant to see their record."*
 
-## Decided, not built: prototype 22 changes
+## Prototype 22 changes
 
 From the design session after prototype 21 (see [`playtest.md`](playtest.md#design-session-after-prototype-21-engagement)).
 
@@ -241,7 +241,7 @@ From the design session after prototype 21 (see [`playtest.md`](playtest.md#desi
 
 The first-start toast is replaced by a line at the top of About you (wording in [`opening-sequence.md`](opening-sequence.md#sound-is-on-a-line-not-a-toast)). It covers nothing: the toast took the header bar's place, hiding Intake 15's departure for the player's first look at the form. Toasts are now only for stings and messages, as the *What notifies* table says; the first-start toast row of the rules above no longer applies.
 
-### Decided, not built: a move into the past
+### A move into the past
 
 When a departure move lands on a time that has already passed (usually the last move of Stage 3; it can also follow time away), the departure card adds one line under the times:
 

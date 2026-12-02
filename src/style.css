@@ -427,6 +427,8 @@ table.timetable tr.mark td,table.timetable tr.mark th{background:var(--amber-sof
 .record-head .person{display:flex;align-items:center;gap:10px;font-size:14px}
 .record-actions{display:flex;align-items:center;gap:14px}
 .board.selecting .bed{scroll-margin-bottom:calc(40vh + 16px)}
+/* The one-line bar while placing is for phones only (prototype 22). */
+.record-bar{display:none}
 
 /* Stage 2's sting */
 
@@ -558,7 +560,14 @@ table.allocated-beds th,table.allocated-beds td{padding:6px 12px}
   .bed{min-height:56px}
   .record .fields{grid-template-columns:auto minmax(0,1fr);gap:0 12px}
   .record .fields dt{padding-bottom:var(--s-1)}
-  .record.active{max-height:45vh;padding:var(--s-1) var(--s-3) var(--s-2)}
+  /* Read in full, then a one-line bar while choosing a bed (prototype 22). */
+  .record.active{max-height:none;overflow:visible;padding:var(--s-1) var(--s-3) var(--s-2)}
+  .record.active.placing{padding:10px var(--s-3)}
+  .record.active.placing .record-full{display:none}
+  .record.active.placing .record-bar{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin:0;font-size:14px}
+  .record-bar-who{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
+  .record-bar .link{flex:none;white-space:nowrap}
+  .board.selecting .bed{scroll-margin-bottom:72px}
   .record-actions{width:100%;justify-content:space-between}
   table.timetable{font-size:12px}
   table.timetable th,table.timetable td{padding:6px 4px}
@@ -618,3 +627,7 @@ table.allocated-beds th,table.allocated-beds td{padding:6px 12px}
   .ghost{display:none}
   .spinner,.bar span{animation:none!important}
 }
+
+/* Prototype 22: the first-start sound line on About you; the departure card's line when a move lands in the past */
+.sound-line{margin:0 0 var(--s-3);font-size:14px;color:var(--ink-2)}
+.dep-card-passed{margin:var(--s-2) 0 0;font-size:14px}

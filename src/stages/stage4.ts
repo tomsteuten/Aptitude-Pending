@@ -72,8 +72,8 @@ function notPlacedSection(s: State) {
   ${left.length ? `<ul class="people">${left.map(i => `<li class="person-row">${portrait(applicants[i], { size: 'md', out: true })}<span><strong>${applicantName(i)}</strong></span></li>`).join('')}</ul>` : ''}</section>`;
 }
 
-// ---- Records checked tonight: the two Stage 3 checks, as last answered -----------------------------------------------------
-/** "Tonight you confirmed neither record: not R. Ellery's, not your own." Also the last line of every ending. */
+// ---- Records you checked: the two Stage 3 checks, as last answered -----------------------------------------------------
+/** "You confirmed neither record: not R. Ellery's, not your own." Also the last line of every ending. */
 export const recordsLine = (s: State) => t.records(elleryConfirmed(s), ownConfirmed(s));
 function recordsSection(s: State) {
   const line = (self: boolean) => {

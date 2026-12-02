@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const key = 'aptitude-pending:v17';
+const key = 'aptitude-pending:v18';
 const feed = (page: Page) => page.locator('#feed');
 
 /** Sign the declaration with the typed alternative. */
@@ -90,6 +90,9 @@ test('accept path: answers are applied to people, the rule ranks the player last
   await expect(page.getByRole('heading', { name: 'Application status' })).toBeVisible();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText('Coordinators are not subject to allocation.', { exact: false })).toBeVisible();
+  // Prototype 22: the offer links the ranking to the position, and the Service does not say "We" here.
+  await expect(page.locator('main .lead')).toHaveText('Candidates ranked last are offered this position. The position of Allocation coordinator is offered to you. Coordinators are not subject to allocation. One place in Intake 15 is reserved for the coordinator.');
+  await expect(page.locator('main')).not.toContainText(/\bWe\b/);
   await page.getByRole('button', { name: 'Accept' }).click();
   await expect(page.getByRole('row', { name: /30 R\. Ellery Not offered/ })).toBeVisible();
   await page.reload();
@@ -555,6 +558,9 @@ test('the posting opens with the re-advertisement and the deadline', async ({ pa
   await page.goto('/');
   await expect(page.locator('.hook')).toContainText('Re-advertised (4th time) · Previous appointees: 0291, 0347, 0402');
   await expect(page.locator('.hook')).toContainText('Closing tonight, 23:59 (your time)');
+  // Prototype 22: true at any hour.
+  await expect(page.locator('.intro')).toContainText('if you are appointed, the role starts straight after.');
+  await expect(page.locator('.intro')).not.toContainText('this evening');
 });
 
 test('a drawn signature is required, can be cleared, and reappears as Approved by', async ({ page }) => {
@@ -652,7 +658,12 @@ test('declining ends Day 1 on the carried-forward cliffhanger', async ({ page })
   await expect(page.getByText('You have been asked to assist with Intake 15 now.', { exact: false })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Begin Assignment 2' })).toBeVisible();
   await expect(page.locator('.message')).toContainText('Message from R. Ellery (0291)');
-  await expect(page.locator('.message q')).toHaveText("They'll ask you about me next.");
+  // Prototype 22: Ellery acknowledges the refusal; the bell lists the line that was shown.
+  await expect(page.locator('.message q')).toHaveText("You said no. So did I. They'll ask you about me anyway.");
+  await page.locator('#bell').click();
+  await expect(page.locator('#bell-panel')).toContainText("You said no. So did I. They'll ask you about me anyway.");
+  await expect(page.locator('#bell-panel')).not.toContainText('about me next');
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Start a new application' })).toBeVisible();
 });
 
@@ -662,7 +673,7 @@ test('no footer, only a build stamp; the source carries a comment and the consol
   await page.goto('/');
   await expect(page.locator('footer')).toHaveCount(0);
   await expect(page.getByText('nothing is sent anywhere', { exact: false })).toHaveCount(0);
-  await expect(page.locator('.build')).toHaveText(/^Prototype 21 · ([0-9a-f]{7}|dev)$/);
+  await expect(page.locator('.build')).toHaveText(/^Prototype 22 · ([0-9a-f]{7}|dev)$/);
   expect(await page.content()).toContain('<!-- 0291: they read the console too -->');
   await expect.poll(() => lines.some(l => l === "0291: You looked. Most don't. Read everything they put in front of you.")).toBe(true);
 });
