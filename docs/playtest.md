@@ -64,11 +64,11 @@ The owner's notes from one human playtester. **Nothing below is built yet.** *(A
 
 | Finding | Proposal (not built) | Where |
 |---|---|---|
-| Confused that they ranked **31 of 31** and were still **offered the coordinator role**. The offer never links the ranking to the offer, so it reads as a mistake rather than a design. | Add one line to the offer: *"Candidates ranked last are offered this position."* It makes the link deliberate and unsettling without explaining why (the Service recruits the people its own rule would leave out). | [`opening-sequence.md`](opening-sequence.md#decided-not-built-the-offer) |
+| Confused that they ranked **31 of 31** and were still **offered the coordinator role**. The offer never links the ranking to the offer, so it reads as a mistake rather than a design. | Add one line to the offer: *"Candidates ranked last are offered this position."* It makes the link deliberate and unsettling without explaining why (the Service recruits the people its own rule would leave out). | [`opening-sequence.md`](opening-sequence.md#prototype-22-the-offer) |
 | Nitpicked that the job title, *Allocation coordinator*, has no capital C. | **Keep sentence case** for now. It is the portal's house style (*"Final allocation"*, *"Bed allocation"*), common in UK job adverts. Revisit only if another tester flags it. | — |
 | *(Owner's idea, prompted by the voicemail)* More voice and sound effects. | **Add voice sparingly:** the voicemail works because it is the only human voice in the game. Proposed: (1) 0347's Stage 3 message as a short voice note; (2) the boarding announcement, faint, at *Departure*. Held back: the Service never speaks aloud; no voice for Haddad and Okonkwo; Ellery's next-morning line by voice only if players ask for more after (1) and (2). | [`sound.md`](sound.md#decided-not-built-more-voice-sparingly) |
 
-**Found while checking the offer.** It reads *"We can offer you the position of Allocation coordinator."*, but the bible says the Service says "We" exactly once, at *Departure*. Proposed, with the line above: *"The position of Allocation coordinator is offered to you."* (see [`opening-sequence.md`](opening-sequence.md#decided-not-built-the-offer)).
+**Found while checking the offer.** It reads *"We can offer you the position of Allocation coordinator."*, but the bible says the Service says "We" exactly once, at *Departure*. Proposed, with the line above: *"The position of Allocation coordinator is offered to you."* (see [`opening-sequence.md`](opening-sequence.md#prototype-22-the-offer)).
 
 **To watch next time:** whether players still question being offered the role after ranking last, and whether 0347's voice note is mentioned the way the voicemail was.
 

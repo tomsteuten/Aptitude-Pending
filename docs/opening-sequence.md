@@ -34,7 +34,7 @@ The interface stays plain: no glitches and no villain. The AI, the purpose of th
 > Thank you for your interest in this position. The application takes about six minutes. Responses are recorded and may be applied.
 > [Start application]
 
-*(Now: "…about eight minutes; if you are appointed, the role starts this evening, straight after. …" See [Prototype 20 changes](#prototype-20-changes-phase-9-review).)*
+*(Now: "…about eight minutes; if you are appointed, the role starts straight after. …" See [Prototype 22 changes](#prototype-22-changes-phase-11).)*
 
 ### 2. About you
 
@@ -87,8 +87,10 @@ Ranking excerpt: positions 1–3, then 29, 30 (R. Ellery) and 31 (*Candidate 041
 ### 8. Offer
 
 > **Offer of position**
-> We can offer you the position of Allocation coordinator. Coordinators are not subject to allocation. One place in Intake 15 is reserved for the coordinator.
+> Candidates ranked last are offered this position. The position of Allocation coordinator is offered to you. Coordinators are not subject to allocation. One place in Intake 15 is reserved for the coordinator.
 > [Accept] [Decline]
+
+*(Since prototype 22; see [The offer](#prototype-22-the-offer).)*
 
 ### 9a. Accept: first assignment
 
@@ -585,11 +587,11 @@ From the first blind AI playtest (see [`playtest.md`](playtest.md#blind-ai-revie
   On a phone, the criterion's only trace had been the log inside *Details*. It is not a receipt screen like Items 03 and 08: those show something recorded differently, and Item 05 is recorded exactly as chosen.
 - **Ellery's *"it's us"* is readable on a phone.** The words beneath the circle on Item 08 are written over the cell at about 14 px on every screen (they were about 6 px on a phone), still in Ellery's red pen and slightly tilted.
 
-## Decided, not built: the offer
+## Prototype 22: the offer
 
-From a human playtest after prototype 20 (see [`playtest.md`](playtest.md#human-playtest-after-prototype-20-one-player)); decided in the design session after prototype 21. **For prototype 22 (roadmap phase 11).**
+From a human playtest after prototype 20 (see [`playtest.md`](playtest.md#human-playtest-after-prototype-20-one-player)); decided in the design session after prototype 21. **Built in prototype 22 (roadmap phase 11).**
 
-The offer currently reads:
+The offer read, until prototype 22:
 
 > **Offer of position**
 > We can offer you the position of Allocation coordinator. Coordinators are not subject to allocation. One place in Intake 15 is reserved for the coordinator.
@@ -599,7 +601,7 @@ Two problems:
 1. **The ranking and the offer are not linked.** A player who has just been ranked 31 of 31 reads the offer as a contradiction or a mistake. One line makes it deliberate without explaining why.
 2. **The Service says "We".** The bible says it does so exactly once, at *Departure* (*"We do not choose. You choose. We apply."*). Using it here weakens that line.
 
-Decided:
+Now:
 
 > **Offer of position**
 > Candidates ranked last are offered this position. The position of Allocation coordinator is offered to you. Coordinators are not subject to allocation. One place in Intake 15 is reserved for the coordinator.
@@ -607,13 +609,13 @@ Decided:
 - Tests that check the offer's key strings need updating with it.
 - The job title stays in sentence case (*Allocation coordinator*), the portal's house style. One tester flagged the lower-case c; revisit only if others do.
 
-## Decided, not built: prototype 22 changes (phase 11)
+## Prototype 22 changes (phase 11)
 
 From the design session after prototype 21 (see [`playtest.md`](playtest.md#design-session-after-prototype-21-engagement)). The offer is above.
 
 ### Sound is on: a line, not a toast
 
-The first-start toast (*"Sound is on."*) took the header bar's place, so it hid Intake 15's departure for the player's first look at the form (blind AI review, finding 19). A toast is for stings; this is not one. Instead, on About you only, a small line above the heading:
+The first-start toast (*"Sound is on."*) took the header bar's place, so it hid Intake 15's departure for the player's first look at the form (blind AI review, finding 19). A toast is for stings; this is not one. Instead, on About you only, a small line above the heading (since prototype 22):
 
 > Sound is on. [Turn sound off]
 

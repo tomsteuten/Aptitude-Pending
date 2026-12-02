@@ -7,10 +7,9 @@ Contains spoilers. This document fixes what the game sounds like, when each soun
 ## On by default (reverses prototype 12)
 
 - **Sound is on by default.** It starts at the player's first click, **Start application**. Browsers allow no sound before a click, and nothing is loaded before it.
-- **One toast on first start**, polite and small, with the off switch inside it so it is reachable straight away on every screen size:
-  > **Sound is on.** You can turn it off at any time. [Turn sound off]
-  It appears once per browser: never again after the first start, and never if the player has already turned sound off.
-  *Decided, not built (prototype 22):* the toast becomes a line at the top of About you, *"Sound is on. [Turn sound off]"*, so it no longer covers the departure in the header. Same rules (once, never if sound was turned off), no chime. Wording in [`opening-sequence.md`](opening-sequence.md#sound-is-on-a-line-not-a-toast).
+- **One line on first start** (since prototype 22), at the top of About you, with the off switch in it so it is reachable straight away on every screen size:
+  > Sound is on. [Turn sound off]
+  It appears once per browser: never again after the first start, and never if the player has already turned sound off. It goes when the player leaves About you. No toast and no chime (until prototype 22 this was a toast, which covered the departure in the header). Wording in [`opening-sequence.md`](opening-sequence.md#sound-is-on-a-line-not-a-toast).
 - **The sound button still turns it off**: the header icon button (*"Sound on"* / *"Sound off"* as its name) on desktop, **Details** on a phone.
 - **An "off" choice is remembered and always respected**, across reloads, restarts and new applications. Turning it back on is remembered too.
 - **A returning player** (a reload mid-application) hears sound again from their first click or key press on the page, unless they turned it off.
@@ -23,7 +22,7 @@ Contains spoilers. This document fixes what the game sounds like, when each soun
 | `hum-loop` | Empty office ventilation, looping, from **Start application** onwards. | Very quiet: below every one-off sound. |
 | `print` | A response is applied (the Stage 1 receipts), the Stage 2 allocation is submitted, and each Stage 3 record check is answered. | One-off |
 | `tick` | Any other new log entry. | One-off, soft |
-| `notice` | A toast appears (stings, and the first-start toast). | One-off |
+| `notice` | A toast appears (stings and messages). | One-off |
 | `joined` | Coordinator 0347's *"viewing"* chip appears. | One-off, soft |
 | `typing-loop` | While a Stage 2 typing indicator (*"{name} is typing…"*) is on screen; it stops when the message arrives. | Quiet loop |
 | `stamp` | **Approve allocation**: the player approves the Stage 2 allocation in their own name; and in the final stage, **Confirm final allocation** or **Give my place and confirm**. | One-off |

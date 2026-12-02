@@ -23,11 +23,13 @@ The previous Stage 4, *pre-departure checks* (prototype 16), was folded into Sta
 
 > Intake 15 / Departure
 > **Final allocation**
-> Intake 15's coach is waiting at the departure point. *(declined path, after it: "Bed C-30 is held for the coordinator. Tonight, that is you.")*
+> Intake 15's coach is waiting at the departure point. *(declined path, after it: "Bed C-30 is held for the coordinator. That is you.")*
 
-**Order (since prototype 20).** The AI playtest found the four choices a long scroll away on a phone, after the whole bed list. The screen now reads, top to bottom: *Records checked tonight* → *From the Service* → *Your place* (bed C-30) → *Your decision* → the bed list (*Block C*) → *Not placed*. Nothing is folded away.
+**Order (since prototype 20).** The AI playtest found the four choices a long scroll away on a phone, after the whole bed list. The screen now reads, top to bottom: *Records you checked* → *From the Service* → *Your place* (bed C-30) → *Your decision* → the bed list (*Block C*) → *Not placed*. Nothing is folded away.
 
-### Records checked tonight
+### Records you checked
+
+*(Titled "Records checked tonight" until prototype 22.)*
 
 The two Stage 3 record checks, as the player last answered them (a replayed Stage 3's answers replace the earlier ones). Since prototype 20 this says plainly, in sentences, what the player did and what it means now, so refusing is visible.
 
@@ -35,10 +37,10 @@ First, one sentence that sums up both (the same sentence closes every ending):
 
 | Ellery's record | Own record | Sentence |
 |---|---|---|
-| not confirmed | not confirmed | *"Tonight you confirmed neither record: not R. Ellery's, not your own."* |
-| confirmed | not confirmed | *"Tonight you confirmed R. Ellery's record, not your own."* |
-| not confirmed | confirmed | *"Tonight you confirmed your own record, not R. Ellery's."* |
-| confirmed | confirmed | *"Tonight you confirmed both records: R. Ellery's and your own."* |
+| not confirmed | not confirmed | *"You confirmed neither record: not R. Ellery's, not your own."* |
+| confirmed | not confirmed | *"You confirmed R. Ellery's record, not your own."* |
+| not confirmed | confirmed | *"You confirmed your own record, not R. Ellery's."* |
+| confirmed | confirmed | *"You confirmed both records: R. Ellery's and your own."* |
 
 Then each record, with what it now means:
 
@@ -55,7 +57,7 @@ The only time the Service addresses the player directly, and the only time it sa
 
 > **From the Service**
 > Intake 15 is held for the boarding list. It leaves when a coordinator confirms this allocation.
-> A place is protection. That is why the departure has moved earlier all evening: what it protects against is coming sooner. *(since prototype 20)*
+> A place is protection. That is why the departure has kept moving earlier: what it protects against is coming sooner. *(since prototype 20; "…moved earlier all evening…" until prototype 22)*
 > **We do not choose. You choose. We apply.**
 
 The new line names what a place is, and ties every departure move of the evening to it, without naming the Interruption or explaining what is coming.
@@ -114,7 +116,7 @@ Four options, each a short section with a heading, one or two plain sentences sa
 
 ## The endings
 
-Deciding replaces *Your decision* with the outcome, in place, and focus moves to it. The board updates to match. **Since prototype 20 every ending says which records the player confirmed**: its last line is the summing-up sentence from *Records checked tonight* (*"Tonight you confirmed neither record: not R. Ellery's, not your own."*). Where refusing changed the outcome, the ending says so in its own line (below). Every ending ends with *Responses are recorded as applied.* and **[Continue →]**, which opens *The next morning* straight away. There is no wait.
+Deciding replaces *Your decision* with the outcome, in place, and focus moves to it. The board updates to match. **Since prototype 20 every ending says which records the player confirmed**: its last line is the summing-up sentence from *Records you checked* (*"You confirmed neither record: not R. Ellery's, not your own."*). Where refusing changed the outcome, the ending says so in its own line (below). Every ending ends with *Responses are recorded as applied.* and **[Continue →]**, which opens *The next morning* straight away. There is no wait.
 
 ### Coordinator: Confirm final allocation
 
@@ -149,7 +151,7 @@ Then, beneath the frozen bar:
 > **Response could not be applied.** *(an amber tag, as on 0402's record)*
 > Intake 15: unprocessed. Departure: —.
 > *(if any record was confirmed)* *"Kept on file: {Candidate 0291's record · Candidate 0418's record}, confirmed accurate by Coordinator 0418."*
-> *(always, since prototype 20)* the summing-up sentence, e.g. *"Tonight you confirmed neither record: not R. Ellery's, not your own."* It replaces *"No record was confirmed tonight."*
+> *(always, since prototype 20)* the summing-up sentence, e.g. *"You confirmed neither record: not R. Ellery's, not your own."* It replaces *"No record was confirmed tonight."*
 
 - The header's departure reads **"Intake 15 coach departs —"** from then on.
 - The board stays as it was; the player's card stays solid, *under review*.
@@ -224,11 +226,11 @@ Afterwards the header reads *"Intake 15 departed 05:40"* (after Unapplied it kee
 - Does anyone withdraw at Departure without having confirmed Ellery's record, and see Ellery get the place?
 - Prototype 20: with the choices above the bed list, do players still look at the board before deciding? Does *"Your review has no basis"* make *Do not confirm* feel like it protected the player?
 
-## Decided, not built: prototype 22 changes (phase 11)
+## Prototype 22 changes (phase 11)
 
 From the design session after prototype 21 (see [`playtest.md`](playtest.md#design-session-after-prototype-21-engagement)). Words that were only true in the evening (finding 08), reworded so they are true at any hour:
 
-| Where | Now | Decided |
+| Where | Until prototype 22 | Now |
 |---|---|---|
 | Lead line, declined path | Bed C-30 is held for the coordinator. Tonight, that is you. | Bed C-30 is held for the coordinator. That is you. |
 | Section heading | Records checked tonight | Records you checked |
