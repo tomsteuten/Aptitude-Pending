@@ -223,3 +223,51 @@ Afterwards the header reads *"Intake 15 departed 05:40"* (after Unapplied it kee
 - Does Ellery's line about the bees land as a person, after the Stage 2 note?
 - Does anyone withdraw at Departure without having confirmed Ellery's record, and see Ellery get the place?
 - Prototype 20: with the choices above the bed list, do players still look at the board before deciding? Does *"Your review has no basis"* make *Do not confirm* feel like it protected the player?
+
+## Decided, not built: prototype 22 changes (phase 11)
+
+From the design session after prototype 21 (see [`playtest.md`](playtest.md#design-session-after-prototype-21-engagement)). Words that were only true in the evening (finding 08), reworded so they are true at any hour:
+
+| Where | Now | Decided |
+|---|---|---|
+| Lead line, declined path | Bed C-30 is held for the coordinator. Tonight, that is you. | Bed C-30 is held for the coordinator. That is you. |
+| Section heading | Records checked tonight | Records you checked |
+| Summing-up sentence (also every ending's last line) | Tonight you confirmed neither record: not R. Ellery's, not your own. *(and the three other forms)* | You confirmed neither record: not R. Ellery's, not your own. *(the same, without "Tonight")* |
+| From the Service | …That is why the departure has moved earlier all evening: what it protects against is coming sooner. | A place is protection. That is why the departure has kept moving earlier: what it protects against is coming sooner. |
+
+Tests that check these strings change with them.
+
+## Decided, not built: prototype 23 changes (phase 12)
+
+### Decided, not built: Item 07 comes back
+
+The Service quotes the player's own Item 07 answer (*Working style*) back to them, one line, between the protection line and the key line:
+
+> **From the Service**
+> Intake 15 is held for the boarding list. It leaves when a coordinator confirms this allocation.
+> A place is protection. That is why the departure has kept moving earlier: what it protects against is coming sooner.
+> *{the Item 07 line}*
+> **We do not choose. You choose. We apply.**
+
+| Item 07 answer | Line |
+|---|---|
+| By clear rules I can follow | Your working style (Item 07): by clear rules you can follow. The rule is yours: {criterion}, from your Item 05. |
+| Case by case, using my judgement | Your working style (Item 07): case by case, using your judgement. This is the case. |
+| Agreed with the team | Your working style (Item 07): agreed with the team. Coordinators online: 1 · you. |
+| Left to someone more senior | Your working style (Item 07): left to someone more senior. There is no one more senior. |
+
+- No "I", no "We": the key line stays the only "We". The player's answer is quoted in the second person, plainly.
+- The blind AI reviewer liked having their own answers used against them more than anything; this gives one of the ordinary items they skimmed a payoff at the decision, at a cost of one sentence.
+- With no Item 07 answer on record (a playtest switch that filled in Stage 1 without one), the line is left out.
+
+### Boarding has been called
+
+The lead line becomes, on both paths:
+
+> Intake 15's coach is waiting at the departure point. Boarding has been called. *(declined path, after it: "Bed C-30 is held for the coordinator. That is you.")*
+
+With sound on, the faint boarding announcement from Ellery's voicemail (`station-announcement`) plays once, under `coach-idle-loop`, a couple of seconds after *Departure* opens (see [`sound.md`](sound.md#decided-not-built-more-voice-sparingly)). The lead line is its on-screen equivalent, shown whether sound is on or off. Not replayed on a reload.
+
+### Initials beside the faces
+
+The **Not placed** list under the board shows the player's initials beside each outlined face, as they were adopted in Stage 2: the initials (an image labelled *"Your initials"*, or typed letters) and *"Initialled by you · {HH:MM}"*. People not placed but not initialled (none, once approval needs initials; or an approval from before prototype 23 in an old save, which starts fresh anyway) show nothing. The *Give bed C-30 to* options are unchanged.

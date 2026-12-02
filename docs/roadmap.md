@@ -31,7 +31,7 @@ So, for v1:
 - **Brisk, not long.** No screen exists to fill time. This is a judgement, not a measured limit: no timing tests, word budgets or cuts made to hit a number. If something feels like padding, say so in the report rather than removing it silently.
 - **Four stages, not five.** The built Stages 3 (the audit) and 4 (pre-departure checks) merge into one stage, **the night shift**. The final stage, **Departure**, is one decisive screen, not another assignment.
 - **Stage 1 lies to you. From Stage 2 on, it doesn't need to.** After the application, the player's choices are recorded exactly as made, with their own name on them. That is the complicity.
-- **People over machinery.** New effort goes to the people (Ellery, Haddad, Okonkwo, the applicants), not to new interface components. The existing interface is frozen unless a phase needs a change.
+- **People over machinery.** New effort goes to the people (Ellery, Haddad, Okonkwo, the applicants), not to new interface components. The existing interface is frozen unless a phase needs a change. *(Widened after prototype 21 to "people and hands over machinery": the player's own hand, their signature, initials and drawing, earns weight too. See `CLAUDE.md`.)*
 - **Cut from v1:** the hidden clue chain and the Hidden ending, the referral link, the Stage 3 prediction items, the Stage 4 Intake 16 task, and the real 09:00 wait for the epilogue. They are described in the bible's [Cut from v1](story-bible.md#cut-from-v1) section so they are not rebuilt by accident. Their code stays in git history.
 
 ## Phases
@@ -54,9 +54,15 @@ So, for v1:
 
 ### Next
 
+Decided in a design session after prototype 21 (player engagement; record in [`playtest.md`](playtest.md#design-session-after-prototype-21-engagement)). Each item is marked *Decided, not built* in the docs, with its prototype.
+
 | # | Phase | Done when |
 |---|---|---|
-| 11 | **Release.** A final review pass, a short playtest kit in `docs/`, and a zip for itch.io attached to a release. **First, consider the open proposals from the human playtest after prototype 20** ([`playtest.md`](playtest.md#human-playtest-after-prototype-20-one-player)): the offer's link to 31 of 31 and its stray "We"; 0347's voice note and the boarding announcement at *Departure* (0347's needs a new recording from the owner). Build them, or record why not. The playtest kit can reuse the blind AI playtest method in `playtest.md`. | Release published |
+| 11 | **Open questions** (prototype 22). The offer: *"Candidates ranked last are offered this position."* and no "We" ([`opening-sequence.md`](opening-sequence.md#decided-not-built-the-offer)). Sound is on: a line on About you, not a toast. Ellery's line acknowledging a declined offer. *"Listed again for your allocation."* in the Stage 2 recap. Haddad's and Okonkwo's *"I was told…"* messages ask what the buttons answer. *Return to the board* and Withdraw until approval. The phone record panel: read in full, then a one-line bar while placing. Time words true at any hour, *Night shift* / *Day shift* by the clock, and the departure card saying when a move lands in the past. Details: [`opening-sequence.md`](opening-sequence.md#decided-not-built-prototype-22-changes-phase-11), [`stage-2.md`](stage-2.md#decided-not-built-prototype-22-changes-phase-11), [`stage-3.md`](stage-3.md#decided-not-built-prototype-22-changes-phase-11), [`stage-4.md`](stage-4.md#decided-not-built-prototype-22-changes-phase-11), [`ui.md`](ui.md#decided-not-built-prototype-22-changes). | Prototype 22 merged |
+| 12 | **The player's hand** (prototype 23). Initials beside each face before the Stage 2 approval, drawn by hand the first time, coming back on the player's own Stage 3 record and at *Departure*. Item 07 quoted back by the Service at *Departure*. Boarding has been called (the announcement, and the lead line). The missed call vibrates the phone. **If the assets are in `assets/raw/`:** Ellery's hives photo on the Stage 3 record check, and 0347's message as a voice note; otherwise skip each and say so in the report. Details: [`stage-2.md`](stage-2.md#decided-not-built-initials-beside-each-face-prototype-23-phase-12), [`stage-3.md`](stage-3.md#decided-not-built-prototype-23-changes-phase-12), [`stage-4.md`](stage-4.md#decided-not-built-prototype-23-changes-phase-12), [`sound.md`](sound.md#decided-not-built-prototype-23), prompts in [`asset-prompts.md`](asset-prompts.md#6-ellerys-hives-decided-prototype-23). | Prototype 23 merged |
+| 13 | **Release.** A final review pass and a short playtest kit in `docs/` (it can reuse the blind AI playtest method in `playtest.md`). **Installable on Android** as a home-screen app with its own icon, updating itself from GitHub Pages: no offline cache ([`ui.md`](ui.md#decided-not-built-installing-on-android-release)). Worth one more blind AI review and, if possible, a human playtest first (what to watch: [`playtest.md`](playtest.md#to-watch-after-prototype-23)). GitHub Pages is the only place the game is published. | Release merged |
+
+One-line prompts: **"Do phase 11 and merge."** · **"Do phase 12 and merge."** · **"Do phase 13 and merge."**
 
 ### Later, only if v1 lands
 
@@ -64,6 +70,7 @@ Not planned work. Do not start these without the owner asking.
 
 - **More short pieces in the same world:** another ordinary form that turns on the player (a tenancy application, a triage intake, an admissions appeal), with the same Service and tone. This is the likeliest way to grow, rather than making this game longer.
 - The referral link and the hidden clue chain, if players ask for more.
+- **Parked after prototype 21** (described in the bible's [Parked for later](story-bible.md#parked-for-later)): on a replay, the player is the next candidate (0419) and meets their own previous record in Stage 3; each criterion with its own order; *"☐ I am a person"*; *"Download your record"*. The first is the one the owner most wants to come back to, once the first playthrough is right.
 
 ## Assets
 

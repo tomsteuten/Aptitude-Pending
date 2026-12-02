@@ -33,7 +33,7 @@ Playtesters felt the game's confusion as frustration ("I must have missed someth
 > **ap** APTITUDE PENDING · Candidate 0418 · *(departure)* · *(bell)* · *(sound)*
 
 - The departure is shown **only here** (not in the sidebar). The log keeps its history.
-- Sound is an icon button (*"Sound off"* / *"Sound on"* as its name). It is **on by default** from *Start application* (prototype 13); the button turns it off, and an "off" choice is remembered and always respected. On first start one toast says so: *"Sound is on. You can turn it off at any time."*, with a *Turn sound off* button inside it. What plays, and when: [`sound.md`](sound.md).
+- Sound is an icon button (*"Sound off"* / *"Sound on"* as its name). It is **on by default** from *Start application* (prototype 13); the button turns it off, and an "off" choice is remembered and always respected. On first start one toast says so: *"Sound is on. You can turn it off at any time."*, with a *Turn sound off* button inside it. *(Decided, not built, prototype 22: a line on About you instead of the toast; see [below](#decided-not-built-prototype-22-changes).)* What plays, and when: [`sound.md`](sound.md).
 - On a phone the header keeps the brand mark, the departure and the bell; the sound button moves into **Details**.
 
 ### Departure
@@ -65,7 +65,7 @@ A labelled pill with a small coach icon. No clock-style digit tiles: it must nev
 Each stage's briefing (from Stage 2) opens with a recap of at most two facts the player has already seen, so nobody feels they missed something:
 
 > **Since your application**
-> R. Ellery notified: no place.
+> R. Ellery notified: no place. Listed again for your allocation. *(the second sentence decided, not built: prototype 22)*
 > Intake 15 departure brought forward to 23:40.
 
 Later stages use **Since your last assignment**.
@@ -208,6 +208,8 @@ Small amber **Sign here** tags mark where a signature is required (the declarati
 
 In Stage 2 the approval tracker's **Sign here** tag waits for the player; approving fills it with their signature.
 
+*Decided, not built (prototype 23):* **Initial here** tags beside each person not placed in Stage 2. The first opens a small pad under that row (draw, or type up to 4 letters), adopted with *Adopt and initial*; each later one stamps the same initials with a click. Wording and rules in [`stage-2.md`](stage-2.md#decided-not-built-initials-beside-each-face-prototype-23-phase-12). It reuses the signature pad and the tag; it is not a new kind of component.
+
 ## Voicemail (Stage 3)
 
 A missed call, then a native audio player (`<audio controls>`, no autoplay, nothing fetched until Play) with the transcript always visible beside it, speakers named in words and the faint announcement labelled as background. It is playable whatever the game-sound setting; the sound button governs only the portal's ambient and interface sounds. Nothing requires listening.
@@ -221,12 +223,44 @@ Site photographs are attachments: a thumbnail button labelled, for example, *"Si
 | Briefing | Site record · Registration hall · uploaded by Facilities |
 | Timetable | Site record · Departure point · uploaded by Transport |
 | Allocation | Site record · Block C · uploaded by Accommodation |
+| Stage 3 record check *(decided, not built: prototype 23)* | Supporting document · Photo · uploaded by R. Ellery (0291) |
+
+The hives photo is the only attachment uploaded by a person, not a department; see [`stage-3.md`](stage-3.md#ellerys-hives-uploaded-by-ellery).
 
 ## Empty states and loading
 
 - Bell: *"No notifications yet."*
 - Unallocated, when everyone has a bed: *"Everyone has a bed."*
 - The record tray before a selection: *"Select an applicant to see their record."*
+
+## Decided, not built: prototype 22 changes
+
+From the design session after prototype 21 (see [`playtest.md`](playtest.md#design-session-after-prototype-21-engagement)).
+
+### Sound is on: a line, not a toast
+
+The first-start toast is replaced by a line at the top of About you (wording in [`opening-sequence.md`](opening-sequence.md#sound-is-on-a-line-not-a-toast)). It covers nothing: the toast took the header bar's place, hiding Intake 15's departure for the player's first look at the form. Toasts are now only for stings and messages, as the *What notifies* table says; the first-start toast row of the rules above no longer applies.
+
+### Decided, not built: a move into the past
+
+When a departure move lands on a time that has already passed (usually the last move of Stage 3; it can also follow time away), the departure card adds one line under the times:
+
+> **Intake 15's departure has been brought forward.**
+> ~~21:25~~ → **20:30**
+> That time has passed. Intake 15 is held for the boarding list.
+> [Continue]
+
+Screen readers hear it with the card. The header already says *held for the boarding list*; the card now says it where the player is looking. A note after time away that lands in the past adds the same sentence.
+
+## Decided, not built: installing on Android (Release)
+
+The owner plays on an Android phone; Chrome should offer **Install app**, giving the game its own home-screen icon and a full-screen window, always on the latest version.
+
+- **A web app manifest** (`public/manifest.webmanifest`, linked from `index.html`): name *Aptitude Pending*, short name *Aptitude*, `start_url` and `scope` `/Aptitude-Pending/`, `display: standalone`, `theme_color` `#193f37` (as now) and a `background_color` matching the page.
+- **Icons:** the header's green **ap** brand mark, as PNGs at 192 and 512 px, plus a maskable 512 px version with safe-zone padding, and an `apple-touch-icon`. Made in code from the mark, not generated art.
+- **No service worker, no offline cache.** The installed app loads from GitHub Pages each time it opens, so every merge to `main` reaches it (within Pages' few minutes of caching). An offline cache would make updates arrive a launch late and need update handling; the game is played in one sitting, online.
+- Saves are shared with the site in Chrome (same origin). Nothing is fetched beyond the game's own files. The tab title while away (*"please return"*) is not visible in a standalone window; nothing else changes.
+- Test: the manifest is linked and valid (name, icons at both sizes, scope), and the icons exist. Check on the owner's phone that *Install app* appears.
 
 ## The one glitch
 

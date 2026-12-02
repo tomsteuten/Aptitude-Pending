@@ -2,6 +2,8 @@
 
 Contains every spoiler. This is the single source of truth for the world, the characters, the secret, and the one-evening, four-stage structure. Player-facing wording for each stage lives in `docs/opening-sequence.md` (Stage 1, the application, also called Day 1) and `docs/stage-N.md`. If a stage file and this bible disagree, update the bible first.
 
+**Design decisions after prototype 21** (a design session on player engagement, recorded in [`playtest.md`](playtest.md#design-session-after-prototype-21-engagement)) are marked *Decided, not built*, with the prototype they are meant for. The roadmap's phases 11 and 12 build them.
+
 **Revised for the pivot after prototype 16** (see [`roadmap.md`](roadmap.md#the-pivot-decided-after-prototype-16)). Sections say which parts are **built** and which are **planned**. Where a built stage still differs from this bible, the bible describes where it is going and the roadmap says which phase changes it.
 
 ## Logline
@@ -13,7 +15,7 @@ A job application for an "Allocation coordinator" quietly uses your answers to d
 - **Complicity, not jump scares.** The horror is that you did it, through a polite form.
 - **Stage 1 lies to you. From Stage 2 on, it doesn't need to.** In the application, the player's answers are recorded differently from what they chose: the system shapes the result. Once they are a coordinator, their choices are recorded exactly as made, signed in their name, and applied to people with faces. The power is real, and that is worse.
 - **Plain on the surface.** The interface is a credible, modern HR system: friendly, polished and live (see `ui.md`). Nothing is broken; it works as designed. Nothing glitches, with one exception: the Unapplied ending.
-- **People over paperwork.** Records and forms are the surface; the people in them are the point. When a stage needs more weight, give it to a person (a message, a reply, a face), not to a new interface component.
+- **People and hands over paperwork.** Records and forms are the surface; the people in them are the point. When a stage needs more weight, give it to a person (a message, a reply, a face, something they made) or to the player's own hand (their signature, their initials, their drawing), not to a new interface component. *(Widened after prototype 21 from "people over paperwork": the moments players remember are the ones with a hand in them.)* A new interaction earns its place only if a real portal would do it, it is recorded, it comes back later, and it is fully accessible; roughly one per stage.
 - **Felt before understood.** Each stage leaves the player with one clear question and one thing they wish they hadn't done.
 - **The interface explains itself; only the story withholds.** A player should never wonder what a control, number or label is, only *why* it says what it says. Each stage leaves roughly one thing deliberately unexplained (Stage 1: why Item 03 was recorded differently; Stage 2: who Coordinator 0347 is; Stage 3: how 0347's message was sent before 0347 left). Outlined portraits are the one standing motif that is never explained. Unsettling comes from facts the player understood; frustration comes from feeling they missed something.
 - **Brisk.** The game is played in one sitting, straight on. No screen exists to fill time, and no stage should feel like a chore. This is a judgement, not a target length.
@@ -25,7 +27,8 @@ A job application for an "Allocation coordinator" quietly uses your answers to d
 - **"Responses are recorded as applied."** In Stage 1 what you choose and what is recorded differ. Later the line stays, and is simply true.
 - **Presence.** Other coordinators are online at first (*Coordinators online: 3*), then fewer, until it is only the player. Coordinator 0347, who accepted and was allocated, is seen viewing records and once moves R. Ellery's card back to Unallocated. Never explained.
 - **Candidate numbers.** The player is 0418. Ellery is 0291. The previous coordinators are 0347 and 0402. The next person is 0419.
-- **Local time.** The game uses the player's real clock and time zone: the posting closes *tonight, 23:59*, and Intake 15's departure is a real clock time.
+- **Local time.** The game uses the player's real clock and time zone: the posting closes *tonight, 23:59*, and Intake 15's departure is a real clock time. The story is designed for an evening, but it is never faked to be one. *Decided, not built (prototype 22):* words that name the part of the day the player is in follow their clock (the greeting; Stage 3's title, *Night shift* or *Day shift*). Words about the departure say *tonight* only while it is tonight. Everything else is worded so it is true at any hour (*"the departure has kept moving earlier"*, not *"all evening"*). Ellery's recorded voicemail keeps its *"tonight"*: the coach was meant to leave tonight.
+- **The player's hand.** *(Decided, not built: prototype 23.)* The player makes three marks by hand over the evening, and each is used: the **signature** on the declaration (Stage 1), which the Service then puts under every approval; their **initials**, drawn beside the face of each person they leave out (Stage 2); and, if they choose, a **drawing** the Service cannot apply (Departure). Hand-drawn red pen is only ever Ellery's; 0402's drawing is grey pencil; the player's marks are in their own ink.
 - **The deadline.** Intake 15's departure is always visible in the header, labelled in words (*"Intake 15 coach departs 22:55"*), and only ever moves earlier. Each move is shown as old → new, the old time struck through, and announced in the click path. It is never a countdown and nothing fails on it: if the time passes, the departure is *"held for the boarding list"*, because the Service cannot send a coach without a human basis.
 - **The feed.** "Your application", later "Coordinator log", records consequences in a passive voice: *"notified: no place."* It stays short, so the key lines (set in bold) stand out.
 - **The sting.** Each stage has one moment, in the main column and in the click path, that the player must act on. Its shape changes from stage to stage so it never becomes a pattern.
@@ -50,16 +53,16 @@ A job application for an "Allocation coordinator" quietly uses your answers to d
 - **What they want:** for the next coordinator to stop the pattern: to submit a response the Service cannot apply.
 - **How they speak:** short, practical sentences. Frightened but not hysterical. They never explain the Service, because they only partly understand it.
 - **Where they appear, in order:**
-  1. **Stage 1:** the example comment (*"Is this one real? My sister…"*), which becomes *"Don't accept."* while unseen; a circle drawn on Item 08's matrix with *"it's us"*; one console line.
+  1. **Stage 1:** the example comment (*"Is this one real? My sister…"*), which becomes *"Don't accept."* while unseen; a circle drawn on Item 08's matrix with *"it's us"*; one console line; the message at the end (*"They'll ask you about me next."*; on the declined path, *Decided, not built, prototype 22:* *"You said no. So did I. They'll ask you about me anyway."*).
   2. **Stage 2:** notes left in their record's *Additional information* field, ending on the bees.
-  3. **Stage 3:** their declined coordinator record; the record the player is asked to confirm, which since prototype 20 carries their own answer about dependants (*"None. Two hives on the allotment, if bees count."*), so every player meets the bees; the voicemail.
+  3. **Stage 3:** their declined coordinator record; the record the player is asked to confirm, which since prototype 20 carries their own answer about dependants (*"None. Two hives on the allotment, if bees count."*), so every player meets the bees; *Decided, not built (prototype 23):* beside that answer, a photo Ellery uploaded with their application, two hives on the allotment, the only attachment a person (not a department) uploaded; the voicemail.
   4. **The next morning:** a final note, which depends on the ending and on whether the player confirmed their record.
 - **What they will take:** a place that cost no one else theirs. A Stage 2 bed would leave someone else over, so Ellery does not take it; the player's own place, given or released, they take.
 
 ### Candidate 0347 — the coordinator who accepted
 
 - **Status:** allocated; departed with Intake 14. Seen viewing records in Stages 1–2 and once moves Ellery back to Unallocated.
-- Sends one cheerful, slightly wrong message in Stage 3: *"It's fine here. You'll see. Accept."*, timestamped before 0347's own departure.
+- Sends one cheerful, slightly wrong message in Stage 3: *"It's fine here. You'll see. Accept."*, timestamped before 0347's own departure. *Decided, not built (prototype 23):* it arrives as a short **voice note**, warm and a little too calm, with its transcript always visible: the game's second human voice, after Ellery's frightened one. Built only once the recording exists; until then it stays text.
 
 ### Candidate 0402 — the coordinator who withdrew
 
@@ -77,8 +80,8 @@ The next applicant. A second window on the same device is registered as 0419. In
 ### The Service
 
 - **Voice:** passive and polite. It never says "I". It never threatens, and it never explains itself, until the final stage.
-- **No voice.** *(Proposed after prototype 20, see [`sound.md`](sound.md#proposed-not-built-more-voice-sparingly).)* The Service is only ever text; it is never heard. Voice belongs to people.
-- **Departure:** it says "We" exactly once. *(Known exception, not yet fixed: Stage 1's offer reads "We can offer you…". A fix is proposed in [`opening-sequence.md`](opening-sequence.md#proposed-not-built-the-offer).)* Key line: *"We do not choose. You choose. We apply."* The same block says, once, that a place is protection.
+- **No voice.** *(Decided after prototype 21, see [`sound.md`](sound.md#decided-not-built-more-voice-sparingly).)* The Service is only ever text; it is never heard. Voice belongs to people.
+- **Departure:** it says "We" exactly once. *(Known exception: Stage 1's offer reads "We can offer you…". Decided, not built, prototype 22: the offer becomes "The position of Allocation coordinator is offered to you.", see [`opening-sequence.md`](opening-sequence.md#decided-not-built-the-offer).)* Key line: *"We do not choose. You choose. We apply."* The same block says, once, that a place is protection, and (*Decided, not built, prototype 23*) quotes the player's own Item 07 answer back to them.
 
 ## One evening, four stages
 
@@ -94,7 +97,8 @@ Stage 1 is the application. Stages 2–4 are assignments, played straight on: ea
 
 - **What happens:** the posting, About you with a signed declaration, the example, ordinary items mixed with items that allocate people, Item 03 with its receipt, the criterion, three matrix items, 31 of 31, the offer, accept or decline.
 - **The sting:** Item 03's receipt, *Selected* struck through beside *Recorded*.
-- **Ends on:** *"Assignment 2 begins now."* and Ellery: *"They'll ask you about me next."* If the player declined, Stage 2 starts them as a "carried-forward applicant who is also asked to assist".
+- **The offer** *(Decided, not built: prototype 22)* links the ranking to the offer, without saying why: *"Candidates ranked last are offered this position."* The Service recruits the people its own rule would leave out.
+- **Ends on:** *"Assignment 2 begins now."* and Ellery: *"They'll ask you about me next."* If the player declined, Stage 2 starts them as a "carried-forward applicant who is also asked to assist", and Ellery acknowledges the refusal (*"You said no. So did I. They'll ask you about me anyway."*).
 
 ### Stage 2 — Orientation (built; wording in `stage-2.md`; choices stick since prototype 18)
 
@@ -102,6 +106,9 @@ Stage 1 is the application. Stages 2–4 are assignments, played straight on: ea
 - **Texture:** a transport timetable showing Intake 14 already gone and Intake 15 tonight; messages from Haddad and Okonkwo; Ellery's note in their record's *Additional information*.
 - **Reveal:** places mean leaving, tonight.
 - **The sting:** the recorded allocation is exactly the player's, approved in their own name with their signature. Whoever they left over is shown, by face, *"notified: no place."* Nothing differs. The player approves it themselves, and each person left over turns to an outline. The horror is that it matches. If they gave Ellery a bed, later stages say so.
+- **Initials beside each face** *(Decided, not built: prototype 23).* Before approving, the player initials beside each person they left over, as a real e-signature form asks: the first time drawn by hand beside that face, then adopted with a click for the rest. This is the human basis the Service needs, made by the player's own hand, never named as such. The initials come back on the player's own Stage 3 record and beside the faces at *Departure*.
+- **The player can go back** *(Decided, not built: prototype 22).* The submitted allocation offers *Return to the board*, and Withdraw stays available until approval. They can choose who is left over, never whether someone is.
+- **Ellery is listed again** *(Decided, not built: prototype 22).* Whatever Stage 1 told Ellery, they are on the board: *"R. Ellery notified: no place. Listed again for your allocation."* A ranking is not an exclusion; only the coordinator's allocation is.
 
 ### Stage 3 — The night shift (built, prototype 17; wording in `stage-3.md`)
 
@@ -120,7 +127,8 @@ One decisive screen, not another assignment.
 
 - **The final allocation:** the Intake 15 board as the player approved it, with the player's own card on it, bed C-30. Someone is still left over. The coach is idling outside (sound, and one line: *"Intake 15's coach is waiting at the departure point."*).
 - **Records checked tonight:** the two Stage 3 checks as the player answered them, said in plain sentences, with what each now means. This is where refusing pays off, and every ending says which records the player confirmed.
-- **The Service speaks plainly, once:** *"We do not choose. You choose. We apply."* Before it, one line says what a place is and why the departure kept moving: *"A place is protection. That is why the departure has moved earlier all evening: what it protects against is coming sooner."* The Interruption is still not named.
+- **The Service speaks plainly, once:** *"We do not choose. You choose. We apply."* Before it, one line says what a place is and why the departure kept moving: *"A place is protection. That is why the departure has kept moving earlier: what it protects against is coming sooner."* (*"…moved earlier all evening…"* until prototype 22.) Then (*Decided, not built: prototype 23*) one line quotes the player's own Item 07 answer back, such as *"Your working style (Item 07): left to someone more senior. There is no one more senior."* The Interruption is still not named.
+- **Boarding has been called** *(Decided, not built: prototype 23):* the faint announcement from Ellery's voicemail plays once outside, and the lead line says so.
 - **The player decides,** in their own name. The interface says plainly what each action does, including what a confirmed record now means.
 - **Who gets a released place:** the highest-ranked person not placed, passing over anyone whose record the player confirmed. Usually Ellery, unless the player confirmed Ellery's record.
 - **Endings:**
@@ -143,6 +151,15 @@ These were designed, and some were built, before the pivot. They are cut to keep
 - **The Stage 3 prediction items** (*"Matched"*): they told the player their choices were predicted, which works against choices that stick.
 - **The Stage 4 Intake 16 task** (*"Leave Item 09 blank"*, filled as *"Outline only (auto)"*): an override, and extra length. The voicemail and 0402's tile already point at the Unapplied ending.
 - **The 09:00 next-morning wait.** Almost no one would come back for it. The next-morning lines now follow the ending directly.
+
+## Parked for later
+
+Ideas the owner wants to keep for a future version, not v1. Do not build them unless the owner asks. Reasons are in [`playtest.md`](playtest.md#design-session-after-prototype-21-engagement).
+
+- **On a replay, you are the next candidate.** *Start a new application* makes the player Candidate 0419 (then 0420…); the posting lists 0418 among the previous appointees, and Stage 3's coordinator records gain the player's own previous record (their decision, signature and drawing), beside Ellery (declined), 0347 (accepted) and 0402 (drew a response). Parked so the first playthrough is made enjoyable first. It would change the *Candidate numbers* motif and keep a closed application on file in the browser.
+- **Each criterion with its own order of strangers** (ranks 1 to 29; Ellery 30th, the player 31st), so Lottery no longer gives exactly Greatest need's order. Only matters on a replay; parked with the idea above.
+- **"☐ I am a person. (A human basis is required.)"** at *Departure*. Dropped for v1 (it restates the Service's key line and reads as a wink at the climax), but kept as a consideration. If it is ever tried, it fits better under Stage 2's *Approve allocation* than at *Departure*.
+- **"Download your record"**: a one-page signed record to print or save as PDF, as a keepsake. Not participation, and it needs a new screen; the replay idea above would do the same job inside the story.
 
 ## Content rules
 

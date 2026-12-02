@@ -53,7 +53,7 @@ Listed in the phase report too.
 
 ## Human playtest after prototype 20 (one player)
 
-The owner's notes from one human playtester. **Nothing below is built yet.** Each item says where the proposal lives, so a later phase can build it or decide against it. Phase 11's final review pass should consider them first (see the [roadmap](roadmap.md#next)).
+The owner's notes from one human playtester. **Nothing below is built yet.** *(After prototype 21 the offer line, 0347's voice note and the boarding announcement were decided; see [the design session](#design-session-after-prototype-21-engagement).)* Each item says where the proposal lives, so a later phase can build it or decide against it. Phase 11's final review pass should consider them first (see the [roadmap](roadmap.md#next)).
 
 **What worked**
 
@@ -64,11 +64,11 @@ The owner's notes from one human playtester. **Nothing below is built yet.** Eac
 
 | Finding | Proposal (not built) | Where |
 |---|---|---|
-| Confused that they ranked **31 of 31** and were still **offered the coordinator role**. The offer never links the ranking to the offer, so it reads as a mistake rather than a design. | Add one line to the offer: *"Candidates ranked last are offered this position."* It makes the link deliberate and unsettling without explaining why (the Service recruits the people its own rule would leave out). | [`opening-sequence.md`](opening-sequence.md#proposed-not-built-the-offer) |
+| Confused that they ranked **31 of 31** and were still **offered the coordinator role**. The offer never links the ranking to the offer, so it reads as a mistake rather than a design. | Add one line to the offer: *"Candidates ranked last are offered this position."* It makes the link deliberate and unsettling without explaining why (the Service recruits the people its own rule would leave out). | [`opening-sequence.md`](opening-sequence.md#decided-not-built-the-offer) |
 | Nitpicked that the job title, *Allocation coordinator*, has no capital C. | **Keep sentence case** for now. It is the portal's house style (*"Final allocation"*, *"Bed allocation"*), common in UK job adverts. Revisit only if another tester flags it. | — |
-| *(Owner's idea, prompted by the voicemail)* More voice and sound effects. | **Add voice sparingly:** the voicemail works because it is the only human voice in the game. Proposed: (1) 0347's Stage 3 message as a short voice note; (2) the boarding announcement, faint, at *Departure*. Held back: the Service never speaks aloud; no voice for Haddad and Okonkwo; Ellery's next-morning line by voice only if players ask for more after (1) and (2). | [`sound.md`](sound.md#proposed-not-built-more-voice-sparingly) |
+| *(Owner's idea, prompted by the voicemail)* More voice and sound effects. | **Add voice sparingly:** the voicemail works because it is the only human voice in the game. Proposed: (1) 0347's Stage 3 message as a short voice note; (2) the boarding announcement, faint, at *Departure*. Held back: the Service never speaks aloud; no voice for Haddad and Okonkwo; Ellery's next-morning line by voice only if players ask for more after (1) and (2). | [`sound.md`](sound.md#decided-not-built-more-voice-sparingly) |
 
-**Found while checking the offer.** It reads *"We can offer you the position of Allocation coordinator."*, but the bible says the Service says "We" exactly once, at *Departure*. Proposed, with the line above: *"The position of Allocation coordinator is offered to you."* (see [`opening-sequence.md`](opening-sequence.md#proposed-not-built-the-offer)).
+**Found while checking the offer.** It reads *"We can offer you the position of Allocation coordinator."*, but the bible says the Service says "We" exactly once, at *Departure*. Proposed, with the line above: *"The position of Allocation coordinator is offered to you."* (see [`opening-sequence.md`](opening-sequence.md#decided-not-built-the-offer)).
 
 **To watch next time:** whether players still question being offered the role after ranking last, and whether 0347's voice note is mentioned the way the voicemail was.
 
@@ -92,26 +92,81 @@ The first blind AI playtest (method below). Its full text is saved in [`playtest
 
 ### Open: design questions for the owner
 
-Not built. Each needs a decision before it is worth building.
+All decided in the [design session after prototype 21](#design-session-after-prototype-21-engagement); none built yet.
 
-- **08 — playing in the morning.** The fiction assumes an evening (*"Night shift"*, *"tonight"*, closing 23:59). At 10:00 the player read *"Good morning"* on a night-shift briefing, and saw the departure move to a time already past. Options: time-of-day wording, or keep the story in the evening whatever the real clock says.
-- **11 — Haddad's reply buttons.** *"I chose you / I didn't choose you"* fit Okonkwo's message, not Haddad's question (*"Is there room for us in Intake 15?"*).
-- **06 — Ellery back on the board.** *"Notified: no place"* at the end of Stage 1, then applicant 30 on the Stage 2 board.
-- **19 — the sound toast hides the departure** at the very start (the phase 9 trade-off). Proposal: a small in-page line at the top of About you instead (*"Sound is on · Turn sound off"*), covering nothing.
-- **14 — replays look identical.** Lottery gives exactly the same order as Greatest need. Item 03 always being overridden is the design; Lottery could at least shuffle the middle of the table (Ellery 30th and the player 31st kept).
-- **12 — declining changes almost nothing.** One line acknowledging the refusal.
-- **20 — the phone record panel** covers about half the bed board.
-- **16 — the voicemail arrives after Ellery's record check.** Only half right: it still comes before the player's own check, so it can change that choice. Moving it earlier would make refusing more likely, and the warning more leading.
+- **08 — playing in the morning.** Keep the real clock; time words true at any hour; *Night shift* / *Day shift* by the clock; the departure card says when a move lands in the past. Prototype 22.
+- **11 — Haddad's reply buttons.** Keep the buttons; the two *"I was told…"* messages ask the question the buttons answer. Prototype 22.
+- **06 — Ellery back on the board.** *"R. Ellery notified: no place. Listed again for your allocation."* Prototype 22.
+- **19 — the sound toast hides the departure.** A line on About you instead. Prototype 22.
+- **14 — replays look identical.** Parked: the replay-as-next-candidate idea is for a later version; the first playthrough comes first.
+- **12 — declining changes almost nothing.** Ellery says so: *"You said no. So did I. They'll ask you about me anyway."* Prototype 22.
+- **20 — the phone record panel.** Read in full, then a one-line bar while placing. Prototype 22.
+- **16 — the voicemail after Ellery's record check.** No change: it is the stage's regret, and still comes before the player's own check.
 
 ### Working as designed (no change; watch in later playtests)
 
 - **01 — the frozen spinner.** The Unapplied ending's designed glitch; the spinner does stop once the result shows. Reading it as a stalled request is the intended effect.
 - **04 — 0347 acting after departing.** Deliberately unexplained; the reviewer guessed *"ghost in the machine"*.
 - **09 — "3 figures".** Felt before understood. If it should connect, the 31-of-31 screen could refer back to *"Places: 31 → 30"*.
-- **15 — Approve only.** Approving the allocation in your own name is the Stage 2 sting; Withdraw is the refusal. Consider saying so near the button.
+- **15 — Approve only.** Approving the allocation in your own name is the Stage 2 sting; Withdraw is the refusal. *Decided after prototype 21:* *Return to the board* on the submitted allocation, and Withdraw until approval (prototype 22).
 - **17 — no unread badge on the bell.** Deliberate since prototype 12: stings are read once seen.
-- **13 — the ordinary items read as filler.** Added on purpose in the clarity pass, but this is the first sign they may be padding (*Brisk, not long*). Flagged, not cut.
+- **13 — the ordinary items read as filler.** Added on purpose in the clarity pass, but this is the first sign they may be padding (*Brisk, not long*). Flagged, not cut. *After prototype 21:* Item 07's answer is quoted back at *Departure* (prototype 23), so one ordinary item pays off; Item 02 is the first to consider cutting if playtests still find them a chore.
 - **Unanswered questions** (what happens to people with no place, the sister, 0347, 0402, 0419) are ambiguity the bible keeps on purpose. The console line (10) was the exception, now fixed.
+
+## Design session after prototype 21 (engagement)
+
+A design-only session with the owner (no code changed), after playing the whole game twice: desktop at 20:40 (accepted; *Neither* on Item 03; Ellery swapped into a bed, moved back by 0347; both records refused; a drawn response) and phone at 10:00 (declined; Lottery; both records confirmed; the place given to Ellery).
+
+**The brief.** More moments where the player feels they are taking part, with the realism of the signature pad, without making the game longer or less unsettling.
+
+**What playing it showed.** The moments that work all have the player's hand or answers in them: their signature under *Approved by* on a choice they did not make; *"Undisclosed health is ranked last"*; Haddad quoting the signature back. The weak ones are where the player presses a button and the system does the rest. The clearest case was the Stage 2 sting: an amber **Sign here** tag waits, the player presses a plain *Approve allocation*, and the tag fills itself. And the approval screen offered no other control: no Withdraw, no way back.
+
+**The test for any new interaction** (now in `CLAUDE.md` and the bible): a real portal would do it; it is recorded; it comes back later; it is fully accessible; roughly one per stage; and it puts the player's hand, or a person's trace, next to a face.
+
+### Decided
+
+| Decision | Prototype | Cost to the player |
+|---|---|---|
+| **Initials beside each face** before the Stage 2 approval: drawn by hand the first time, then adopted with a click; they come back on the player's own Stage 3 record and at *Departure*. | 23 | 5–10 s once, at the sting; one click per extra person left over |
+| **Item 07 quoted back** by the Service at *Departure*. | 23 | One sentence |
+| **Ellery's hives photo**, uploaded by Ellery, on the Stage 3 record check. | 23 (needs the image) | Optional click |
+| **The missed call vibrates** a phone (sound on; not iPhones). | 23 | None |
+| **0347's message as a voice note.** | 23 (needs the recording) | Optional |
+| **Boarding has been called** at *Departure* (sound, and the lead line). | 23 | Three words |
+| **The offer** links to ranking last, and loses its "We". | 22 | One sentence |
+| The eight open questions from blind AI review 1, and finding 15 (above). | 22 | A few words each |
+
+Altogether about 20 seconds on a 10–12 minute first playthrough. Nothing is cut to pay for it.
+
+**Principle changed:** *People over machinery* became *People and hands over machinery* in `CLAUDE.md` and the bible, with the test above.
+
+### Parked for a later version
+
+Described in the bible's [Parked for later](story-bible.md#parked-for-later) and the roadmap's *Later*. Do not build without the owner asking.
+
+- **On a replay, you are the next candidate (0419)**, and your previous record joins the three in Stage 3. The best answer found to *"replays look identical"* (finding 14): it uses the player's own record, not randomness. Parked by the owner: make the first playthrough enjoyable before the second. The owner wants to come back to it.
+- **Each criterion with its own order of strangers.** Only matters on a replay; parked with it.
+- **"☐ I am a person. (A human basis is required.)"** at *Departure*, the previous session's top pick. Dropped for v1, kept as a consideration. Against it: it sits under *"We do not choose. You choose. We apply."* and says the same thing again, so the key line is explained instead of landing; the "I'm not a robot" box is the web's most joked-about control, so at the climax it reads as a wink when the game works by dread; it is a gate in front of the decision; and it never comes back. The initials now carry the same idea (a human basis, made by hand) without naming it. If it is ever tried, it fits better under Stage 2's *Approve allocation*.
+- **"Download your record"** (print or save a one-page signed record). Not participation; clumsy on a phone; needs a new screen. The replay idea would do the same job inside the story.
+
+### Rejected, with reasons (do not propose again without new evidence)
+
+- **A chatbot or assistant.** The Service never says "I"; a chat voice would make it a character.
+- **Session-timeout warnings, a cookie banner, real browser notifications, an "add the departure to your calendar" file.** Each either reads as a bug or as a real site's nag, or reaches outside the portal (notifications, calendar), which the game never does.
+- **A captcha at the start.** Padding before anything has happened.
+- **Keeping the story in a fake evening clock.** It would contradict the log's real timestamps and time away, and lose the sense of being watched; wording that is true at any hour fixes the morning instead.
+- **Moving the voicemail before Ellery's record check.** It would make the warning leading and remove the stage's regret.
+- **A random shuffle for Lottery.** Nothing in the game is random; a fixed order per criterion is parked instead.
+- **Free-text replies to Haddad and Okonkwo.** Their lines back could not react to them, and the two buttons force the stance that matters (what you chose against what was recorded).
+- **Stamped initials (one click from the signature).** Considered for the Stage 2 initials; the owner chose drawn by hand, which is the realism players remember.
+
+### To watch after prototype 23
+
+- Does initialling beside a face make anyone hesitate, go back to the board, or withdraw? Does anyone notice their initials again at *Departure*?
+- Does the Item 07 line land as their own answer used against them, or as the Service lecturing?
+- Do morning players still find the clock confusing?
+- Does anyone open Ellery's photo, and does it change whether they confirm Ellery's record?
+- Is 0347's voice note mentioned the way Ellery's voicemail was?
 
 ## Running a blind AI playtest
 

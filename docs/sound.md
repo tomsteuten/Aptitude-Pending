@@ -10,6 +10,7 @@ Contains spoilers. This document fixes what the game sounds like, when each soun
 - **One toast on first start**, polite and small, with the off switch inside it so it is reachable straight away on every screen size:
   > **Sound is on.** You can turn it off at any time. [Turn sound off]
   It appears once per browser: never again after the first start, and never if the player has already turned sound off.
+  *Decided, not built (prototype 22):* the toast becomes a line at the top of About you, *"Sound is on. [Turn sound off]"*, so it no longer covers the departure in the header. Same rules (once, never if sound was turned off), no chime. Wording in [`opening-sequence.md`](opening-sequence.md#sound-is-on-a-line-not-a-toast).
 - **The sound button still turns it off**: the header icon button (*"Sound on"* / *"Sound off"* as its name) on desktop, **Details** on a phone.
 - **An "off" choice is remembered and always respected**, across reloads, restarts and new applications. Turning it back on is remembered too.
 - **A returning player** (a reload mid-application) hears sound again from their first click or key press on the page, unless they turned it off.
@@ -55,19 +56,37 @@ The next-morning epilogue is silent: the office is empty and the night is over.
   - It is never autoplayed, and nothing in Stage 3 requires listening to it.
   - It uses `preload="metadata"` (since prototype 20; it was `preload="none"`): when the voicemail screen opens, the browser fetches just enough of the game's own file to show the recording's length (0:18) in the player, whether or not game sound is on. With `none`, the player showed no length until Play and looked empty. The recording itself is fetched when the player presses Play. The label beside it reads *Voicemail · 0:18* to match what the player shows (the recording is 18.6 seconds; it said 0:19 until the player showed its own length).
 
-## Proposed (not built): more voice, sparingly
+## Decided, not built: more voice, sparingly
 
-From a human playtest after prototype 20: the player liked Ellery's voicemail most, which prompted the owner to ask about more voice and sound (see [`playtest.md`](playtest.md#human-playtest-after-prototype-20-one-player)). **Not built.** To be considered in phase 11, or in a small phase of its own.
+From a human playtest after prototype 20: the player liked Ellery's voicemail most, which prompted the owner to ask about more voice and sound (see [`playtest.md`](playtest.md#human-playtest-after-prototype-20-one-player)). **Decided after prototype 21; not built. For prototype 23 (roadmap phase 12).** 1 needs a new recording (the owner generates it; prompt in [`asset-prompts.md`](asset-prompts.md#7-0347s-voice-note-decided-prototype-23)) and is built only once it is in `assets/raw/sound/`; 2 needs no new asset.
 
 **The principle.** The voicemail works because it is the **only human voice** in an evening of polite text. Add voice only where a person needs weight, and keep it rare enough that each voice is an event.
 
-**Proposed:**
+**Decided:**
 
-1. **0347's message as a voice note** (Stage 3, end; see [`stage-3.md`](stage-3.md#6-the-end-0347s-message-then-final-allocation-now)). *"It's fine here. You'll see. Accept."* Cheerful, unhurried, a little too calm, as if recorded somewhere quiet. After Ellery's frightened voice, the contrast does the work, and it gives the stage's open question (sent before 0347 departed) more weight. Rules as for the voicemail: a native audio player, never autoplayed, plays only when the player presses Play, playable with game sound off, `preload="metadata"`, the transcript always visible beside it. Needs one new recording (prompt in [`asset-prompts.md`](asset-prompts.md#proposed-not-built-0347s-voice-note)).
-2. **The boarding announcement at *Departure*.** The faint *"Intake fifteen, please proceed to boarding…"* from the voicemail's background (`station-announcement`, already in `assets/raw/sound/`), played once, quietly, under `coach-idle-loop` when the final stage opens. Players who heard the voicemail recognise it. It is a game sound: off when sound is off, loaded only when *Departure* opens, and it needs an on-screen equivalent (for example, under the lead line: *"A boarding announcement for Intake 15 is playing outside."*). No new asset.
+1. **0347's message as a voice note** (Stage 3, end; see [`stage-3.md`](stage-3.md#6-the-end-0347s-message-then-final-allocation-now)). *"It's fine here. You'll see. Accept."* Cheerful, unhurried, a little too calm, as if recorded somewhere quiet. After Ellery's frightened voice, the contrast does the work, and it gives the stage's open question (sent before 0347 departed) more weight. Rules as for the voicemail: a native audio player, never autoplayed, plays only when the player presses Play, playable with game sound off, `preload="metadata"`, the transcript always visible beside it. Needs one new recording (prompt in [`asset-prompts.md`](asset-prompts.md#7-0347s-voice-note-decided-prototype-23)).
+2. **The boarding announcement at *Departure*.** The faint *"Intake fifteen, please proceed to boarding…"* from the voicemail's background (`station-announcement`, already in `assets/raw/sound/`), played once, quietly, under `coach-idle-loop`, a couple of seconds after the final stage opens; not again on a reload. Players who heard the voicemail recognise it. It is a game sound: off when sound is off, loaded only when *Departure* opens. Its on-screen equivalent is folded into the lead line, shown with sound on or off: *"Intake 15's coach is waiting at the departure point. Boarding has been called."* ([`stage-4.md`](stage-4.md#boarding-has-been-called)). No new asset.
 
 **Held back:**
 
 - **The Service never speaks aloud.** It is only ever text; a voice would make it a character, and nudge it toward a villain.
 - **Haddad and Okonkwo do not reply by voice.** Their replies depend on the player's answer (four recordings), and it would put a lot of audio early in the game. Their faces already carry them.
 - **Ellery's next-morning line by voice:** powerful, but eight variants, and the next morning is deliberately silent. Try it only if players ask for more after 1 and 2.
+
+## Decided, not built: prototype 23
+
+### The missed call vibrates the phone
+
+When Ellery's missed call appears in Stage 3 (with `phone-buzz`), a phone that supports the browser's vibration API vibrates twice, matching the sound's two pulses (about `[200, 120, 200]` ms).
+
+- **Only while game sound is on.** Turning sound off turns this off too; it is part of the game's sound, not a separate setting.
+- Once per attempt, at the moment the call arrives. Never on a reload, never on a replay's immediate arrival without a click before it (browsers require one).
+- Where the browser has no vibration (desktops, iPhones), nothing happens and nothing is said. It is never the only sign: the missed call is on screen, and the buzz plays.
+- It sends nothing anywhere; it is output only.
+
+### What plays, additions
+
+| File | When | Level |
+|---|---|---|
+| `station-announcement` | *Departure*: once, a couple of seconds after it opens, under the coach. | Faint, below the coach |
+| `voice-0347` | Stage 3's end: only when the player presses Play in the voice note's own player. Not a game sound, like the voicemail. | The player's own volume |
