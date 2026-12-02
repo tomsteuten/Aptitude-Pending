@@ -77,7 +77,7 @@ Use judgement with these (see "How to read these instructions"). The bible and `
 
 - **Brisk, not long.** No screen exists to fill time; nothing should feel like a chore. If something feels like padding, flag it in the report rather than quietly cutting it.
 - **Stage 1 lies; later stages don't need to.** After the application, the player's choices are recorded as made, in their own name. Prefer consequences the player caused over overrides done to them.
-- **People over machinery.** When a moment needs more weight, give it to a person (a message, a reply, a face), not a new interface component. The existing interface is enough for v1.
+- **People and hands over machinery.** When a moment needs more weight, give it to a person (a message, a reply, a face, something they made) or to the player's own hand (their signature, their initials, their drawing), not to a new interface component. A new interaction earns its place only if a real portal would do it, it is recorded, it comes back later, and it is fully accessible; roughly one per stage.
 - **The interface explains itself; only the story withholds.** Every control, number and label says what it is in words. Leave roughly one thing per stage deliberately unexplained. Outlined portraits are the one standing unexplained motif.
 - **One new thing per screen, and point at it.** Each piece of information appears in one place. Noticing notes ("You took 31 seconds…") are used sparingly.
 - **Structure and time.**
