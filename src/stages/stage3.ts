@@ -1,7 +1,7 @@
 // Stage 3 — The night shift: previous coordinators' records, the check of Candidate 0291's record, the sharp departure
 // move and Ellery's voicemail, the player's own record (its sting), then 0347's message. Wording in docs/stage-3.md.
 import {
-  nightShift, recap, coordinatorRecords, recordsPage, recordCheck, voicemail, watcherMessage, stage3End, stage3Log,
+  nightShift, shiftName, recap, coordinatorRecords, recordsPage, recordCheck, voicemail, watcherMessage, stage3End, stage3Log,
   coordinatorLog, recordedAsApplied, ellery, candidateId, bedName,
 } from '../content';
 import { portrait } from '../portrait';
@@ -25,7 +25,7 @@ const list = (lines: string[]) => `<ul class="contact">${lines.map(l => `<li>${l
 // ---- Activity feed ---------------------------------------------------------------------------------
 function activity(e: Event, s: State): string[] | null {
   switch (e.type) {
-    case 'stage': return e.stage === 3 ? [e.replay ? stage3Log.restarted : stage3Log.started] : null;
+    case 'stage': return e.stage === 3 ? [e.replay ? stage3Log.restarted : stage3Log.started(shiftName(e.at))] : null;
     // Only 0402's record is logged: it is listed on the player's own record later.
     case 'audited': return e.record === releasedRecord ? [`<strong>${stage3Log.viewed}</strong>`] : [];
     case 'checked':
@@ -40,7 +40,7 @@ function activity(e: Event, s: State): string[] | null {
 
 // ---- 1. Briefing ---------------------------------------------------------------------------------------
 function briefPage(s: State, now: number) {
-  return `${noticeSlot(s)}${eyebrow('Briefing')}<h1 tabindex="-1">${nightShift.title}</h1>
+  return `${noticeSlot(s)}${eyebrow('Briefing')}<h1 tabindex="-1">${shiftName(stageStartedAt(s) ?? now)}</h1>
   <section class="recap" aria-labelledby="recap-title"><h2 id="recap-title">${recap.later}</h2>
   <ul><li>${nightShift.recapApproved}</li><li>${recap.departure(clock(departureAtStageStart(s, now), now))}</li></ul></section>
   <p class="greeting">${greeting(s, stageStartedAt(s) ?? now)}</p>
@@ -101,7 +101,7 @@ function recordPage(s: State) {
 // ---- 4. The sharp move, then the voicemail ---------------------------------------------------------------------
 function callPage(s: State, now: number) {
   const at = voicemailAt(s), move = sharpMove(s);
-  const card = sharpThisAttempt(s) && move ? departureCard(move.from, move.to, at !== null).replace('data-action="continue-departure"', 'data-action="voicemail"') : '';
+  const card = sharpThisAttempt(s) && move ? departureCard(move, at !== null).replace('data-action="continue-departure"', 'data-action="voicemail"') : '';
   if (at === null) return `${noticeSlot(s)}${eyebrow(voicemail.eyebrow)}<h1 tabindex="-1" class="visually-hidden">${voicemail.eyebrow}</h1>${card}`;
   return `${noticeSlot(s)}${eyebrow(voicemail.eyebrow)}<h1 tabindex="-1" class="visually-hidden">${voicemail.eyebrow}</h1>${card}
   <section class="call" id="call" tabindex="-1" aria-labelledby="call-title"><div class="call-head">${portrait(ellery, { size: 'md', out: true })}
@@ -144,7 +144,7 @@ function endPage(s: State, now: number) {
       <dt>${label}</dt><dd><del>${before}</del><span class="visually-hidden"> (removed)</span> <strong class="recorded-value">${recordCheck.underReview}</strong></dd>
       <dt>${recordCheck.selfContact}</dt><dd>${list(contactLines(s))}</dd>
       <dt>${recordCheck.basis}</dt><dd>${basis}</dd></dl></div></article>
-  ${done ? `${checkOutcome(done, true)}<p class="caption">${recordedAsApplied}</p>${move ? departureCard(move.from, move.to, noted) : ''}${noted ? finalBlock(s, now) : ''}` : checkButtons()}`;
+  ${done ? `${checkOutcome(done, true)}<p class="caption">${recordedAsApplied}</p>${move ? departureCard(move, noted) : ''}${noted ? finalBlock(s, now) : ''}` : checkButtons()}`;
 }
 
 // ---- Stage -----------------------------------------------------------------------------------------------

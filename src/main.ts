@@ -88,8 +88,9 @@ function announceEvents(events: Event[], extra = '') { announce([events.flatMap(
 function content() {
   const last = state.events[state.events.length - 1];
   const resumed = last?.type === 'resumed' && state.screen !== 'withdrawn' ? '<p class="observed">Your released place cannot be restored. You have been moved to the end of the queue.</p>' : '';
+  if (state.screen !== 'about') soundLine = false;
   // The withdrawn page is shared by every stage; the sidebar still follows the stage being resumed.
-  return resumed + (state.screen === 'withdrawn' ? stage1 : stageOf(state)).page(state, Date.now());
+  return resumed + (soundLine ? soundLineHtml() : '') + (state.screen === 'withdrawn' ? stage1 : stageOf(state)).page(state, Date.now());
 }
 
 const progress = (p: NonNullable<ReturnType<Stage['sidebar']>['progress']>) => `<span>${p.label}</span><strong>${p.done} / ${p.total}</strong><progress max="${p.total}" value="${p.done}" aria-label="${p.label}"></progress>`;
@@ -119,12 +120,15 @@ const speaker = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tr
 const soundToggle = (text = false) => `<button type="button" class="sound-toggle${text ? ' with-text' : ''}" data-action="sound" ${text ? '' : `aria-label="${isOn() ? ui.soundOn : ui.soundOff}"`}>${speaker}${isOn()
   ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
   : '<path d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'}</svg>${text ? `<span>${isOn() ? ui.soundOn : ui.soundOff}</span>` : ''}</button>`;
-function refreshSound() { document.querySelectorAll('.sound-toggle').forEach(b => { b.outerHTML = soundToggle(b.classList.contains('with-text')); }); syncSound(); }
-/** Focus the sound button the player can see: the header's on desktop, the one in Details on a phone (or Details itself). */
-function focusSoundToggle() {
-  const visible = (sel: string) => { const el = document.querySelector<HTMLElement>(sel); return el && el.getClientRects().length ? el : null; };
-  (visible('.header-sound .sound-toggle') ?? visible('.sound-toggle.with-text') ?? visible('[data-action="details"]'))?.focus();
+function refreshSound() {
+  document.querySelectorAll('.sound-toggle').forEach(b => { b.outerHTML = soundToggle(b.classList.contains('with-text')); });
+  const line = document.querySelector('#sound-line'); if (line) line.outerHTML = soundLineHtml();
+  syncSound();
 }
+/** On the first start, a line at the top of About you says sound is on, with its switch (prototype 22; it was a toast).
+ * It goes when the player leaves About you. */
+let soundLine = false;
+const soundLineHtml = () => `<p class="sound-line" id="sound-line">${isOn() ? ui.soundLine.on : ui.soundLine.off} <button type="button" class="link" data-action="sound-line">${isOn() ? ui.soundLine.turnOff : ui.soundLine.turnOn}</button></p>`;
 
 // ---- Sound: what the page wants to hear, derived from the state and what is on screen (docs/sound.md) ------------
 let chipShown = false, cardShown = false;
@@ -138,15 +142,13 @@ function syncSound() {
   chipShown = chip; cardShown = card;
 }
 new MutationObserver(() => syncSound()).observe(app, { childList: true, subtree: true });
-/** The first start: sound begins with this click. The first time ever, one toast says so, with the off switch in it.
- * The toast is shown once About you is on screen, so a page change does not clear it. */
+/** The first start: sound begins with this click. The first time ever, a line on About you says so, with its switch. */
 function startSound() {
   const first = preference() === null;
   unlock();
-  if (!first || !isOn()) return () => undefined;
+  if (!first || !isOn()) return;
   rememberOn();
-  return () => toast({ id: 'sound-on', at: Date.now(), title: ui.soundToast.title, line: ui.soundToast.line, toast: true }, () => undefined,
-    { label: ui.soundToast.off, run: () => { setSound(false); refreshSound(); focusSoundToggle(); } });
+  soundLine = true;
 }
 
 /** The header's departure pill: labelled in words, the old time struck through until the next stage begins. */
@@ -229,7 +231,8 @@ app.addEventListener('click', e => {
     return;
   }
   if (action === 'continue-departure') { send({ type: 'continue-departure', now }); document.querySelector<HTMLElement>('#cliffhanger')?.focus(); return; }
-  if (action === 'start') { const soundToast = startSound(); send({ type: 'start', now, zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone' }); soundToast(); }
+  if (action === 'start') { startSound(); send({ type: 'start', now, zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone' }); scrollTo(0, 0); }
+  else if (action === 'sound-line') { setSound(!isOn()); unlock(); refreshSound(); document.querySelector<HTMLElement>('[data-action="sound-line"]')?.focus(); }
   else if (action === 'sound') {
     const inDetails = el.classList.contains('with-text');
     setSound(!isOn()); if (startedAt(state) !== null) unlock(); refreshSound();

@@ -2,8 +2,8 @@
 import { details, example, items, recordedChoice, cardRecorded, bedCount, applicants, elleryIndex, type ItemId } from './content';
 import { validSignature, type Signature } from './signature';
 
-export const saveVersion = 17;
-export const storageKey = 'aptitude-pending:v17';
+export const saveVersion = 18;
+export const storageKey = 'aptitude-pending:v18';
 export const stage1Screens = ['posting', 'about', 'example', 'avail', 'judge', 'choice', 'receipt', 'rota', 'criterion', 'm1', 'style', 'm2', 'tile', 'm3', 'status', 'offer', 'assignment', 'returned', 'withdrawn'] as const;
 export const stage2Screens = ['s2-brief', 's2-messages', 's2-timetable', 's2-board', 's2-end'] as const;
 export const stage3Screens = ['s3-brief', 's3-records', 's3-record', 's3-call', 's3-end'] as const;
@@ -63,6 +63,8 @@ export type Event =
   /** An applicant's one line back after the player's reply arrived (prototype 18). */
   | { type: 'answered'; at: number; from: number }
   | { type: 'submitted'; at: number; beds: (number | null)[] }
+  /** Prototype 22: the player returned to the board before approving. The submission is withdrawn quietly (not logged, not notified). */
+  | { type: 'unsubmitted'; at: number }
   // Prototype 11: the interface.
   /** An applicant's message appeared on screen (and was seen). */
   | { type: 'delivered'; at: number; from: number }
@@ -95,7 +97,7 @@ export type Notice = { kind: 'changed'; item: ItemId } | { kind: 'considered'; i
   | { kind: 'away'; duration: number; moved: [number, number] | null };
 
 export interface State {
-  version: 17;
+  version: 18;
   screen: Screen;
   name: string;
   signature: Signature | null;
@@ -124,7 +126,7 @@ export interface State {
 }
 
 export const initial = (now: number): State => ({
-  version: 17, screen: 'posting', name: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], noticed: [], response: null, events: [],
+  version: 18, screen: 'posting', name: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], noticed: [], response: null, events: [],
 });
 
 export type Action =
@@ -149,7 +151,7 @@ export type Action =
   | { type: 'voicemail' | 'listened'; now: number }
   | { type: 'check'; now: number; confirmed: boolean }
   | { type: 'played'; id: string }
-  | { type: 'auto' | 'clear-board' | 'submit' | 'approve' | 'replay' | 'continue-departure'; now: number };
+  | { type: 'auto' | 'clear-board' | 'submit' | 'unsubmit' | 'approve' | 'replay' | 'continue-departure'; now: number };
 
 // ---- Derived facts -------------------------------------------------------------
 const find = <T extends Event['type']>(s: State, type: T) => s.events.find(e => e.type === type) as Extract<Event, { type: T }> | undefined;
@@ -159,7 +161,7 @@ export const criterion = (s: State) => applied(s, 'criterion')?.value ?? null;
 export const confirmed = (s: State) => !!find(s, 'confirmed');
 export const offerOutcome = (s: State) => find(s, 'offer')?.accepted ?? null;
 export const isItem = (screen: Screen): screen is ItemId => (itemIds as string[]).includes(screen);
-export const canWithdraw = (s: State) => !['posting', 'withdrawn', 'returned', 'epilogue', 's2-end'].includes(s.screen) && !(s.screen === 'assignment' && confirmed(s)) && !(s.screen === 's3-end' && !!selfChecked(s)) && !(s.screen === 's4-final' && !!finalChoice(s));
+export const canWithdraw = (s: State) => !['posting', 'withdrawn', 'returned', 'epilogue'].includes(s.screen) && !(s.screen === 's2-end' && approved(s)) && !(s.screen === 'assignment' && confirmed(s)) && !(s.screen === 's3-end' && !!selfChecked(s)) && !(s.screen === 's4-final' && !!finalChoice(s));
 export const lastEventAt = (s: State) => s.events.reduce((m, e) => Math.max(m, e.at), 0);
 /** The longest abandoned name entry that is not simply the start of the final name. */
 export function alsoEntered(drafts: string[], final: string): string | null {
@@ -183,7 +185,12 @@ export const onStage2 = (s: State) => lastStageIndex(s) >= 0;
 export const stageEvents = (s: State): Event[] => { const i = lastStageIndex(s); return i < 0 ? [] : s.events.slice(i); };
 const findNow = <T extends Event['type']>(s: State, type: T) => stageEvents(s).find(e => e.type === type) as Extract<Event, { type: T }> | undefined;
 export const stageStartedAt = (s: State) => findNow(s, 'stage')?.at ?? null;
-export const submitted = (s: State) => findNow(s, 'submitted');
+/** This attempt's standing submission: the latest, unless the player has since returned to the board. */
+export function submitted(s: State): Extract<Event, { type: 'submitted' }> | undefined {
+  let last: Extract<Event, { type: 'submitted' }> | undefined;
+  for (const e of stageEvents(s)) { if (e.type === 'submitted') last = e; else if (e.type === 'unsubmitted') last = undefined; }
+  return last;
+}
 export const approved = (s: State) => !!findNow(s, 'approved');
 /** This attempt's replies, by sender (0: M. Haddad, 1: J. Okonkwo). */
 export const replies = (s: State) => stageEvents(s).filter((e): e is Extract<Event, { type: 'replied' }> => e.type === 'replied');
@@ -533,6 +540,10 @@ export function reduce(s: State, a: Action): State {
     case 'submit':
       if (s.screen !== 's2-board') return s;
       return { ...s, screen: 's2-end', enteredAt: a.now, notice: null, events: [...s.events, { type: 'submitted', at: a.now, beds: [...s.board] }] };
+    case 'unsubmit':
+      // Back to the board as the player left it; 0347's move does not repeat in this attempt.
+      if (s.screen !== 's2-end' || !submitted(s) || approved(s)) return s;
+      return { ...s, screen: 's2-board', enteredAt: a.now, notice: null, events: [...s.events, { type: 'unsubmitted', at: a.now }] };
     case 'approve': {
       const sub = submitted(s);
       if (s.screen !== 's2-end' || !sub || approved(s)) return s;
@@ -582,7 +593,7 @@ function validEvent(e: unknown): boolean {
     case 'away': return typeof x.duration === 'number' && x.duration > 0;
     case 'offer': return typeof x.accepted === 'boolean';
     case 'example': case 'status': case 'confirmed': case 'withdrawn': case 'resumed': case 'next-candidate': case 'second-window': return true;
-    case 'auto': case 'approved': case 'epilogue': return true;
+    case 'auto': case 'approved': case 'epilogue': case 'unsubmitted': return true;
     case 'departure': return isTime(x.from) && isTime(x.to) && (x.to as number) < (x.from as number) && (x.reason === 'stage' ? isIndex(x.stage, 6) : x.reason === 'sharp' ? x.stage === 3 : x.reason === 'away' && x.stage === null);
     case 'stage': return (x.stage === 2 || x.stage === 3 || (x.stage === 4 && x.replay === false)) && typeof x.replay === 'boolean';
     case 'final': return finalEndings.includes(x.ending as FinalEnding)
@@ -608,6 +619,17 @@ function validNotice(n: unknown): boolean {
   if (x.kind === 'away') return typeof x.duration === 'number' && (x.moved === null || (Array.isArray(x.moved) && x.moved.length === 2 && x.moved.every(isTime)));
   if (x.kind === 'considered') return itemIds.includes(x.item as ItemId) && Number.isInteger(x.option) && typeof x.seconds === 'number';
   return (x.kind === 'changed' || (x.kind === 'timing' && typeof x.seconds === 'number')) && itemIds.includes(x.item as ItemId);
+}
+/** Within each attempt, a return to the board withdraws a standing submission, and an approval needs one (and comes once). */
+function validSubmissions(events: Event[]): boolean {
+  let standing = false, done = false;
+  for (const e of events) {
+    if (e.type === 'stage') { standing = false; done = false; }
+    else if (e.type === 'submitted') { if (standing || done) return false; standing = true; }
+    else if (e.type === 'unsubmitted') { if (!standing || done) return false; standing = false; }
+    else if (e.type === 'approved') { if (!standing || done) return false; done = true; }
+  }
+  return true;
 }
 /** The furthest screen the recorded events allow. */
 function reached(s: State): number {
@@ -688,7 +710,7 @@ export function restore(raw: string | null, now: number): State {
     }
     if (onStage2(s)) {
       // Stage 2 follows a finished Stage 1; its end screen is reached exactly when this attempt was submitted.
-      if (dayOneEndedAt(s) === null || !isStage2Screen(where) || !validBoard(s.board)) return fresh;
+      if (dayOneEndedAt(s) === null || !isStage2Screen(where) || !validBoard(s.board) || !validSubmissions(s.events)) return fresh;
       if (approved(s) && !submitted(s)) return fresh;
       // A line back follows the player's reply to that sender.
       if ([0, 1].some(f => answered(s, f) && !replies(s).some(r => r.from === f))) return fresh;

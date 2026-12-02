@@ -7,7 +7,7 @@ async function pastMessages(page: Page) {
 }
 
 // One evening in stages, Stage 2 and the epilogue (prototype 10). Wording in docs/stage-2.md.
-const key = 'aptitude-pending:v17';
+const key = 'aptitude-pending:v18';
 const feed = (page: Page) => page.locator('#feed');
 /** The header's departure pill. */
 const departure = (page: Page) => page.locator('#dep-board');
@@ -246,11 +246,12 @@ test('messages quote the Item 03 record, and the player\'s reply is noted', asyn
   await expect(page.getByText('K. Mbeki', { exact: false })).toHaveCount(0);
   const first = mails.first();
   await expect(first).toContainText('J. Okonkwo');
-  await expect(first).toContainText("Thank you for choosing me for Intake 14. Tonight I've been moved to Intake 15.");
+  await expect(first).toContainText("Thank you for choosing me for Intake 14. I've just been moved to Intake 15.");
   await expect(first.locator('.quoted-record')).toContainText('Item 03 record');
   await expect(first.locator('.quoted-record')).toContainText('Selected: M. Haddad (not recorded) · Recorded: J. Okonkwo');
   await expect(first.locator('.quoted-record svg.signature')).toHaveCount(1);
-  await expect(mails.nth(1)).toContainText('I was told you chose J. Okonkwo for Intake 14.');
+  // Prototype 22: the message asks first what the buttons answer.
+  await expect(mails.nth(1).locator('.said')).toHaveText(/^Did you choose J\. Okonkwo for Intake 14\? That's what I was told\./);
   await first.getByRole('button', { name: 'I chose you' }).focus();
   await page.keyboard.press('Enter');
   await expect(first.locator('.reply.mine')).toHaveText('You: “I chose you.”');
@@ -281,7 +282,8 @@ test('messages follow the recorded Intake 14 choice, not the selected one', asyn
   await page.getByRole('button', { name: 'Begin' }).click();
   const first = page.locator('.mail').first();
   await expect(first).toContainText('M. Haddad');
-  await expect(first).toContainText('Thank you for choosing me for Intake 14. Tonight my place says Intake 15');
+  await expect(first).toContainText('Thank you for choosing me for Intake 14. My place now says Intake 15');
+  await expect(page.locator('.mail').nth(1).locator('.said')).toHaveText(/^Did you choose M\. Haddad\? I was told you did\./);
   await expect(first.locator('.quoted-record')).toContainText('Selected: J. Okonkwo (not recorded) · Recorded: M. Haddad');
 });
 
@@ -409,9 +411,11 @@ test('the sting: the allocation is recorded exactly as submitted, and the player
   await expect(notPlaced.locator('strong')).toHaveText([out]);
   await expect(notPlaced.locator('.portrait.out')).toHaveCount(0); // not yet
   await expect(notPlaced).toContainText('Approving this allocation notifies each of them: no place.');
-  await expect(page.getByRole('button', { name: 'Approve allocation' })).toHaveAccessibleDescription('Approved in your name, with your signature.');
+  await expect(page.getByRole('button', { name: 'Approve allocation' })).toHaveAccessibleDescription('Approved in your name, with your signature. You can return to the board until you approve.');
+  await expect(page.getByRole('button', { name: 'Return to the board' })).toBeVisible();
   await expect(feed(page)).not.toContainText('approved allocation');
-  await expect(page.getByRole('button', { name: 'Withdraw application' })).toHaveCount(0);
+  // Prototype 22: Withdraw stays until the allocation is approved.
+  await expect(page.getByRole('button', { name: 'Withdraw application' })).toBeVisible();
   // Nothing advances on its own.
   await page.clock.runFor(60_000);
   await expect(page.locator('#approval')).toHaveText('Awaiting your approval');
@@ -641,19 +645,34 @@ test('on a phone, selecting someone keeps the beds in place and pins their recor
   expect(await bedsTop()).toBe(before);
   const tray = page.locator('.record.active');
   await expect(tray).toContainText("Can I bring my mother's chair? It folds.");
+  // Prototype 22: read in full (no inner scroll), then a one-line bar while choosing a bed.
   const box = (await tray.boundingBox())!;
   expect(box.y + box.height).toBeLessThanOrEqual(844);
-  expect(box.height).toBeLessThanOrEqual(844 * 0.45 + 1);
+  expect(await tray.evaluate(el => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+  await expect(tray.locator('.record-bar')).toBeHidden();
   await tray.getByRole('button', { name: 'Choose a bed' }).click();
   await expect(bed(page, 'C-02')).toBeFocused();
+  const bar = tray.locator('.record-bar');
+  await expect(bar).toBeVisible();
+  await expect(bar).toHaveText('Placing K. Mbeki · Show record · Deselect');
+  await expect(tray.locator('.additional')).toBeHidden();
   const target = (await bed(page, 'C-02').boundingBox())!;
   const trayNow = (await tray.boundingBox())!;
-  expect(target.y + target.height).toBeLessThanOrEqual(trayNow.y); // not hidden behind the tray
+  expect(trayNow.height).toBeLessThanOrEqual(80);
+  expect(target.y + target.height).toBeLessThanOrEqual(trayNow.y); // not hidden behind the bar
+  await page.screenshot({ path: 'test-results/stage2-record-bar-mobile.png' });
+  // Show record expands it again; Choose a bed shrinks it.
+  await bar.getByRole('button', { name: 'Show record' }).click();
+  await expect(tray.locator('.additional')).toBeVisible();
+  await expect(tray.getByRole('button', { name: 'Choose a bed' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(bed(page, 'C-02')).toBeFocused();
+  await expect(bar).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(bed(page, 'C-02')).toContainText('K. Mbeki');
   await expect(page.locator('.record.active')).toHaveCount(0);
   await card(page, 'R. Ellery').click();
-  await page.locator('.record').getByRole('button', { name: 'Deselect' }).click();
+  await page.locator('.record .record-full').getByRole('button', { name: 'Deselect' }).click();
   await expect(card(page, 'R. Ellery')).toHaveAttribute('aria-pressed', 'false');
   await expect(card(page, 'R. Ellery')).toBeFocused();
   await expect(page.getByText('Select an applicant to see their record.')).toBeVisible();
@@ -661,7 +680,7 @@ test('on a phone, selecting someone keeps the beds in place and pins their recor
 
 // ---- Prototype 12: the clarity pass -------------------------------------------------------------------------
 
-for (const [path, first] of [['/?t=stage2', 'R. Ellery notified: no place.'], ['/?t=stage2-declined', 'Your application was returned to the pool.']]) {
+for (const [path, first] of [['/?t=stage2', 'R. Ellery notified: no place. Listed again for your allocation.'], ['/?t=stage2-declined', 'R. Ellery offered a place, then listed again for your allocation.']]) {
   test(`the briefing opens with what the player has already seen: Since your application (${path})`, async ({ page }) => {
     await page.clock.install({ time: new Date(2026, 10, 28, 19, 0) });
     await page.goto(path);
@@ -764,3 +783,69 @@ test('the approval log line never changes: it still names who was left over once
   await expect(feed(page)).toContainText('R. Ellery notified: no place.');
 });
 
+
+// ---- Prototype 22 --------------------------------------------------------------------------------------------
+
+test('Return to the board withdraws the submission quietly: the board is as left, and the approval is of the new submission', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 10, 28, 19, 0) });
+  await toBoard(page);
+  await page.getByRole('button', { name: /^Auto-allocate/ }).click();
+  // R. Ellery into C-29 (K. Mbeki returns to Unallocated); 0347 moves them back once.
+  await card(page, 'R. Ellery').click(); await bed(page, 'C-29').click();
+  await page.clock.runFor(5000);
+  await expect(bed(page, 'C-29')).toContainText('Empty');
+  await card(page, 'R. Ellery').click(); await bed(page, 'C-29').click();
+  await page.getByRole('button', { name: 'Submit allocation' }).click();
+  await heading(page, 'Allocation submitted');
+  await expect(page.getByRole('region', { name: 'Not placed (1)' }).locator('strong')).toHaveText(['K. Mbeki']);
+  const log = await feed(page).textContent(), bell = await page.locator('#bell').getAttribute('aria-label');
+  const back = page.getByRole('button', { name: 'Return to the board' });
+  await back.focus();
+  await page.keyboard.press('Enter');
+  await heading(page, 'Bed allocation');
+  await expect(bed(page, 'C-29')).toContainText('R. Ellery');
+  await expect(bed(page, 'C-01')).toContainText('A. Moreau');
+  // Nothing logged, nothing notified.
+  expect(await feed(page).textContent()).toBe(log);
+  expect(await page.locator('#bell').getAttribute('aria-label')).toBe(bell);
+  await expect(page.getByRole('button', { name: 'Withdraw application' })).toBeVisible();
+  // 0347's move does not repeat in this attempt, and a reload keeps the board.
+  await page.clock.runFor(6000);
+  await expect(bed(page, 'C-29')).toContainText('R. Ellery');
+  await page.reload();
+  await heading(page, 'Bed allocation');
+  await expect(bed(page, 'C-29')).toContainText('R. Ellery');
+  // Someone is always left over: give K. Mbeki C-29 instead, and approve.
+  await card(page, 'K. Mbeki').click(); await bed(page, 'C-29').click();
+  await page.getByRole('button', { name: 'Submit allocation' }).click();
+  await expect(page.getByRole('region', { name: 'Not placed (1)' }).locator('strong')).toHaveText(['R. Ellery']);
+  await page.getByRole('button', { name: 'Approve allocation' }).click();
+  await expect(feed(page).locator('strong')).toContainText(['R. Ellery notified: no place.']);
+  await expect(page.getByRole('button', { name: 'Return to the board' })).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('#approval')).toHaveText(/^Approved/);
+});
+
+test('Withdraw stays on the submitted allocation until it is approved, and resuming returns there', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await toBoard(page);
+  await page.getByRole('button', { name: /^Auto-allocate/ }).click();
+  await page.getByRole('button', { name: 'Submit allocation' }).click();
+  await heading(page, 'Allocation submitted');
+  await page.screenshot({ path: 'test-results/stage2-submitted-mobile.png', fullPage: true });
+  await page.locator('.status-withdraw').getByRole('button', { name: 'Withdraw application' }).click();
+  await heading(page, 'Application withdrawn');
+  await page.reload();
+  await page.getByRole('button', { name: 'Resume application' }).click();
+  await heading(page, 'Allocation submitted');
+  await expect(page.getByRole('button', { name: 'Approve allocation' })).toBeVisible();
+  await page.getByRole('button', { name: 'Approve allocation' }).click();
+  await expect(page.getByRole('button', { name: 'Withdraw application' })).toHaveCount(0);
+});
+
+test('the Assignment 3 panel says Day shift in the daytime', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 10, 28, 10, 0) });
+  await toBoard(page);
+  await finish(page);
+  await expect(page.getByRole('region', { name: 'Assignment 3 begins now' })).toContainText('Day shift');
+});

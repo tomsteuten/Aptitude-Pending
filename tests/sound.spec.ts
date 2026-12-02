@@ -8,7 +8,8 @@ async function pastMessages(page: Page) {
 
 // Sound (prototype 13): on by default from Start application, files loaded only while playing. Wording in docs/sound.md.
 const toggle = (page: Page) => page.locator('header .sound-toggle');
-const soundToast = (page: Page) => page.locator('#toasts .toast', { hasText: 'Sound is on.' });
+/** The first-start line on About you (prototype 22: it was a toast). */
+const soundLine = (page: Page) => page.locator('#sound-line');
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 type SoundState = { unlocked: boolean; on: boolean; playing: boolean; loops: string[]; context: string; played: string[] };
 const sound = (page: Page) => page.evaluate(() => (window as unknown as { __sound: () => SoundState }).__sound());
@@ -43,34 +44,52 @@ test('sound is on by default but nothing is requested before Start application; 
   expect((await sound(page)).context).toBe('running');
 });
 
-test('the first-start toast appears once, with the off switch inside it', async ({ page }) => {
+test('the first-start line on About you appears once, with the off switch in it, and no toast covers the departure', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
-  await expect(soundToast(page)).toBeVisible();
-  await expect(soundToast(page)).toContainText('Sound is on. You can turn it off at any time.');
-  await expect(soundToast(page).getByRole('button', { name: 'Turn sound off' })).toBeVisible();
-  // Not on a reload, nor on a new application.
+  await heading(page, 'About you');
+  await expect(soundLine(page)).toHaveText('Sound is on. Turn sound off');
+  await expect(soundLine(page).getByRole('button', { name: 'Turn sound off' })).toBeVisible();
+  // Above the heading, and no toast (so nothing hides the departure in the header).
+  const line = (await soundLine(page).boundingBox())!, h1 = (await page.locator('main h1').boundingBox())!;
+  expect(line.y).toBeLessThan(h1.y);
+  await expect(page.locator('#toasts .toast')).toHaveCount(0);
+  await expect(page.locator('#dep-board')).toBeVisible();
+  expect((await sound(page)).played).not.toContain('notice');
+  // Gone once the player leaves About you; not on a reload, nor on a new application.
   await page.reload();
   await page.mouse.click(5, 300);
-  await expect(soundToast(page)).toHaveCount(0);
-  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v17')); // a new application; the sound choice stays
+  await expect(soundLine(page)).toHaveCount(0);
+  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v18')); // a new application; the sound choice stays
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await heading(page, 'About you');
   await page.waitForTimeout(300);
-  await expect(soundToast(page)).toHaveCount(0);
+  await expect(soundLine(page)).toHaveCount(0);
   await expect(toggle(page)).toHaveAccessibleName('Sound on');
 });
 
-test("the toast's Turn sound off stops sound, focuses the sound button, and nothing more is requested", async ({ page }) => {
+test('the sound line goes when the player leaves About you', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start application' }).click();
+  await expect(soundLine(page)).toBeVisible();
+  for (const g of await page.locator('main fieldset:not(.declaration)').all()) await g.getByRole('radio').first().check();
+  await page.getByRole('button', { name: 'Sign by typing your name' }).click();
+  await page.getByLabel('Type your name to sign').fill('Sam');
+  await page.getByRole('button', { name: 'Continue →' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('About you');
+  await expect(soundLine(page)).toHaveCount(0);
+});
+
+test("the line's Turn sound off stops sound, says so, keeps focus, and nothing more is requested", async ({ page }) => {
   const urls = soundRequests(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await expect.poll(async () => (await sound(page)).loops).toContain('hum');
-  await soundToast(page).getByRole('button', { name: 'Turn sound off' }).click();
-  await expect(soundToast(page)).toHaveCount(0);
+  await soundLine(page).getByRole('button', { name: 'Turn sound off' }).press('Enter');
+  await expect(soundLine(page)).toHaveText('Sound is off. Turn sound on');
+  await expect(soundLine(page).getByRole('button', { name: 'Turn sound on' })).toBeFocused();
   await expect(toggle(page)).toHaveAccessibleName('Sound off');
-  await expect(toggle(page)).toBeFocused();
   expect(await sound(page)).toMatchObject({ playing: false, loops: [] });
   // Off, the rest of the page fetches nothing, even after a reload and more clicks.
   await page.waitForTimeout(300);
@@ -91,11 +110,11 @@ test("an 'off' choice survives reload and a new application, and turning it back
   await expect(toggle(page)).toHaveAccessibleName('Sound off');
   await page.getByRole('button', { name: 'Start application' }).click();
   await heading(page, 'About you');
-  await expect(soundToast(page)).toHaveCount(0); // already off: no first-start toast
+  await expect(soundLine(page)).toHaveCount(0); // already off: no first-start line
   await page.reload();
   await page.mouse.click(5, 300);
   await expect(toggle(page)).toHaveAccessibleName('Sound off');
-  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v17')); // a new application; the sound choice stays
+  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v18')); // a new application; the sound choice stays
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await expect(toggle(page)).toHaveAccessibleName('Sound off');
@@ -115,7 +134,7 @@ test('a returning player hears sound from their first gesture; on a phone the sw
   const urls = soundRequests(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
-  await expect(soundToast(page).getByRole('button', { name: 'Turn sound off' })).toBeVisible();
+  await expect(soundLine(page).getByRole('button', { name: 'Turn sound off' })).toBeVisible();
   await page.reload();
   await page.waitForTimeout(300);
   const before = urls.length;

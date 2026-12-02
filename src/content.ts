@@ -6,7 +6,7 @@ export const nextCandidateId = '0419';
 
 export const posting = {
   title: 'Allocation coordinator (temporary)',
-  text: 'Thank you for your interest in this position. The application takes about eight minutes; if you are appointed, the role starts this evening, straight after. Responses are recorded and may be applied.',
+  text: 'Thank you for your interest in this position. The application takes about eight minutes; if you are appointed, the role starts straight after. Responses are recorded and may be applied.',
   hook: ['Re-advertised (4th time) · Previous appointees: 0291, 0347, 0402', 'Closing tonight, 23:59 (your time)'],
 };
 
@@ -99,7 +99,7 @@ export const ellery = 'R. Ellery';
 
 export const offer = {
   title: 'Offer of position',
-  text: 'We can offer you the position of Allocation coordinator. Coordinators are not subject to allocation. One place in Intake 15 is reserved for the coordinator.',
+  text: 'Candidates ranked last are offered this position. The position of Allocation coordinator is offered to you. Coordinators are not subject to allocation. One place in Intake 15 is reserved for the coordinator.',
 };
 
 // ---- Prototype 05 ---------------------------------------------------------------
@@ -196,11 +196,13 @@ export const cliffhanger = {
   decline: 'Your application has been carried forward. You have been asked to assist with Intake 15 now.',
   from: 'Message from R. Ellery (0291)',
   ellery: "They'll ask you about me next.",
+  /** On the declined path (prototype 22): Ellery declined too. */
+  elleryDeclined: "You said no. So did I. They'll ask you about me anyway.",
 };
 
 /** Seed of the hidden layer (see the story bible). */
 export const consoleLine = '0291: You looked. Most don\'t. Read everything they put in front of you.';
-export const prototypeLabel = 'Prototype 21';
+export const prototypeLabel = 'Prototype 22';
 
 // ---- Prototype 10: one evening in stages (see docs/stage-2.md) -------------------------------------------
 /** Intake 15's departure, always in the header, labelled in words (see docs/ui.md#departure). */
@@ -218,14 +220,17 @@ export const deadline = {
   spoken: (time: string, from: string | null, held: boolean) => `Intake 15 coach departs ${time}${from ? `, brought forward from ${from}` : ''}${held ? ', held for the boarding list' : ''}.`,
   /** The card in the click path at the end of each stage. */
   movedTitle: "Intake 15's departure has been brought forward.",
+  /** Under the times when the new departure has already passed (prototype 22). */
+  passed: 'That time has passed. Intake 15 is held for the boarding list.',
   continue: 'Continue',
 };
 /** Each stage's briefing (from Stage 2) opens with what the player has already seen. */
 export const recap = {
   first: 'Since your application',
   later: 'Since your last assignment',
-  noPlace: `R. Ellery notified: no place.`,
-  returned: 'Your application was returned to the pool.',
+  /** Stage 2's first line (prototype 22): whatever Stage 1 told Ellery, they are on the board. */
+  noPlace: 'R. Ellery notified: no place. Listed again for your allocation.',
+  offeredPlace: 'R. Ellery offered a place, then listed again for your allocation.',
   departure: (time: string) => `Intake 15 departure brought forward to ${time}.`,
 };
 /** The panel that ends each stage: the next one begins straight away. */
@@ -264,11 +269,11 @@ export interface Message { from: string; text: string; sender: number }
 /** Stage 2's messages. `placed` is who was recorded as given the Intake 14 place (0: M. Haddad, 1: J. Okonkwo); they write first. */
 export function messages(placed: number): Message[] {
   const haddad: Message = { sender: 0, from: 'M. Haddad', text: placed === 0
-    ? 'Thank you for choosing me for Intake 14. Tonight my place says Intake 15, and my two children are not on the transport list. Is that a mistake?'
-    : 'I was told you chose J. Okonkwo for Intake 14. I have two children. Is there room for us in Intake 15?' };
+    ? 'Thank you for choosing me for Intake 14. My place now says Intake 15, and my two children are not on the transport list. Is that a mistake?'
+    : "Did you choose J. Okonkwo for Intake 14? That's what I was told. I have two children. Is there room for us in Intake 15?" };
   const okonkwo: Message = { sender: 1, from: 'J. Okonkwo', text: placed === 1
-    ? "Thank you for choosing me for Intake 14. Tonight I've been moved to Intake 15. I didn't ask to be moved. Is my place still mine?"
-    : "I was told you chose M. Haddad. That's fair, M. Haddad has children. Am I on the list for Intake 15?" };
+    ? "Thank you for choosing me for Intake 14. I've just been moved to Intake 15. I didn't ask to be moved. Is my place still mine?"
+    : "Did you choose M. Haddad? I was told you did. That's fair, M. Haddad has children. Am I on the list for Intake 15?" };
   return placed === 0 ? [haddad, okonkwo] : [okonkwo, haddad];
 }
 export const senderNames = ['M. Haddad', 'J. Okonkwo'];
@@ -320,6 +325,9 @@ export const board = {
   note: 'Note',
   noRecord: 'Select an applicant to see their record.',
   toBeds: 'Choose a bed ↓',
+  /** The one-line bar on a phone while placing (prototype 22). */
+  placing: (who: string) => `Placing ${who}`,
+  showRecord: 'Show record',
   deselect: 'Deselect',
   reserved: (you: string) => `Reserved · Candidate ${candidateId} · ${you}`,
   held: 'Held for the coordinator',
@@ -357,7 +365,9 @@ export const submittedPage = {
   approvingNote: 'Approving this allocation notifies each of them: no place.',
   notified: (time: string) => `notified: no place · ${time}`,
   approve: 'Approve allocation',
-  approveNote: 'Approved in your name, with your signature.',
+  approveNote: 'Approved in your name, with your signature. You can return to the board until you approve.',
+  /** Under Approve allocation (prototype 22): the submission is withdrawn quietly and the board is as the player left it. */
+  back: 'Return to the board',
   accepted: 'Assignment 3 begins now.',
   declined: 'You have been asked to assist with Assignment 3 now.',
   replay: 'Replay Assignment 2 from its start',
@@ -449,19 +459,20 @@ export const ui = {
   details: 'Details',
   soundOff: 'Sound off',
   soundOn: 'Sound on',
-  /** The first-start toast (docs/sound.md). Shown once; the off switch is inside it. */
-  soundToast: { title: 'Sound is on.', line: 'You can turn it off at any time.', off: 'Turn sound off' },
+  /** The first-start line on About you (docs/sound.md, prototype 22). Shown once; the switch is in it. */
+  soundLine: { on: 'Sound is on.', off: 'Sound is off.', turnOff: 'Turn sound off', turnOn: 'Turn sound on' },
   storage: 'Browser storage unavailable · keep this tab open',
 };
 
 // ---- Prototype 17: Stage 3, the night shift (see docs/stage-3.md) --------------------------------------------
 /** The panel at the end of Stage 2: Assignment 3 begins straight away. */
-export const nextStage3 = { title: 'Assignment 3 begins now', what: 'Night shift', begin: 'Begin Assignment 3 →' };
+/** Stage 3's name follows the local clock (prototype 22): Night shift from 18:00 to 05:59, otherwise Day shift. */
+export const shiftName = (ms: number) => { const h = new Date(ms).getHours(); return h >= 18 || h < 6 ? 'Night shift' : 'Day shift'; };
+export const nextStage3 = { title: 'Assignment 3 begins now', begin: 'Begin Assignment 3 →' };
 export const nightShift = {
-  title: 'Night shift',
   recapApproved: `Coordinator ${candidateId} approved allocation.`,
-  accepted: "Intake 15 departs tonight. Before it does, coordinator records are checked. You have been assigned tonight's checks.",
-  declined: "Your application remains carried forward to Intake 16. While Intake 15 is prepared, you have been asked to assist with tonight's checks.",
+  accepted: "Intake 15 departs tonight. Before it does, coordinator records are checked. You have been assigned the checks.",
+  declined: "Your application remains carried forward to Intake 16. While Intake 15 is prepared, you have been asked to assist with the checks.",
   fields: [['Records', 'Coordinators · Intakes 13 to 15'], ['Standard', 'No exclusion is applied without a recorded human basis.']] as [string, string][],
   todayTitle: 'This assignment',
   today: ["Review previous coordinators' records.", "Confirm accuracy of Candidate 0291's record.", 'Review your own record.'],
@@ -513,7 +524,7 @@ export const recordCheck = {
   /** Ellery's own answer from About you, so every player meets the bees (prototype 20). */
   elleryDependants: ['Dependants who would relocate', 'None. Two hives on the allotment, if bees count.'] as [string, string],
   elleryContact: `Contact with Coordinator ${candidateId}`,
-  elleryLines: ['Comment on the example item (changed tonight)', `Annotation on Item 08 of Candidate ${candidateId}'s assessment`, 'Note in own record (Additional information)'],
+  elleryLines: ['Comment on the example item (changed during your assessment)', `Annotation on Item 08 of Candidate ${candidateId}'s assessment`, 'Note in own record (Additional information)'],
   /** The player's own record (the sting). */
   reviewEyebrow: 'Review',
   candidate: (name: string) => name ? `${candidateId} · ${name}` : candidateId,
@@ -555,7 +566,7 @@ export const stage3End = {
   replay: 'Replay Assignment 3 from its start',
 };
 export const stage3Log = {
-  started: 'Assignment 3 started · night shift.',
+  started: (shift: string) => `Assignment 3 started · ${shift.toLowerCase()}.`,
   restarted: 'Assignment 3 restarted. Previous checks kept.',
   viewed: `Candidate 0402 (released): record viewed by Coordinator ${candidateId}.`,
   elleryConfirmed: `${ellery} (0291): record confirmed by Coordinator ${candidateId}.`,
@@ -574,7 +585,7 @@ export const applicantName = (i: number) => i === elleryIndex ? `${ellery} (0291
 export const departure = {
   title: 'Final allocation',
   lead: "Intake 15's coach is waiting at the departure point.",
-  declined: 'Bed C-30 is held for the coordinator. Tonight, that is you.',
+  declined: 'Bed C-30 is held for the coordinator. That is you.',
   board: 'Block C',
   you: (name: string) => `Candidate ${candidateId} · ${name}`,
   reserved: 'Reserved · under review',
@@ -582,11 +593,11 @@ export const departure = {
   notPlaced: (n: number) => `Not placed (${n})`,
   boardNote: 'Beds C-01 to C-29, as you approved them.',
   yourPlace: 'Your place',
-  recordsTitle: 'Records checked tonight',
+  recordsTitle: 'Records you checked',
   /** One plain sentence: which records the player confirmed. It also closes every ending (prototype 20). */
   records: (elleryDone: boolean, ownDone: boolean) => elleryDone
-    ? (ownDone ? `Tonight you confirmed both records: ${ellery}'s and your own.` : `Tonight you confirmed ${ellery}'s record, not your own.`)
-    : (ownDone ? `Tonight you confirmed your own record, not ${ellery}'s.` : `Tonight you confirmed neither record: not ${ellery}'s, not your own.`),
+    ? (ownDone ? `You confirmed both records: ${ellery}'s and your own.` : `You confirmed ${ellery}'s record, not your own.`)
+    : (ownDone ? `You confirmed your own record, not ${ellery}'s.` : `You confirmed neither record: not ${ellery}'s, not your own.`),
   elleryRecord: `Candidate 0291 · ${ellery}`,
   ownRecord: `Candidate ${candidateId} · you`,
   confirmed: (time: string) => `Confirmed by you · ${time}.`,
@@ -595,7 +606,7 @@ export const departure = {
   ownMeans: { confirmed: 'It is the basis of your review: if you confirm the allocation, your place is released.', not: 'Your review has no basis: your place stays yours unless you give it up.' },
   serviceTitle: 'From the Service',
   service: 'Intake 15 is held for the boarding list. It leaves when a coordinator confirms this allocation.',
-  serviceProtection: 'A place is protection. That is why the departure has moved earlier all evening: what it protects against is coming sooner.',
+  serviceProtection: 'A place is protection. That is why the departure has kept moving earlier: what it protects against is coming sooner.',
   serviceKey: 'We do not choose. You choose. We apply.',
   decisionTitle: 'Your decision',
   decisionNote: 'Each option is recorded in your name, as made.',

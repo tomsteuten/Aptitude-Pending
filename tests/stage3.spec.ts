@@ -3,11 +3,13 @@ import AxeBuilder from '@axe-core/playwright';
 
 // Stage 3, the night shift (prototype 17: the audit and pre-departure checks merged), and the epilogue that follows it.
 // Wording in docs/stage-3.md.
-const key = 'aptitude-pending:v17';
+const key = 'aptitude-pending:v18';
 const feed = (page: Page) => page.locator('#feed');
 const departure = (page: Page) => page.locator('#dep-board');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 const evening = (h = 19, m = 0) => new Date(2026, 10, 28, h, m);
+/** Stage 3's title follows the local clock (prototype 22). */
+const shift = /^(Night|Day) shift$/;
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 const cont = (page: Page) => page.getByRole('button', { name: 'Continue', exact: true });
 const next = (page: Page) => page.getByRole('button', { name: 'Continue →' });
@@ -38,7 +40,7 @@ async function pastMessages(page: Page) {
 /** From ?t=stage3 past the records to Ellery's record check. */
 async function toCheck(page: Page, url = '/?t=stage3', open: string[] = []) {
   await page.goto(url);
-  await heading(page, 'Night shift');
+  await heading(page, shift);
   await page.getByRole('button', { name: 'Begin' }).click();
   await heading(page, 'Coordinator records');
   for (const n of open) await record(page, n).getByRole('button', { name: 'Open record' }).click();
@@ -86,11 +88,11 @@ test('the end of Stage 2 offers Assignment 3, the night shift, which begins stra
   await heading(page, 'Night shift');
 });
 
-for (const [path, lead] of [['/?t=stage3', "Intake 15 departs tonight. Before it does, coordinator records are checked. You have been assigned tonight's checks."], ['/?t=stage3-declined', 'Your application remains carried forward to Intake 16.']]) {
-  test(`the briefing recaps the last assignment and sets out tonight's checks (${path})`, async ({ page }) => {
+for (const [path, lead] of [['/?t=stage3', 'Intake 15 departs tonight. Before it does, coordinator records are checked. You have been assigned the checks.'], ['/?t=stage3-declined', 'Your application remains carried forward to Intake 16.']]) {
+  test(`the briefing recaps the last assignment and sets out the checks (${path})`, async ({ page }) => {
     await page.clock.install({ time: evening() });
     await page.goto(path);
-    await heading(page, 'Night shift');
+    await heading(page, shift);
     const recap = page.getByRole('region', { name: 'Since your last assignment' });
     await expect(recap.getByRole('listitem')).toHaveText(['Coordinator 0418 approved allocation.', 'Intake 15 departure brought forward to 22:55.']);
     await expect(page.locator('.lead')).toContainText(lead);
@@ -150,7 +152,7 @@ test("the record check: Ellery's record lists what the player saw; confirming is
   await toCheck(page);
   const ellery = page.getByRole('article', { name: 'Candidate 0291 · R. Ellery' });
   await expect(ellery).toContainText('Applicant · Intake 15 · notified: no place');
-  await expect(ellery.locator('.contact li')).toHaveText(['Comment on the example item (changed tonight)', "Annotation on Item 08 of Candidate 0418's assessment", 'Note in own record (Additional information)']);
+  await expect(ellery.locator('.contact li')).toHaveText(['Comment on the example item (changed during your assessment)', "Annotation on Item 08 of Candidate 0418's assessment", 'Note in own record (Additional information)']);
   // Every player who reaches the check meets Ellery's bees, in Ellery's own words (prototype 20).
   await expect(ellery).toContainText('Dependants who would relocate');
   await expect(ellery.locator('.additional')).toHaveText('“None. Two hives on the allotment, if bees count.”');
@@ -183,6 +185,7 @@ test('past the record check the departure is brought forward to within the hour,
   // 45 minutes from 19:02, rounded down to 5: 19:45. The card first, then the call.
   await expect(page.locator('#dep-card del')).toHaveText('22:55');
   await expect(page.locator('#dep-card strong')).toHaveText('19:45');
+  await expect(page.locator('#dep-card .dep-card-passed')).toHaveCount(0); // 19:45 has not passed
   await expect(departure(page)).toContainText('brought forward');
   await expect(feed(page).locator('strong').first()).toHaveText('Intake 15 departure: 22:55 → 19:45.');
   await expect(page.locator('audio')).toHaveCount(0);
@@ -261,6 +264,8 @@ test("the sting: the player's own record, the reservation struck through; then 0
   // The stage's own move: 55 minutes, on the card, before the end.
   await expect(page.locator('#dep-card del')).toHaveText('20:15');
   await expect(page.locator('#dep-card strong')).toHaveText('19:20');
+  // Prototype 22: the move lands in the past, and the card says so where the player is looking.
+  await expect(page.locator('#dep-card .dep-card-passed')).toHaveText('That time has passed. Intake 15 is held for the boarding list.');
   await expect(feed(page).locator('strong').first()).toHaveText('Intake 15 departure: 20:15 → 19:20.');
   await expect(page.locator('.message')).toHaveCount(0); // 0347 writes after the card
   await expect(page.getByRole('heading', { name: 'Final allocation: now.' })).toHaveCount(0);
@@ -318,7 +323,7 @@ test('Stage 3 can be replayed; the departure moves only once each way and the ca
   await page.getByRole('button', { name: 'Confirm accuracy' }).click();
   await cont(page).click();
   await page.getByRole('button', { name: 'Replay Assignment 3 from its start' }).click();
-  await heading(page, 'Night shift');
+  await heading(page, shift);
   await expect(feed(page)).toContainText('Assignment 3 restarted. Previous checks kept.');
   await page.getByRole('button', { name: 'Begin' }).click();
   await page.getByRole('button', { name: 'Continue to record check' }).click();
@@ -539,4 +544,34 @@ test("Intake 14's departure is one fixed time: the timetable, 0347's record and 
   await page.getByRole('button', { name: 'Do not confirm' }).click();
   await cont(page).click();
   await expect(page.locator('#cliffhanger .message .caption')).toContainText(`departed with Intake 14 at ${time}`);
+});
+
+// ---- Prototype 22: time words true at any hour -------------------------------------------------------------------
+
+test('in the daytime Assignment 3 is the Day shift: the title, the log and the greeting follow the clock', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 10, 28, 10, 0) });
+  await page.goto('/?t=stage3');
+  await heading(page, 'Day shift');
+  await expect(feed(page)).toContainText('Assignment 3 started · day shift.');
+  await expect(page.locator('.greeting')).toHaveText(/^Good morning/);
+  await expect(page.locator('main')).not.toContainText("tonight's checks");
+  await page.reload();
+  await heading(page, 'Day shift');
+});
+
+test('the briefing title follows when Assignment 3 began, not when it is read', async ({ page }) => {
+  await page.clock.install({ time: evening(17, 58) });
+  await page.goto('/?t=stage3');
+  await heading(page, 'Day shift');
+  await page.clock.fastForward(5 * 60_000);
+  await page.reload();
+  await heading(page, 'Day shift');
+});
+
+test('a move after time away that lands in the past says so in the note on return', async ({ page }) => {
+  await page.clock.install({ time: evening(19, 2) });
+  await toCall(page); // departure 19:45 since the sharp move
+  await away(page, 2 * 60 * 60_000);
+  await expect(page.locator('#notice')).toContainText('Away 2 hours. Departure did not wait.');
+  await expect(page.locator('#notice')).toContainText('That time has passed. Intake 15 is held for the boarding list.');
 });
