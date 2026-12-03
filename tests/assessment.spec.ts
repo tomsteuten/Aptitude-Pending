@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const key = 'aptitude-pending:v18';
+const key = 'aptitude-pending:v19';
 const feed = (page: Page) => page.locator('#feed');
 
 /** Sign the declaration with the typed alternative. */
@@ -453,8 +453,8 @@ test('each ending can start a new application', async ({ page }) => {
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Decline' }).click();
   await continueDeparture(page);
-  page.once('dialog', d => d.accept());
   await page.getByRole('button', { name: 'Start a new application' }).click();
+  await page.getByRole('button', { name: 'Clear and start again' }).click();
   await expect(page.getByRole('heading', { name: 'Allocation coordinator (temporary)' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: 'Start application' })).toBeVisible();
@@ -673,7 +673,7 @@ test('no footer, only a build stamp; the source carries a comment and the consol
   await page.goto('/');
   await expect(page.locator('footer')).toHaveCount(0);
   await expect(page.getByText('nothing is sent anywhere', { exact: false })).toHaveCount(0);
-  await expect(page.locator('.build')).toHaveText(/^Prototype 22 · ([0-9a-f]{7}|dev)$/);
+  await expect(page.locator('.build')).toHaveText(/^Prototype 23 · ([0-9a-f]{7}|dev)$/);
   expect(await page.content()).toContain('<!-- 0291: they read the console too -->');
   await expect.poll(() => lines.some(l => l === "0291: You looked. Most don't. Read everything they put in front of you.")).toBe(true);
 });
@@ -761,3 +761,75 @@ test("Ellery's 'it's us' is readable on a phone", async ({ page }) => {
   expect(fits).toBe(true);
 });
 
+
+// ---- Muse playtest after prototype 22: Start a new application confirms on the page ----------------------------
+
+/** To the declined ending, where Start a new application is offered. */
+async function toDeclined(page: Page) {
+  await toStatus(page);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Decline' }).click();
+  await continueDeparture(page);
+}
+
+test('Start a new application asks on the page, not with the browser; Cancel puts focus back', async ({ page }) => {
+  const dialogs: string[] = [];
+  page.on('dialog', d => { dialogs.push(d.message()); void d.dismiss(); });
+  await toDeclined(page);
+  const link = page.getByRole('button', { name: 'Start a new application' });
+  await link.click();
+  const panel = page.getByRole('group', { name: 'Start a new application? This clears everything saved in this browser.' });
+  await expect(panel).toBeVisible();
+  await expect(page.locator('#reset-question')).toBeFocused();
+  await expect(panel.getByRole('button', { name: 'Clear and start again' })).toHaveClass(/primary/);
+  await expect(link).toHaveCount(0); // the panel is where the button was
+  await panel.getByRole('button', { name: 'Cancel' }).click();
+  await expect(panel).toHaveCount(0);
+  await expect(link).toBeFocused();
+  // Nothing was cleared.
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Start a new application' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start application' })).toHaveCount(0);
+  expect(dialogs).toEqual([]);
+});
+
+test('Start a new application by keyboard: Esc closes it, and Clear and start again really clears the save', async ({ page }) => {
+  page.on('dialog', () => { throw new Error('no browser dialogs'); });
+  await toDeclined(page);
+  const link = page.getByRole('button', { name: 'Start a new application' });
+  await link.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#reset-question')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.reset-confirm')).toHaveCount(0);
+  await expect(link).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Clear and start again' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Allocation coordinator (temporary)' })).toBeVisible();
+  await page.reload();
+  // After a reload the posting appears, not the ending.
+  await expect(page.getByRole('button', { name: 'Start application' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start a new application' })).toHaveCount(0);
+  const saved = await page.evaluate(k => JSON.parse(localStorage.getItem(k) ?? 'null'), key);
+  expect(saved === null || (saved.screen === 'posting' && saved.events.length === 0)).toBe(true);
+});
+
+test('on a phone the Start a new application panel fits, with both buttons in reach', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await toDeclined(page);
+  await page.getByRole('button', { name: 'Start a new application' }).click();
+  const panel = page.locator('.reset-confirm');
+  await expect(panel).toBeInViewport();
+  for (const name of ['Clear and start again', 'Cancel']) {
+    const b = (await panel.getByRole('button', { name }).boundingBox())!;
+    expect(b.x + b.width).toBeLessThanOrEqual(390);
+    expect(b.height).toBeGreaterThanOrEqual(44);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: 'test-results/reset-confirm-mobile.png' });
+  await panel.getByRole('button', { name: 'Clear and start again' }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Start application' })).toBeVisible();
+});

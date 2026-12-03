@@ -2,15 +2,16 @@
 import {
   applicants, ellery, elleryIndex, criterionNames, bedCount, bedName, briefing, locations, messages, messagePage, senderNames, timetable, board as boardText,
   dependantsListed, additionalInfo, submittedPage, stage2Log, coordinatorLog, recordedAsApplied, candidateId, items, ui, recap, nextStage3,
-  answerBack, notifiedLine, shiftName,
+  answerBack, notifiedLine, initialledLine, shiftName,
 } from '../content';
 import { portrait } from '../portrait';
-import { signatureSvg } from '../signature';
+import { signatureSvg, strokePath, padWidth, padHeight, maxInitials, type Signature } from '../signature';
 import {
   stage2Screens, criterion, offerOutcome, dayOneEndedAt, stageStartedAt, replies, intake14Placed, submitted, approved, notPlaced,
-  applied, departureAt, delivered, answered, moved, moveDueAt, departureAtStageStart, stageMove, departureNoted, intake14DepartedAt, currentStage, type Event, type State,
+  applied, departureAt, delivered, answered, moved, moveDueAt, departureAtStageStart, stageMove, departureNoted, intake14DepartedAt, currentStage, initialled, allInitialled,
+  type Event, type State,
 } from '../state';
-import { button, greeting, attachment, shortDate, hhmm, localDay, restartLink, noticeSlot, you, plural, departureCard, clock } from '../ui';
+import { button, greeting, attachment, shortDate, hhmm, localDay, restartLink, noticeSlot, you, plural, departureCard, clock, escape } from '../ui';
 import { viewing, animateMove } from '../ui/presence';
 import { tracker } from '../ui/tracker';
 import { tracked, updated } from '../ui/changes';
@@ -38,7 +39,8 @@ function activity(e: Event, s: State): string[] | null {
     case 'replied': return [stage2Log.replied(senderNames[e.from])];
     case 'viewed': return [stage2Log.viewed];
     case 'auto': case 'submitted': case 'answered': return [];
-    case 'approved': return [`<strong>${stage2Log.approved}</strong>`, `<strong>${notifiedLine(leftOverAt(s, e))}</strong>`];
+    case 'approved': { const left = leftOverAt(s, e); return [`<strong>${stage2Log.approved}</strong>`, initialledLine(left), `<strong>${notifiedLine(left)}</strong>`]; }
+    case 'initialled': return [];
     case 'moved': return [`<strong>${ui.movedLog}</strong>`];
     case 'delivered': case 'placed': return [];
     default: return null;
@@ -171,6 +173,33 @@ function timetablePage(s: State, now: number) {
 let selected: number | null = null;
 /** On a phone, the record shrinks to a one-line bar while the player chooses a bed (prototype 22). Desktop ignores it. */
 let placing = false;
+/** Whether the selected applicant was picked from Unallocated (a new placement) or up from a bed (a move). */
+let pickedFromBed = false;
+
+/** Focus an element and bring it into view (prototype 23, Muse playtest): within its own column on a desktop, then the page,
+ * only if needed, between the sticky header and the record tray. */
+function reveal(el: HTMLElement | null) {
+  if (!el) return;
+  el.focus({ preventScroll: true });
+  const col = el.closest<HTMLElement>('.pool, .beds');
+  if (col && col.scrollHeight > col.clientHeight + 1 && getComputedStyle(col).overflowY !== 'visible') {
+    const c = col.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const head = col.querySelector('h2')?.getBoundingClientRect().height ?? 0;
+    if (r.top < c.top + head || r.bottom > c.bottom) col.scrollTop += r.top - c.top - head - (col.clientHeight - head - r.height) / 2;
+  }
+  const top = (document.querySelector('header')?.getBoundingClientRect().bottom ?? 0) + 8;
+  const tray = document.querySelector<HTMLElement>('.record.active');
+  const bottom = (tray ? Math.min(innerHeight, tray.getBoundingClientRect().top) : innerHeight) - 8;
+  const r = el.getBoundingClientRect();
+  if (r.top < top || r.bottom > bottom) scrollBy(0, r.top - top - Math.max(0, (bottom - top - r.height) / 2));
+}
+/** The first empty bed (or the first bed when none is empty). */
+const firstEmptyBed = (s: State) => document.querySelector<HTMLElement>(`[data-bed="${Math.max(0, s.board.indexOf(null))}"]`);
+/** The next unplaced card after `after` in ranking order, or the first; null when everyone has a bed. */
+function nextCard(after: number) {
+  const cards = [...document.querySelectorAll<HTMLElement>('.pool [data-card]')];
+  return cards.find(c => Number(c.dataset.card) > after) ?? cards[0] ?? null;
+}
 const placedCount = (s: State) => s.board.filter(x => x !== null).length;
 
 /** The selected applicant's record: a tray pinned to the bottom of the screen, so the beds stay in view.
@@ -224,7 +253,13 @@ const boardViewing = (s: State) => s.board.includes(elleryIndex) && !moved(s) ? 
 function refreshBoard(ctx: Context, focus?: string) {
   const s = ctx.state();
   const r = document.querySelector('#board-region');
+  // Keep each column's own scroll, and keep focus where it was unless told otherwise (0347's move redraws the board).
+  const scrolls = ['.pool', '.beds'].map(sel => document.querySelector(sel)?.scrollTop ?? 0);
+  const was = document.activeElement as HTMLElement | null;
+  const keep = !focus && r?.contains(was) ? was?.dataset.bed !== undefined ? `[data-bed="${was.dataset.bed}"]` : was?.dataset.card !== undefined ? `.pool [data-card="${was.dataset.card}"]` : null : null;
   if (r) r.innerHTML = boardRegion(s);
+  ['.pool', '.beds'].forEach((sel, i) => { const el = document.querySelector(sel); if (el) el.scrollTop = scrolls[i]; });
+  if (keep) document.querySelector<HTMLElement>(keep)?.focus({ preventScroll: true });
   const p = document.querySelector('#progress');
   if (p) p.innerHTML = progressHtml(s);
   const m = document.querySelector('#board-meta');
@@ -261,9 +296,10 @@ function watchMove(ctx: Context) {
   }, Math.max(0, due - ctx.now()));
 }
 
-function select(ctx: Context, i: number, toPlace = false) {
+function select(ctx: Context, i: number, toPlace = false, fromBed = false) {
   selected = i;
   placing = toPlace;
+  pickedFromBed = fromBed;
   ctx.send({ type: 'view', now: ctx.now(), applicant: i }, false);
 }
 
@@ -274,12 +310,69 @@ function recordedTable(beds: (number | null)[]) {
   <thead><tr><th scope="col">Bed</th><th scope="col">${submittedPage.recorded}</th></tr></thead>
   <tbody>${beds.map(row).join('')}</tbody></table></div>`;
 }
-/** Everyone without a bed, by face. Approving outlines them: outlined means out. */
+// ---- Initials beside each face (prototype 23): drawn or typed the first time, then a click ------------------------------
+const ini = submittedPage.initial;
+/** The row whose pad is open (this page view only). */
+let padFor: number | null = null;
+let typingInitials = false;
+/** The player's initials as shown beside a face: an image labelled "Your initials", or the typed letters in the signature's typed style. */
+export function initialsMark(sig: Signature | null) {
+  if (!sig) return '';
+  return signatureSvg(sig, 'signature small initials', sig.kind === 'typed' ? `${ini.image}: ${escape(sig.text)}` : ini.image);
+}
+/** "Initial here" (a native button), or "Initialled" with the initials and the time. */
+function initialTag(s: State, i: number, at: number | undefined) {
+  if (at !== undefined) return `<span class="sign-tag filled initial-tag"><span class="sign-tag-label">${ini.done}</span>${initialsMark(s.initials)}<span class="initial-time">${hhmm(at)}</span></span>`;
+  const open = padFor === i && s.initials === null;
+  return `<button type="button" class="sign-tag initial-here" data-action="initial" data-applicant="${i}" aria-label="${ini.name(applicants[i])}"${s.initials === null ? ` aria-expanded="${open}"${open ? ' aria-controls="initials-region"' : ''}` : ''}><span class="sign-tag-label">${ini.tag}</span></button>`;
+}
+/** The pad under a row: draw (or type) the initials once, then adopt them. */
+export function initialsPad(s: State) {
+  const d = s.initialsDraft;
+  const body = typingInitials || d?.kind === 'typed'
+    ? `<label class="field-label" for="typed-initials">${ini.typedLabel}</label>
+    <input id="typed-initials" class="text initials-input" type="text" maxlength="${maxInitials}" autocomplete="off" value="${d?.kind === 'typed' ? escape(d.text) : ''}"/>
+    <div class="pad-actions"><button type="button" class="link" data-action="initials-draw">${ini.drawInstead}</button></div>`
+    : `<div class="pad-wrap initials-wrap"><svg id="initials-pad" class="pad" viewBox="0 0 ${padWidth} ${padHeight}" role="img" aria-label="${ini.padLabel}">${(d?.kind === 'drawn' ? d.strokes : []).map(st => `<path d="${strokePath(st)}"/>`).join('')}</svg>
+    ${d?.kind === 'drawn' ? '' : `<span class="pad-hint" aria-hidden="true">${ini.pad}</span>`}</div>
+    <div class="pad-actions">${d?.kind === 'drawn' ? `<button type="button" class="link" data-action="initials-clear">${ini.clear}</button>` : ''}<button type="button" class="link" data-action="initials-type">${ini.typeInstead}</button></div>`;
+  return `${body}<div class="actions">${button(ini.adopt, 'initials-adopt', true, !d, 'id="initials-adopt"')}</div>`;
+}
+/** Everyone without a bed, by face, each with their initials. Approving outlines them: outlined means out. */
 function notPlacedList(s: State) {
-  const left = notPlaced(submitted(s)!.beds), ok = stageEventsApproved(s);
-  return `<section class="not-placed" aria-labelledby="not-placed-title"><h2 id="not-placed-title">${submittedPage.notPlaced(left.length)}</h2>
-  <ul class="people">${left.map(i => `<li class="person-row">${face(applicants[i], { size: 'md', out: !!ok })}<span><strong>${applicants[i]}</strong>${ok ? `<span class="caption">${submittedPage.notified(hhmm(ok.at))}</span>` : ''}</span></li>`).join('')}</ul>
+  const left = notPlaced(submitted(s)!.beds), ok = stageEventsApproved(s), done = initialled(s);
+  const row = (i: number) => `<li class="person-row initial-row"><span class="person-main">${face(applicants[i], { size: 'md', out: !!ok })}<span class="person-name"><strong>${applicants[i]}</strong>${ok ? `<span class="caption">${submittedPage.notified(hhmm(ok.at))}</span>` : ''}</span>
+    ${initialTag(s, i, done.get(i))}</span>${padFor === i && s.initials === null && !done.has(i) ? `<div class="initials-region" id="initials-region">${initialsPad(s)}</div>` : ''}</li>`;
+  return `<section class="not-placed" id="not-placed" aria-labelledby="not-placed-title"><h2 id="not-placed-title">${submittedPage.notPlaced(left.length)}</h2>
+  <ul class="people">${left.map(row).join('')}</ul>
   ${ok ? '' : `<p class="caption">${submittedPage.approvingNote}</p>`}</section>`;
+}
+/** Approve allocation waits until everyone not placed is initialled. */
+function approveActions(s: State) {
+  const all = allInitialled(s);
+  return `<div class="actions wrap">${button(submittedPage.approve, 'approve', true, !all, `aria-describedby="${all ? '' : 'initials-note '}approve-note"`)}<button type="button" class="link" data-action="unsubmit">${submittedPage.back}</button></div>
+  ${all ? '' : `<p class="caption" id="initials-note">${ini.note}</p>`}<p class="caption" id="approve-note">${submittedPage.approveNote}</p>`;
+}
+/** Redraw the Not placed list and the approval controls in place. */
+function refreshInitials(s: State, focus?: string) {
+  const list = document.querySelector('#not-placed'); if (list) list.outerHTML = notPlacedList(s);
+  const acts = document.querySelector('#approve-actions'); if (acts) acts.innerHTML = approveActions(s);
+  if (focus) document.querySelector<HTMLElement>(focus)?.focus();
+}
+/** After a stroke on the initials pad (main.ts draws it), or any change to the draft. */
+export function refreshInitialsPad(s: State, focus?: string) {
+  const r = document.querySelector('#initials-region'); if (r) r.innerHTML = initialsPad(s);
+  if (focus) document.querySelector<HTMLElement>(focus)?.focus();
+}
+/** Initial beside a face; then focus the next Initial here, or Approve allocation once everyone is initialled. */
+function initial(ctx: Context, i: number) {
+  ctx.send({ type: 'initial', now: ctx.now(), applicant: i }, false);
+  if (!initialled(ctx.state()).has(i)) return;
+  padFor = null; typingInitials = false;
+  refreshInitials(ctx.state());
+  ctx.announce(ini.announce(applicants[i]));
+  const next = document.querySelector<HTMLElement>('[data-action="initial"]');
+  (next ?? document.querySelector<HTMLElement>('[data-action="approve"]'))?.focus();
 }
 const stageEventsApproved = (s: State) => approved(s) ? [...s.events].reverse().find(e => e.type === 'approved') : undefined;
 function afterApproval(s: State) {
@@ -304,7 +397,7 @@ function endPage(s: State) {
   ${recordedTable(sub.beds)}
   ${notPlacedList(s)}
   <p class="caption">${recordedAsApplied}</p>
-  ${ok ? afterApproval(s) : `<div class="actions wrap">${button(submittedPage.approve, 'approve', true, false, 'aria-describedby="approve-note"')}<button type="button" class="link" data-action="unsubmit">${submittedPage.back}</button></div><p class="caption" id="approve-note">${submittedPage.approveNote}</p>`}`;
+  ${ok ? afterApproval(s) : `<div id="approve-actions">${approveActions(s)}</div>`}`;
 }
 
 // ---- Stage -----------------------------------------------------------------------------------------------
@@ -318,6 +411,7 @@ export const stage2: Stage = {
   screens: stage2Screens,
   page(s, now) {
     if (s.screen !== 's2-board') selected = null;
+    if (s.screen !== 's2-end') { padFor = null; typingInitials = false; }
     switch (s.screen) {
       case 's2-messages': return messagesPage(s);
       case 's2-timetable': return timetablePage(s, now);
@@ -362,10 +456,13 @@ export const stage2: Stage = {
         return true;
       }
       case 'card': {
+        // Picking a card goes straight to the first empty bed (prototype 23, Muse playtest); on a phone the record becomes its one-line bar.
         const i = Number(el.dataset.card);
-        if (selected === i) { selected = null; ctx.announce('Selection cleared.'); }
-        else { select(ctx, i); ctx.announce(`${applicants[i]} selected. Choose a bed.`); }
-        refreshBoard(ctx, `.pool [data-card="${i}"]`);
+        if (selected === i) { selected = null; ctx.announce('Selection cleared.'); refreshBoard(ctx, `.pool [data-card="${i}"]`); return true; }
+        select(ctx, i, true);
+        ctx.announce(`${applicants[i]} selected. Choose a bed.`);
+        refreshBoard(ctx);
+        reveal(firstEmptyBed(ctx.state()));
         return true;
       }
       // Bed C-30 is never allocated from the board: it says why, and any selected card stays selected (prototype 21).
@@ -378,8 +475,15 @@ export const stage2: Stage = {
       }
       case 'bed': {
         const b = Number(el.dataset.bed), occ = s.board[b];
-        if (selected !== null) { place(ctx, selected, b); }
-        else if (occ !== null) { ctx.send({ type: 'place', applicant: occ, bed: null, now: ctx.now() }, false); watchMove(ctx); select(ctx, occ, true); ctx.announce(`${applicants[occ]} picked up from ${bedName(b)}. Choose a bed.`); }
+        if (selected !== null) {
+          // A new placement brings the next unplaced card back, with focus: Enter, Enter, Enter places everyone. A move stays on the bed.
+          const who = selected, fresh = !pickedFromBed;
+          place(ctx, who, b);
+          refreshBoard(ctx, `[data-bed="${b}"]`);
+          if (fresh) { const next = nextCard(who); if (next) reveal(next); }
+          return true;
+        }
+        if (occ !== null) { ctx.send({ type: 'place', applicant: occ, bed: null, now: ctx.now() }, false); watchMove(ctx); select(ctx, occ, true, true); ctx.announce(`${applicants[occ]} picked up from ${bedName(b)}. Choose a bed.`); }
         else ctx.announce('Select an applicant first.');
         refreshBoard(ctx, `[data-bed="${b}"]`);
         return true;
@@ -388,10 +492,7 @@ export const stage2: Stage = {
         // On a phone the record becomes a one-line bar, so the beds are in view.
         placing = true;
         document.querySelector('.record.active')?.classList.add('placing');
-        const empty = s.board.indexOf(null);
-        const target = document.querySelector<HTMLElement>(`[data-bed="${empty < 0 ? 0 : empty}"]`);
-        target?.focus({ preventScroll: true });
-        target?.scrollIntoView({ block: 'center' });
+        reveal(firstEmptyBed(s));
         return true;
       }
       case 'show-record': {
@@ -399,6 +500,19 @@ export const stage2: Stage = {
         refreshBoard(ctx, '.record [data-action="to-beds"]');
         return true;
       }
+      case 'initial': {
+        const i = Number(el.dataset.applicant);
+        if (!Number.isInteger(i)) return true;
+        if (s.initials) { initial(ctx, i); return true; }
+        // The first time: a pad under that row. Focus goes to Type instead, the keyboard's way to initial.
+        padFor = padFor === i ? null : i;
+        refreshInitials(s, padFor === null ? `[data-applicant="${i}"]` : '#initials-region [data-action="initials-type"], #typed-initials');
+        return true;
+      }
+      case 'initials-adopt': if (padFor !== null && s.initialsDraft) initial(ctx, padFor); return true;
+      case 'initials-clear': ctx.send({ type: 'initials-draft', initials: null }, false); refreshInitialsPad(ctx.state(), '[data-action="initials-type"]'); return true;
+      case 'initials-type': typingInitials = true; ctx.send({ type: 'initials-draft', initials: null }, false); refreshInitialsPad(ctx.state(), '#typed-initials'); return true;
+      case 'initials-draw': typingInitials = false; ctx.send({ type: 'initials-draft', initials: null }, false); refreshInitialsPad(ctx.state(), '[data-action="initials-type"]'); return true;
       case 'unsubmit': selected = null; placing = false; ctx.send({ type: 'unsubmit', now: ctx.now() }); scrollTo(0, 0); return true;
       case 'deselect': {
         const was = selected;
@@ -447,6 +561,14 @@ export function bindStage2(app: HTMLElement, ctx: Context) {
     if (!t.classList.contains('over')) { clearOver(); t.classList.add('over'); }
   });
   app.addEventListener('dragend', clearOver);
+  // Typed initials: kept as typed, up to 4 characters.
+  app.addEventListener('input', e => {
+    const el = e.target as HTMLInputElement;
+    if (el.id !== 'typed-initials' || ctx.state().screen !== 's2-end') return;
+    const text = el.value.slice(0, maxInitials);
+    ctx.send({ type: 'initials-draft', initials: text.trim() ? { kind: 'typed', text } : null }, false);
+    const b = document.querySelector<HTMLButtonElement>('#initials-adopt'); if (b) b.disabled = !ctx.state().initialsDraft;
+  });
   // The applicant sees the reply from the moment the player starts on it.
   const started = (e: UIEvent) => { const b = (e.target as HTMLElement).closest?.<HTMLElement>('[data-action="reply"]'); if (b && !replyStarted.has(Number(b.dataset.sender))) replyStarted.set(Number(b.dataset.sender), ctx.now()); };
   app.addEventListener('pointerover', started);

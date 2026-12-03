@@ -46,7 +46,11 @@ export const radios = (name: string, options: string[], selected: number | undef
   `<div class="options">${options.map((o, i) => `<label class="option"><input type="radio" name="${name}" value="${i}" ${selected === i ? 'checked' : ''}/>${letters ? `<span class="option-letter" aria-hidden="true">${String.fromCharCode(65 + i)}</span>` : ''}<span>${o}</span></label>`).join('')}</div>`;
 
 export const approvedBy = (s: State) => s.signature ? `<div class="approved"><span class="approved-label">${declaration.approvedBy}</span>${signatureSvg(s.signature)}</div>` : '';
-export const restartLink = () => `<p class="restart"><button type="button" class="link" data-action="reset">${restart.label}</button></p>`;
+export const restartLink = () => `<p class="restart" data-restart>${restartButton()}</p>`;
+export const restartButton = () => `<button type="button" class="link" data-action="reset">${restart.label}</button>`;
+/** Start a new application, confirmed on the page, in the link's place (prototype 23, Muse playtest). Focus goes to the question. */
+export const restartConfirm = () => `<span class="reset-confirm" role="group" aria-labelledby="reset-question"><span class="reset-question" id="reset-question" tabindex="-1">${restart.confirm}</span>
+  <span class="actions wrap">${button(restart.clear, 'reset-confirm', true)}${button(restart.cancel, 'reset-cancel')}</span></span>`;
 
 /** A site photograph as an attachment: a labelled thumbnail button that opens the photograph in a dialog.
  * The thumbnail is decorative (the label names it); the opened photograph carries the full alt text. */
@@ -59,7 +63,7 @@ export const attachment = (key: keyof typeof locations) => {
 /** The opened attachment, for the dialog. */
 export const attachmentView = (key: keyof typeof locations) => {
   const p = locations[key];
-  return `<figure class="location"><img src="${import.meta.env.BASE_URL}${p.src}" alt="${escape(p.alt)}" width="960" height="480" decoding="async"/><figcaption>${p.caption}</figcaption></figure>`;
+  return `<figure class="location"><img src="${import.meta.env.BASE_URL}${p.src}" alt="${escape(p.alt)}" width="${p.width ?? 960}" height="${p.height ?? 480}" decoding="async"/><figcaption>${p.caption}</figcaption></figure>`;
 };
 
 // ---- Noticing: one note at the top of the next screen ------------------------------------------------

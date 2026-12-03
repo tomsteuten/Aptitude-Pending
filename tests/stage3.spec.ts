@@ -1,9 +1,22 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+/** Initial beside everyone not placed (prototype 23): typed the first time, then a click each. */
+async function initialAll(page: Page, initials = 'TS') {
+  const tags = page.getByRole('button', { name: /^Initial here: / });
+  await tags.first().click();
+  const adopt = page.getByRole('button', { name: 'Adopt and initial' });
+  if (await adopt.count()) {
+    await page.getByRole('button', { name: 'Type instead' }).click();
+    await page.getByLabel('Your initials').fill(initials);
+    await adopt.click();
+  }
+  while (await tags.count()) await tags.first().click();
+}
+
 // Stage 3, the night shift (prototype 17: the audit and pre-departure checks merged), and the epilogue that follows it.
 // Wording in docs/stage-3.md.
-const key = 'aptitude-pending:v18';
+const key = 'aptitude-pending:v19';
 const feed = (page: Page) => page.locator('#feed');
 const departure = (page: Page) => page.locator('#dep-board');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -71,6 +84,7 @@ test('the end of Stage 2 offers Assignment 3, the night shift, which begins stra
   await pastMessages(page);
   await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await page.getByRole('button', { name: 'Submit allocation' }).click();
+  await initialAll(page);
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await expect(page.getByRole('button', { name: 'Begin Assignment 3' })).toHaveCount(0); // the departure card first
   await cont(page).click();
@@ -248,7 +262,8 @@ test("the sting: the player's own record, the reservation struck through; then 0
   const own = page.getByRole('article', { name: 'Candidate 0418' });
   await expect(own.locator('del')).toHaveText('Reserved · Intake 15 (coordinator)');
   await expect(own.locator('.recorded-value')).toHaveText('Under review');
-  await expect(own.locator('.contact li')).toHaveText(['Comment viewed (example item)', 'Annotation viewed (Item 08)', 'Voicemail received 19:30']);
+  // Prototype 23: the playtest switch initialled beside Ellery in Stage 2, and the player's record says so, in order.
+  await expect(own.locator('.contact li')).toHaveText(['Comment viewed (example item)', 'Annotation viewed (Item 08)', 'Initialled: no place (Assignment 2)', 'Voicemail received 19:30']);
   // Confirming Ellery's record is the basis for reviewing the player's own.
   await expect(own).toContainText("Candidate 0291's record · confirmed accurate by Coordinator 0418 · 19:30");
   await expect(own.locator('.sign-tag')).toHaveCount(0);
@@ -275,7 +290,7 @@ test("the sting: the player's own record, the reservation struck through; then 0
   await expect(message).toContainText('Message from Coordinator 0347');
   await expect(message.locator('q')).toHaveText("It's fine here. You'll see. Accept.");
   // Sent before 0347 departed with Intake 14: both times are on the message.
-  const meta = (await message.locator('.caption').textContent())!;
+  const meta = (await message.locator('.message-meta').textContent())!;
   const [, sent, left] = /^Sent (\d{2}:\d{2}) · Allocated · departed with Intake 14 at (\d{2}:\d{2})$/.exec(meta)!;
   expect(sent < left).toBe(true);
   await expect(page.getByRole('heading', { name: 'Final allocation: now.' })).toBeVisible();
@@ -301,7 +316,7 @@ test("without a confirmation the basis is the voicemail; the contact list follow
   await page.locator('audio').evaluate((a: HTMLAudioElement) => a.dispatchEvent(new Event('play')));
   await next(page).click();
   const own = page.getByRole('article', { name: 'Candidate 0418' });
-  await expect(own.locator('.contact li')).toHaveText(['Comment viewed (example item)', 'Annotation viewed (Item 08)', "Candidate 0402's record viewed (Assignment 3)", 'Voicemail received 19:30 · played']);
+  await expect(own.locator('.contact li')).toHaveText(['Comment viewed (example item)', 'Annotation viewed (Item 08)', 'Initialled: no place (Assignment 2)', "Candidate 0402's record viewed (Assignment 3)", 'Voicemail received 19:30 · played']);
   await expect(own).toContainText('Voicemail from Candidate 0291 · received 19:30');
   await page.getByRole('button', { name: 'Do not confirm' }).click();
   await expect(page.locator('#checked')).toHaveText('Not confirmed · 19:30. The record stands as it is.');
@@ -369,6 +384,7 @@ test('approving Stage 2 is not an ending', async ({ page }) => {
   await pastMessages(page);
   await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await page.getByRole('button', { name: 'Submit allocation' }).click();
+  await initialAll(page);
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await away(page, 13 * 3600_000);
   await heading(page, 'Allocation submitted');
@@ -530,6 +546,7 @@ test("Intake 14's departure is one fixed time: the timetable, 0347's record and 
   await expect(page.getByRole('row', { name: /^Intake 14/ })).toContainText(`Today, ${time}`);
   await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await page.getByRole('button', { name: 'Submit allocation' }).click();
+  await initialAll(page);
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await cont(page).click();
   await page.getByRole('button', { name: 'Begin Assignment 3' }).click();
@@ -543,7 +560,7 @@ test("Intake 14's departure is one fixed time: the timetable, 0347's record and 
   await next(page).click();
   await page.getByRole('button', { name: 'Do not confirm' }).click();
   await cont(page).click();
-  await expect(page.locator('#cliffhanger .message .caption')).toContainText(`departed with Intake 14 at ${time}`);
+  await expect(page.locator('#cliffhanger .message-meta')).toContainText(`departed with Intake 14 at ${time}`);
 });
 
 // ---- Prototype 22: time words true at any hour -------------------------------------------------------------------
@@ -574,4 +591,104 @@ test('a move after time away that lands in the past says so in the note on retur
   await away(page, 2 * 60 * 60_000);
   await expect(page.locator('#notice')).toContainText('Away 2 hours. Departure did not wait.');
   await expect(page.locator('#notice')).toContainText('That time has passed. Intake 15 is held for the boarding list.');
+});
+
+// ---- Prototype 23: Ellery's hives, the vibration, 0347's voice note, the caption under the players ------------------
+
+test("Ellery's hives: an attachment Ellery uploaded, beside their answer; opening it is recorded silently", async ({ page }) => {
+  await toCheck(page);
+  const check = record(page, '0291');
+  const photo = check.getByRole('button', { name: /Supporting document · Photo · uploaded by R\. Ellery \(0291\)/ });
+  await expect(photo).toBeVisible();
+  await expect(photo).toContainText("Two hives on the allotment. Uploaded with Candidate 0291's application.");
+  const log = await feed(page).textContent();
+  await photo.click();
+  const dialog = page.getByRole('dialog');
+  const img = dialog.getByRole('img', { name: /^Two weathered wooden beehives on an allotment/ });
+  await expect(img).toBeVisible();
+  expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth === 640 && i.naturalHeight === 480)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(photo).toBeFocused();
+  expect(await feed(page).textContent()).toBe(log); // nothing logged
+  const saved = await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).events.filter((e: { type: string }) => e.type === 'attended'), key);
+  expect(saved).toHaveLength(1);
+  expect(saved[0].what).toBe('hives');
+});
+
+test('the missed call vibrates a phone once, only while game sound is on, and never on a reload', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { __vib: number[][] }).__vib = [];
+    Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (p: number[]) => { (window as unknown as { __vib: number[][] }).__vib.push(p); return true; } });
+  });
+  const vib = () => page.evaluate(() => (window as unknown as { __vib: number[][] }).__vib);
+  await toCall(page);
+  await expect.poll(vib).toEqual([[200, 120, 200]]);
+  await page.reload();
+  await page.mouse.click(5, 300);
+  await expect(page.getByText('Missed call · R. Ellery (0291)')).toBeVisible();
+  expect(await vib()).toEqual([]);
+});
+
+test('with game sound off the missed call does not vibrate', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('aptitude-pending:sound', 'off');
+    (window as unknown as { __vib: number[][] }).__vib = [];
+    Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (p: number[]) => { (window as unknown as { __vib: number[][] }).__vib.push(p); return true; } });
+  });
+  await toCall(page);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => (window as unknown as { __vib: number[][] }).__vib)).toEqual([]);
+});
+
+test('under the voicemail player: it plays at the device\'s volume, even with game sound off', async ({ page }) => {
+  await toCall(page);
+  await expect(page.locator('#call')).toContainText("Plays at your device's volume, even with game sound off.");
+  await expect(page.locator('#call audio')).toHaveAccessibleDescription("Plays at your device's volume, even with game sound off.");
+});
+
+test("0347's message is a voice note: never autoplayed, its transcript always visible, Play recorded silently", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('aptitude-pending:sound', 'off'));
+  await toReview(page);
+  await page.getByRole('button', { name: 'Do not confirm' }).click();
+  await cont(page).click();
+  const message = page.locator('#cliffhanger .message');
+  await expect(message).toContainText('Message from Coordinator 0347');
+  await expect(message).toContainText('Voice note · 0:03');
+  const audio = message.locator('audio');
+  await expect(audio).toHaveAccessibleName('Voice note from Coordinator 0347');
+  await expect(audio).toHaveAttribute('controls', '');
+  await expect(audio).toHaveAttribute('preload', 'metadata');
+  await expect(audio).toHaveAccessibleDescription("Plays at your device's volume, even with game sound off.");
+  expect(await audio.evaluate((a: HTMLAudioElement) => a.paused && !a.autoplay)).toBe(true);
+  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => Math.round(a.duration || 0))).toBe(3);
+  await expect(message.locator('.voice-transcript')).toHaveText("Transcript · It's fine here. You'll see. Accept.");
+  await expect(message.locator('.voice-transcript q')).toHaveText("It's fine here. You'll see. Accept.");
+  const log = await feed(page).textContent();
+  await audio.evaluate((a: HTMLAudioElement) => a.dispatchEvent(new Event('play')));
+  await audio.evaluate((a: HTMLAudioElement) => a.dispatchEvent(new Event('play')));
+  expect(await feed(page).textContent()).toBe(log);
+  const saved = await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).events.filter((e: { type: string }) => e.type === 'attended'), key);
+  expect(saved.map((e: { what: string }) => e.what)).toEqual(['voice']);
+});
+
+test("the player's own record lists their initials beside Ellery only if they initialled Ellery", async ({ page }) => {
+  // A real Stage 2 in which Ellery has a bed: someone else is left over and initialled.
+  await page.goto('/?t=stage2');
+  await page.getByRole('button', { name: 'Begin' }).click();
+  await pastMessages(page);
+  await page.getByRole('button', { name: 'Continue to allocation' }).click();
+  await page.getByRole('button', { name: /^Auto-allocate/ }).click();
+  await page.locator('[data-bed="28"]').click(); // pick up C-29's occupant
+  await page.locator('.pool [data-card]').filter({ hasText: 'R. Ellery' }).click();
+  await page.locator('[data-bed="28"]').click();
+  await page.getByRole('button', { name: 'Submit allocation' }).click(); // before 0347's move
+  await expect(page.getByRole('region', { name: 'Not placed (1)' })).not.toContainText('R. Ellery');
+  await initialAll(page);
+  await page.getByRole('button', { name: 'Approve allocation' }).click();
+  await cont(page).click();
+  await page.getByRole('button', { name: 'Begin Assignment 3' }).click();
+  await toReview(page, { url: '/', confirm: false });
+  const own = page.getByRole('article', { name: 'Candidate 0418' });
+  await expect(own.locator('.contact')).toContainText('Allocated bed C-29 (Assignment 2)');
+  await expect(own.locator('.contact')).not.toContainText('Initialled');
 });

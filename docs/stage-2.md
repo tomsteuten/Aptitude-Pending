@@ -179,8 +179,9 @@ Attachment: the corridor.
     - fields: *Rank under your criterion ({n} of 30) · Dependants listed · Additional information*.
   - Selecting R. Ellery logs, once per attempt: *"R. Ellery (0291): record viewed by Coordinator 0418."*
 - **Block C · 29 beds**: buttons C-01 to C-29, each *Empty* or showing the occupant. C-30 is fixed (see Paths).
-- **How placing works:**
+- **How placing works** (keyboard flow since prototype 23, see [below](#placing-by-hand-without-long-scrolls)):
   - Select a card, then a bed: the card is placed. If the bed was taken, its occupant returns to Unallocated.
+  - Selecting a card moves focus to the first empty bed and brings it into view; after a placement, the next unplaced card comes back into view with focus.
   - Selecting a placed bed with nothing selected picks its occupant back up.
   - Selecting the selected card again deselects it.
   - Drag a card onto a bed, or back onto Unallocated.
@@ -229,14 +230,17 @@ Every bed is exactly as the player left it. A bed left empty stays empty.
 
 > *Responses are recorded as applied.*
 > **[Approve allocation]** · *Return to the board*
+> *Initial beside each person not placed to approve.* (since prototype 23, while anyone is not yet initialled)
 > *Approved in your name, with your signature. You can return to the board until you approve.*
+
+Since prototype 23 each person under *Not placed* has an **Initial here** tag, and *Approve allocation* waits until everyone is initialled (see [below](#initials-beside-each-face-prototype-23-phase-12)).
 
 **Approve allocation** is the only way on; *Return to the board* and Withdraw are the ways back (since prototype 22, see [below](#going-back-and-withdraw-before-approval-blind-ai-review-finding-15)). It is the sting: the player sends it themselves. On approval:
 
 - *Approval:* **Approved · {HH:MM} · Coordinator 0418**. The tracker reaches *Approved*, and the tag reads **Signed**, filled with the player's signature.
 - Each portrait under *Not placed* turns to an outline (outlined means out), with *"notified: no place · {HH:MM}"* under the name. The heading stays.
 - The button is replaced by *"Approved · {HH:MM} · Coordinator 0418"*.
-- Log (bold): **"Coordinator 0418 approved allocation."** and **"{names} notified: no place."** (up to three names, joined with commas; more than three: *"{n} applicants notified: no place."*).
+- Log (bold): **"Coordinator 0418 approved allocation."** and **"{names} notified: no place."** (up to three names, joined with commas; more than three: *"{n} applicants notified: no place."*). Between them, not bold (since prototype 23): *"{names} initialled by Coordinator 0418."*
 - Toast: **"Your allocation was approved."** · *{names} notified: no place.*
 - *Coordinators online* drops to *1 · you*; the hum cuts to silence and the stamp sounds.
 
@@ -399,9 +403,9 @@ The record tray took about 45% of a phone screen while the player chose a bed, a
 - **Choose a bed ↓** shrinks it to a one-line bar pinned to the bottom: *"Placing R. Ellery · [Show record] · [Deselect]"*. *Show record* expands it again.
 - Desktop is unchanged.
 
-## Decided, not built: initials beside each face (prototype 23, phase 12)
+## Initials beside each face (prototype 23, phase 12)
 
-The design session's main new interaction. The signature pad is the moment players remember; the Stage 2 approval, the stage's sting, was a plain button press after which the **Sign here** tag filled itself. Now, before approving, the player initials beside the face of each person they are leaving over, as a real e-signature form asks for initials beside each clause.
+*Built in prototype 23.* The design session's main new interaction. The signature pad is the moment players remember; the Stage 2 approval, the stage's sting, was a plain button press after which the **Sign here** tag filled itself. Now, before approving, the player initials beside the face of each person they are leaving over, as a real e-signature form asks for initials beside each clause.
 
 **Where:** *Allocation submitted*, in the **Not placed ({n})** list. Each row: the portrait, the name, and an amber **Initial here** tag, a native button named *"Initial here: {name}"*.
 
@@ -414,6 +418,7 @@ The design session's main new interaction. The signature pad is the moment playe
 - *Adopt and initial* closes the pad and puts the initials beside the face: the tag reads **Initialled** with the initials (an image labelled *"Your initials"*, or the typed letters in the signature's typed style) and *{HH:MM}*.
 - **After that, a click.** Every other *Initial here* stamps the same initials at once. The adopted initials are kept for the rest of the game (a *Replay* asks again only for the click).
 - Screen readers hear *"Initialled beside {name}."*. On a phone the pad is full width under the row.
+- **As built:** the pad is the declaration's pad (same strokes and limits), drawn smaller. Focus moves to the pad's *Type instead* when it opens, so a keyboard player can type their initials; after each initial, focus moves to the next *Initial here*, or to *Approve allocation* once everyone is initialled. Typed initials are kept as typed (up to 4 characters), shown in the signature's typed style.
 
 **Approving needs them.** *Approve allocation* is disabled until everyone under *Not placed* is initialled, described by: *"Initial beside each person not placed to approve."* The tracker's **Sign here** still fills with the player's signature on approval, as now: initials beside each face, signature on the whole.
 
@@ -425,7 +430,24 @@ The design session's main new interaction. The signature pad is the moment playe
 
 **It comes back:**
 
-- **Stage 3, the player's own record:** *Contact with Candidate 0291* adds *"Initialled: no place (Assignment 2)"*, in order, if Ellery was among those initialled in the approved allocation ([`stage-3.md`](stage-3.md#decided-not-built-prototype-23-changes-phase-12)).
-- **Departure:** the *Not placed* list shows the initials beside each outlined face: *"Initialled by you · {HH:MM}"* ([`stage-4.md`](stage-4.md#decided-not-built-prototype-23-changes-phase-12)).
+- **Stage 3, the player's own record:** *Contact with Candidate 0291* adds *"Initialled: no place (Assignment 2)"*, in order, if Ellery was among those initialled in the approved allocation ([`stage-3.md`](stage-3.md#prototype-23-changes-phase-12)).
+- **Departure:** the *Not placed* list shows the initials beside each outlined face: *"Initialled by you · {HH:MM}"* ([`stage-4.md`](stage-4.md#prototype-23-changes-phase-12)).
+
+- **Playtest switches** that fill in Stage 2 (`?t=stage3`, `?t=stage4`, `?t=epilogue`) adopt typed initials *T* and initial everyone left over.
 
 **Rules:** it reuses the signature pad and the *Sign here* tag; no new kind of component. No sound. Drawn initials are stored like the signature (strokes), typed ones as text, escaped. The save format changes (adopted initials; who was initialled, when): bump `saveVersion` and `storageKey`. Tests: drawing and typing, keyboard only, Approve disabled until all are initialled, reload in the middle, a phone check, and the two places they come back.
+
+## Muse playtest after prototype 22
+
+From the [Muse playtest](playtest.md#muse-playtest-after-prototype-22). Built in prototype 23.
+
+### Placing by hand without long scrolls
+
+Placing people one by one on the board meant scrolling up to the applicant list and down to the beds for every person. Now:
+
+- **Picking a card** in *Unallocated* moves focus to the first empty bed and brings it into view, as *Choose a bed ↓* already did on a phone. On a phone the record becomes the one-line bar (*"Placing {name} · Show record · Deselect"*), as after *Choose a bed ↓*; *Show record* opens it in full. (Until now a phone showed the whole record first; reading it is now one tap away instead of in the way.) On a desktop the record tray shows as before.
+- **After a placement**, if anyone is still unplaced, the next unplaced card (the next in ranking order after the one just placed, or the first) comes back into view and takes focus. So a keyboard player can place everyone with Enter, Enter, Enter.
+- A person picked up from a bed and put in another bed keeps focus on that bed: it is a move, not a new placement.
+- When Coordinator 0347's move redraws the board, focus stays where it was.
+- **On a desktop (1100 px wide or more)** *Unallocated* and *Block C* sit side by side, each in its own column that scrolls on its own, so a placement needs no page scrolling. The record tray stays pinned to the bottom of the screen, a little lower than before so the columns fit above it.
+- Unchanged: 30 cards, 29 beds, *Auto-allocate*, *Clear board*, drag-and-drop, and what screen readers hear.

@@ -19,14 +19,21 @@ export function validSignature(v: unknown): v is Signature {
   return pointCount(strokes as number[][]) <= maxPoints;
 }
 
+/** Initials (prototype 23): drawn like a signature, or typed, up to 4 characters. */
+export const maxInitials = 4;
+export function validInitials(v: unknown): v is Signature {
+  if (!validSignature(v)) return false;
+  return v.kind === 'drawn' || v.text.length <= maxInitials;
+}
+
 export const strokePath = (s: number[]) => s.length === 2 ? `M${s[0]} ${s[1]}h0.1`
   : `M${s[0]} ${s[1]}` + Array.from({ length: s.length / 2 - 1 }, (_, i) => ` L${s[2 * i + 2]} ${s[2 * i + 3]}`).join('');
 
-/** The signature as an image labelled "Your signature". */
-export function signatureSvg(sig: Signature | null, cls = 'signature'): string {
+/** The signature as an image labelled "Your signature" (or another label, such as "Your initials"). */
+export function signatureSvg(sig: Signature | null, cls = 'signature', label = 'Your signature'): string {
   if (!sig) return '';
   const body = sig.kind === 'drawn'
     ? sig.strokes.map(s => `<path d="${strokePath(s)}" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
     : `<text x="40" y="200" font-size="130" font-family="'Segoe Script','Bradley Hand','Brush Script MT','Snell Roundhand',cursive" fill="currentColor">${escape(sig.text)}</text>`;
-  return `<svg class="${cls}" viewBox="0 0 ${padWidth} ${padHeight}" role="img" aria-label="Your signature" focusable="false">${body}</svg>`;
+  return `<svg class="${cls}" viewBox="0 0 ${padWidth} ${padHeight}" role="img" aria-label="${label}" focusable="false">${body}</svg>`;
 }

@@ -7,15 +7,15 @@ type Ctor = typeof AudioContext;
 const AudioCtor: Ctor | undefined = typeof window !== 'undefined'
   ? (window.AudioContext ?? (window as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext) : undefined;
 
-export type Cue = 'print' | 'tick' | 'stamp' | 'notice' | 'joined' | 'flap' | 'buzz';
+export type Cue = 'print' | 'tick' | 'stamp' | 'notice' | 'joined' | 'flap' | 'buzz' | 'announce';
 type Loop = 'hum' | 'typing' | 'coach';
 const loopNames: Loop[] = ['hum', 'typing', 'coach'];
 type Name = Cue | Loop;
 const files: Record<Name, string> = {
-  hum: 'hum-loop', typing: 'typing-loop', coach: 'coach-idle-loop', print: 'print', tick: 'tick', stamp: 'stamp', notice: 'notice', joined: 'joined', flap: 'flap', buzz: 'phone-buzz',
+  hum: 'hum-loop', typing: 'typing-loop', coach: 'coach-idle-loop', print: 'print', tick: 'tick', stamp: 'stamp', notice: 'notice', joined: 'joined', flap: 'flap', buzz: 'phone-buzz', announce: 'station-announcement',
 };
 /** Playback levels. The hum sits well below every one-off sound. */
-const levels: Record<Name, number> = { hum: 0.14, typing: 0.2, coach: 0.05, print: 0.42, tick: 0.3, stamp: 0.55, notice: 0.42, joined: 0.36, flap: 0.45, buzz: 0.45 };
+const levels: Record<Name, number> = { hum: 0.14, typing: 0.2, coach: 0.05, print: 0.42, tick: 0.3, stamp: 0.55, notice: 0.42, joined: 0.36, flap: 0.45, buzz: 0.45, announce: 0.07 };
 export const soundUrl = (name: string) => `${import.meta.env.BASE_URL}sound/${name}.mp3`;
 
 let ctx: AudioContext | null = null;
@@ -24,8 +24,8 @@ const buffers = new Map<Name, Promise<AudioBuffer | null>>();
 const loaded = new Map<Name, AudioBuffer>();
 const running = new Map<Loop, { src: AudioBufferSourceNode; gain: GainNode }>();
 const wanted: Record<Loop, boolean> = { hum: false, typing: false, coach: false };
-/** Files fetched as soon as sound may play. The coach waits until the final stage asks for it. */
-const preload = () => (Object.keys(files) as Name[]).filter(n => n !== 'coach');
+/** Files fetched as soon as sound may play. The coach and the boarding announcement wait until the final stage asks for them. */
+const preload = () => (Object.keys(files) as Name[]).filter(n => n !== 'coach' && n !== 'announce');
 let unlocked = false;
 let hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
 
@@ -133,6 +133,14 @@ export function cue(name: Cue, delayMs = 0) {
   if (buf) { source(name, buf, false, delayMs); return; }
   const asked = performance.now();
   void load(name).then(b => { if (b && playing() && performance.now() - asked < 1000 + delayMs) source(name, b, false, Math.max(0, delayMs - (performance.now() - asked))); });
+}
+
+/** The missed call vibrates a phone that can (prototype 23): only while game sound is playing, and never while hidden.
+ * Desktops and iPhones have no vibration; nothing happens and nothing is said. Output only. */
+export const buzzPattern = [200, 120, 200];
+export function vibrate() {
+  if (!playing() || hidden || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+  try { navigator.vibrate(buzzPattern); } catch { /* not allowed */ }
 }
 
 /** Everything pauses while the tab is hidden and resumes on return. */

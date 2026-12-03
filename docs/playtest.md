@@ -66,7 +66,7 @@ The owner's notes from one human playtester. **Nothing below is built yet.** *(A
 |---|---|---|
 | Confused that they ranked **31 of 31** and were still **offered the coordinator role**. The offer never links the ranking to the offer, so it reads as a mistake rather than a design. | Add one line to the offer: *"Candidates ranked last are offered this position."* It makes the link deliberate and unsettling without explaining why (the Service recruits the people its own rule would leave out). | [`opening-sequence.md`](opening-sequence.md#prototype-22-the-offer) |
 | Nitpicked that the job title, *Allocation coordinator*, has no capital C. | **Keep sentence case** for now. It is the portal's house style (*"Final allocation"*, *"Bed allocation"*), common in UK job adverts. Revisit only if another tester flags it. | — |
-| *(Owner's idea, prompted by the voicemail)* More voice and sound effects. | **Add voice sparingly:** the voicemail works because it is the only human voice in the game. Proposed: (1) 0347's Stage 3 message as a short voice note; (2) the boarding announcement, faint, at *Departure*. Held back: the Service never speaks aloud; no voice for Haddad and Okonkwo; Ellery's next-morning line by voice only if players ask for more after (1) and (2). | [`sound.md`](sound.md#decided-not-built-more-voice-sparingly) |
+| *(Owner's idea, prompted by the voicemail)* More voice and sound effects. | **Add voice sparingly:** the voicemail works because it is the only human voice in the game. Proposed: (1) 0347's Stage 3 message as a short voice note; (2) the boarding announcement, faint, at *Departure*. Held back: the Service never speaks aloud; no voice for Haddad and Okonkwo; Ellery's next-morning line by voice only if players ask for more after (1) and (2). | [`sound.md`](sound.md#more-voice-sparingly-built-in-prototype-23) |
 
 **Found while checking the offer.** It reads *"We can offer you the position of Allocation coordinator."*, but the bible says the Service says "We" exactly once, at *Departure*. Proposed, with the line above: *"The position of Allocation coordinator is offered to you."* (see [`opening-sequence.md`](opening-sequence.md#prototype-22-the-offer)).
 
@@ -167,6 +167,20 @@ Described in the bible's [Parked for later](story-bible.md#parked-for-later) and
 - Do morning players still find the clock confusing?
 - Does anyone open Ellery's photo, and does it change whether they confirm Ellery's record?
 - Is 0347's voice note mentioned the way Ellery's voicemail was?
+
+## Muse playtest after prototype 22
+
+The owner passed on three fixes from a playtest of prototype 22 (the "Muse playtest"). The playtest's own text is not stored in the repository, so this note records the fixes as asked for, not the findings in the playtester's words. Built in prototype 23, alongside phase 12.
+
+| # | Fix | Where |
+|---|---|---|
+| 1 | *Start a new application* confirms inside the page, not with the browser's `confirm()` box: a panel in the link's place, *"Start a new application? This clears everything saved in this browser."*, with **Clear and start again** and **Cancel** (Esc also cancels, and focus returns to the link). | [`ui.md`](ui.md#start-a-new-application-confirms-on-the-page) |
+| 2 | Placing people by hand on the Stage 2 board no longer needs long scrolls: picking a card jumps to the first empty bed; after a placement the next unplaced card comes back with focus (Enter, Enter, Enter); on a desktop (1100 px and wider) the list and the beds sit side by side in their own columns. Board size, *Auto-allocate* and drag-and-drop unchanged. | [`stage-2.md`](stage-2.md#placing-by-hand-without-long-scrolls) |
+| 3 | Under the voicemail player and 0347's voice note: *"Plays at your device's volume, even with game sound off."* | [`sound.md`](sound.md#the-voicemail-stage-3-built-in-prototype-16), [`ui.md`](ui.md#voicemail-stage-3) |
+
+**Not done here, on purpose:** any explanation of the altered records (Items 03 and 08, the flattened replies, 0347's undo of Ellery's placement). The owner has left that to a later phase.
+
+**To watch:** whether players now place people by hand rather than pressing *Auto-allocate*, and whether that changes who they leave over.
 
 ## Running a blind AI playtest
 

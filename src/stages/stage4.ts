@@ -2,17 +2,18 @@
 // checks as answered in Stage 3, the Service's one plain line, and four options: Coordinator, Exchange, Unapplied, Withdraw.
 // Each ending is shown in place, then Continue opens the next morning. Wording in docs/stage-4.md.
 import {
-  departure as t, departureLog as log, applicants, applicantName, bedName, bedCount, recordedAsApplied, coordinatorLog, elleryIndex,
+  departure as t, departureLog as log, applicants, applicantName, bedName, bedCount, recordedAsApplied, coordinatorLog, elleryIndex, criterionNames,
 } from '../content';
 import { portrait } from '../portrait';
 import { strokePath, padWidth, padHeight, type Signature } from '../signature';
 import {
   stage4Screens, offerOutcome, recordedAllocation, notPlaced, finalChoice, notApplied, lastCheck, ownConfirmed, elleryConfirmed, nextApplicant, releasedOnReview,
-  placeHolder, unappliedDelay, type Event, type State,
+  placeHolder, unappliedDelay, approvedInitials, applied, criterion, type Event, type State,
 } from '../state';
 import { button, hhmm, escape, you, noticeSlot, restartLink } from '../ui';
 import { strikeAttrs } from '../ui/strike';
 import { setLevel } from '../sound';
+import { initialsMark } from './stage2';
 import type { Context, Stage } from './types';
 
 const declined = (s: State) => offerOutcome(s) === false;
@@ -69,7 +70,12 @@ function notPlacedSection(s: State) {
   const h = final(s) ? placeHolder(s) : 'you';
   const left = notPlaced(recordedAllocation(s) ?? []).filter(i => i !== h);
   return `<section class="not-placed" aria-labelledby="final-left-title"><h2 id="final-left-title">${t.notPlaced(left.length)}</h2>
-  ${left.length ? `<ul class="people">${left.map(i => `<li class="person-row">${portrait(applicants[i], { size: 'md', out: true })}<span><strong>${applicantName(i)}</strong></span></li>`).join('')}</ul>` : ''}</section>`;
+  ${left.length ? `<ul class="people">${left.map(i => `<li class="person-row">${portrait(applicants[i], { size: 'md', out: true })}<span><strong>${applicantName(i)}</strong>${initialledBy(s, i)}</span></li>`).join('')}</ul>` : ''}</section>`;
+}
+/** The player's initials beside a face they left out in Stage 2 (prototype 23): "Initialled by you · {HH:MM}". */
+function initialledBy(s: State, i: number) {
+  const at = approvedInitials(s).get(i);
+  return at === undefined || !s.initials ? '' : `<span class="initialled-by">${initialsMark(s.initials)}<span class="caption">${t.initialledBy(hhmm(at))}</span></span>`;
 }
 
 // ---- Records you checked: the two Stage 3 checks, as last answered -----------------------------------------------------
@@ -88,8 +94,14 @@ function recordsSection(s: State) {
   <dl class="fields"><dt>${t.elleryRecord}</dt><dd id="ellery-check">${line(false)}</dd><dt>${t.ownRecord}</dt><dd id="own-check">${line(true)}</dd></dl></section>`;
 }
 
-const serviceBlock = () => `<section class="service" aria-labelledby="service-title"><h2 id="service-title">${t.serviceTitle}</h2>
-  <p>${t.service}</p><p>${t.serviceProtection}</p><p class="service-key"><strong>${t.serviceKey}</strong></p></section>`;
+/** The player's Item 07 answer, quoted back (prototype 23); left out if there is none on record. */
+function styleLine(s: State) {
+  const a = applied(s, 'style');
+  const line = a ? t.style(a.selected, criterionNames[criterion(s) ?? 0]) : null;
+  return line ? `<p class="service-style">${line}</p>` : '';
+}
+const serviceBlock = (s: State) => `<section class="service" aria-labelledby="service-title"><h2 id="service-title">${t.serviceTitle}</h2>
+  <p>${t.service}</p><p>${t.serviceProtection}</p>${styleLine(s)}<p class="service-key"><strong>${t.serviceKey}</strong></p></section>`;
 
 // ---- Your decision ---------------------------------------------------------------------------------------------
 /** Who the player has chosen to give bed C-30 to (this page view). */
@@ -172,7 +184,7 @@ function outcome(s: State) {
 function page(s: State) {
   return `${noticeSlot(s)}<div class="eyebrow">Intake 15 <span>/</span> Departure</div><h1 tabindex="-1">${t.title}</h1>
   <p class="lead">${t.lead}${declined(s) ? ` ${t.declined}` : ''}</p>
-  ${recordsSection(s)}${serviceBlock()}${placeSection(s)}
+  ${recordsSection(s)}${serviceBlock(s)}${placeSection(s)}
   ${final(s) ? outcome(s) : decision(s)}
   ${boardSection(s)}${notPlacedSection(s)}`;
 }

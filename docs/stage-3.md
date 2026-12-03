@@ -134,6 +134,8 @@ Either answer is kept as given: nothing is recorded differently. Then *[Continue
 
 ### 4. The departure, then the voicemail
 
+*(Since prototype 23: under the voicemail player, the caption "Plays at your device's volume, even with game sound off." See [`sound.md`](sound.md#the-voicemail-stage-3-built-in-prototype-16).)*
+
 > Assignment 3 / Notice
 
 First, the departure card (it plays the split-flap clack):
@@ -194,6 +196,8 @@ Answering completes the stage. *"Responses are recorded as applied."* Then the d
 > **Message from Coordinator 0347** · Sent {HH:MM} · Allocated · departed with Intake 14 at {HH:MM}
 > “It's fine here. You'll see. Accept.”
 
+Since prototype 23 it is a voice note with its transcript (see [below](#0347s-message-as-a-voice-note)).
+
 - **The open question.** The message was sent **before** 0347 departed: its time is 12 minutes before the earlier of the player's application start and Intake 14's departure. Both times are on the message; nothing explains them. It is Stage 3's one open question.
 - It is listed in the bell, already read (*Message from Coordinator 0347* · *"It's fine here. You'll see. Accept."*). Nothing is logged.
 
@@ -252,7 +256,9 @@ From the design session after prototype 21 (see [`playtest.md`](playtest.md#desi
 
 A reviewer pointed out that *"Don't confirm anything tonight"* arrives after Ellery's record check. **Decided: no change.** Confirming Ellery's record without a warning, then hearing Ellery ask you not to, is the stage's *"one thing you wish you hadn't done"*. The voicemail still comes before the player's own check, so it can change that choice. Moving it earlier would make refusing more likely and the warning more leading.
 
-## Decided, not built: prototype 23 changes (phase 12)
+## Prototype 23 changes (phase 12)
+
+Built in prototype 23. Both assets were in `assets/raw/`, so the hives photo and the voice note are in.
 
 ### Ellery's hives, uploaded by Ellery
 
@@ -264,22 +270,24 @@ On the record check, beside *Dependants who would relocate · "None. Two hives o
 
 - It is the only attachment a person uploaded, not a department. A person answering a form's question with a photo, to be counted. It makes confirming the record harder, and pays off the next morning's *"My neighbour has the bees."*
 - Opening it is optional, and recorded silently (nothing logged).
-- Asset: `public/locations/hives.webp` (or wherever the processing script puts it), a compressed WebP under 40 KB; prompt in [`asset-prompts.md`](asset-prompts.md#6-ellerys-hives-decided-prototype-23). Built only if the image is in `assets/raw/`; otherwise the phase skips it and says so.
+- Asset: `public/locations/hives.webp`, cropped by `scripts/process-locations.py` from `assets/raw/locations/hives.png` to **4:3** (640 × 480), not the site records' 2:1 banner: it is a person's own photo, shaped like one taken on a phone. Under 40 KB; prompt in [`asset-prompts.md`](asset-prompts.md#6-ellerys-hives-decided-prototype-23).
 
 ### The missed call vibrates the phone
 
-When the missed call from Ellery appears, a phone that supports it vibrates twice, the same two pulses as `phone-buzz` (about `[200, 120, 200]` ms). Rules in [`sound.md`](sound.md#decided-not-built-prototype-23): only while game sound is on, once per attempt, never on a reload, and nothing where the browser has no vibration (desktops; iPhones). The missed call on screen is its equivalent.
+When the missed call from Ellery appears, a phone that supports it vibrates twice, the same two pulses as `phone-buzz` (about `[200, 120, 200]` ms). Rules in [`sound.md`](sound.md#prototype-23-phase-12): only while game sound is on, once per attempt, never on a reload, and nothing where the browser has no vibration (desktops; iPhones). The missed call on screen is its equivalent.
 
 ### 0347's message as a voice note
 
 The message at the end of the stage arrives as a short voice note, not only text:
 
 > **Message from Coordinator 0347** · Sent {HH:MM} · Allocated · departed with Intake 14 at {HH:MM}
-> *(a native audio player: "Voice note from Coordinator 0347" · 0:0{n})*
+> Voice note · 0:03
+> *(a native audio player: "Voice note from Coordinator 0347")*
+> *Plays at your device's volume, even with game sound off.* (from the [Muse playtest](playtest.md#muse-playtest-after-prototype-22))
 > **Transcript** · “It's fine here. You'll see. Accept.”
 
-Same rules as the voicemail ([`sound.md`](sound.md#decided-not-built-more-voice-sparingly)): never autoplayed, playable with game sound off, `preload="metadata"`, the transcript always visible. Pressing Play is recorded silently. Built only once the recording (`assets/raw/sound/voice-0347.wav`) exists; otherwise the message stays text, as now.
+Same rules as the voicemail ([`sound.md`](sound.md#more-voice-sparingly-built-in-prototype-23)): never autoplayed, playable with game sound off, `preload="metadata"`, the transcript always visible. Pressing Play is recorded silently (nothing logged). The recording is `assets/raw/sound/voice-0347.wav` (take 3), shipped as `public/sound/voice-0347.mp3`. The bell's entry is unchanged.
 
 ### The player's initials on their own record
 
-*Contact with Candidate 0291* on the player's own record adds, in order, *"Initialled: no place (Assignment 2)"* if the player initialled beside Ellery in the approved Stage 2 allocation ([`stage-2.md`](stage-2.md#decided-not-built-initials-beside-each-face-prototype-23-phase-12)). It is listed with the other contacts, so the player sees their own mark in their own record.
+*Contact with Candidate 0291* on the player's own record adds, in order, *"Initialled: no place (Assignment 2)"* if the player initialled beside Ellery in the approved Stage 2 allocation ([`stage-2.md`](stage-2.md#initials-beside-each-face-prototype-23-phase-12)). It is listed with the other contacts, so the player sees their own mark in their own record.

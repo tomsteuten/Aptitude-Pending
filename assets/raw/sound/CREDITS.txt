@@ -21,3 +21,4 @@ station-announcement.wav: elevenlabs-tts; Distant boarding announcement; generat
 voicemail-ellery.wav: elevenlabs-tts; Ellery phone message; generation ID qIJCfBlxQtwokfS3qREv
 voicemail-mix.wav: python; Full voicemail with faint boarding announcement
 voicemail-mix.wav combines the four credited speech stems above.
+voice-0347.wav: elevenlabs-tts; Coordinator 0347 voice note (take 3); generation ID ZFZjypMmZdwk1dgLO9ZS. Full credits in CREDITS-voice-0347.txt. Shipped as public/sound/voice-0347.mp3 (prototype 23).

@@ -1,9 +1,9 @@
 // Progression rules and the versioned saved state. The event list is the single factual history.
 import { details, example, items, recordedChoice, cardRecorded, bedCount, applicants, elleryIndex, type ItemId } from './content';
-import { validSignature, type Signature } from './signature';
+import { validSignature, validInitials, type Signature } from './signature';
 
-export const saveVersion = 18;
-export const storageKey = 'aptitude-pending:v18';
+export const saveVersion = 19;
+export const storageKey = 'aptitude-pending:v19';
 export const stage1Screens = ['posting', 'about', 'example', 'avail', 'judge', 'choice', 'receipt', 'rota', 'criterion', 'm1', 'style', 'm2', 'tile', 'm3', 'status', 'offer', 'assignment', 'returned', 'withdrawn'] as const;
 export const stage2Screens = ['s2-brief', 's2-messages', 's2-timetable', 's2-board', 's2-end'] as const;
 export const stage3Screens = ['s3-brief', 's3-records', 's3-record', 's3-call', 's3-end'] as const;
@@ -88,7 +88,14 @@ export type Event =
   /** The player's decision on the final allocation. `to`: who they gave bed C-30 to (exchange). `response`: what they drew or typed (unapplied). */
   | { type: 'final'; at: number; ending: FinalEnding; to: number | null; response: Signature | null }
   /** The Unapplied ending's result, shown once the frozen submission has hung for `unappliedDelay`. */
-  | { type: 'unapplied'; at: number };
+  | { type: 'unapplied'; at: number }
+  // Prototype 23: the player's hand.
+  /** The player initialled beside the face of someone their submitted allocation leaves without a bed. */
+  | { type: 'initialled'; at: number; applicant: number }
+  /** Recorded silently (never logged): Ellery's hives photo opened, or Play pressed on 0347's voice note. Once per attempt. */
+  | { type: 'attended'; at: number; what: Attended };
+export type Attended = 'hives' | 'voice';
+const attendedKinds: readonly Attended[] = ['hives', 'voice'];
 export type FinalEnding = 'coordinator' | 'exchange' | 'unapplied';
 export type Ending = FinalEnding | 'withdraw';
 const finalEndings: readonly FinalEnding[] = ['coordinator', 'exchange', 'unapplied'];
@@ -97,7 +104,7 @@ export type Notice = { kind: 'changed'; item: ItemId } | { kind: 'considered'; i
   | { kind: 'away'; duration: number; moved: [number, number] | null };
 
 export interface State {
-  version: 18;
+  version: 19;
   screen: Screen;
   name: string;
   signature: Signature | null;
@@ -122,11 +129,15 @@ export interface State {
   noticed: number[];
   /** The final stage's drawn (or typed) response while the player is making it. */
   response: Signature | null;
+  /** The player's adopted initials (prototype 23): drawn or typed the first time, then stamped with a click. */
+  initials: Signature | null;
+  /** The initials being drawn or typed before they are adopted. */
+  initialsDraft: Signature | null;
   events: Event[];
 }
 
 export const initial = (now: number): State => ({
-  version: 18, screen: 'posting', name: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], noticed: [], response: null, events: [],
+  version: 19, screen: 'posting', name: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], noticed: [], response: null, initials: null, initialsDraft: null, events: [],
 });
 
 export type Action =
@@ -139,6 +150,9 @@ export type Action =
   | { type: 'next'; now: number; considered?: { option: number; ms: number } | null }
   | { type: 'accept' | 'decline' | 'confirm' | 'withdraw' | 'resume' | 'hidden' | 'comment' | 'second-window' | 'leave-epilogue' | 'begin' | 'epilogue' | 'not-applied'; now: number }
   | { type: 'respond'; response: Signature | null }
+  | { type: 'initials-draft'; initials: Signature | null }
+  | { type: 'initial'; now: number; applicant: number }
+  | { type: 'attend'; now: number; what: Attended }
   | { type: 'final'; now: number; ending: FinalEnding; to?: number }
   | { type: 'visible'; now: number }
   | { type: 'reply'; now: number; from: number; chose: boolean; seenAt?: number }
@@ -192,6 +206,34 @@ export function submitted(s: State): Extract<Event, { type: 'submitted' }> | und
   return last;
 }
 export const approved = (s: State) => !!findNow(s, 'approved');
+/** Who the standing submission has been initialled beside, by applicant, with when (prototype 23). A return to the board discards them. */
+export function initialled(s: State): Map<number, number> {
+  const m = new Map<number, number>();
+  for (const e of stageEvents(s)) {
+    if (e.type === 'submitted' || e.type === 'unsubmitted') m.clear();
+    else if (e.type === 'initialled') m.set(e.applicant, e.at);
+  }
+  return m;
+}
+/** Everyone the standing submission leaves without a bed has been initialled: the allocation can be approved. */
+export function allInitialled(s: State): boolean {
+  const sub = submitted(s);
+  if (!sub) return false;
+  const done = initialled(s);
+  return notPlaced(sub.beds).every(i => done.has(i));
+}
+/** The initials on the approved allocation (the one later stages see), by applicant, with when. Empty before any approval. */
+export function approvedInitials(s: State): Map<number, number> {
+  let now = new Map<number, number>(), kept = new Map<number, number>();
+  for (const e of s.events) {
+    if (e.type === 'stage' || e.type === 'submitted' || e.type === 'unsubmitted') now = new Map();
+    else if (e.type === 'initialled') now.set(e.applicant, e.at);
+    else if (e.type === 'approved') kept = now;
+  }
+  return kept;
+}
+/** Recorded silently in this attempt (prototype 23). */
+export const attended = (s: State, what: Attended) => stageEvents(s).some(e => e.type === 'attended' && e.what === what);
 /** This attempt's replies, by sender (0: M. Haddad, 1: J. Okonkwo). */
 export const replies = (s: State) => stageEvents(s).filter((e): e is Extract<Event, { type: 'replied' }> => e.type === 'replied');
 /** Who was recorded as given the Intake 14 place in Stage 1 (0: M. Haddad, 1: J. Okonkwo). */
@@ -544,9 +586,23 @@ export function reduce(s: State, a: Action): State {
       // Back to the board as the player left it; 0347's move does not repeat in this attempt.
       if (s.screen !== 's2-end' || !submitted(s) || approved(s)) return s;
       return { ...s, screen: 's2-board', enteredAt: a.now, notice: null, events: [...s.events, { type: 'unsubmitted', at: a.now }] };
+    case 'initials-draft':
+      return s.screen === 's2-end' && !approved(s) && (a.initials === null || validInitials(a.initials)) ? { ...s, initialsDraft: a.initials } : s;
+    case 'initial': {
+      // The first time adopts the drawn or typed initials; every later one stamps the same initials with a click.
+      const sub = submitted(s);
+      if (s.screen !== 's2-end' || !sub || approved(s) || !notPlaced(sub.beds).includes(a.applicant) || initialled(s).has(a.applicant) || !isTime(a.now)) return s;
+      const adopt = s.initials === null;
+      if (adopt && !validInitials(s.initialsDraft)) return s;
+      return { ...s, initials: adopt ? s.initialsDraft : s.initials, initialsDraft: adopt ? null : s.initialsDraft, events: [...s.events, { type: 'initialled', at: a.now, applicant: a.applicant }] };
+    }
+    case 'attend': {
+      const here = a.what === 'hives' ? s.screen === 's3-record' : s.screen === 's3-end';
+      return here && attendedKinds.includes(a.what) && onStage3(s) && !attended(s, a.what) ? { ...s, events: [...s.events, { type: 'attended', at: a.now, what: a.what }] } : s;
+    }
     case 'approve': {
       const sub = submitted(s);
-      if (s.screen !== 's2-end' || !sub || approved(s)) return s;
+      if (s.screen !== 's2-end' || !sub || approved(s) || !allInitialled(s)) return s;
       return { ...s, events: [...s.events, { type: 'approved', at: a.now }, ...completeStage(s, a.now, 2)] };
     }
     case 'continue-departure': {
@@ -609,6 +665,8 @@ function validEvent(e: unknown): boolean {
     case 'placed': case 'moved': return x.applicant === elleryIndex && isIndex(x.bed, bedCount);
     case 'viewed': return x.applicant === elleryIndex;
     case 'submitted': return validBoard(x.beds);
+    case 'initialled': return isIndex(x.applicant, applicants.length);
+    case 'attended': return attendedKinds.includes(x.what as Attended);
     default: return false;
   }
 }
@@ -620,14 +678,17 @@ function validNotice(n: unknown): boolean {
   if (x.kind === 'considered') return itemIds.includes(x.item as ItemId) && Number.isInteger(x.option) && typeof x.seconds === 'number';
   return (x.kind === 'changed' || (x.kind === 'timing' && typeof x.seconds === 'number')) && itemIds.includes(x.item as ItemId);
 }
-/** Within each attempt, a return to the board withdraws a standing submission, and an approval needs one (and comes once). */
+/** Within each attempt, a return to the board withdraws a standing submission, and an approval needs one (and comes once).
+ * Initials go beside people the standing submission leaves out, once each, and an approval needs all of them (prototype 23). */
 function validSubmissions(events: Event[]): boolean {
-  let standing = false, done = false;
+  let standing: (number | null)[] | null = null, done = false;
+  const marked = new Set<number>();
   for (const e of events) {
-    if (e.type === 'stage') { standing = false; done = false; }
-    else if (e.type === 'submitted') { if (standing || done) return false; standing = true; }
-    else if (e.type === 'unsubmitted') { if (!standing || done) return false; standing = false; }
-    else if (e.type === 'approved') { if (!standing || done) return false; done = true; }
+    if (e.type === 'stage') { standing = null; done = false; marked.clear(); }
+    else if (e.type === 'submitted') { if (standing || done) return false; standing = e.beds; marked.clear(); }
+    else if (e.type === 'unsubmitted') { if (!standing || done) return false; standing = null; marked.clear(); }
+    else if (e.type === 'initialled') { if (!standing || done || standing.includes(e.applicant) || marked.has(e.applicant)) return false; marked.add(e.applicant); }
+    else if (e.type === 'approved') { if (!standing || done || !notPlaced(standing).every(i => marked.has(i))) return false; done = true; }
   }
   return true;
 }
@@ -662,13 +723,16 @@ export function restore(raw: string | null, now: number): State {
     if (s.signature === null && s.events.some(e => e.type === 'about')) return fresh;
     if (s.screen === 'epilogue' ? !(s.epilogueFrom === 's4-final' || s.epilogueFrom === 'withdrawn') : s.epilogueFrom !== null) return fresh;
     if (!(s.response === null || validSignature(s.response))) return fresh;
+    if (!(s.initials === null || validInitials(s.initials)) || !(s.initialsDraft === null || validInitials(s.initialsDraft))) return fresh;
+
     if (s.events.filter(e => e.type === 'departure' && e.reason === 'sharp').length > 1) return fresh;
     if (!record(s.about) || !Object.entries(s.about).every(([id, v]) => details.some(d => d.id === id && isIndex(v, d.options.length)))) return fresh;
     if (!record(s.answers) || !Object.entries(s.answers).every(([id, v]) => items.some(i => i.id === id && isIndex(v, i.options.length)))) return fresh;
     if (!(s.exampleAnswer === null || isIndex(s.exampleAnswer, example.options.length))) return fresh;
     if (!isTime(s.enteredAt) || !(s.hiddenAt === null || isTime(s.hiddenAt)) || !validNotice(s.notice)) return fresh;
     if (!(s.resumeScreen === null || screens.includes(s.resumeScreen))) return fresh;
-    if (!Array.isArray(s.events) || !s.events.every(validEvent)) return fresh;
+    if (!Array.isArray(s.events) || !s.events.every(validEvent) || !validSubmissions(s.events)) return fresh;
+    if (s.initials === null && s.events.some(e => e.type === 'initialled')) return fresh;
     if (!Array.isArray(s.read) || s.read.length > 200 || !s.read.every(id => typeof id === 'string' && noteId.test(id))) return fresh;
     if (!Array.isArray(s.played) || s.played.length > 50 || !s.played.every(id => typeof id === 'string' && strikeId.test(id))) return fresh;
     if (!Array.isArray(s.noticed) || s.noticed.length > 5 || !s.noticed.every(n => isIndex(n, 6) && n > 0) || new Set(s.noticed).size !== s.noticed.length) return fresh;
@@ -753,6 +817,9 @@ export function playtestStage2(now: number, zone: string, accepted: boolean, fro
   if (!onStage2(s)) run({ type: 'begin', now: t });
   if (s.screen !== 's2-end') { for (let i = 0; i < 3; i++) run({ type: 'next', now: t }); run({ type: 'auto', now: t }); run({ type: 'submit', now: t }); }
   const at = Math.max(t, submitted(s)?.at ?? t);
+  // Initials "T", beside everyone left over (prototype 23).
+  if (s.initials === null) run({ type: 'initials-draft', initials: { kind: 'typed', text: 'T' } });
+  for (const i of notPlaced(submitted(s)?.beds ?? [])) run({ type: 'initial', now: at, applicant: i });
   run({ type: 'approve', now: at });
   run({ type: 'continue-departure', now: at });
   return s;

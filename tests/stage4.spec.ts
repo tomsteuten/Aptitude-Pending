@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 // Stage 4, Departure (prototype 19; phase 9 review changes in prototype 20): one screen, four endings, the next morning straight after. Wording in docs/stage-4.md.
-const key = 'aptitude-pending:v18';
+const key = 'aptitude-pending:v19';
 const feed = (page: Page) => page.locator('#feed');
 const departure = (page: Page) => page.locator('#dep-board');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -366,4 +366,49 @@ test('under reduced motion the frozen submission is static', async ({ page }) =>
   await page.getByRole('button', { name: 'Submit response' }).click();
   const anim = await page.locator('.spinner').evaluate(el => getComputedStyle(el).animationName);
   expect(anim).toBe('none');
+});
+
+// ---- Prototype 23: boarding, Item 07 quoted back, the initials beside the faces ---------------------------------
+
+test('Departure: boarding has been called, the Service quotes Item 07 back, and the initials stay beside each face', async ({ page }) => {
+  await page.clock.install({ time: evening() });
+  await toDeparture(page);
+  await expect(main(page).locator('.lead')).toHaveText("Intake 15's coach is waiting at the departure point. Boarding has been called.");
+  const service = page.getByRole('region', { name: 'From the Service' });
+  // ?t=stage3 answered Item 07 "By clear rules I can follow", with the criterion Order of application.
+  await expect(service.locator('.service-style')).toHaveText('Your working style (Item 07): by clear rules you can follow. The rule is yours: Order of application, from your Item 05.');
+  await expect(service.locator('p')).toHaveText([/^Intake 15 is held/, /^A place is protection/, /^Your working style/, 'We do not choose. You choose. We apply.']);
+  await expect(service).not.toContainText(/\bI\b/);
+  // The playtest switch initialled beside R. Ellery with "T".
+  const left = page.locator('.not-placed');
+  await expect(left.locator('.initialled-by')).toHaveCount(1);
+  await expect(left.getByRole('img', { name: 'Your initials: T' })).toBeVisible();
+  await expect(left).toContainText(/Initialled by you · \d{2}:\d{2}/);
+});
+
+test('the declined path keeps the boarding line, then says bed C-30 is the player', async ({ page }) => {
+  await toDeparture(page, { url: '/?t=stage3-declined' });
+  await expect(main(page).locator('.lead')).toHaveText("Intake 15's coach is waiting at the departure point. Boarding has been called. Bed C-30 is held for the coordinator. That is you.");
+});
+
+test('each Item 07 answer has its own line at Departure', async ({ page }) => {
+  const lines = [
+    ['Case by case, using my judgement', 'Your working style (Item 07): case by case, using your judgement. This is the case.'],
+    ['Agreed with the team', 'Your working style (Item 07): agreed with the team. Coordinators online: 1 · you.'],
+    ['Left to someone more senior', 'Your working style (Item 07): left to someone more senior. There is no one more senior.'],
+  ];
+  for (const [answer, line] of lines) {
+    // Rewrite the saved Item 07 answer of a filled-in game: the line follows it.
+    await page.goto('/?t=stage4');
+    const i = ['By clear rules I can follow', ...lines.map(l => l[0])].indexOf(answer);
+    await page.evaluate(([k, v]) => {
+      const s = JSON.parse(localStorage.getItem(k as string)!);
+      for (const e of s.events) if (e.type === 'applied' && e.item === 'style') { e.selected = v; e.value = v; }
+      localStorage.setItem(k as string, JSON.stringify(s));
+      Storage.prototype.setItem = () => {}; // the page's own save on leaving would overwrite the edit
+    }, [key, i]);
+    await page.goto('/');
+    await expect(page.locator('.service-style')).toHaveText(line);
+    await page.evaluate(() => localStorage.clear());
+  }
 });
