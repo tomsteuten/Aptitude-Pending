@@ -23,7 +23,7 @@ The previous Stage 4, *pre-departure checks* (prototype 16), was folded into Sta
 
 > Intake 15 / Departure
 > **Final allocation**
-> Intake 15's coach is waiting at the departure point. *(declined path, after it: "Bed C-30 is held for the coordinator. That is you.")*
+> Intake 15's coach is waiting at the departure point. Boarding has been called. *("Boarding has been called." since prototype 23; declined path, after it: "Bed C-30 is held for the coordinator. That is you.")*
 
 **Order (since prototype 20).** The AI playtest found the four choices a long scroll away on a phone, after the whole bed list. The screen now reads, top to bottom: *Records you checked* → *From the Service* → *Your place* (bed C-30) → *Your decision* → the bed list (*Block C*) → *Not placed*. Nothing is folded away.
 
@@ -58,6 +58,7 @@ The only time the Service addresses the player directly, and the only time it sa
 > **From the Service**
 > Intake 15 is held for the boarding list. It leaves when a coordinator confirms this allocation.
 > A place is protection. That is why the departure has kept moving earlier: what it protects against is coming sooner. *(since prototype 20; "…moved earlier all evening…" until prototype 22)*
+> *{the player's Item 07 answer, quoted back; since prototype 23, see [below](#item-07-comes-back)}*
 > **We do not choose. You choose. We apply.**
 
 The new line names what a place is, and ties every departure move of the evening to it, without naming the Interruption or explaining what is coming.
@@ -239,9 +240,11 @@ From the design session after prototype 21 (see [`playtest.md`](playtest.md#desi
 
 Tests that check these strings change with them.
 
-## Decided, not built: prototype 23 changes (phase 12)
+## Prototype 23 changes (phase 12)
 
-### Decided, not built: Item 07 comes back
+Built in prototype 23.
+
+### Item 07 comes back
 
 The Service quotes the player's own Item 07 answer (*Working style*) back to them, one line, between the protection line and the key line:
 
@@ -268,7 +271,7 @@ The lead line becomes, on both paths:
 
 > Intake 15's coach is waiting at the departure point. Boarding has been called. *(declined path, after it: "Bed C-30 is held for the coordinator. That is you.")*
 
-With sound on, the faint boarding announcement from Ellery's voicemail (`station-announcement`) plays once, under `coach-idle-loop`, a couple of seconds after *Departure* opens (see [`sound.md`](sound.md#decided-not-built-more-voice-sparingly)). The lead line is its on-screen equivalent, shown whether sound is on or off. Not replayed on a reload.
+With sound on, the faint boarding announcement from Ellery's voicemail (`station-announcement`) plays once, under `coach-idle-loop`, a couple of seconds after *Departure* opens (see [`sound.md`](sound.md#more-voice-sparingly-built-in-prototype-23)). The lead line is its on-screen equivalent, shown whether sound is on or off. Not replayed on a reload.
 
 ### Initials beside the faces
 

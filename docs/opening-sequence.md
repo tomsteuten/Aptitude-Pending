@@ -637,6 +637,6 @@ A reviewer who declined because they *"didn't want to be the one choosing"* foun
 
 The accepted path keeps *"They'll ask you about me next."* The bell lists whichever was shown. It pays off in Stage 3, where Ellery's record shows they declined too (*"I'd be the one choosing."*).
 
-## Decided, not built: Item 07 comes back (prototype 23, phase 12)
+## Item 07 comes back (prototype 23, phase 12)
 
-Item 07 (*Working style*) is unchanged. Its answer is quoted back by the Service at *Departure* (see [`stage-4.md`](stage-4.md#decided-not-built-item-07-comes-back)). The blind AI reviewer skimmed the ordinary items but liked having their own answers used against them; this gives one ordinary item a payoff, without making the application longer. Items 01, 02 and 04 stay as they are: they are the camouflage that makes it read as an ordinary application. If later playtests still find them a chore, Item 02 is the first to consider cutting (it would renumber Item 03, which is quoted throughout).
+Item 07 (*Working style*) is unchanged. Its answer is quoted back by the Service at *Departure* (see [`stage-4.md`](stage-4.md#item-07-comes-back)). The blind AI reviewer skimmed the ordinary items but liked having their own answers used against them; this gives one ordinary item a payoff, without making the application longer. Items 01, 02 and 04 stay as they are: they are the camouflage that makes it read as an ordinary application. If later playtests still find them a chore, Item 02 is the first to consider cutting (it would renumber Item 03, which is quoted throughout).

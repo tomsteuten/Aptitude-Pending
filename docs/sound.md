@@ -53,11 +53,12 @@ The next-morning epilogue is silent: the office is empty and the night is over.
   - The **transcript is always visible** beside it, not behind a disclosure. It matches the recording (`assets/raw/sound/voicemail-transcript.txt`: *"…they've moved it again…"*), including the faint announcement, labelled as background.
   - **Playable even if game sound is off.** It is the player's own choice to press Play; the game-sound switch governs only the portal's ambient and interface sounds.
   - It is never autoplayed, and nothing in Stage 3 requires listening to it.
+  - Under the player, a caption (since prototype 23, from the [Muse playtest](playtest.md#muse-playtest-after-prototype-22)): *"Plays at your device's volume, even with game sound off."* The voicemail is not a game sound, so the sound button does not silence it; the caption says so before the player presses Play. 0347's voice note has the same caption.
   - It uses `preload="metadata"` (since prototype 20; it was `preload="none"`): when the voicemail screen opens, the browser fetches just enough of the game's own file to show the recording's length (0:18) in the player, whether or not game sound is on. With `none`, the player showed no length until Play and looked empty. The recording itself is fetched when the player presses Play. The label beside it reads *Voicemail · 0:18* to match what the player shows (the recording is 18.6 seconds; it said 0:19 until the player showed its own length).
 
-## Decided, not built: more voice, sparingly
+## More voice, sparingly (built in prototype 23)
 
-From a human playtest after prototype 20: the player liked Ellery's voicemail most, which prompted the owner to ask about more voice and sound (see [`playtest.md`](playtest.md#human-playtest-after-prototype-20-one-player)). **Decided after prototype 21; not built. For prototype 23 (roadmap phase 12).** 1 needs a new recording (the owner generates it; prompt in [`asset-prompts.md`](asset-prompts.md#7-0347s-voice-note-decided-prototype-23)) and is built only once it is in `assets/raw/sound/`; 2 needs no new asset.
+From a human playtest after prototype 20: the player liked Ellery's voicemail most, which prompted the owner to ask about more voice and sound (see [`playtest.md`](playtest.md#human-playtest-after-prototype-20-one-player)). **Decided after prototype 21; built in prototype 23 (roadmap phase 12).** 1 uses the owner's recording (`assets/raw/sound/voice-0347.wav`, take 3, credits in `CREDITS-voice-0347.txt`), shipped as `public/sound/voice-0347.mp3` (3.3 s, so the player shows *0:03*); 2 needs no new asset.
 
 **The principle.** The voicemail works because it is the **only human voice** in an evening of polite text. Add voice only where a person needs weight, and keep it rare enough that each voice is an event.
 
@@ -72,7 +73,7 @@ From a human playtest after prototype 20: the player liked Ellery's voicemail mo
 - **Haddad and Okonkwo do not reply by voice.** Their replies depend on the player's answer (four recordings), and it would put a lot of audio early in the game. Their faces already carry them.
 - **Ellery's next-morning line by voice:** powerful, but eight variants, and the next morning is deliberately silent. Try it only if players ask for more after 1 and 2.
 
-## Decided, not built: prototype 23
+## Prototype 23 (phase 12)
 
 ### The missed call vibrates the phone
 
@@ -82,6 +83,10 @@ When Ellery's missed call appears in Stage 3 (with `phone-buzz`), a phone that s
 - Once per attempt, at the moment the call arrives. Never on a reload, never on a replay's immediate arrival without a click before it (browsers require one).
 - Where the browser has no vibration (desktops, iPhones), nothing happens and nothing is said. It is never the only sign: the missed call is on screen, and the buzz plays.
 - It sends nothing anywhere; it is output only.
+
+### The boarding announcement
+
+`station-announcement` plays once at *Departure*, about 2 seconds after the final stage opens (when *Open final allocation* is pressed), faintly, under `coach-idle-loop`. It is fetched only then. A reload of *Departure*, or the `?t=stage4` switch, does not play it. Its on-screen equivalent is the lead line's *"Boarding has been called."*, shown with sound on or off.
 
 ### What plays, additions
 

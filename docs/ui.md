@@ -208,11 +208,17 @@ Small amber **Sign here** tags mark where a signature is required (the declarati
 
 In Stage 2 the approval tracker's **Sign here** tag waits for the player; approving fills it with their signature.
 
-*Decided, not built (prototype 23):* **Initial here** tags beside each person not placed in Stage 2. The first opens a small pad under that row (draw, or type up to 4 letters), adopted with *Adopt and initial*; each later one stamps the same initials with a click. Wording and rules in [`stage-2.md`](stage-2.md#decided-not-built-initials-beside-each-face-prototype-23-phase-12). It reuses the signature pad and the tag; it is not a new kind of component.
+*Since prototype 23:* **Initial here** tags beside each person not placed in Stage 2. The first opens a small pad under that row (draw, or type up to 4 letters), adopted with *Adopt and initial*; each later one stamps the same initials with a click. Wording and rules in [`stage-2.md`](stage-2.md#initials-beside-each-face-prototype-23-phase-12). It reuses the signature pad and the tag; it is not a new kind of component.
 
 ## Voicemail (Stage 3)
 
 A missed call, then a native audio player (`<audio controls>`, no autoplay, nothing fetched until Play) with the transcript always visible beside it, speakers named in words and the faint announcement labelled as background. It is playable whatever the game-sound setting; the sound button governs only the portal's ambient and interface sounds. Nothing requires listening.
+
+Under the player, a caption (since prototype 23, from the Muse playtest; see [below](#muse-playtest-after-prototype-22)):
+
+> Plays at your device's volume, even with game sound off.
+
+The same caption sits under 0347's voice note at the end of Stage 3.
 
 ## Attachments
 
@@ -223,7 +229,7 @@ Site photographs are attachments: a thumbnail button labelled, for example, *"Si
 | Briefing | Site record · Registration hall · uploaded by Facilities |
 | Timetable | Site record · Departure point · uploaded by Transport |
 | Allocation | Site record · Block C · uploaded by Accommodation |
-| Stage 3 record check *(decided, not built: prototype 23)* | Supporting document · Photo · uploaded by R. Ellery (0291) |
+| Stage 3 record check *(since prototype 23)* | Supporting document · Photo · uploaded by R. Ellery (0291) |
 
 The hives photo is the only attachment uploaded by a person, not a department; see [`stage-3.md`](stage-3.md#ellerys-hives-uploaded-by-ellery).
 
@@ -251,6 +257,22 @@ When a departure move lands on a time that has already passed (usually the last 
 > [Continue]
 
 Screen readers hear it with the card. The header already says *held for the boarding list*; the card now says it where the player is looking. A note after time away that lands in the past adds the same sentence.
+
+## Muse playtest after prototype 22
+
+Fixes from the Muse playtest (findings in [`playtest.md`](playtest.md#muse-playtest-after-prototype-22)).
+
+### Start a new application confirms on the page
+
+*Start a new application* (on every ending, and at the end of Stages 2 and 3) used the browser's own `confirm()` box, the one place the game stepped outside the portal. It now confirms inside the page. Pressing it replaces the link, in the same place, with a small panel:
+
+> Start a new application? This clears everything saved in this browser.
+> **[Clear and start again]** [Cancel]
+
+- *Clear and start again* (primary) does what the reset did: it clears this browser's save and shows the posting. The sound choice is kept, as before.
+- *Cancel*, or Esc, closes the panel and puts focus back on *Start a new application*.
+- Opening it moves focus to the question, so a screen reader hears it and a second Enter does not clear anything.
+- Nothing is logged: the panel is not part of the application.
 
 ## Decided, not built: installing on Android (Release)
 
