@@ -17,7 +17,7 @@ The previous Stage 4, *pre-departure checks* (prototype 16), was folded into Sta
 - **Withdraw** is there until the player decides: in the sidebar (on a phone, under the status row) as in every stage, and as the fourth option on the page.
 - **Coordinators online** stays at *1 · you*.
 - The departure does not move again: it has been *held for the boarding list* since Stage 3, and the header keeps saying so.
-- **Playtest switches.** `?t=stage4` opens Departure straight away, filling in Stages 1–3 if needed (accepted path, the criterion's allocation, both record checks not confirmed). `?t=stage4-declined` does the same on the declined path. `?t=epilogue` fills in the Coordinator ending and shows the next morning.
+- **Playtest switches.** `?t=stage4` opens Departure straight away, filling in Stages 1–3 if needed (accepted path, the criterion's allocation, both record checks not confirmed). `?t=stage4-declined` does the same on the declined path. `?t=epilogue` fills in the Coordinator ending and shows the next morning. **Since prototype 23.1**, a stage switch opened on a game that has already reached an ending starts a fresh application, filled in to that point, instead of reopening the old ending; the switch is removed from the address once applied, so a reload keeps the player's progress.
 
 ## The screen
 
@@ -205,7 +205,7 @@ Log: *"Withdrawn. Place released."*, and at Departure *"{next}: allocated C-30."
 
 Log: **"Intake 15 departed 05:40 · {n} boarded."** (after Unapplied: **"Intake 15: not departed."**) · *"Candidate 0419: assessment started."* The message is listed in the bell, already read.
 
-Afterwards the header reads *"Intake 15 departed 05:40"* (after Unapplied it keeps *"Intake 15 coach departs —"*). *View your application* returns to the ending; *Start a new application* is there too.
+Afterwards the header reads *"Intake 15 departed 05:40"* (after Unapplied it keeps *"Intake 15 coach departs —"*). *View your application* returns to the ending, and its **[Continue →]** goes back to the same next morning (until prototype 23.1 it did nothing once the morning had been seen); *Start a new application* is there too.
 
 ## Sound
 
