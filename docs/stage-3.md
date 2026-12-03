@@ -270,7 +270,7 @@ On the record check, beside *Dependants who would relocate · "None. Two hives o
 
 - It is the only attachment a person uploaded, not a department. A person answering a form's question with a photo, to be counted. It makes confirming the record harder, and pays off the next morning's *"My neighbour has the bees."*
 - Opening it is optional, and recorded silently (nothing logged).
-- Asset: `public/locations/hives.webp`, cropped by `scripts/process-locations.py` from `assets/raw/locations/hives.png` to **4:3** (800 × 600), not the site records' 2:1 banner: it is a person's own photo, shaped like one taken on a phone. Under 40 KB; prompt in [`asset-prompts.md`](asset-prompts.md#6-ellerys-hives-decided-prototype-23).
+- Asset: `public/locations/hives.webp`, cropped by `scripts/process-locations.py` from `assets/raw/locations/hives.png` to **4:3** (640 × 480), not the site records' 2:1 banner: it is a person's own photo, shaped like one taken on a phone. Under 40 KB; prompt in [`asset-prompts.md`](asset-prompts.md#6-ellerys-hives-decided-prototype-23).
 
 ### The missed call vibrates the phone
 

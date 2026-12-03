@@ -52,17 +52,15 @@ So, for v1:
 | 9 | Review round, from two AI playtest reviews (findings in [`playtest.md`](playtest.md)): phone toasts, choices before the bed list, refusing made visible, the posting, the Service's line on protection, the bees for every player, the voicemail's length | Prototype 20 |
 | 9b | Fixes from the first blind AI review ([`playtest.md`](playtest.md#blind-ai-review-1-after-prototype-20)): the log no longer rewrites itself, considered options count only deliberate attention, the console line, *passed over* explained, bed C-30 says why, Item 05's result shown, *"it's us"* readable | Prototype 21 |
 | 11 | Open questions, from the design session after prototype 21: the offer links the ranking to the position, without "We"; the sound line on About you; Ellery acknowledges a declined offer; Ellery listed again; the messages ask what the buttons answer; *Return to the board* and Withdraw until approval; the phone record panel; time words true at any hour (*Night shift* / *Day shift*), and the departure card says when a move lands in the past. Details in each doc's *Prototype 22 changes* section | Prototype 22 |
+| 12 | The player's hand: initials beside each face before the Stage 2 approval, back on the player's own Stage 3 record and at *Departure*; Item 07 quoted back by the Service; boarding has been called; the missed call vibrates the phone; Ellery's hives photo; 0347's message as a voice note. With three fixes from the Muse playtest of prototype 22 ([`playtest.md`](playtest.md#muse-playtest-after-prototype-22)): Start a new application confirms on the page, placing by hand without long scrolls, the device-volume caption | Prototype 23 |
 
 ### Next
 
-Decided in a design session after prototype 21 (player engagement; record in [`playtest.md`](playtest.md#design-session-after-prototype-21-engagement)). Each item is marked *Decided, not built* in the docs, with its prototype.
-
 | # | Phase | Done when |
 |---|---|---|
-| 12 | **The player's hand** (prototype 23). Initials beside each face before the Stage 2 approval, drawn by hand the first time, coming back on the player's own Stage 3 record and at *Departure*. Item 07 quoted back by the Service at *Departure*. Boarding has been called (the announcement, and the lead line). The missed call vibrates the phone. **If the assets are in `assets/raw/`:** Ellery's hives photo on the Stage 3 record check, and 0347's message as a voice note; otherwise skip each and say so in the report. Details: [`stage-2.md`](stage-2.md#initials-beside-each-face-prototype-23-phase-12), [`stage-3.md`](stage-3.md#prototype-23-changes-phase-12), [`stage-4.md`](stage-4.md#prototype-23-changes-phase-12), [`sound.md`](sound.md#prototype-23-phase-12), prompts in [`asset-prompts.md`](asset-prompts.md#6-ellerys-hives-decided-prototype-23). | Prototype 23 merged |
 | 13 | **Release.** A final review pass and a short playtest kit in `docs/` (it can reuse the blind AI playtest method in `playtest.md`). **Installable on Android** as a home-screen app with its own icon, updating itself from GitHub Pages: no offline cache ([`ui.md`](ui.md#decided-not-built-installing-on-android-release)). Worth one more blind AI review and, if possible, a human playtest first (what to watch: [`playtest.md`](playtest.md#to-watch-after-prototype-23)). GitHub Pages is the only place the game is published. | Release merged |
 
-One-line prompts: **"Do phase 12 and merge."** · **"Do phase 13 and merge."**
+One-line prompt: **"Do phase 13 and merge."**
 
 ### Later, only if v1 lands
 
