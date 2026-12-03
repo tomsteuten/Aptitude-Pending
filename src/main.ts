@@ -428,6 +428,8 @@ bindStage2(app, ctx);
 bindStage4(app, ctx);
 const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone';
 const switches = new URLSearchParams(location.search).get('t');
+/** A stage switch on a game that has reached an ending starts a fresh application, filled in to that point (prototype 23.1). */
+if (switches && /^stage[234](-declined)?$/.test(switches) && endedAt(state) !== null) state = initial(Date.now());
 /** `?t=stage2` (or `?t=stage2-declined`) opens Stage 2 straight away, filling in Stage 1 first if needed. */
 if (switches === 'stage2' || switches === 'stage2-declined') {
   const now = Date.now();
@@ -468,6 +470,11 @@ if (switches === 'epilogue') {
   save();
 }
 /** Playtest switches that fill in earlier stages leave nothing unread. */
-if (switches) { state = reduce(state, { type: 'read', ids: notifications(state).map(n => n.id) }); save(); }
+if (switches) {
+  state = reduce(state, { type: 'read', ids: notifications(state).map(n => n.id) }); save();
+  // Applied once: a reload keeps the player's progress rather than re-running the switch.
+  const params = new URLSearchParams(location.search); params.delete('t');
+  history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`);
+}
 render(null);
 if (document.visibilityState === 'visible') send({ type: 'visible', now: Date.now() }, false);
