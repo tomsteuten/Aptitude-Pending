@@ -203,7 +203,7 @@ export const cliffhanger = {
 
 /** Seed of the hidden layer (see the story bible). */
 export const consoleLine = '0291: You looked. Most don\'t. Read everything they put in front of you.';
-export const prototypeLabel = 'Prototype 23';
+export const prototypeLabel = 'Prototype 23.1';
 
 // ---- Prototype 10: one evening in stages (see docs/stage-2.md) -------------------------------------------
 /** Intake 15's departure, always in the header, labelled in words (see docs/ui.md#departure). */

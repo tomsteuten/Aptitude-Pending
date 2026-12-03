@@ -433,7 +433,9 @@ export function reduce(s: State, a: Action): State {
     case 'epilogue': {
       // Straight after an ending (since prototype 19 there is no 09:00 wait); after Unapplied, once its result is shown.
       const end = endedAt(s);
-      if (end === null || s.screen === 'epilogue' || epilogueSeen(s) || (ending(s) === 'unapplied' && !notApplied(s))) return s;
+      if (end === null || s.screen === 'epilogue' || (ending(s) === 'unapplied' && !notApplied(s))) return s;
+      // Seen already (back via View your application): Continue returns to the same morning, recording nothing new (prototype 23.1).
+      if (epilogueSeen(s)) return s.screen === 's4-final' || s.screen === 'withdrawn' ? { ...s, screen: 'epilogue', epilogueFrom: s.screen, notice: null } : s;
       return { ...s, screen: 'epilogue', epilogueFrom: s.screen, notice: null, events: [...s.events, { type: 'epilogue', at: Math.max(a.now, end) }] };
     }
     case 'leave-epilogue': return s.screen === 'epilogue' && s.epilogueFrom ? { ...s, screen: s.epilogueFrom, epilogueFrom: null } : s;

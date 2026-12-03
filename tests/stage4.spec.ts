@@ -301,6 +301,30 @@ test('?t=epilogue fills in the Coordinator ending and shows the next morning; pl
   await expect(page.locator('#outcome')).toContainText('Your place is kept:');
 });
 
+test('Continue after View your application returns to the same next morning; a stage switch on a finished game starts fresh', async ({ page }) => {
+  await page.goto('/?t=epilogue');
+  await heading(page, 'The next morning');
+  await expect(page).toHaveURL(/\/Aptitude-Pending\/$/);
+  const mornings = async () => (JSON.parse((await page.evaluate(k => localStorage.getItem(k)!, key))).events as { type: string }[]).filter(e => e.type === 'epilogue').length;
+  expect(await mornings()).toBe(1);
+  await page.getByRole('button', { name: 'View your application' }).click();
+  await heading(page, 'Final allocation');
+  await page.keyboard.press('Tab');
+  await morning(page).focus();
+  await page.keyboard.press('Enter');
+  await heading(page, 'The next morning');
+  expect(await mornings()).toBe(1);
+  await page.reload();
+  await heading(page, 'The next morning');
+  // The old ending is not reopened by a jump switch: Departure is fresh and undecided.
+  await page.goto('/?t=stage4');
+  await heading(page, 'Final allocation');
+  await expect(page.locator('#outcome')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/Aptitude-Pending\/$/);
+  await page.reload();
+  await heading(page, 'Final allocation');
+});
+
 test('invalid Departure saves start fresh', async ({ page }) => {
   await page.goto('/?t=stage4');
   const saved = await page.evaluate(k => localStorage.getItem(k)!, key);
