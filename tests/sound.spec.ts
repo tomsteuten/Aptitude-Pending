@@ -1,4 +1,17 @@
 import { test, expect, type Page } from '@playwright/test';
+
+/** Initial beside everyone not placed (prototype 23): typed the first time, then a click each. */
+async function initialAll(page: Page, initials = 'TS') {
+  const tags = page.getByRole('button', { name: /^Initial here: / });
+  await tags.first().click();
+  const adopt = page.getByRole('button', { name: 'Adopt and initial' });
+  if (await adopt.count()) {
+    await page.getByRole('button', { name: 'Type instead' }).click();
+    await page.getByLabel('Your initials').fill(initials);
+    await adopt.click();
+  }
+  while (await tags.count()) await tags.first().click();
+}
 /** Past Stage 2's messages: Continue while someone is typing delivers both first; the next press continues. */
 async function pastMessages(page: Page) {
   const go = page.getByRole('button', { name: 'Continue →', exact: true });
@@ -60,7 +73,7 @@ test('the first-start line on About you appears once, with the off switch in it,
   await page.reload();
   await page.mouse.click(5, 300);
   await expect(soundLine(page)).toHaveCount(0);
-  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v18')); // a new application; the sound choice stays
+  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v19')); // a new application; the sound choice stays
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await heading(page, 'About you');
@@ -114,7 +127,7 @@ test("an 'off' choice survives reload and a new application, and turning it back
   await page.reload();
   await page.mouse.click(5, 300);
   await expect(toggle(page)).toHaveAccessibleName('Sound off');
-  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v18')); // a new application; the sound choice stays
+  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v19')); // a new application; the sound choice stays
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await expect(toggle(page)).toHaveAccessibleName('Sound off');
@@ -182,6 +195,7 @@ test('Stage 2: typing plays while someone is typing; at the approval the hum cut
   expect((await sound(page)).loops).toContain('hum');
   await page.clock.runFor(60_000);
   expect((await sound(page)).loops).toContain('hum'); // nothing is approved for the player
+  await initialAll(page);
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   // Every sound has an on-screen equivalent: the stamp is "Approved", and the toast says so too.
   await expect(page.locator('#approval')).toHaveText(/^Approved · \d{2}:\d{2} · Coordinator 0418$/);
@@ -221,4 +235,45 @@ test('the coach is never fetched before Departure', async ({ page }) => {
   await expect.poll(async () => (await sound(page)).loops).toContain('hum');
   await page.waitForTimeout(300);
   expect(urls).not.toContain('coach-idle-loop.mp3');
+});
+
+test('Departure: the boarding announcement plays once, about 2 seconds after it opens, and not on a reload', async ({ page }) => {
+  const urls = soundRequests(page);
+  await page.goto('/?t=stage3');
+  await page.mouse.click(5, 300);
+  expect(urls).not.toContain('station-announcement.mp3'); // loaded only when Departure opens
+  await page.getByRole('button', { name: 'Begin' }).click();
+  await page.getByRole('button', { name: 'Continue to record check' }).click();
+  await page.getByRole('button', { name: 'Do not confirm' }).click();
+  await page.getByRole('button', { name: 'Continue →' }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue →' }).click();
+  await page.getByRole('button', { name: 'Do not confirm' }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: 'Open final allocation' }).click();
+  await expect.poll(async () => (await sound(page)).played).toContain('announce');
+  expect(urls).toContain('station-announcement.mp3');
+  await page.reload();
+  await page.mouse.click(5, 300);
+  await expect.poll(async () => (await sound(page)).loops).toContain('coach');
+  await page.waitForTimeout(2500);
+  expect((await sound(page)).played).not.toContain('announce');
+});
+
+test('with sound off, Departure plays no announcement; the lead line says boarding has been called', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('aptitude-pending:sound', 'off'));
+  const urls = soundRequests(page);
+  await page.goto('/?t=stage3');
+  await page.getByRole('button', { name: 'Begin' }).click();
+  await page.getByRole('button', { name: 'Continue to record check' }).click();
+  await page.getByRole('button', { name: 'Do not confirm' }).click();
+  await page.getByRole('button', { name: 'Continue →' }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue →' }).click();
+  await page.getByRole('button', { name: 'Do not confirm' }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: 'Open final allocation' }).click();
+  await expect(page.locator('main .lead')).toContainText('Boarding has been called.');
+  await page.waitForTimeout(2500);
+  expect(urls).not.toContain('station-announcement.mp3');
 });

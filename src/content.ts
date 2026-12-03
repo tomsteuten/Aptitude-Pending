@@ -145,7 +145,8 @@ export function takenIntoAccount(b: Behaviour): string {
   }
 }
 
-export const restart = { label: 'Start a new application', confirm: 'Start a new application? This clears everything saved in this browser.' };
+/** Start a new application, confirmed on the page (prototype 23, Muse playtest; it was the browser's confirm()). */
+export const restart = { label: 'Start a new application', confirm: 'Start a new application? This clears everything saved in this browser.', clear: 'Clear and start again', cancel: 'Cancel' };
 
 // ---- Prototype 07: matrix items ----------------------------------------------------------
 // The rules never change across the three items; the pieces turn from shapes into people into applicants.
@@ -202,7 +203,7 @@ export const cliffhanger = {
 
 /** Seed of the hidden layer (see the story bible). */
 export const consoleLine = '0291: You looked. Most don\'t. Read everything they put in front of you.';
-export const prototypeLabel = 'Prototype 22';
+export const prototypeLabel = 'Prototype 23';
 
 // ---- Prototype 10: one evening in stages (see docs/stage-2.md) -------------------------------------------
 /** Intake 15's departure, always in the header, labelled in words (see docs/ui.md#departure). */
@@ -255,14 +256,17 @@ export const briefing = {
 };
 
 /** A site photograph, shown as an attachment the player opens. */
-export interface Photo { src: string; alt: string; caption: string; label: string }
-export const locations: Record<'hall' | 'coach' | 'corridor', Photo> = {
+export interface Photo { src: string; alt: string; caption: string; label: string; width?: number; height?: number }
+export const locations: Record<'hall' | 'coach' | 'corridor' | 'hives', Photo> = {
   hall: { src: 'locations/hall.webp', caption: 'Registration hall, prepared for Intake 15.', label: 'Site record · Registration hall · uploaded by Facilities',
     alt: 'An empty registration hall: folding tables, a queue barrier and rows of grey plastic chairs. One chair has been knocked out of line.' },
   coach: { src: 'locations/coach.webp', caption: 'Departure point, Northgate services.', label: 'Site record · Departure point · uploaded by Transport',
     alt: 'A white coach waiting in an empty car park at dawn, its engine running. The destination board is blank.' },
   corridor: { src: 'locations/corridor.webp', caption: 'Accommodation on arrival · Block C.', label: 'Site record · Block C · uploaded by Accommodation',
     alt: 'A long corridor of identical closed doors under fluorescent lights.' },
+  /** Stage 3's record check (prototype 23): the only attachment a person uploaded, shaped like a phone photo. */
+  hives: { src: 'locations/hives.webp', caption: "Two hives on the allotment. Uploaded with Candidate 0291's application.", label: 'Supporting document · Photo · uploaded by R. Ellery (0291)',
+    alt: 'Two weathered wooden beehives on an allotment in the evening, beside a row of runner beans. A folding chair and a watering can stand next to them. No one is in the picture.', width: 640, height: 480 },
 };
 
 export interface Message { from: string; text: string; sender: number }
@@ -371,9 +375,27 @@ export const submittedPage = {
   accepted: 'Assignment 3 begins now.',
   declined: 'You have been asked to assist with Assignment 3 now.',
   replay: 'Replay Assignment 2 from its start',
+  /** Initials beside each face (prototype 23). */
+  initial: {
+    tag: 'Initial here',
+    name: (who: string) => `Initial here: ${who}`,
+    done: 'Initialled',
+    note: 'Initial beside each person not placed to approve.',
+    pad: 'Draw your initials',
+    padLabel: 'Initials pad. Draw your initials here, or type them instead.',
+    clear: 'Clear',
+    typeInstead: 'Type instead',
+    drawInstead: 'Draw instead',
+    typedLabel: 'Your initials',
+    adopt: 'Adopt and initial',
+    image: 'Your initials',
+    announce: (who: string) => `Initialled beside ${who}.`,
+  },
 };
 /** "{names} notified: no place.": up to three names, otherwise a count. */
 export const notifiedLine = (names: string[]) => `${names.length > 3 ? `${names.length} applicants` : names.join(', ')} notified: no place.`;
+/** "{names} initialled by Coordinator 0418." (prototype 23): up to three names, otherwise a count. */
+export const initialledLine = (names: string[]) => `${names.length > 3 ? `${names.length} applicants` : names.join(', ')} initialled by Coordinator ${candidateId}.`;
 /** Stage 2's log: only the lines that matter. */
 export const stage2Log = {
   started: 'Assignment 2 started · Intake 15.',
@@ -507,6 +529,10 @@ export const recordsPage = {
 export const watcherMessage = {
   from: `Message from Coordinator ${watcher}`,
   text: "It's fine here. You'll see. Accept.",
+  /** A voice note since prototype 23 (public/sound/voice-0347.mp3, 3.4 s). */
+  length: 'Voice note · 0:03',
+  player: `Voice note from Coordinator ${watcher}`,
+  transcript: 'Transcript',
   meta: (sent: string, departed: string) => `Sent ${sent} · Allocated · departed with Intake 14 at ${departed}`,
 };
 /** The record check, used twice: Candidate 0291's record, then the player's own (the sting). */
@@ -537,6 +563,7 @@ export const recordCheck = {
     record: 'Record viewed (Assignment 2)',
     allocated: (bed: string) => `Allocated bed ${bed} (Assignment 2)`,
     released: "Candidate 0402's record viewed (Assignment 3)",
+    initialled: 'Initialled: no place (Assignment 2)',
     voicemail: (time: string, played: boolean) => `Voicemail received ${time}${played ? ' · played' : ''}`,
   },
   basis: 'Basis',
@@ -544,6 +571,8 @@ export const recordCheck = {
   basisVoicemail: (time: string) => `Voicemail from Candidate 0291 · received ${time}`,
   selfConfirmed: (time: string) => `Record confirmed · ${time} · Coordinator ${candidateId}. Reservation under review.`,
 };
+/** Under the voicemail and 0347's voice note (prototype 23, Muse playtest): neither is a game sound. */
+export const deviceVolume = "Plays at your device's volume, even with game sound off.";
 export const voicemail = {
   eyebrow: 'Notice',
   missed: `Missed call · ${ellery} (0291)`,
@@ -584,7 +613,7 @@ export const reviewNote = (declined: boolean) => ({ title: 'Your record was upda
 export const applicantName = (i: number) => i === elleryIndex ? `${ellery} (0291)` : applicants[i];
 export const departure = {
   title: 'Final allocation',
-  lead: "Intake 15's coach is waiting at the departure point.",
+  lead: "Intake 15's coach is waiting at the departure point. Boarding has been called.",
   declined: 'Bed C-30 is held for the coordinator. That is you.',
   board: 'Block C',
   you: (name: string) => `Candidate ${candidateId} · ${name}`,
@@ -608,6 +637,15 @@ export const departure = {
   service: 'Intake 15 is held for the boarding list. It leaves when a coordinator confirms this allocation.',
   serviceProtection: 'A place is protection. That is why the departure has kept moving earlier: what it protects against is coming sooner.',
   serviceKey: 'We do not choose. You choose. We apply.',
+  /** The player's Item 07 answer, quoted back (prototype 23), by option. */
+  style: (answer: number, criterion: string) => [
+    `Your working style (Item 07): by clear rules you can follow. The rule is yours: ${criterion}, from your Item 05.`,
+    'Your working style (Item 07): case by case, using your judgement. This is the case.',
+    'Your working style (Item 07): agreed with the team. Coordinators online: 1 · you.',
+    'Your working style (Item 07): left to someone more senior. There is no one more senior.',
+  ][answer] ?? null,
+  /** Beside each outlined face under Not placed (prototype 23). */
+  initialledBy: (time: string) => `Initialled by you · ${time}`,
   decisionTitle: 'Your decision',
   decisionNote: 'Each option is recorded in your name, as made.',
   /** "your place is released to the next applicant, R. Ellery (0291)." with the passed-over line if Ellery was skipped. */

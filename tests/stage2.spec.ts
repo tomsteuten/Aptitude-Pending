@@ -1,4 +1,17 @@
 import { test, expect, type Page } from '@playwright/test';
+
+/** Initial beside everyone not placed (prototype 23): typed the first time, then a click each. */
+async function initialAll(page: Page, initials = 'TS') {
+  const tags = page.getByRole('button', { name: /^Initial here: / });
+  await tags.first().click();
+  const adopt = page.getByRole('button', { name: 'Adopt and initial' });
+  if (await adopt.count()) {
+    await page.getByRole('button', { name: 'Type instead' }).click();
+    await page.getByLabel('Your initials').fill(initials);
+    await adopt.click();
+  }
+  while (await tags.count()) await tags.first().click();
+}
 /** Past Stage 2's messages: Continue while someone is typing delivers both first; the next press continues. */
 async function pastMessages(page: Page) {
   const go = page.getByRole('button', { name: 'Continue →', exact: true });
@@ -7,7 +20,7 @@ async function pastMessages(page: Page) {
 }
 
 // One evening in stages, Stage 2 and the epilogue (prototype 10). Wording in docs/stage-2.md.
-const key = 'aptitude-pending:v18';
+const key = 'aptitude-pending:v19';
 const feed = (page: Page) => page.locator('#feed');
 /** The header's departure pill. */
 const departure = (page: Page) => page.locator('#dep-board');
@@ -79,6 +92,7 @@ async function toBoard(page: Page, url = '/?t=stage2') {
 /** Submit and approve the allocation. */
 async function finish(page: Page) {
   await page.getByRole('button', { name: 'Submit allocation' }).click();
+  await initialAll(page);
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   // The departure card shows once; a replay has already continued past it.
   const go = page.getByRole('button', { name: 'Continue', exact: true });
@@ -166,6 +180,7 @@ test('the departure is labelled in words in the header, each move struck through
   await expect(page.getByRole('row', { name: /Intake 15 .*Today, 23:40 .*Boarding list pending allocation/ })).toBeVisible();
   await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await page.getByRole('button', { name: 'Submit allocation' }).click();
+  await initialAll(page);
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await expect(page.locator('#dep-card')).toContainText('23:40');
   await expect(page.locator('#dep-card strong')).toHaveText('22:55');
@@ -370,14 +385,17 @@ test('the board and the sting work by keyboard', async ({ page }) => {
   await toBoard(page);
   await card(page, 'R. Ellery').focus();
   await page.keyboard.press('Enter');
-  await expect(card(page, 'R. Ellery')).toBeFocused();
+  // Prototype 23 (Muse playtest): picking a card goes straight to the first empty bed.
+  await expect(bed(page, 'C-01')).toBeFocused();
   await bed(page, 'C-07').focus();
   await page.keyboard.press('Space');
   await expect(bed(page, 'C-07')).toContainText('R. Ellery');
-  await expect(bed(page, 'C-07')).toBeFocused();
+  // After a placement the next unplaced card comes back with focus (Ellery is last, so the first).
+  await expect(card(page, 'A. Moreau')).toBeFocused();
   await page.getByRole('button', { name: 'Submit allocation' }).focus();
   await page.keyboard.press('Enter');
   await heading(page, 'Allocation submitted');
+  await initialAll(page);
   await page.getByRole('button', { name: 'Approve allocation' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#approved-notice')).toBeFocused();
@@ -411,7 +429,9 @@ test('the sting: the allocation is recorded exactly as submitted, and the player
   await expect(notPlaced.locator('strong')).toHaveText([out]);
   await expect(notPlaced.locator('.portrait.out')).toHaveCount(0); // not yet
   await expect(notPlaced).toContainText('Approving this allocation notifies each of them: no place.');
-  await expect(page.getByRole('button', { name: 'Approve allocation' })).toHaveAccessibleDescription('Approved in your name, with your signature. You can return to the board until you approve.');
+  // Prototype 23: Approve waits for the initials beside each face.
+  await expect(page.getByRole('button', { name: 'Approve allocation' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Approve allocation' })).toHaveAccessibleDescription('Initial beside each person not placed to approve. Approved in your name, with your signature. You can return to the board until you approve.');
   await expect(page.getByRole('button', { name: 'Return to the board' })).toBeVisible();
   await expect(feed(page)).not.toContainText('approved allocation');
   // Prototype 22: Withdraw stays until the allocation is approved.
@@ -420,6 +440,7 @@ test('the sting: the allocation is recorded exactly as submitted, and the player
   await page.clock.runFor(60_000);
   await expect(page.locator('#approval')).toHaveText('Awaiting your approval');
   await page.reload();
+  await initialAll(page);
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await expect(page.locator('#approved-notice')).toHaveText('Approved · 19:01 · Coordinator 0418');
   await expect(page.locator('#approval')).toHaveText('Approved · 19:01 · Coordinator 0418');
@@ -444,6 +465,7 @@ test('auto-allocating is recorded as submitted, and the player approves leaving 
   await page.getByRole('button', { name: 'Submit allocation' }).click();
   await expect(page.locator('main')).toContainText('Recorded as submitted.');
   await expect(page.getByRole('region', { name: 'Not placed (1)' }).locator('strong')).toHaveText(['R. Ellery']);
+  await initialAll(page);
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await expect(feed(page).locator('strong')).toContainText(['R. Ellery notified: no place.']);
 });
@@ -459,6 +481,7 @@ test('a bed left empty stays empty, and everyone without a bed is shown and noti
   await expect(page.locator('#progress')).toContainText('2 / 29');
   const notPlaced = page.getByRole('region', { name: 'Not placed (28)' });
   await expect(notPlaced.locator('.person-row')).toHaveCount(28);
+  await initialAll(page);
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await expect(notPlaced.locator('.portrait.out')).toHaveCount(28);
   await expect(feed(page).locator('strong')).toContainText(['28 applicants notified: no place.']);
@@ -595,6 +618,7 @@ test('Stage 2 screens fit on a phone', async ({ page }) => {
   await fits('board');
   await page.getByRole('button', { name: 'Submit allocation' }).click();
   await fits('sting');
+  await initialAll(page);
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await fits('approved');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
@@ -628,6 +652,7 @@ test('desktop playthrough screenshots', async ({ page }) => {
   await shot('test-results/stage2-4-board-desktop.png');
   await page.getByRole('button', { name: 'Submit allocation' }).click();
   await shot('test-results/stage2-5-sting-desktop.png');
+  await initialAll(page);
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await shot('test-results/stage2-5b-approved-desktop.png');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
@@ -644,15 +669,19 @@ test('on a phone, selecting someone keeps the beds in place and pins their recor
   await card(page, 'K. Mbeki').click();
   expect(await bedsTop()).toBe(before);
   const tray = page.locator('.record.active');
+  // Prototype 23 (Muse playtest): picking a card goes straight to the first empty bed, with the one-line bar.
+  await expect(bed(page, 'C-02')).toBeFocused();
+  const bar = tray.locator('.record-bar');
+  await expect(bar).toBeVisible();
+  // Show record: read in full (no inner scroll); Choose a bed shrinks it to the bar again.
+  await bar.getByRole('button', { name: 'Show record' }).click();
   await expect(tray).toContainText("Can I bring my mother's chair? It folds.");
-  // Prototype 22: read in full (no inner scroll), then a one-line bar while choosing a bed.
   const box = (await tray.boundingBox())!;
   expect(box.y + box.height).toBeLessThanOrEqual(844);
   expect(await tray.evaluate(el => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
   await expect(tray.locator('.record-bar')).toBeHidden();
   await tray.getByRole('button', { name: 'Choose a bed' }).click();
   await expect(bed(page, 'C-02')).toBeFocused();
-  const bar = tray.locator('.record-bar');
   await expect(bar).toBeVisible();
   await expect(bar).toHaveText('Placing K. Mbeki · Show record · Deselect');
   await expect(tray.locator('.additional')).toBeHidden();
@@ -672,7 +701,7 @@ test('on a phone, selecting someone keeps the beds in place and pins their recor
   await expect(bed(page, 'C-02')).toContainText('K. Mbeki');
   await expect(page.locator('.record.active')).toHaveCount(0);
   await card(page, 'R. Ellery').click();
-  await page.locator('.record .record-full').getByRole('button', { name: 'Deselect' }).click();
+  await page.locator('.record .record-bar').getByRole('button', { name: 'Deselect' }).click();
   await expect(card(page, 'R. Ellery')).toHaveAttribute('aria-pressed', 'false');
   await expect(card(page, 'R. Ellery')).toBeFocused();
   await expect(page.getByText('Select an applicant to see their record.')).toBeVisible();
@@ -819,6 +848,7 @@ test('Return to the board withdraws the submission quietly: the board is as left
   await card(page, 'K. Mbeki').click(); await bed(page, 'C-29').click();
   await page.getByRole('button', { name: 'Submit allocation' }).click();
   await expect(page.getByRole('region', { name: 'Not placed (1)' }).locator('strong')).toHaveText(['R. Ellery']);
+  await initialAll(page);
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await expect(feed(page).locator('strong')).toContainText(['R. Ellery notified: no place.']);
   await expect(page.getByRole('button', { name: 'Return to the board' })).toHaveCount(0);
@@ -839,6 +869,7 @@ test('Withdraw stays on the submitted allocation until it is approved, and resum
   await page.getByRole('button', { name: 'Resume application' }).click();
   await heading(page, 'Allocation submitted');
   await expect(page.getByRole('button', { name: 'Approve allocation' })).toBeVisible();
+  await initialAll(page);
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await expect(page.getByRole('button', { name: 'Withdraw application' })).toHaveCount(0);
 });
@@ -848,4 +879,212 @@ test('the Assignment 3 panel says Day shift in the daytime', async ({ page }) =>
   await toBoard(page);
   await finish(page);
   await expect(page.getByRole('region', { name: 'Assignment 3 begins now' })).toContainText('Day shift');
+});
+
+// ---- Prototype 23: initials beside each face ---------------------------------------------------------------
+
+const initialHere = (page: Page, who: string) => page.getByRole('button', { name: `Initial here: ${who}` });
+
+test('initials: typed the first time beside a face, then a click each; Approve waits for all of them', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 10, 28, 19, 0) });
+  await toBoard(page);
+  await page.getByRole('button', { name: /^Auto-allocate/ }).click();
+  // Take C-29 and C-28 off the board: picked up, then deselected, they stay in Unallocated.
+  for (const b of ['C-29', 'C-28']) {
+    await bed(page, b).click();
+    await page.locator('.record').getByRole('button', { name: 'Deselect' }).last().click();
+  }
+  await page.getByRole('button', { name: 'Submit allocation' }).click();
+  await heading(page, 'Allocation submitted');
+  const notPlaced = page.getByRole('region', { name: /^Not placed/ });
+  const names = await notPlaced.locator('.person-name strong').allTextContents();
+  expect(names.length).toBeGreaterThanOrEqual(2);
+  const approve = page.getByRole('button', { name: 'Approve allocation' });
+  await expect(approve).toBeDisabled();
+  await expect(approve).toHaveAccessibleDescription('Initial beside each person not placed to approve. Approved in your name, with your signature. You can return to the board until you approve.');
+  // The first: a pad under that row. Adopt waits for something drawn or typed.
+  await initialHere(page, names[0]).click();
+  await expect(initialHere(page, names[0])).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('img', { name: /^Initials pad/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Adopt and initial' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Type instead' }).click();
+  await expect(page.getByLabel('Your initials')).toBeFocused();
+  await expect(page.getByLabel('Your initials')).toHaveAttribute('maxlength', '4');
+  await page.getByLabel('Your initials').fill('<b>');
+  await page.getByRole('button', { name: 'Adopt and initial' }).click();
+  // Escaped, kept as typed, with the time; focus moves on to the next Initial here.
+  const row = notPlaced.locator('.initial-row').first();
+  await expect(row.locator('.initial-tag')).toContainText('Initialled');
+  await expect(row.getByRole('img', { name: 'Your initials: <b>' })).toBeVisible();
+  await expect(row.locator('.initial-tag')).toContainText('19:00');
+  await expect(initialHere(page, names[1])).toBeFocused();
+  await expect(page.locator('#announce')).toHaveText(`Initialled beside ${names[0]}.`);
+  await expect(approve).toBeDisabled();
+  // Nothing is logged before approval.
+  await expect(feed(page)).not.toContainText('initialled');
+  // A reload in the middle keeps what was initialled; the next is a click, no pad.
+  await page.reload();
+  await expect(notPlaced.locator('.initial-tag')).toHaveCount(1);
+  await initialHere(page, names[1]).click();
+  await expect(page.getByRole('button', { name: 'Adopt and initial' })).toHaveCount(0);
+  await expect(notPlaced.locator('.initial-tag')).toHaveCount(2);
+  for (const n of names.slice(2)) await initialHere(page, n).click();
+  await expect(approve).toBeEnabled();
+  await expect(approve).toBeFocused();
+  await expect(approve).toHaveAccessibleDescription('Approved in your name, with your signature. You can return to the board until you approve.');
+  await approve.click();
+  // The initials stay beside each outlined face; the log names who was initialled.
+  await expect(notPlaced.locator('.portrait.out')).toHaveCount(names.length);
+  await expect(notPlaced.locator('.initial-tag')).toHaveCount(names.length);
+  await expect(feed(page)).toContainText(`${names.length > 3 ? `${names.length} applicants` : names.join(', ')} initialled by Coordinator 0418.`);
+});
+
+test('initials: drawn by hand on the pad, adopted, and shown as an image', async ({ page }) => {
+  await toBoard(page);
+  await page.getByRole('button', { name: /^Auto-allocate/ }).click();
+  await page.getByRole('button', { name: 'Submit allocation' }).click();
+  await initialHere(page, 'R. Ellery').click();
+  const pad = page.locator('#initials-pad');
+  const box = (await pad.boundingBox())!;
+  await page.mouse.move(box.x + 30, box.y + 30);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 80, box.y + 70, { steps: 5 });
+  await page.mouse.move(box.x + 140, box.y + 40, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.getByRole('button', { name: 'Clear' })).toBeVisible();
+  await page.getByRole('button', { name: 'Adopt and initial' }).click();
+  const tag = page.locator('.initial-tag');
+  await expect(tag.getByRole('img', { name: 'Your initials' })).toBeVisible();
+  expect(await tag.locator('path').count()).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Approve allocation' }).click();
+  await expect(feed(page)).toContainText('R. Ellery initialled by Coordinator 0418.');
+});
+
+test('initials by keyboard only: Tab to the tag, type them, adopt, then Approve has focus', async ({ page }) => {
+  await toBoard(page);
+  await page.getByRole('button', { name: /^Auto-allocate/ }).click();
+  await page.getByRole('button', { name: 'Submit allocation' }).focus();
+  await page.keyboard.press('Enter');
+  await heading(page, 'Allocation submitted');
+  await initialHere(page, 'R. Ellery').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Type instead' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Your initials')).toBeFocused();
+  await page.keyboard.type('RJK');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Adopt and initial' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Approve allocation' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#approved-notice')).toBeFocused();
+});
+
+test('Return to the board discards that submission\'s initials; the adopted initials stay, and a replay asks only for the click', async ({ page }) => {
+  await toBoard(page);
+  await page.getByRole('button', { name: /^Auto-allocate/ }).click();
+  await page.getByRole('button', { name: 'Submit allocation' }).click();
+  await initialAll(page, 'AB');
+  await page.getByRole('button', { name: 'Return to the board' }).click();
+  await page.getByRole('button', { name: 'Submit allocation' }).click();
+  await expect(initialHere(page, 'R. Ellery')).toBeVisible(); // discarded with the submission
+  await expect(page.getByRole('button', { name: 'Approve allocation' })).toBeDisabled();
+  await initialHere(page, 'R. Ellery').click(); // already adopted: a click
+  await expect(page.locator('.initial-tag').getByRole('img', { name: 'Your initials: AB' })).toBeVisible();
+  await page.getByRole('button', { name: 'Approve allocation' }).click();
+  await continueDeparture(page);
+  await page.getByRole('button', { name: 'Replay Assignment 2 from its start' }).click();
+  await page.getByRole('button', { name: 'Begin' }).click();
+  await pastMessages(page);
+  await page.getByRole('button', { name: 'Continue to allocation' }).click();
+  await page.getByRole('button', { name: /^Auto-allocate/ }).click();
+  await page.getByRole('button', { name: 'Submit allocation' }).click();
+  await initialHere(page, 'R. Ellery').click();
+  await expect(page.getByRole('button', { name: 'Adopt and initial' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Approve allocation' })).toBeEnabled();
+});
+
+test('initials on a phone: the pad is full width under the row, with no sideways scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await toBoard(page);
+  await page.getByRole('button', { name: /^Auto-allocate/ }).click();
+  await page.getByRole('button', { name: 'Submit allocation' }).click();
+  await initialHere(page, 'R. Ellery').click();
+  const region = page.locator('#initials-region');
+  await region.scrollIntoViewIfNeeded();
+  const r = (await region.boundingBox())!, row = (await page.locator('.initial-row').first().boundingBox())!;
+  expect(r.width).toBeGreaterThan(row.width - 4);
+  expect(r.y).toBeGreaterThan(row.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: 'test-results/stage2-initials-mobile.png' });
+});
+
+// ---- Muse playtest after prototype 22: placing by hand without long scrolls -----------------------------------
+
+/** Place three people with Enter alone, starting from the first card. */
+async function placeThreeByKeyboard(page: Page) {
+  await card(page, 'A. Moreau').focus();
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press('Enter'); // pick the card: focus goes to the first empty bed
+    await expect(page.locator(`[data-bed="${i}"]`)).toBeFocused();
+    await expect(page.locator(`[data-bed="${i}"]`)).toBeInViewport();
+    await page.keyboard.press('Enter'); // place: the next unplaced card comes back with focus
+  }
+  await expect(bed(page, 'C-01')).toContainText('A. Moreau');
+  await expect(bed(page, 'C-02')).toContainText('L. Brennan');
+  await expect(bed(page, 'C-03')).toContainText('S. Varga');
+  await expect(card(page, 'T. Lindqvist')).toBeFocused();
+  await expect(card(page, 'T. Lindqvist')).toBeInViewport();
+}
+
+test('desktop: Unallocated and the beds sit side by side, and three people are placed with the keyboard and no page scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await toBoard(page);
+  const pool = (await page.locator('.pool').boundingBox())!, beds = (await page.locator('.beds').boundingBox())!;
+  expect(beds.x).toBeGreaterThan(pool.x + pool.width - 1);
+  expect(Math.abs(beds.y - pool.y)).toBeLessThan(2);
+  await page.locator('.board').scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollBy(0, (document.querySelector('.board')!.getBoundingClientRect().top) - 80));
+  const before = await page.evaluate(() => scrollY);
+  await placeThreeByKeyboard(page);
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+  await expect(page.locator('#progress')).toContainText('3 / 29');
+  // Far down the bed column, it scrolls on its own; the page stays put.
+  for (let i = 3; i < 22; i++) { await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); }
+  await expect(bed(page, 'C-22')).toBeInViewport();
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+  await page.screenshot({ path: 'test-results/stage2-board-desktop.png' });
+});
+
+test('phone: picking a card goes to the first empty bed with the one-line bar; three people placed with the keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await toBoard(page);
+  await card(page, 'A. Moreau').click();
+  await expect(page.locator('[data-bed="0"]')).toBeFocused();
+  await expect(page.locator('[data-bed="0"]')).toBeInViewport();
+  await expect(page.locator('.record-bar')).toBeVisible();
+  await expect(page.locator('.record-bar')).toContainText('Placing A. Moreau');
+  await page.getByRole('button', { name: 'Show record' }).click();
+  await expect(page.locator('.record-full')).toBeVisible();
+  await page.locator('.record').getByRole('button', { name: 'Deselect' }).last().click();
+  await placeThreeByKeyboard(page);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('a person picked up from a bed and moved keeps focus on the bed; 0347\'s move keeps focus where it was', async ({ page }) => {
+  await page.clock.install();
+  await toBoard(page);
+  await card(page, 'A. Moreau').click();
+  await page.keyboard.press('Enter');
+  await bed(page, 'C-01').click(); // pick A. Moreau up again
+  await bed(page, 'C-05').click();
+  await expect(bed(page, 'C-05')).toContainText('A. Moreau');
+  await expect(bed(page, 'C-05')).toBeFocused();
+  await card(page, 'R. Ellery').click();
+  await page.keyboard.press('Enter'); // Ellery in C-01
+  await expect(card(page, 'L. Brennan')).toBeFocused();
+  await page.clock.runFor(5000);
+  await expect(page.getByText('Moved by Coordinator 0347').first()).toBeVisible();
+  await expect(card(page, 'L. Brennan')).toBeFocused();
 });

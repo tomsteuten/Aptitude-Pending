@@ -2,15 +2,15 @@
 // move and Ellery's voicemail, the player's own record (its sting), then 0347's message. Wording in docs/stage-3.md.
 import {
   nightShift, shiftName, recap, coordinatorRecords, recordsPage, recordCheck, voicemail, watcherMessage, stage3End, stage3Log,
-  coordinatorLog, recordedAsApplied, ellery, candidateId, bedName,
+  coordinatorLog, recordedAsApplied, ellery, elleryIndex, candidateId, bedName, deviceVolume,
 } from '../content';
 import { portrait } from '../portrait';
 import {
   stage3Screens, offerOutcome, stageStartedAt, departureAtStageStart, departureAt, audited, auditedCount, intake14DepartedAt, watcherSentAt,
   recordChecked, selfChecked, voicemailAt, listened, reviewAt, sharpThisAttempt, sharpMove, stageMove, departureNoted, elleryViewed, releasedSeen,
-  recordCount, releasedRecord, elleryBed, currentStage, type Event, type State,
+  recordCount, releasedRecord, elleryBed, currentStage, approvedInitials, attended, type Event, type State,
 } from '../state';
-import { button, greeting, hhmm, clock, noticeSlot, departureCard, restartLink, escape } from '../ui';
+import { button, greeting, hhmm, clock, noticeSlot, departureCard, restartLink, escape, attachment } from '../ui';
 import { strikeAttrs } from '../ui/strike';
 import { soundUrl } from '../sound';
 import type { Context, Stage } from './types';
@@ -94,7 +94,7 @@ function recordPage(s: State) {
   <p class="intro">${recordCheck.assigned} ${recordCheck.intro}</p>
   <article class="coord open check-record" aria-labelledby="check-title"><div class="coord-head">${portrait(ellery, { size: 'md', out: true })}
     <span class="coord-name"><strong id="check-title">Candidate 0291 · ${ellery}</strong></span></div>
-    <div class="coord-body">${fields([...recordCheck.ellery(recordsPage.elleryStatus(ellerysBed(s))), [recordCheck.elleryDependants[0], `<span class="additional">“${recordCheck.elleryDependants[1]}”</span>`], [recordCheck.elleryContact, list(recordCheck.elleryLines)]])}</div></article>
+    <div class="coord-body">${fields([...recordCheck.ellery(recordsPage.elleryStatus(ellerysBed(s))), [recordCheck.elleryDependants[0], `<span class="additional">“${recordCheck.elleryDependants[1]}”</span>${attachment('hives')}`], [recordCheck.elleryContact, list(recordCheck.elleryLines)]])}</div></article>
   ${done ? `${checkOutcome(done, false)}<div class="actions">${button('Continue →', 'next', true)}</div>` : checkButtons()}`;
 }
 
@@ -107,7 +107,8 @@ function callPage(s: State, now: number) {
   <section class="call" id="call" tabindex="-1" aria-labelledby="call-title"><div class="call-head">${portrait(ellery, { size: 'md', out: true })}
     <span><strong id="call-title">${voicemail.missed}</strong><span class="caption">${clock(at, now)} · ${voicemail.length}</span></span></div>
     <figure class="voicemail"><figcaption class="visually-hidden">${voicemail.player}</figcaption>
-    <audio controls preload="metadata" src="${soundUrl('voicemail-mix')}" aria-label="${voicemail.player}"></audio></figure>
+    <audio controls preload="metadata" src="${soundUrl('voicemail-mix')}" aria-label="${voicemail.player}" aria-describedby="voicemail-volume"></audio>
+    <p class="caption" id="voicemail-volume">${deviceVolume}</p></figure>
     <section class="transcript" aria-labelledby="transcript-title"><h2 id="transcript-title">${voicemail.transcript}</h2>
     <dl>${voicemail.lines.map(([who, text]) => `<dt>${who}</dt><dd${who === ellery ? ' class="words"' : ''}>${text}</dd>`).join('')}</dl></section></section>
   <div class="actions">${button('Continue →', 'next', true)}</div>`;
@@ -117,12 +118,17 @@ function callPage(s: State, now: number) {
 function contactLines(s: State) {
   const l = recordCheck.selfLines, at = voicemailAt(s);
   const bed = ellerysBed(s);
-  return [l.comment, l.annotation, ...(elleryViewed(s) ? [l.record] : []), ...(bed ? [l.allocated(bed)] : []), ...(releasedSeen(s) ? [l.released] : []),
+  return [l.comment, l.annotation, ...(elleryViewed(s) ? [l.record] : []), ...(bed ? [l.allocated(bed)] : []), ...(approvedInitials(s).has(elleryIndex) ? [l.initialled] : []), ...(releasedSeen(s) ? [l.released] : []),
     ...(at !== null ? [l.voicemail(hhmm(at), listened(s))] : [])];
 }
+/** 0347's message: a voice note since prototype 23, never autoplayed, with its transcript always visible. */
 function watcherNote(s: State, now: number) {
   return `<figure class="message">${portrait('Coordinator 0347', { size: 'md' })}<figcaption><strong>${watcherMessage.from}</strong>
-  <span class="caption">${watcherMessage.meta(clock(watcherSentAt(s, now), now), clock(intake14DepartedAt(s, now), now))}</span><q>${watcherMessage.text}</q></figcaption></figure>`;
+  <span class="caption message-meta">${watcherMessage.meta(clock(watcherSentAt(s, now), now), clock(intake14DepartedAt(s, now), now))}</span>
+  <span class="caption voice-length">${watcherMessage.length}</span>
+  <audio class="voice-note" controls preload="metadata" src="${soundUrl('voice-0347')}" aria-label="${watcherMessage.player}" aria-describedby="voice-volume"></audio>
+  <span class="caption" id="voice-volume">${deviceVolume}</span>
+  <span class="voice-transcript"><strong>${watcherMessage.transcript}</strong> · <q>${watcherMessage.text}</q></span></figcaption></figure>`;
 }
 function finalBlock(s: State, now: number) {
   const dep = departureAt(s, now);
@@ -186,6 +192,8 @@ export const stage3: Stage = {
       case 'voicemail': ctx.send({ type: 'voicemail', now: ctx.now() }); document.querySelector<HTMLElement>('#call')?.focus(); return true;
       case 'continue-departure': ctx.send({ type: 'continue-departure', now: ctx.now() }); document.querySelector<HTMLElement>('#cliffhanger')?.focus(); return true;
       case 'replay': ctx.send({ type: 'replay', now: ctx.now() }); scrollTo(0, 0); return true;
+      // Ellery's hives photo: opening it is recorded silently; the dialog opens as for any attachment (main.ts).
+      case 'attachment': if (el.dataset.photo === 'hives' && !attended(ctx.state(), 'hives')) ctx.send({ type: 'attend', now: ctx.now(), what: 'hives' }, false); return false;
       default: return false;
     }
   },
@@ -193,5 +201,7 @@ export const stage3: Stage = {
     // Pressing Play is recorded once per attempt. The voicemail is the player's own choice: it plays whatever the game-sound setting.
     const audio = document.querySelector<HTMLAudioElement>('.voicemail audio');
     audio?.addEventListener('play', () => { if (!listened(ctx.state())) ctx.send({ type: 'listened', now: ctx.now() }, false); });
+    // 0347's voice note: pressing Play is recorded silently (nothing logged).
+    document.querySelector<HTMLAudioElement>('audio.voice-note')?.addEventListener('play', () => { if (!attended(ctx.state(), 'voice')) ctx.send({ type: 'attend', now: ctx.now(), what: 'voice' }, false); });
   },
 };

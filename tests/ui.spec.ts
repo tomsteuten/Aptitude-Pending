@@ -1,5 +1,18 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+
+/** Initial beside everyone not placed (prototype 23): typed the first time, then a click each. */
+async function initialAll(page: Page, initials = 'TS') {
+  const tags = page.getByRole('button', { name: /^Initial here: / });
+  await tags.first().click();
+  const adopt = page.getByRole('button', { name: 'Adopt and initial' });
+  if (await adopt.count()) {
+    await page.getByRole('button', { name: 'Type instead' }).click();
+    await page.getByLabel('Your initials').fill(initials);
+    await adopt.click();
+  }
+  while (await tags.count()) await tags.first().click();
+}
 /** Past Stage 2's messages: Continue while someone is typing delivers both first; the next press continues. */
 async function pastMessages(page: Page) {
   const go = page.getByRole('button', { name: 'Continue →', exact: true });
@@ -8,7 +21,7 @@ async function pastMessages(page: Page) {
 }
 
 // The portal's interface (prototype 11). Wording in docs/ui.md.
-const key = 'aptitude-pending:v18';
+const key = 'aptitude-pending:v19';
 const feed = (page: Page) => page.locator('#feed');
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 /** Sting toasts (the first-start sound toast is tested in sound.spec.ts). */
@@ -48,6 +61,7 @@ async function toBoard(page: Page) {
 }
 async function submitAndApprove(page: Page) {
   await page.getByRole('button', { name: 'Submit allocation' }).click();
+  await initialAll(page);
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await expect(page.locator('#approval')).toHaveText(/^Approved · \d{2}:\d{2} · Coordinator 0418$/);
 }
@@ -333,6 +347,7 @@ test('the approval tracker waits for the player, who approves in their own name;
   await page.clock.runFor(10_000);
   await page.reload();
   await expect(page.getByRole('region', { name: 'Approval' }).locator('[aria-current="step"]')).toContainText('Under review');
+  await initialAll(page);
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   const done = page.getByRole('region', { name: 'Approval' });
   await expect(done.locator('[aria-current="step"]')).toContainText('Approved');
@@ -545,6 +560,7 @@ test('Stage 2 screens and the epilogue have no serious or critical axe violation
   await axe(page, 'board after the move');
   await page.getByRole('button', { name: 'Submit allocation' }).click();
   await axe(page, 'sting, awaiting approval');
+  await initialAll(page);
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await axe(page, 'approved, stage 2 departure card');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();

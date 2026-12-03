@@ -1,13 +1,13 @@
 import './style.css';
 import '@fontsource-variable/inter';
-import { candidateId, nextCandidateId, titles, secondWindow, restart, consoleLine, prototypeLabel, changedComment, locations, ui } from './content';
+import { candidateId, nextCandidateId, titles, secondWindow, consoleLine, prototypeLabel, changedComment, locations, ui } from './content';
 import { strokePath, pointCount, maxStrokes, maxPoints, padWidth, padHeight } from './signature';
-import { setSound, isOn, preference, unlock, isUnlocked, setLoops, setHidden, cue, rememberOn, soundState } from './sound';
+import { setSound, isOn, preference, unlock, isUnlocked, setLoops, setHidden, cue, vibrate, rememberOn, soundState } from './sound';
 import {
   initial, restore, reduce, storageKey, startedAt, isItem, canWithdraw, canSubmitAbout, dayOneEndedAt, onStage2, playtestDay1, playtestStage2, playtestStage3, playtestEnding,
   departureAt, departedAt, endedAt, epilogueSeen, onlineCount, freshMove, approved, currentStage, finalChoice, notApplied, ending, type Action, type State, type Event,
 } from './state';
-import { pad, feedTime, noticeText, clock, hhmm, attachmentView } from './ui';
+import { pad, feedTime, noticeText, clock, hhmm, attachmentView, restartButton, restartConfirm } from './ui';
 import { bell, refreshBell, toggleBell, bellOpen, notifications, toast, clearToasts } from './ui/notify';
 import { departurePill, syncDeparture, type DepartureText } from './ui/departure';
 import { onlineLine } from './ui/presence';
@@ -15,7 +15,7 @@ import { playStrikes, resetStrikes } from './ui/strike';
 import { openDialog } from './ui/dialog';
 import { signTag } from './ui/tracker';
 import { stage1, signatureRegion, setTypingSignature, previousResponse } from './stages/stage1';
-import { stage2, bindStage2 } from './stages/stage2';
+import { stage2, bindStage2, refreshInitialsPad } from './stages/stage2';
 import { stage3 } from './stages/stage3';
 import { stage4, bindStage4, refreshResponse, responseStroke } from './stages/stage4';
 import { epilogueStage } from './stages/epilogue';
@@ -52,12 +52,14 @@ function send(action: Action, redraw = true) {
     // The final allocation, confirmed in the player's name. The Unapplied ending is silent: the coach stops, nothing else.
     else if (added.some(e => e.type === 'final' && e.ending !== 'unapplied')) cue('stamp');
     else if (added.some(e => e.type === 'final' || e.type === 'unapplied')) { /* silence */ }
-    else if (added.some(e => e.type === 'voicemail')) cue('buzz');
+    else if (added.some(e => e.type === 'voicemail')) { cue('buzz'); vibrate(); }
+    // Departure opens: the boarding announcement, once, faint, under the coach (never on a reload: only when the stage begins).
+    else if (added.some(e => e.type === 'stage' && e.stage === 4)) cue('announce', announceAfterMs);
     else if (added.some(e => e.type === 'applied' || e.type === 'submitted' || e.type === 'checked')) cue('print');
     else if (added.some(e => activity(e).length)) cue('tick');
   }
 }
-const stampAfterMs = 700;
+const stampAfterMs = 700, announceAfterMs = 2000;
 const announce = (text: string) => { const el = document.querySelector('#announce'); if (el) el.textContent = text; };
 function markRead(ids: string[]) {
   const was = state.read.length;
@@ -241,7 +243,9 @@ app.addEventListener('click', e => {
   else if (action === 'sign-type') { setTypingSignature(true); state = reduce(state, { type: 'sign', signature: null }); save(); refreshSignature('#typed-signature'); }
   else if (action === 'sign-draw') { setTypingSignature(false); state = reduce(state, { type: 'sign', signature: null }); save(); refreshSignature('[data-action="sign-type"]'); }
   else if (action === 'sign-clear') { state = reduce(state, { type: 'sign', signature: null }); save(); refreshSignature('[data-action="sign-type"]'); }
-  else if (action === 'reset') { if (confirm(restart.confirm)) { try { localStorage.removeItem(storageKey); } catch { /* storage unavailable */ } state = initial(now); save(); render(); document.title = titles.normal; } }
+  else if (action === 'reset') { const p = el.closest<HTMLElement>('[data-restart]'); if (p) { p.innerHTML = restartConfirm(); p.querySelector<HTMLElement>('#reset-question')?.focus(); } }
+  else if (action === 'reset-cancel') closeReset();
+  else if (action === 'reset-confirm') { try { localStorage.removeItem(storageKey); } catch { /* storage unavailable */ } state = initial(now); save(); render(); scrollTo(0, 0); document.title = titles.normal; }
   else if (action === 'begin') { send({ type: 'begin', now }); scrollTo(0, 0); }
   else if (action === 'morning') { send({ type: 'epilogue', now }); scrollTo(0, 0); }
   else if (action === 'confirm') { send({ type: 'confirm', now }, true); document.querySelector<HTMLElement>('#confirmed')?.focus(); }
@@ -249,8 +253,20 @@ app.addEventListener('click', e => {
   else if (['accept', 'decline', 'withdraw', 'resume', 'leave-epilogue'].includes(action)) { send({ type: action as 'accept', now }); scrollTo(0, 0); }
 });
 
-// The bell's list closes with Esc (focus back to the bell) or a click elsewhere.
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && bellOpen()) { toggleBell(state, markRead, false); document.querySelector<HTMLElement>('#bell')?.focus(); } });
+/** Close the Start a new application panel: the link comes back, with focus. */
+function closeReset() {
+  const p = document.querySelector<HTMLElement>('[data-restart]');
+  if (!p?.querySelector('.reset-confirm')) return false;
+  p.innerHTML = restartButton();
+  p.querySelector<HTMLElement>('[data-action="reset"]')?.focus();
+  return true;
+}
+// The bell's list closes with Esc (focus back to the bell) or a click elsewhere; so does the Start a new application panel.
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (bellOpen()) { toggleBell(state, markRead, false); document.querySelector<HTMLElement>('#bell')?.focus(); return; }
+  if (!document.querySelector('dialog[open]')) closeReset();
+});
 document.addEventListener('click', e => { if (bellOpen() && !(e.target as HTMLElement).closest?.('#bell-wrap')) toggleBell(state, markRead, false); });
 app.addEventListener('toggle', e => { const t = e.target as HTMLElement; if (t.classList?.contains('feed-earlier')) feedOpen = (t as HTMLDetailsElement).open; }, true);
 
@@ -349,19 +365,20 @@ function becomeSecondary() {
 }
 
 /** Signature pad: pointer, pen or touch strokes in viewBox units. */
-let drawing: { stroke: number[]; path: SVGPathElement; kind: 'signature' | 'response' } | null = null;
+let drawing: { stroke: number[]; path: SVGPathElement; kind: PadKind } | null = null;
 function padPoint(pad: SVGSVGElement, e: PointerEvent): [number, number] {
   const r = pad.getBoundingClientRect();
   const clamp = (v: number, max: number) => Math.max(0, Math.min(max, Math.round(v)));
   return [clamp((e.clientX - r.left) / r.width * padWidth, padWidth), clamp((e.clientY - r.top) / r.height * padHeight, padHeight)];
 }
-/** Two pads: the signature (About you) and the final stage's drawn response. */
-type PadKind = 'signature' | 'response';
-const drawnStrokes = (kind: PadKind) => { const v = kind === 'signature' ? state.signature : state.response; return v?.kind === 'drawn' ? v.strokes : []; };
-const padOpen = (kind: PadKind) => kind === 'signature' ? state.screen === 'about' : state.screen === 's4-final' && !finalChoice(state);
+/** Three pads: the signature (About you), the Stage 2 initials (prototype 23) and the final stage's drawn response. */
+type PadKind = 'signature' | 'response' | 'initials';
+const drawnStrokes = (kind: PadKind) => { const v = kind === 'signature' ? state.signature : kind === 'initials' ? state.initialsDraft : state.response; return v?.kind === 'drawn' ? v.strokes : []; };
+const padOpen = (kind: PadKind) => kind === 'signature' ? state.screen === 'about' : kind === 'initials' ? state.screen === 's2-end' && !approved(state) && state.initials === null
+  : state.screen === 's4-final' && !finalChoice(state);
 app.addEventListener('pointerdown', e => {
-  const pad = (e.target as Element).closest?.('#pad, #response-pad') as SVGSVGElement | null;
-  const kind: PadKind = pad?.id === 'response-pad' ? 'response' : 'signature';
+  const pad = (e.target as Element).closest?.('#pad, #response-pad, #initials-pad') as SVGSVGElement | null;
+  const kind: PadKind = pad?.id === 'response-pad' ? 'response' : pad?.id === 'initials-pad' ? 'initials' : 'signature';
   if (!pad || !padOpen(kind) || drawnStrokes(kind).length >= maxStrokes) return;
   e.preventDefault();
   try { pad.setPointerCapture(e.pointerId); } catch { /* synthetic events */ }
@@ -386,6 +403,7 @@ function endStroke() {
   const strokes = [...drawnStrokes(kind), drawing.stroke];
   drawing = null;
   if (kind === 'response') { send({ type: 'respond', response: { kind: 'drawn', strokes } }, false); refreshResponse(state); responseStroke(); return; }
+  if (kind === 'initials') { send({ type: 'initials-draft', initials: { kind: 'drawn', strokes } }, false); refreshInitialsPad(state); return; }
   state = reduce(state, { type: 'sign', signature: { kind: 'drawn', strokes } }); save();
   refreshSignature();
 }
