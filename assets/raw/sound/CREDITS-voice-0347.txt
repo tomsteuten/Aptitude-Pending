@@ -1,0 +1,10 @@
+0347 voice note — ElevenLabs generation credits
+Voice: River – Relaxed, Neutral, Informative
+Voice ID: SAz9YHcvj6GT2YYXdXww
+
+Status: The original generations were delivered as MP3s. The WAV filenames below are intended asset paths; no WAV files or best-take copy are included in this commit. No audio conversion or compression was performed.
+Credits transcribed from the original generation conversation.
+
+voice-0347-take1.wav: elevenlabs-tts; former employee phone message, even delivery; River – Relaxed, Neutral, Informative; voice ID SAz9YHcvj6GT2YYXdXww; generation ID mddTWs0IeeXvmeGhkbUr
+voice-0347-take2.wav: elevenlabs-tts; former employee phone message, pause variation; River – Relaxed, Neutral, Informative; voice ID SAz9YHcvj6GT2YYXdXww; generation ID 5ri6IbS8ETpFpKpn9l4j
+voice-0347-take3.wav: elevenlabs-tts; former employee phone message, warmer and slower; River – Relaxed, Neutral, Informative; voice ID SAz9YHcvj6GT2YYXdXww; generation ID C9lHvawhQzUNNpUTH4ER
