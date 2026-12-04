@@ -191,3 +191,7 @@ Ideas the owner wants to keep for a future version, not v1. Do not build them un
 - Faces are AI-generated fictional people only.
 - Browser signals stay local and nothing is sent anywhere (no network requests at runtime).
 - Accessible throughout: keyboard, screen readers, reduced motion. Sound is on by default from the first click and can be turned off; nothing depends on it (see `sound.md`).
+
+## Phase 14c: the ending (prototype 26)
+
+Supersedes the earlier last-image and next-morning presentation: the four decisions retain their rules, but the coach leaves on screen at the actual decision time (except Unapplied). Boarding ends with C-30. Ellery has one final live conversation, then the next morning shows 0419 and the reused signature. The final image is the vacancy re-advertised with 0418 among previous appointees, or under review with applications paused after Unapplied. Only Start a new application follows; the application/morning loop is removed. See stage-4.md, Phase 14c. Phase 15 remains conditional and replay-as-next-candidate stays parked.
