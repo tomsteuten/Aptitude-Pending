@@ -40,7 +40,7 @@ lied to both, auto-allocated (Ellery out), Confirm x2, drew a response.
   with one Ellery line. "You put me on it. I didn't go." — why not? Unexplained,
   and not in a good way. The draw ending: "Nothing went." quiet but thin.
 - Ellery is the heart but is never live: all notes, a comment, a voicemail, a
-  closing text. No back-and-forth with her at all.
+  closing text. No back-and-forth with Ellery at all.
 - Score/rank always 31 of 31 whatever I answer. OK as Stage 1 lie.
 - Phone layout holds up; the bed board and final page are very long.
 
