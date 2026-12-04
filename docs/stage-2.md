@@ -454,11 +454,42 @@ Placing people one by one on the board meant scrolling up to the applicant list 
 
 ## Phase 14 (planned): the initials outline the face; one line beside each face
 
-From a Gemini sketch of the game, reviewed after prototype 24 (see [`playtest.md`](playtest.md#after-prototype-24-geminis-sketch-and-people-who-feel-alive)). Both change *Allocation submitted* only.
+*Built in prototype 25.* From a Gemini sketch of the game, reviewed after prototype 24 (see [`playtest.md`](playtest.md#after-prototype-24-geminis-sketch-and-people-who-feel-alive)). Both change *Allocation submitted* only.
 
 **Initialling outlines the face, at once.** Today each portrait in *Not placed* turns to an outline on approval. From phase 14 it turns the moment the player initials beside it: the player's own hand does the outlining, one face at a time. The fade takes about a second (instant under reduced motion). Screen readers hear *"Initialled beside {name}. Outlined."* *Return to the board* restores the portraits with the initials, as before. Approval changes nothing more on the faces.
 
 **One human line beside each face.** Under each name in *Not placed*, the person's own *Additional information*, in their words, in the words face, exactly as on the board's record (for example K. Mbeki: *"Can I bring my mother's chair? It folds."*; R. Ellery: their note, shortened to its last sentence, *"Someone will need to feed the bees."*). People whose *Additional information* is *"—"* show nothing. It is the Muse report's "story recap", placed where it weighs most: beside the face the player is about to initial. The same line comes with them to *Departure*'s *Not placed* list.
+
+**Built in prototype 25**, as above. The line sits under the name, before the *notified: no place* time once approved. Haddad's line is her whole note (two short sentences, and *"Transferred from Intake 14."* before them if she was recorded as placed in Intake 14); every other line is shown whole except Ellery's, which is shortened to its last sentence. The fade is the portrait's own outline drawing fading in over the photo; screen readers hear *"Initialled beside {name}. Outlined."*
+
+## Phase 14 (prototype 25): the board
+
+### Auto-allocate says what it will replace
+
+If the player has placed anyone by hand where the criterion would not, *Auto-allocate* first asks, in the page, in the tools row's place:
+
+> Auto-allocate replaces your {n} placement(s).
+> **[Replace them]** [Cancel]
+
+- {n} counts the beds whose occupant differs from the criterion's allocation (a person the player put exactly where the criterion would is not replaced). With nothing to replace, *Auto-allocate* acts at once, as before.
+- Opening it moves focus to the question. *Cancel*, or Esc, puts the tools row back with focus on *Auto-allocate*. *Replace them* allocates as before, and focus returns to *Auto-allocate*.
+- Nothing is logged by asking.
+
+### Haddad's dependants read as the Service's record
+
+The board's record showed *Dependants listed: 0* beside Haddad's own *"Two dependants. Not yet listed for transport."*, and players read the 0 as a bug. It now says both, as the record would:
+
+> Dependants listed · **0 · two not yet listed**
+
+Only Haddad's record has this. Her note is unchanged.
+
+### Placing on an occupied bed says what happened
+
+A player who picked someone and pressed an occupied bed saw the occupant appear back in *Unallocated*, focused, as if picked up, with no word about it. Now:
+
+- **Someone picked up from a bed and put on an occupied bed swaps with its occupant**: the occupant takes the bed the first person came from. Dragging from bed to bed does the same. Screen readers hear *"{A} placed in C-05. {B} moved to C-02."*
+- **Someone from *Unallocated* put on an occupied bed takes it**, and the occupant goes back to *Unallocated*, as before. Their card there now says so in words: a tag *"Returned from C-05"* (like *Moved by Coordinator 0347*), until they are placed again or the page changes. Screen readers hear *"{A} placed in C-05. {B} returned to Unallocated."*, as before.
+- Nothing else changes: picking a card, Enter, Enter, Enter, *Clear board*, drag-and-drop to *Unallocated*.
 
 ## Phase 14b (planned): people who feel alive
 

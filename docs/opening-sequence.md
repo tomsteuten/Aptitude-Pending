@@ -652,3 +652,32 @@ From a Gemini sketch of the game, reviewed after prototype 24 (see [`playtest.md
 - {Rank 30} is whoever ranks 30th under the player's criterion: R. Ellery in every build so far. Their portrait (solid) sits beside the line.
 - *Decline* is unchanged. Nothing else on the screen changes, and the next screen still shows the ranking with Ellery *"Not offered"*: now as a consequence the player chose with open eyes, not a reveal.
 - Tests that check the offer's key strings change with it.
+- **Built in prototype 25.** The line sits under the offer's text, with R. Ellery's portrait beside it; on a phone it wraps under the portrait. Rank 30 is worked out from the ranking (always R. Ellery so far), not written in.
+
+## Phase 14 (prototype 25): Stage 1's other changes
+
+### Item 03's receipt says who recorded it
+
+Players read the altered Item 03 record as their own misclick. One line under *Selected* / *Recorded* names the act, without explaining it:
+
+> Selected ~~M. Haddad~~
+> Recorded **J. Okonkwo**
+> *Recorded by the Service, in your name.*
+
+**Item 08's receipt** has the same problem (the tile recorded with one figure fewer) and gets the same line, under its two tiles. Nothing else on either receipt changes.
+
+### K. Mbeki's folding chair, where Mbeki is first seen
+
+K. Mbeki is first seen at rank 29 in the *Application status* ranking, two rows above the player. Under the name, in the words face, the line from their record:
+
+> 29 · K. Mbeki · *“Can I bring my mother's chair? It folds.”* · Offered
+
+Only there, and only that one line: it is the only person in the table with a line, which is the point. The same words come back in Stage 2 (the board's record, and beside Mbeki's face if the player initials it) and at *Departure*.
+
+### The duplicate "Candidate 0419: application started."
+
+The log said it twice: when Stage 1 ended (Ranking confirmed, or the offer declined) and again at *Departure*. It is kept **in Stage 1**: the next candidate starting the moment the player is processed is the earlier and stranger fact. At *Departure* it is dropped; the next morning's *"Candidate 0419: assessment started."* already closes the cycle.
+
+### Item 02 is kept
+
+Phase 14 planned to cut Item 02 (*Workplace judgement*). It is **not cut**: every later item would renumber, and *Item 03* (the receipt, the messages that quote it, the log, the Stage 3 record), *Item 05*, *Item 07*, *Item 08* and *Item 09* are named by number throughout the game and its docs. Skipping a number (*Item 01*, then *Item 03 of 09*) would read as a bug. It stays as camouflage, as decided in prototype 23; if it is ever cut, it should be in a phase that renumbers every reference at once.
