@@ -8,14 +8,14 @@ import {
   departureAt, departedAt, endedAt, epilogueSeen, onlineCount, freshMove, approved, currentStage, finalChoice, notApplied, ending, type Action, type State, type Event,
 } from './state';
 import { pad, feedTime, noticeText, clock, hhmm, attachmentView, restartButton, restartConfirm } from './ui';
-import { bell, refreshBell, toggleBell, bellOpen, notifications, toast, clearToasts } from './ui/notify';
+import { bell, refreshBell, toggleBell, bellOpen, notifications, toast, clearToasts, keepToasts } from './ui/notify';
 import { departurePill, syncDeparture, type DepartureText } from './ui/departure';
 import { onlineLine } from './ui/presence';
 import { playStrikes, resetStrikes } from './ui/strike';
 import { openDialog } from './ui/dialog';
 import { signTag } from './ui/tracker';
 import { stage1, signatureRegion, setTypingSignature, previousResponse } from './stages/stage1';
-import { stage2, bindStage2, refreshInitialsPad } from './stages/stage2';
+import { stage2, bindStage2, refreshInitialsPad, closeAutoQuestion } from './stages/stage2';
 import { stage3, bindStage3 } from './stages/stage3';
 import { stage4, bindStage4, refreshResponse, responseStroke } from './stages/stage4';
 import { epilogueStage } from './stages/epilogue';
@@ -108,14 +108,15 @@ function sidebar() {
   <div class="details-sound">${soundToggle(true)}</div>
   ${canWithdraw(state) ? `<div class="withdraw">${button('Withdraw application', 'withdraw')}</div>` : ''}</aside>`;
 }
-/** On a phone: one status row above the page, with Details, and Withdraw kept visible under it. */
+/** On a phone: one status row above the page, with Details. Withdraw is in Details and at the end of the page (phase 14). */
 function statusRow() {
   const sb = stageOf(state).sidebar(state);
   const parts = [sb.title, sb.steps[sb.current], sb.progress ? `<span id="status-progress">${sb.progress.done} / ${sb.progress.total}</span>` : ''].filter(Boolean);
   return `<div class="status-row" id="status-row"><p class="status-text">${parts.join(' · ')}</p>
-  <button type="button" class="details-toggle" data-action="details" aria-expanded="${detailsOpen}" aria-controls="details">${ui.details}</button></div>
-  ${canWithdraw(state) ? `<p class="status-withdraw"><button type="button" class="link" data-action="withdraw">Withdraw application</button></p>` : ''}`;
+  <button type="button" class="details-toggle" data-action="details" aria-expanded="${detailsOpen}" aria-controls="details">${ui.details}</button></div>`;
 }
+/** On a phone, Withdraw also ends the page (Departure has it as its fourth option already). Hidden on wider screens: the sidebar has it. */
+const endWithdraw = () => canWithdraw(state) && state.screen !== 's4-final' ? `<p class="end-withdraw"><button type="button" class="link" data-action="withdraw">Withdraw application</button></p>` : '';
 
 const speaker = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/>';
 /** Sound is on by default (from Start application); the player can turn it off. Its name says its state. */
@@ -160,6 +161,9 @@ function pillText(): DepartureText {
   // After the Unapplied ending Intake 15 stays unprocessed: no departure time at all.
   if (ending(state) === 'unapplied' && notApplied(state)) return { departed: false, time: '—', from: null, held: false };
   if (end !== null && epilogueSeen(state)) return { departed: true, time: hhmm(departedAt(end)), from: null, held: false };
+  // Once the player has confirmed the final allocation it is no longer held: it is boarding (phase 14).
+  const f = finalChoice(state);
+  if (f && f.ending !== 'unapplied' && ending(state) !== null) return { departed: false, boarding: true, time: '', from: null, held: false };
   const at = departureAt(state, now);
   const move = freshMove(state);
   return { departed: false, time: clock(at, now), from: move ? clock(move.from, now) : null, held: now >= at };
@@ -182,9 +186,10 @@ function render(focus: string | null = 'h1') {
   renderedScreen = state.screen;
   app.innerHTML = `<header><span class="brand"><span class="brand-mark" aria-hidden="true">a<span>p</span></span><span class="brand-name">APTITUDE<span class="brand-light">PENDING</span></span></span>
   <span class="header-label"><span class="header-portal">Candidate portal <span class="dot"></span> <span class="header-session">Candidate ${candidateId}</span></span>${departurePill(pillText())}${bell(state)}<span class="header-sound">${soundToggle()}</span></span></header>
-  <div class="layout">${statusRow()}${sidebar()}<main id="main" tabindex="-1">${storageAvailable ? '' : `<p class="observed storage">${ui.storage}</p>`}${content()}</main></div>
+  <div class="layout">${statusRow()}${sidebar()}<main id="main" tabindex="-1">${storageAvailable ? '' : `<p class="observed storage">${ui.storage}</p>`}${content()}${endWithdraw()}</main></div>
   <p id="announce" class="visually-hidden" role="status" aria-live="polite"></p>
   <p class="build">${prototypeLabel} · ${__BUILD__}</p>`;
+  keepToasts();
   if (focus) document.querySelector<HTMLElement>(focus)?.focus();
   syncDeparture();
   afterRender();
@@ -265,6 +270,7 @@ function closeReset() {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (bellOpen()) { toggleBell(state, markRead, false); document.querySelector<HTMLElement>('#bell')?.focus(); return; }
+  if (state.screen === 's2-board' && closeAutoQuestion(state)) return;
   if (!document.querySelector('dialog[open]')) closeReset();
 });
 document.addEventListener('click', e => { if (bellOpen() && !(e.target as HTMLElement).closest?.('#bell-wrap')) toggleBell(state, markRead, false); });

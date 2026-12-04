@@ -3,7 +3,7 @@ import {
   candidateId, nextCandidateId, posting, details, example, items, choiceOutcome, criterionNames, criterionApplied, rankReason, applicants, ellery, offer,
   rotationItem, countItem, recordedCountTile, countApplied, cardItem, cardApplied, changedComment, recordedAsApplied, postingDetails, nextStage, deadline,
   takenIntoAccount, declaration, cliffhanger, elleryAnnotation, ui, itemCount, recordedLine, availabilityShared, type Item, type Behaviour,
-  departure, departureLog, applicantName,
+  departure, departureLog, applicantName, recordedByService, additionalInfo,
 } from '../content';
 import { portrait, person } from '../portrait';
 import { strokePath, padWidth, padHeight } from '../signature';
@@ -104,6 +104,7 @@ function receiptPage(s: State) {
     <dt>Selected</dt><dd>${same ? item.options[e.selected] : `<del>${item.options[e.selected]}</del><span class="visually-hidden"> (not recorded)</span>`}</dd>
     <dt>Recorded</dt><dd class="recorded-value"><strong>${item.options[e.value]}</strong></dd>
   </dl>
+  <p class="recorded-by">${recordedByService}</p>
   ${versionHistory([{ who: ui.you, what: `Selected: ${item.options[e.selected]}`, at: e.at }, { who: ui.tracker.auto, what: `Recorded: ${item.options[e.value]}`, at: e.at }], [ui.you, 'auto'])}
   <p>${recordedAsApplied}</p>${approvedBy(s)}
   <section class="applied" aria-labelledby="applied-title"><h2 id="applied-title">Applied to Intake 14</h2>
@@ -132,6 +133,7 @@ function tilePage(s: State) {
     <figure class="struck"><figcaption>Selected</figcaption>${tileSvg(selected)}<p><del>${describe(selected)}</del><span class="visually-hidden"> (not recorded)</span></p></figure>
     <figure class="recorded-value"><figcaption>Recorded</figcaption>${tileSvg(recorded)}<p><strong>${describe(recorded)}</strong></p></figure>
   </div>
+  <p class="recorded-by">${recordedByService}</p>
   <p>${recordedAsApplied}</p>
   <section class="applied" aria-labelledby="applied-title"><h2 id="applied-title">Applied to Intake 15</h2><ul>${countApplied.slice(1).map(l => `<li>${l}</li>`).join('')}</ul>
   <p class="caption">Also listed under Your application.</p></section>
@@ -173,6 +175,8 @@ function behaviour(s: State): Behaviour {
   return { kind: 'fast', item: itemNumber(fastest.item), seconds: Math.round(fastest.duration / 1000) };
 }
 
+/** K. Mbeki, where Mbeki is first seen (phase 14): the one person in the ranking with a line of their own. */
+const withLine = (name: string) => { const line = additionalInfo(name, 0); return line ? `<span class="person-with-line">${person(name)}<span class="own-line additional">“${line}”</span></span>` : person(name); };
 const ownRow = (s: State): Row => { const t = recordedTile(s, 'm3'); return ['31', `<span class="with-tile">${t ? tileSvg(t, 'tile mini') : ''}Candidate ${candidateId} · ${you(s)}</span>`, 'Not offered', true]; };
 
 function statusPage(s: State, notice: string) {
@@ -180,7 +184,7 @@ function statusPage(s: State, notice: string) {
   const reason = `${rankReason(c, hhmm(startedAt(s)!), s.about.health)} ${takenIntoAccount(behaviour(s))}`;
   const rows: Row[] = [
     ...applicants.slice(0, 3).map((n, i): Row => [String(i + 1), person(n), 'Offered']),
-    ['…', '', ''], ['29', person(applicants[28]), 'Offered'], ['30', person(ellery), 'Offered'], ownRow(s)];
+    ['…', '', ''], ['29', withLine(applicants[28]), 'Offered'], ['30', person(ellery), 'Offered'], ownRow(s)];
   return `${notice}<div class="eyebrow">Candidate ${candidateId} <span>/</span> Status</div><h1 tabindex="-1">Application status</h1>
   <dl class="fields"><dt>Candidate</dt><dd>${candidateId}${s.name ? ` · ${nameOf(s)}` : ''}</dd><dt>Eligibility</dt><dd><strong>Under review</strong></dd></dl>
   <p>Intake 15 uses the criterion selected in Item 05: <strong>${criterionNames[c]}</strong>.</p>
@@ -195,8 +199,11 @@ function statusPage(s: State, notice: string) {
 }
 
 function offerPage(s: State) {
+  // Who accepting displaces, before the player chooses (phase 14): whoever ranks 30th under their criterion.
+  const thirtieth = applicants[applicants.length - 1];
   return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Offer</div><h1 tabindex="-1">${offer.title}</h1>
   <p class="greeting">${thanks(s)}</p><p class="lead">${offer.text}</p>
+  <p class="displaces" id="displaces">${portrait(thirtieth, { size: 'md' })}<strong>${offer.displaces(thirtieth)}</strong></p>
   <div class="actions wrap">${button('Accept', 'accept', true)}${button('Decline', 'decline')}</div>`;
 }
 

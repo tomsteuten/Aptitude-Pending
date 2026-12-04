@@ -2,15 +2,15 @@
 // checks as answered in Stage 3, the Service's one plain line, and four options: Coordinator, Exchange, Unapplied, Withdraw.
 // Each ending is shown in place, then Continue opens the next morning. Wording in docs/stage-4.md.
 import {
-  departure as t, departureLog as log, applicants, applicantName, bedName, bedCount, recordedAsApplied, coordinatorLog, elleryIndex, criterionNames,
+  departure as t, departureLog as log, applicants, applicantName, bedName, bedCount, recordedAsApplied, coordinatorLog, elleryIndex, criterionNames, ownLine,
 } from '../content';
 import { portrait } from '../portrait';
 import { strokePath, padWidth, padHeight, type Signature } from '../signature';
 import {
   stage4Screens, offerOutcome, recordedAllocation, notPlaced, finalChoice, notApplied, lastDecision, corrected, nextApplicant, releasedOnReview,
-  placeHolder, unappliedDelay, approvedInitials, applied, criterion, type Event, type State,
+  placeHolder, unappliedDelay, approvedInitials, applied, criterion, intake14Placed, endedAt, epilogueSeen, departedAt, type Event, type State,
 } from '../state';
-import { button, hhmm, escape, you, noticeSlot, restartLink } from '../ui';
+import { button, hhmm, escape, you, noticeSlot, restartLink, shortDate } from '../ui';
 import { strikeAttrs } from '../ui/strike';
 import { setLevel } from '../sound';
 import { initialsMark } from './stage2';
@@ -33,9 +33,10 @@ function activity(e: Event, s: State): string[] | null {
     case 'stage': return e.stage === 4 ? [log.opened] : null;
     case 'final': {
       if (e.ending === 'unapplied') return [log.submitted];
-      if (e.ending === 'exchange') return [`<strong>${log.given(applicantName(e.to!))}</strong>`, `<strong>${log.confirmed}</strong>`, log.next];
+      // "Candidate 0419: application started." is logged once, in Stage 1 (phase 14); the next morning closes the cycle.
+      if (e.ending === 'exchange') return [`<strong>${log.given(applicantName(e.to!))}</strong>`, `<strong>${log.confirmed}</strong>`];
       const next = nextApplicant(s).to;
-      return [`<strong>${log.confirmed}</strong>`, ...(releasedOnReview(s) ? [`<strong>${log.released}</strong>`, ...(next === null ? [] : [log.allocated(applicantName(next))])] : []), log.next];
+      return [`<strong>${log.confirmed}</strong>`, ...(releasedOnReview(s) ? [`<strong>${log.released}</strong>`, ...(next === null ? [] : [log.allocated(applicantName(next))])] : [])];
     }
     case 'unapplied': return [`<strong>${log.notApplied}</strong>`, log.unprocessed];
     default: return null;
@@ -45,7 +46,9 @@ function activity(e: Event, s: State): string[] | null {
 // ---- Bed C-30, the player's own place, just above the decision; the approved board after it (prototype 20) ------------
 function placeCell(s: State) {
   const f = final(s), h = placeHolder(s);
-  const label = declined(s) ? t.held : t.reserved;
+  // Kept after the Coordinator ending: no longer under review (phase 14: true after the ending).
+  const kept = f?.ending === 'coordinator' && h === 'you';
+  const label = declined(s) ? (kept ? t.heldKept : t.held) : (kept ? t.reservedKept : t.reserved);
   const me = t.you(you(s));
   if (!f || h === 'you') {
     return `<div class="bed reserved mine"><span class="bed-no">${bedName(bedCount)}</span>
@@ -70,7 +73,12 @@ function notPlacedSection(s: State) {
   const h = final(s) ? placeHolder(s) : 'you';
   const left = notPlaced(recordedAllocation(s) ?? []).filter(i => i !== h);
   return `<section class="not-placed" aria-labelledby="final-left-title"><h2 id="final-left-title">${t.notPlaced(left.length)}</h2>
-  ${left.length ? `<ul class="people">${left.map(i => `<li class="person-row">${portrait(applicants[i], { size: 'md', out: true })}<span><strong>${applicantName(i)}</strong>${initialledBy(s, i)}</span></li>`).join('')}</ul>` : ''}</section>`;
+  ${left.length ? `<ul class="people">${left.map(i => `<li class="person-row">${portrait(applicants[i], { size: 'md', out: true })}<span class="person-name"><strong>${applicantName(i)}</strong>${lineOf(s, i)}${initialledBy(s, i)}</span></li>`).join('')}</ul>` : ''}</section>`;
+}
+/** The person's own line, in their words, beside their face (phase 14), as on Stage 2's approval. */
+function lineOf(s: State, i: number) {
+  const line = ownLine(applicants[i], intake14Placed(s));
+  return line ? `<span class="own-line additional">${line}</span>` : '';
 }
 /** The player's initials beside a face they left out in Stage 2 (prototype 23): "Initialled by you · {HH:MM}". */
 function initialledBy(s: State, i: number) {
@@ -83,10 +91,12 @@ function initialledBy(s: State, i: number) {
 export const recordsLine = (s: State) => t.records(corrected(s), lastDecision(s)?.lines.length ?? 0);
 function recordsSection(s: State) {
   const d = lastDecision(s), at = d ? hhmm(d.at) : '—', fixed = corrected(s);
+  // After the decision only the status stays: what each record would mean is no longer true; the outcome says what it did (phase 14).
+  const means = (text: string) => final(s) ? '' : ` ${text}`;
   const line = (self: boolean) => self
-    ? `<strong>${fixed ? t.ownReview.corrected : t.ownReview.confirmed}</strong> ${fixed ? t.ownMeans.corrected : t.ownMeans.confirmed}`
-    : fixed ? `<strong>${t.corrected(at)}</strong> ${t.elleryMeans.corrected}`
-      : `<strong>${t.confirmed(at)}</strong> ${t.elleryMeans.confirmed(notPlaced(recordedAllocation(s) ?? []).includes(elleryIndex))}`;
+    ? `<strong>${fixed ? t.ownReview.corrected : t.ownReview.confirmed}</strong>${means(fixed ? t.ownMeans.corrected : t.ownMeans.confirmed)}`
+    : fixed ? `<strong>${t.corrected(at)}</strong>${means(t.elleryMeans.corrected)}`
+      : `<strong>${t.confirmed(at)}</strong>${means(t.elleryMeans.confirmed(notPlaced(recordedAllocation(s) ?? []).includes(elleryIndex)))}`;
   return `<section class="records-checked" aria-labelledby="records-checked-title"><h2 id="records-checked-title">${t.recordsTitle}</h2>
   <p class="records-line">${recordsLine(s)}</p>
   <dl class="fields"><dt>${t.elleryRecord}</dt><dd id="ellery-check">${line(false)}</dd><dt>${t.ownRecord}</dt><dd id="own-check">${line(true)}</dd></dl></section>`;
@@ -98,8 +108,18 @@ function styleLine(s: State) {
   const line = a ? t.style(a.selected, criterionNames[criterion(s) ?? 0]) : null;
   return line ? `<p class="service-style">${line}</p>` : '';
 }
+/** The allocation has been confirmed in the player's name: Coordinator or Exchange. */
+const confirmedFinal = (s: State) => { const f = final(s); return !!f && f.ending !== 'unapplied'; };
 const serviceBlock = (s: State) => `<section class="service" aria-labelledby="service-title"><h2 id="service-title">${t.serviceTitle}</h2>
-  <p>${t.service}</p><p>${t.serviceProtection}</p>${styleLine(s)}<p class="service-key"><strong>${t.serviceKey}</strong></p></section>`;
+  <p>${confirmedFinal(s) ? t.serviceConfirmed : t.service}</p>${styleLine(s)}<p class="service-key"><strong>${t.serviceKey}</strong></p></section>`;
+/** The lead line, true when shown (phase 14): waiting before the decision; boarding, then departed, after a confirmation. */
+function lead(s: State) {
+  const f = final(s);
+  if (!f) return `${t.lead}${declined(s) ? ` ${t.declined}` : ''}`;
+  if (f.ending === 'unapplied') return t.leadUnapplied;
+  const end = endedAt(s);
+  return end !== null && epilogueSeen(s) ? t.leadDeparted(shortDate(departedAt(end))) : t.leadBoarding;
+}
 
 // ---- Your decision ---------------------------------------------------------------------------------------------
 /** Who the player has chosen to give bed C-30 to (this page view). */
@@ -179,7 +199,7 @@ function outcome(s: State) {
 
 function page(s: State) {
   return `${noticeSlot(s)}<div class="eyebrow">Intake 15 <span>/</span> Departure</div><h1 tabindex="-1">${t.title}</h1>
-  <p class="lead">${t.lead}${declined(s) ? ` ${t.declined}` : ''}</p>
+  <p class="lead">${lead(s)}</p>
   ${recordsSection(s)}${serviceBlock(s)}${placeSection(s)}
   ${final(s) ? outcome(s) : decision(s)}
   ${boardSection(s)}${notPlacedSection(s)}`;

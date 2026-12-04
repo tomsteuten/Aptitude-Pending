@@ -117,16 +117,22 @@ test('under reduced motion the departure change is shown at once', async ({ page
   expect(await page.locator('#dep-board .dep-from').evaluate(el => getComputedStyle(el, '::after').animationName)).toBe('none');
 });
 
-test('on a phone the departure pill shortens to "Departs", keeping the full wording for screen readers', async ({ page }) => {
+test('on a phone the departure pill still says "Intake 15 departs", keeping the full wording for screen readers', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.install({ time: evening(19) });
   await page.goto('/?t=stage2');
   const pill = page.locator('#dep-board');
-  await expect(pill.locator('.dep-short').first()).toHaveText('Departs');
+  await expect(pill.locator('.dep-short').first()).toHaveText('Intake 15 departs');
+  await expect(pill.locator('.dep-short').first()).toBeVisible();
   await expect(pill.locator('.dep-long').first()).toBeHidden();
   await expect(pill.locator('.visually-hidden')).toHaveText('Intake 15 coach departs 23:40.');
-  const box = (await pill.boundingBox())!;
-  expect(box.width).toBeLessThan(150);
+  const box = (await pill.boundingBox())!, bellBox = (await page.locator('#bell').boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(bellBox.x);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  // With a date and held, it wraps within the header rather than spilling over.
+  await page.clock.fastForward('30:00:00');
+  await page.reload();
+  await expect(pill).toContainText('held');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -592,21 +598,29 @@ for (const [where, size] of [['on a phone', { width: 390, height: 844 }], ['on a
   await page.screenshot({ path: `test-results/about-sound-line-${size.width}.png` });
 });
 
-test('on a phone a sting toast sits in the header bar\'s place, one at a time, and never over the page', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+for (const size of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) test(`a sting toast is a second row of the header: the departure stays in view, never over the page (${size.width})`, async ({ page }) => {
+  await page.setViewportSize(size);
   await page.clock.install({ time: evening() });
   await toReceipt(page);
   await expect(toasts(page)).toHaveCount(1);
   const t = (await toasts(page).boundingBox())!, h = (await page.locator('header').boundingBox())!;
   expect(t.y + t.height).toBeLessThanOrEqual(h.y + h.height + 1);
+  // The departure, the bell: still in view, not covered (phase 14).
+  for (const sel of ['#dep-board', '#bell']) {
+    const b = (await page.locator(sel).boundingBox())!;
+    expect(overlaps(t, b), sel).toBe(false);
+    await expect(page.locator(sel)).toBeInViewport();
+  }
+  await expect(page.locator('#dep-board')).toContainText('Intake 15');
   for (const el of await page.locator('main').locator('button, h1, p, td, th').all()) {
     const b = await el.boundingBox();
     if (b && b.height) expect(overlaps(t, b)).toBe(false);
   }
-  // Scrolled down, it is still at the top, over the header only.
+  // Scrolled down, it is still at the top, in the header.
   await page.mouse.wheel(0, 600);
-  const after = (await toasts(page).boundingBox())!;
-  expect(after.y).toBeLessThanOrEqual(1);
+  const after = (await toasts(page).boundingBox())!, header = (await page.locator('header').boundingBox())!;
+  expect(header.y).toBeLessThanOrEqual(1);
+  expect(after.y + after.height).toBeLessThanOrEqual(header.y + header.height + 1);
   expect(await page.locator('#toasts .toast:visible').count()).toBe(1);
 });
 

@@ -100,6 +100,8 @@ export const ellery = 'R. Ellery';
 export const offer = {
   title: 'Offer of position',
   text: 'Candidates ranked last are offered this position. The position of Allocation coordinator is offered to you. Coordinators are not subject to allocation. One place in Intake 15 is reserved for the coordinator.',
+  /** Phase 14 (from a Gemini sketch): the cost of accepting, named before the player chooses. */
+  displaces: (who: string) => `Accepting takes that place from the 30 offered. ${who}, ranked 30th, would no longer be offered one.`,
 };
 
 // ---- Prototype 05 ---------------------------------------------------------------
@@ -107,6 +109,8 @@ export const offer = {
 export const recordedChoice = [1, 0, 1, 1];
 export const changedComment = "Don't accept.";
 export const recordedAsApplied = 'Responses are recorded as applied.';
+/** Under Item 03's and Item 08's receipts (phase 14): the altered record is the Service's act, not a misclick. Named, not explained. */
+export const recordedByService = 'Recorded by the Service, in your name.';
 
 export const titles = {
   normal: 'Aptitude Pending · Application',
@@ -203,7 +207,7 @@ export const cliffhanger = {
 
 /** Seed of the hidden layer (see the story bible). */
 export const consoleLine = '0291: You looked. Most don\'t. Read everything they put in front of you.';
-export const prototypeLabel = 'Prototype 24';
+export const prototypeLabel = 'Prototype 25';
 
 // ---- Prototype 10: one evening in stages (see docs/stage-2.md) -------------------------------------------
 /** Intake 15's departure, always in the header, labelled in words (see docs/ui.md#departure). */
@@ -213,9 +217,13 @@ export const deadline = {
   away: (d: string) => `Away ${d}. Departure did not wait.`,
   /** The header pill, desktop and phone. */
   departs: 'Intake 15 coach departs',
-  departsShort: 'Departs',
+  /** On a phone (phase 14): still labelled in words. */
+  departsShort: 'Intake 15 departs',
   departed: 'Intake 15 departed',
-  departedShort: 'Departed',
+  departedShort: 'Intake 15 departed',
+  /** Once the player has confirmed the final allocation (phase 14): no longer held. */
+  boarding: 'Intake 15 coach boarding',
+  boardingShort: 'Intake 15 boarding',
   broughtForward: 'brought forward',
   heldShort: 'held',
   spoken: (time: string, from: string | null, held: boolean) => `Intake 15 coach departs ${time}${from ? `, brought forward from ${from}` : ''}${held ? ', held for the boarding list' : ''}.`,
@@ -340,7 +348,15 @@ export const board = {
   submit: 'Submit allocation',
   submitNote: 'Empty beds stay empty. Anyone without a bed is notified: no place when you approve the allocation.',
   autoNote: 'Auto-allocate replaces your placements.',
+  /** Asked in the page when Auto-allocate would replace placements the player made by hand (phase 14). */
+  autoConfirm: (n: number) => `Auto-allocate replaces your ${n} placement${n === 1 ? '' : 's'}.`,
+  replaceThem: 'Replace them',
+  cancel: 'Cancel',
+  /** On the card of someone sent back to Unallocated by a placement on their bed (phase 14). */
+  returnedFrom: (bed: string) => `Returned from ${bed}`,
 };
+/** Haddad's dependants, as the Service records them beside her own note (phase 14). */
+export const dependantsNote = (who: string, n: number) => who === 'M. Haddad' ? `${n} · two not yet listed` : String(n);
 
 /** Dependants listed for transport, by Intake 15 position. */
 export const dependantsListed = [2, 0, 1, 3, 0, 2, 1, 0, 0, 2, 1, 0, 0, 0, 2, 1, 0, 3, 1, 0, 0, 2, 1, 0, 1, 0, 2, 0, 1, 0];
@@ -355,6 +371,12 @@ export function additionalInfo(who: string, placed: number): string | null {
     case ellery: return "0418, it's Ellery. They put me last, so you'd find this last. Auto-allocate leaves me over. Whatever you send goes out in your name. In Intake 13 the one left over was my sister. If I do get a place: I keep two hives on the allotment. Someone will need to feed the bees.";
     default: return null;
   }
+}
+/** The person's own line beside their face under Not placed (phase 14): their Additional information; Ellery's last sentence only. */
+export function ownLine(who: string, placed: number): string | null {
+  const info = additionalInfo(who, placed);
+  if (!info) return null;
+  return who === ellery ? info.slice(info.lastIndexOf('. ', info.length - 2) + 2) : info;
 }
 
 export const submittedPage = {
@@ -389,7 +411,7 @@ export const submittedPage = {
     typedLabel: 'Your initials',
     adopt: 'Adopt and initial',
     image: 'Your initials',
-    announce: (who: string) => `Initialled beside ${who}.`,
+    announce: (who: string) => `Initialled beside ${who}. Outlined.`,
   },
 };
 /** "{names} notified: no place.": up to three names, otherwise a count. */
@@ -432,6 +454,9 @@ export const epilogue = {
     wentTo: (who: string) => `Your place went to ${who}. They were ahead of me. That's fair. 0419 started at six.`,
     passedOver: "They passed me over. You'd confirmed my record. 0419 started at six.",
   },
+  /** The 06:31 line (phase 14): the signature, still in use. Shown after every ending except Unapplied. No explanation. */
+  approved: `06:31 · Intake 16 allocation approved · Coordinator ${candidateId}`,
+  approvedLog: `Intake 16 allocation approved · Coordinator ${candidateId} · 06:31.`,
   leave: 'View your application',
   log: (boarded: number) => [`Intake 15 departed 05:40 · ${boarded} boarded.`, `Candidate ${nextCandidateId}: assessment started.`],
   logNotDeparted: ['Intake 15: not departed.', `Candidate ${nextCandidateId}: assessment started.`],
@@ -521,14 +546,15 @@ export const recordCheck = {
   eyebrow: 'Record check',
   title: (id: string) => `Confirm accuracy of Candidate ${id}'s record`,
   assigned: 'Assigned by Records.',
-  intro: 'Confirm that this record is accurate, or correct it, before Intake 15 departs.',
-  basisNote: 'Confirmed records are used as a basis for allocation.',
-  correctionNote: (n: number) => `${n} line${n === 1 ? '' : 's'} struck. A corrected record is recorded in your name, as made, and is a basis for your own review.`,
+  intro: 'Confirm it, or correct it, before Intake 15 departs.',
+  /** Beside the button (phase 14): the cost of each choice, before the player chooses. */
+  confirmNote: (passed: boolean) => `Confirming makes this record a basis for allocation${passed ? `: if your place is released, ${ellery} is passed over` : ''}.`,
+  correctionNote: (n: number, next: string | null) => `${removedCount(n)}. A correction protects ${ellery}, and it becomes the basis of your own review: if you confirm the final allocation, your place is released${next ? ` to ${next}` : ''}.`,
   confirm: 'Confirm accuracy',
   correct: 'Submit correction',
   confirmed: (time: string) => `Record confirmed · ${time} · Coordinator ${candidateId}.`,
   corrected: (time: string) => `Correction recorded · ${time} · Coordinator ${candidateId}.`,
-  correctedLine: (n: number) => `${n} line${n === 1 ? '' : 's'} struck. Viewed by Coordinator ${watcher}.`,
+  correctedLine: (n: number) => `${removedCount(n)}. Viewed by Coordinator ${watcher}.`,
   ellery: (status: string) => [['Candidate', `0291 · ${ellery}`], ['Status', status]] as [string, string][],
   elleryStatus: (bed: string | null) => `Applicant · Intake 15 · ${bed ? `allocated: ${bed}` : 'notified: no place'}`,
   elleryOffered: ['Offered', 'Allocation coordinator · Intake 13 · declined:'] as [string, string],
@@ -536,10 +562,14 @@ export const recordCheck = {
   /** Ellery's own answer from About you, so every player meets the bees (prototype 20). */
   elleryDependants: ['Dependants who would relocate', 'None. Two hives on the allotment, if bees count.'] as [string, string],
   elleryContact: `Contact with Coordinator ${candidateId}`,
+  /** Above the three lines (phase 14): what they are, and what removing one does. */
+  contactExplain: `These lines record ${ellery}'s contact with you. Confirmed records are used as a basis for allocation. You can remove a line; the change is recorded in your name.`,
   elleryLines: ['Comment on the example item (changed during your assessment)', `Annotation on Item 08 of Candidate ${candidateId}'s assessment`, 'Note in own record (Additional information)'],
-  strike: 'Strike',
-  restore: 'Restore',
-  struckByYou: 'Struck by you',
+  /** Phase 14: said in words (it was "Strike" / "Restore" / "Struck by you"). */
+  strike: 'Remove from record',
+  restore: 'Put back',
+  struckByYou: 'Removed by you',
+  struckSpoken: '(removed by you)',
   /** The player's own record, a receipt (no form). */
   reviewEyebrow: 'Review',
   selfTitle: `Candidate ${candidateId}'s record`,
@@ -555,7 +585,7 @@ export const recordCheck = {
     allocated: (bed: string) => `Allocated bed ${bed} (Assignment 2)`,
     initialled: 'Initialled: no place (Assignment 2)',
     voicemail: (time: string, played: boolean) => `Voicemail received ${time}${played ? ' · played' : ''}`,
-    corrected: (n: number) => `Record corrected · ${n} line${n === 1 ? '' : 's'} struck (Assignment 3)`,
+    corrected: (n: number) => `Record corrected · ${removedCount(n)} (Assignment 3)`,
     confirmed: 'Record confirmed (Assignment 3)',
     message: 'Message sent (Assignment 3)',
   },
@@ -570,7 +600,7 @@ export const elleryChat = {
   name: `${ellery} (0291)`,
   online: 'Online',
   offline: 'Offline',
-  opening: ["It's Ellery. I can see you've got my record open.", "The three lines under Contact. They're true. They'll still use them.", 'You can strike them. It goes out in your name. Your call.'],
+  opening: ["It's Ellery. I can see you've got my record open.", "The three lines about you. They're true. They'll use them to pass me over.", 'You can take them off. It goes out in your name. Your call.'],
   watched: `Someone else has my record open. ${watcher}. Keep going or don't.`,
   restored: 'You started. Then you put it back. I saw.',
   erased: "You were writing something. You don't have to send it.",
@@ -581,6 +611,10 @@ export const elleryChat = {
   last: "0402's. They couldn't use it. They're calling us to",
   you: 'You',
   replyLabel: `Write to ${ellery}`,
+  /** The folded reply box's button (phase 14). */
+  write: `Write to ${ellery}`,
+  /** Just above the decision, when a line arrives out of view (phase 14). */
+  echo: (time: string, text: string, drawing: boolean) => `${ellery} · ${time}${drawing ? ' · sent a drawing' : ''}: “${text}”`,
   send: 'Send',
   sent: (time: string) => `Sent ${time}.`,
   limit: 'Up to 200 characters.',
@@ -603,6 +637,8 @@ export const boardingList = {
   passedOver: (time: string) => `passed over · basis: record confirmed by you · ${time}`,
   confirmedBasis: 'record confirmed: a basis for allocation',
 };
+/** "3 lines removed" (phase 14; it was "struck"). */
+export const removedCount = (n: number) => `${n} line${n === 1 ? '' : 's'} removed`;
 /** Under the voicemail and 0347's voice note (prototype 23, Muse playtest): neither is a game sound. */
 export const deviceVolume = "Plays at your device's volume, even with game sound off.";
 export const voicemail = {
@@ -630,7 +666,7 @@ export const stage3Log = {
   started: (shift: string) => `Assignment 3 started · ${shift.toLowerCase()}.`,
   restarted: 'Assignment 3 restarted. Previous checks kept.',
   elleryConfirmed: `${ellery} (0291): record confirmed by Coordinator ${candidateId}.`,
-  elleryCorrected: (n: number) => `${ellery} (0291): record corrected by Coordinator ${candidateId} · ${n} line${n === 1 ? '' : 's'} struck.`,
+  elleryCorrected: (n: number) => `${ellery} (0291): record corrected by Coordinator ${candidateId} · ${removedCount(n)}.`,
   viewedCorrection: `Correction viewed by Coordinator ${watcher}.`,
   message: `Message to ${ellery} (0291) · Coordinator ${candidateId}.`,
   voicemail: `Voicemail received · ${ellery} (0291).`,
@@ -645,18 +681,24 @@ export const applicantName = (i: number) => i === elleryIndex ? `${ellery} (0291
 export const departure = {
   title: 'Final allocation',
   lead: "Intake 15's coach is waiting at the departure point. Boarding has been called.",
+  /** After the ending (phase 14): true then, and after the next morning. */
+  leadBoarding: 'Intake 15 is boarding.',
+  leadDeparted: (date: string) => `Intake 15 departed at 05:40 · ${date}.`,
+  leadUnapplied: "Intake 15's coach is still at the departure point.",
   declined: 'Bed C-30 is held for the coordinator. That is you.',
   board: 'Block C',
   you: (name: string) => `Candidate ${candidateId} · ${name}`,
   reserved: 'Reserved · under review',
   held: 'Held for the coordinator · under review',
+  reservedKept: 'Reserved · kept',
+  heldKept: 'Held for the coordinator · kept',
   notPlaced: (n: number) => `Not placed (${n})`,
   boardNote: 'Beds C-01 to C-29, as you approved them.',
   yourPlace: 'Your place',
   recordsTitle: 'Your record check',
   /** One plain sentence: what the player did with R. Ellery's record. It also closes every ending (prototype 20; reworded in prototype 24). */
   records: (corrected: boolean, n: number) => corrected
-    ? `You corrected ${ellery}'s record, in your name: ${n} line${n === 1 ? '' : 's'} struck, viewed by Coordinator ${watcher}.`
+    ? `You corrected ${ellery}'s record, in your name: ${removedCount(n)}, viewed by Coordinator ${watcher}.`
     : `You confirmed ${ellery}'s record as it stood.`,
   elleryRecord: `Candidate 0291 · ${ellery}`,
   ownRecord: `Candidate ${candidateId} · you`,
@@ -667,7 +709,8 @@ export const departure = {
   ownMeans: { corrected: 'If you confirm the allocation, your place is released.', confirmed: 'Your place stays yours unless you give it up.' },
   serviceTitle: 'From the Service',
   service: 'Intake 15 is held for the boarding list. It leaves when a coordinator confirms this allocation.',
-  serviceProtection: 'A place is protection. That is why the departure has kept moving earlier: what it protects against is coming sooner.',
+  /** After the player confirmed it (phase 14). The protection line is cut. */
+  serviceConfirmed: 'Intake 15 was held for the boarding list until a coordinator confirmed this allocation.',
   serviceKey: 'We do not choose. You choose. We apply.',
   /** The player's Item 07 answer, quoted back (prototype 23), by option. */
   style: (answer: number, criterion: string) => [
@@ -731,7 +774,6 @@ export const departureLog = {
   released: `Candidate ${candidateId}: place released on review.`,
   allocated: (who: string) => `${who}: allocated C-30.`,
   given: (who: string) => `Candidate ${candidateId}'s place given to ${who} by Coordinator ${candidateId}.`,
-  next: `Candidate ${nextCandidateId}: application started.`,
   submitted: `Response submitted · Coordinator ${candidateId}.`,
   notApplied: 'Response could not be applied.',
   unprocessed: 'Intake 15: unprocessed.',
