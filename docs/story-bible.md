@@ -198,4 +198,8 @@ Supersedes the earlier last-image and next-morning presentation: the four decisi
 
 ## Phase 14b: people who feel alive (prototype 27)
 
-Builds the specified deterministic follow-ups, hesitant replies, clock and Item 03 memory, cross-mentions, transport-list consequence, Mbeki's chair message and Okonkwo's remembered reply. Ellery's recorded reply-shape rule applies in Stage 3 and the final conversation. No API and no interpretation of meaning. Haddad and Okonkwo voice notes remain transcript-only until the actual audio assets are available. Phase 15 remains pending the owner's phone re-test.
+Builds the specified deterministic follow-ups, hesitant replies, clock and Item 03 memory, cross-mentions, transport-list consequence, Mbeki's chair message and Okonkwo's remembered reply. Ellery's recorded reply-shape rule applies in Stage 3 and the final conversation. No API and no interpretation of meaning. Haddad and Okonkwo voice notes remain transcript-only until the actual audio assets are available. The owner has since instructed proceeding to phase 15; its design proposal is linked below. No new phone-test result is claimed.
+
+## Phase 15: proposed middle redesign
+
+The owner has instructed proceeding to the next phase after prototype 27. The implementation direction is authorised; no new human phone-test result is implied. [`phase-15.md`](phase-15.md) proposes four encounters (Haddad's disputed record, Okonkwo's requested answer, Mbeki's initials, and the retained Ellery encounter), one shared allocation authority, explicit named transfer costs and one scripted middle departure move. It stages implementation as 15a–15c and evaluation as 15d. This is a design proposal for review before building, as the roadmap requires; the existing stages remain the playable version until implementation. The earlier “verdict pending” paragraphs describe the recorded evidence, not a prohibition on the owner's new instruction to proceed.
