@@ -16,7 +16,7 @@ import { openDialog } from './ui/dialog';
 import { signTag } from './ui/tracker';
 import { stage1, signatureRegion, setTypingSignature, previousResponse } from './stages/stage1';
 import { stage2, bindStage2, refreshInitialsPad } from './stages/stage2';
-import { stage3 } from './stages/stage3';
+import { stage3, bindStage3 } from './stages/stage3';
 import { stage4, bindStage4, refreshResponse, responseStroke } from './stages/stage4';
 import { epilogueStage } from './stages/epilogue';
 import type { Context, Stage } from './stages/types';
@@ -55,7 +55,7 @@ function send(action: Action, redraw = true) {
     else if (added.some(e => e.type === 'voicemail')) { cue('buzz'); vibrate(); }
     // Departure opens: the boarding announcement, once, faint, under the coach (never on a reload: only when the stage begins).
     else if (added.some(e => e.type === 'stage' && e.stage === 4)) cue('announce', announceAfterMs);
-    else if (added.some(e => e.type === 'applied' || e.type === 'submitted' || e.type === 'checked')) cue('print');
+    else if (added.some(e => e.type === 'applied' || e.type === 'submitted' || e.type === 'decided')) cue('print');
     else if (added.some(e => activity(e).length)) cue('tick');
   }
 }
@@ -136,7 +136,7 @@ const soundLineHtml = () => `<p class="sound-line" id="sound-line">${isOn() ? ui
 let chipShown = false, cardShown = false;
 function syncSound() {
   // The hum plays from Start application, cuts to silence at the Stage 2 approval, and is silent the next morning.
-  setLoops({ hum: !secondary && startedAt(state) !== null && !approved(state) && state.screen !== 'epilogue', typing: !!app.querySelector('.mail.typing'),
+  setLoops({ hum: !secondary && startedAt(state) !== null && !approved(state) && state.screen !== 'epilogue', typing: !!app.querySelector('.mail.typing, .chat-typing'),
     coach: !secondary && state.screen === 's4-final' && !finalChoice(state) });
   const chip = !!app.querySelector('.viewing'), card = !!app.querySelector('.dep-card .actions');
   if (chip && !chipShown) cue('joined');
@@ -425,6 +425,7 @@ console.info(consoleLine);
 document.title = titles.normal;
 favicon(false);
 bindStage2(app, ctx);
+bindStage3(app, ctx);
 bindStage4(app, ctx);
 const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone';
 const switches = new URLSearchParams(location.search).get('t');

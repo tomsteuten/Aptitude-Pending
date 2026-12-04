@@ -20,7 +20,7 @@ async function pastMessages(page: Page) {
 }
 
 // One evening in stages, Stage 2 and the epilogue (prototype 10). Wording in docs/stage-2.md.
-const key = 'aptitude-pending:v19';
+const key = 'aptitude-pending:v20';
 const feed = (page: Page) => page.locator('#feed');
 /** The header's departure pill. */
 const departure = (page: Page) => page.locator('#dep-board');
@@ -499,17 +499,21 @@ test('giving R. Ellery a bed sticks: Stage 3 and the next morning say so', async
   await expect(page.getByRole('region', { name: 'Since your last assignment' })).toContainText('Coordinator 0418 approved allocation.');
   await page.getByRole('button', { name: 'Begin' }).click();
   const ellery = page.getByRole('article', { name: /^Candidate 0291/ });
-  await ellery.getByRole('button', { name: 'Open record' }).click();
   await expect(ellery).toContainText('Applicant · Intake 15 · allocated: C-03');
   await expect(ellery).not.toContainText('notified: no place');
-  await page.getByRole('button', { name: 'Continue to record check' }).click();
-  await expect(page.getByRole('article', { name: 'Candidate 0291 · R. Ellery' })).toContainText('Applicant · Intake 15 · allocated: C-03');
-  await page.getByRole('button', { name: 'Do not confirm' }).click();
+  // On the boarding list Ellery sits above the line, placed; outlined only for people not placed.
+  const rows = page.locator('.boarding-list > li');
+  await expect(rows.first()).toContainText('R. ElleryC-03 · placed');
+  await expect(rows.first().locator('.portrait.out')).toHaveCount(0);
+  await expect(page.locator('#chat-head .portrait.out')).toHaveCount(0); // solid while online
+  await page.getByRole('button', { name: 'Confirm accuracy' }).click();
+  await expect(rows.first()).toContainText('C-03 · placed · record confirmed: a basis for allocation');
   await page.getByRole('button', { name: 'Continue →' }).click();
+  if (await page.getByRole('heading', { name: "Confirm accuracy of Candidate 0291's record", level: 1 }).count()) await page.getByRole('button', { name: 'Continue →' }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Continue →' }).click();
-  await expect(page.getByRole('article', { name: 'Candidate 0418' }).locator('.contact')).toContainText('Allocated bed C-03 (Assignment 2)');
-  await page.getByRole('button', { name: 'Do not confirm' }).click();
+  await expect(page.getByRole('article', { name: /^Candidate 0418/ }).locator('.contact')).toContainText('Allocated bed C-03 (Assignment 2)');
+  await page.getByRole('button', { name: 'Continue →' }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Open final allocation' }).click();
   await page.getByRole('button', { name: 'Confirm final allocation' }).click();

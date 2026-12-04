@@ -3,7 +3,7 @@ import { candidateId, ellery, epilogue as text, coordinatorLog, applicants, elle
 import { portrait } from '../portrait';
 import {
   epilogueScreens, endedAt, departedAt, boardedCount, elleryBed, ending, onStage4, placeHolder, playerBoarded, elleryBoarded, elleryConfirmed,
-  ownConfirmed, finalChoice, nextApplicant, type Event, type State,
+  corrected, finalChoice, nextApplicant, type Event, type State,
 } from '../state';
 import { button, shortDate, restartLink } from '../ui';
 import type { Stage } from './types';
@@ -16,7 +16,7 @@ export function ellerysLine(s: State): string {
   const holder = placeHolder(s);
   if (holder === elleryIndex) return k === 'exchange' ? (confirmed ? t.givenConfirmed : t.given) : t.released;
   if (elleryBed(s) !== null) return playerBoarded(s) ? t.placedYouWent : t.placed;
-  if (k === 'coordinator' && !ownConfirmed(s)) return confirmed ? t.keptConfirmed : t.kept;
+  if (k === 'coordinator' && !corrected(s)) return confirmed ? t.keptConfirmed : t.kept;
   if (k === 'exchange') return (confirmed ? t.gaveConfirmed : t.gave)(applicants[finalChoice(s)!.to!]);
   // The place was released to someone ranked ahead of Ellery, or Ellery was passed over.
   const next = nextApplicant(s);

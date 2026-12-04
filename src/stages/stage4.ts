@@ -7,7 +7,7 @@ import {
 import { portrait } from '../portrait';
 import { strokePath, padWidth, padHeight, type Signature } from '../signature';
 import {
-  stage4Screens, offerOutcome, recordedAllocation, notPlaced, finalChoice, notApplied, lastCheck, ownConfirmed, elleryConfirmed, nextApplicant, releasedOnReview,
+  stage4Screens, offerOutcome, recordedAllocation, notPlaced, finalChoice, notApplied, lastDecision, corrected, nextApplicant, releasedOnReview,
   placeHolder, unappliedDelay, approvedInitials, applied, criterion, type Event, type State,
 } from '../state';
 import { button, hhmm, escape, you, noticeSlot, restartLink } from '../ui';
@@ -78,17 +78,15 @@ function initialledBy(s: State, i: number) {
   return at === undefined || !s.initials ? '' : `<span class="initialled-by">${initialsMark(s.initials)}<span class="caption">${t.initialledBy(hhmm(at))}</span></span>`;
 }
 
-// ---- Records you checked: the two Stage 3 checks, as last answered -----------------------------------------------------
-/** "You confirmed neither record: not R. Ellery's, not your own." Also the last line of every ending. */
-export const recordsLine = (s: State) => t.records(elleryConfirmed(s), ownConfirmed(s));
+// ---- Your record check: the Stage 3 encounter's outcome, as last decided (prototype 24) -------------------------------
+/** "You confirmed R. Ellery's record as it stood." Also the last line of every ending. */
+export const recordsLine = (s: State) => t.records(corrected(s), lastDecision(s)?.lines.length ?? 0);
 function recordsSection(s: State) {
-  const line = (self: boolean) => {
-    const c = lastCheck(s, self);
-    const said = c?.confirmed ? t.confirmed(hhmm(c.at)) : c ? t.notConfirmed(hhmm(c.at)) : t.notConfirmed('—');
-    const means = self ? (c?.confirmed ? t.ownMeans.confirmed : t.ownMeans.not)
-      : c?.confirmed ? t.elleryMeans.confirmed(notPlaced(recordedAllocation(s) ?? []).includes(elleryIndex)) : t.elleryMeans.not;
-    return `<strong>${said}</strong> ${means}`;
-  };
+  const d = lastDecision(s), at = d ? hhmm(d.at) : '—', fixed = corrected(s);
+  const line = (self: boolean) => self
+    ? `<strong>${fixed ? t.ownReview.corrected : t.ownReview.confirmed}</strong> ${fixed ? t.ownMeans.corrected : t.ownMeans.confirmed}`
+    : fixed ? `<strong>${t.corrected(at)}</strong> ${t.elleryMeans.corrected}`
+      : `<strong>${t.confirmed(at)}</strong> ${t.elleryMeans.confirmed(notPlaced(recordedAllocation(s) ?? []).includes(elleryIndex))}`;
   return `<section class="records-checked" aria-labelledby="records-checked-title"><h2 id="records-checked-title">${t.recordsTitle}</h2>
   <p class="records-line">${recordsLine(s)}</p>
   <dl class="fields"><dt>${t.elleryRecord}</dt><dd id="ellery-check">${line(false)}</dd><dt>${t.ownRecord}</dt><dd id="own-check">${line(true)}</dd></dl></section>`;
@@ -128,7 +126,7 @@ function decision(s: State) {
   return `<section class="decision" id="decision" aria-labelledby="decision-title"><h2 id="decision-title">${t.decisionTitle}</h2>
   <p class="caption">${t.decisionNote}</p>
   <ol class="choices">
-  ${choice('choice-confirm', t.confirm.title, `<p>${ownConfirmed(s) ? `${t.confirm.released} ${release(s)}` : t.confirm.kept}</p>
+  ${choice('choice-confirm', t.confirm.title, `<p>${corrected(s) ? `${t.confirm.released} ${release(s)}` : t.confirm.kept}</p>
     <div class="actions">${button(t.confirm.button, 'final-confirm', true)}</div>`)}
   ${choice('choice-give', t.give.title, `<p>${t.give.text}</p>
     <fieldset><legend>${t.give.legend}</legend><div class="options">${left.map(i => `<label class="option"><input type="radio" name="give" value="${i}" ${chosen === i ? 'checked' : ''}/>${portrait(applicants[i], { out: true })}<span>${applicantName(i)}</span></label>`).join('')}</div></fieldset>
@@ -155,9 +153,8 @@ function responseFigure(r: Signature) {
   return `<figure class="drawn-response mine">${art}<figcaption>${r.kind === 'drawn' ? t.outcome.drawn(r.strokes.length) : t.outcome.written(escape(r.text))}</figcaption></figure>`;
 }
 function unappliedResult(s: State) {
-  const files = [...(lastCheck(s, false)?.confirmed ? [t.outcome.elleryFile] : []), ...(ownConfirmed(s) ? [t.outcome.ownFile] : [])];
   return `<p class="not-applied" id="not-applied" tabindex="-1"><span class="tag amber">${t.outcome.notApplied}</span></p>
-  <p>${t.outcome.unprocessed}</p>${files.length ? `<p class="caption">${t.outcome.keptOnFile(files)}</p>` : ''}<p class="records-line">${recordsLine(s)}</p>${finish()}`;
+  <p>${t.outcome.unprocessed}</p>${lastDecision(s) ? `<p class="caption">${t.outcome.keptOnFile(corrected(s))}</p>` : ''}<p class="records-line">${recordsLine(s)}</p>${finish()}`;
 }
 function outcome(s: State) {
   const f = final(s)!;
@@ -172,8 +169,7 @@ function outcome(s: State) {
   const h = placeHolder(s), lines: string[] = [];
   if (f.ending === 'exchange') lines.push(`${t.withdrawnTo(holderName(h as number))} ${t.outcome.given}`);
   else if (releasedOnReview(s)) {
-    const c = lastCheck(s, true)!;
-    lines.push(t.outcome.released(hhmm(c.at)));
+    lines.push(t.outcome.released(hhmm(lastDecision(s)!.at)));
     const passed = passedLine(s); if (passed) lines.push(passed);
     lines.push(h === null ? t.outcome.noOne : t.withdrawnTo(holderName(h as number)));
   } else lines.push(t.outcome.kept(t.you(you(s))));

@@ -678,3 +678,67 @@ button.sign-tag.initial-here[aria-expanded="true"]{box-shadow:inset 0 -3px 0 rgb
   .record.active{max-height:30vh}
   .board.selecting .bed{scroll-margin-bottom:0}
 }
+
+/* ---- Prototype 24: the Ellery encounter (docs/stage-3.md, docs/ui.md) ---- */
+/* Contact lines the player can strike, in their own ink (the signature's colour): a hand line, slightly off true, not the Service's ruler. */
+.contact.strikeable{list-style:none;padding:0;display:grid;gap:var(--s-2)}
+.contact.strikeable li{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);flex-wrap:wrap;padding:2px 0}
+.contact-text{flex:1 1 220px;min-width:0}
+.contact-text .hand{position:relative}
+.struck-by-you .hand{color:var(--subtle)}
+.struck-by-you .hand::after{content:'';position:absolute;left:-2px;right:-4px;top:52%;height:2.5px;border-radius:2px;background:var(--ink);transform:rotate(-1.2deg);transform-origin:left center}
+.struck-tag{display:inline-block;margin-left:var(--s-2);font:italic 12px var(--font-words);color:var(--ink)}
+.strike-button{min-height:36px;padding:4px 14px;font-size:13px}
+/* 0347's chip, with its status: the only place it is shown */
+.viewing-record{padding:4px 14px 4px 4px;border-radius:var(--r-3);align-items:flex-start}
+.viewing-text{display:flex;flex-direction:column;line-height:1.35}
+.viewing-status{font-size:11px;color:#4b5582}
+#viewing-slot:empty{display:none}
+/* R. Ellery, online */
+.chat{margin:var(--s-5) 0;border:1px solid var(--line);border-radius:var(--r-3);background:var(--surface);box-shadow:var(--shadow-1)}
+.chat-head{display:flex;align-items:center;gap:14px;padding:var(--s-3) var(--s-4);border-bottom:1px solid var(--line)}
+.chat-name{display:flex;flex-direction:column;line-height:1.35;font-size:14px}
+.chat-status{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--brand-ink)}
+.chat-status .presence-dot{width:8px;height:8px;border-radius:50%;background:#2f8a5b}
+.chat-status.offline{color:var(--muted)}
+.chat-status.offline .presence-dot{background:transparent;border:1.5px solid var(--subtle)}
+.thread{list-style:none;margin:0;padding:var(--s-3) var(--s-4) 0;display:flex;flex-direction:column;gap:10px}
+.thread:empty{padding:0}
+.said{display:flex;flex-direction:column;align-items:flex-start;max-width:100%}
+.said:focus{outline:none}.said:focus-visible{outline:3px solid var(--focus)}
+.said-text{display:inline-block;padding:10px 14px;background:var(--surface-3);border-radius:4px var(--r-3) var(--r-3) var(--r-3);font-family:var(--font-words);font-size:16px;line-height:1.55;max-width:100%;overflow-wrap:anywhere}
+.said-time,.seen{font-size:12px;color:var(--muted);margin-top:2px}
+.said.mine{align-items:flex-end}
+.said.mine .said-text{background:var(--brand-soft);border-radius:var(--r-3) 4px var(--r-3) var(--r-3);font-family:var(--font);font-size:15px;white-space:pre-wrap}
+.said .drawing-attachment{margin:0 0 6px}
+.chat .typing-line{padding:var(--s-2) var(--s-4) 0}
+.reply-box{padding:var(--s-3) var(--s-4) var(--s-4)}
+.reply-box textarea{display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--r-2);font:inherit;font-size:15px;resize:vertical;background:var(--surface)}
+.reply-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);margin-top:var(--s-2);flex-wrap:wrap}
+.reply-sent{padding:var(--s-3) var(--s-4) var(--s-4);margin:0}
+#typing-slot:empty,#reply-slot:empty{display:none}
+.chat{padding-bottom:var(--s-3)}
+/* 0402's drawing, sent by Ellery */
+.drawing-attachment .tile.thumb{width:48px;height:48px;flex-shrink:0;background:var(--surface-2);border:1px dashed var(--line-strong);border-radius:var(--r-2)}
+.drawing-view .tile.large{display:block;width:min(320px,100%);height:auto;aspect-ratio:1;background:var(--surface-2);border:1px dashed var(--line-strong);border-radius:var(--r-2)}
+/* Intake 15's boarding list: a short extract */
+.boarding{margin:var(--s-5) 0}
+.boarding h2 .caption{font-weight:400}
+.boarding-list{list-style:none;margin:var(--s-2) 0 0;padding:0;border:1px solid var(--line);border-radius:var(--r-3);background:var(--surface)}
+.board-row{display:flex;align-items:center;gap:var(--s-3);padding:10px var(--s-4);border-top:1px solid var(--line)}
+.board-row:first-child{border-top:0}
+.board-row.mine{background:var(--brand-soft)}
+.board-who{display:flex;flex-direction:column;line-height:1.4;font-size:14px;min-width:0}
+.board-who .caption{font-size:13px}
+.seat-line{display:flex;align-items:center;gap:var(--s-3);padding:6px var(--s-4);font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-top:1px solid var(--line)}
+.seat-line::before,.seat-line::after{content:'';flex:1;border-top:2px dashed var(--line-strong)}
+.seat-line+.board-row{border-top:0}
+/* The decision, signed */
+.decided p{margin:0 0 6px}
+.decided .signed{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-2) 0 0}
+.decided[tabindex]:focus{outline:none}.decided[tabindex]:focus-visible{outline:3px solid var(--focus)}
+.self-line{margin-top:var(--s-4)}
+@media(max-width:700px){
+  .chat-head,.thread,.reply-box,.reply-sent{padding-left:14px;padding-right:14px}
+  .board-row{padding:10px 14px}
+}
