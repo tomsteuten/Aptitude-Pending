@@ -274,6 +274,16 @@ Fixes from the Muse playtest (findings in [`playtest.md`](playtest.md#muse-playt
 - Opening it moves focus to the question, so a screen reader hears it and a second Enter does not clear anything.
 - Nothing is logged: the panel is not part of the application.
 
+## Prototype 24 changes (phase 13)
+
+For the Ellery encounter in Stage 3 ([`stage-3.md`](stage-3.md#prototype-24-phase-13-the-ellery-encounter)). No new kind of component: each is an existing one used in a new place.
+
+- **Viewing.** One more row: *Stage 3, Ellery's record, from the player's first strike* · *Coordinator 0347 is viewing this record*, with a second line in small text: *"Coordinator 0347 · allocated · departed with Intake 14 at {HH:MM}"*. It is the only place the chip carries 0347's status. The online count stays *1 · you*.
+- **Chat.** Ellery uses the same conversation as Haddad and Okonkwo (typing indicator, *Seen*, times), with two differences: a header line *"R. Ellery (0291) · Online"* that becomes *Offline* when they leave, and a free-text reply (*Write to R. Ellery*, up to 200 characters, one message). Ellery reacts only to whether the player writes, sends or erases, never to the words. The words stay in the browser and are escaped. There is still no Service in the chat: the Service never types.
+- **Attachments.** One more row: *Stage 3, in Ellery's messages* · *Drawing · Item 09 · Candidate 0402 · sent by R. Ellery (0291)*. The second attachment uploaded by a person, not a department.
+- **Strike (the player's).** On Ellery's record the player can strike a line with a native **Strike** button (then **Restore**). The line is drawn in the player's own ink (the signature's colour), not the Service's ruler-straight sting line, with *"Struck by you"* beside it. Screen readers hear *"(struck by you)"*. It is not the sting strikethrough: it does not animate.
+- **Boarding list.** A short extract of Intake 15's list (the line at 30 seats, the player's row, who is first in line for a released seat). Rows change only when someone is placed, passed over or released, and each change says so in words, using the sting strikethrough for the old value.
+
 ## Decided, not built: installing on Android (Release)
 
 The owner plays on an Android phone; Chrome should offer **Install app**, giving the game its own home-screen icon and a full-screen window, always on the latest version.

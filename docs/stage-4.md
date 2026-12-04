@@ -4,6 +4,8 @@ Contains spoilers. This document fixes the final stage's player-facing wording a
 
 The previous Stage 4, *pre-departure checks* (prototype 16), was folded into Stage 3 in phase 7. Its Intake 16 task (*"Leave Item 09 blank"*) stays cut.
 
+> **Since prototype 24 (phase 13)** Stage 3 has one record check, the Ellery encounter, with two outcomes (*confirmed* or *corrected*), not two checks with four combinations. The wording below that depends on the checks is replaced by [Prototype 24: one record check](#prototype-24-phase-13-one-record-check) at the end of this file. Where they disagree, that section wins.
+
 **Iteration question:** with the whole evening on one board and the Service finally saying what it is, does the player feel that the choice is theirs, and that the record checks they answered (or refused) an hour ago came back?
 
 ## Where it sits
@@ -276,3 +278,44 @@ With sound on, the faint boarding announcement from Ellery's voicemail (`station
 ### Initials beside the faces
 
 The **Not placed** list under the board shows the player's initials beside each outlined face, as they were adopted in Stage 2: the initials (an image labelled *"Your initials"*, or typed letters) and *"Initialled by you · {HH:MM}"*. People not placed but not initialled (none, once approval needs initials; or an approval from before prototype 23 in an old save, which starts fresh anyway) show nothing. The *Give bed C-30 to* options are unchanged.
+
+## Prototype 24 (phase 13): one record check
+
+Stage 3's Ellery encounter ([`stage-3.md`](stage-3.md#prototype-24-phase-13-the-ellery-encounter)) leaves one of two outcomes. Each maps onto one of the four combinations this stage already handles, so the endings' logic is unchanged; only the wording about the checks changes.
+
+| Encounter outcome | Behaves as | Meaning at Departure |
+|---|---|---|
+| **Confirmed** Ellery's record | Ellery's record confirmed · own record not confirmed | Ellery is passed over for a released place. The player's review has no basis: their place stays theirs unless they give it up. |
+| **Corrected** Ellery's record | Ellery's record not confirmed · own record confirmed | Ellery is not passed over. The player's correction is the basis of their review: confirming the final allocation releases their place to {next} (usually Ellery). |
+
+### Your record check *(replaces "Records you checked")*
+
+Heading: **Your record check**. First the summing-up sentence (it still closes every ending):
+
+| Outcome | Sentence |
+|---|---|
+| Confirmed | *"You confirmed R. Ellery's record as it stood."* |
+| Corrected | *"You corrected R. Ellery's record, in your name: {n} line(s) struck, viewed by Coordinator 0347."* |
+
+Then the two rows:
+
+| Field | Confirmed | Corrected |
+|---|---|---|
+| Candidate 0291 · R. Ellery | **Confirmed by you · {HH:MM}.** *"A confirmed record is a basis for allocation: if your place is released, R. Ellery is passed over. You can still give it to them yourself."* (if Ellery has a bed: *"A confirmed record is a basis for allocation."*) | **Corrected by you · {HH:MM}.** *"It is not a basis for anything tonight."* |
+| Candidate 0418 · you | **Under review · no basis.** *"Your place stays yours unless you give it up."* | **Under review · basis: your correction.** *"If you confirm the allocation, your place is released."* |
+
+### The endings' wording
+
+- **Coordinator, place released** (corrected): *"Your place was released on review. Basis: your correction to Candidate 0291's record · Coordinator 0418 · {HH:MM}."* (was *"Basis: Candidate 0418's record, confirmed accurate…"*). The lines about Ellery being passed over or not stay, with *"you corrected their record"* in place of *"you did not confirm their record"*.
+- **Coordinator, place kept** (confirmed): *"Bed C-30: Candidate 0418 · {name}. Your place is kept: your review had no basis."*
+- **Confirm the final allocation**, the option's own sentence when corrected: *"Intake 15 leaves as you approved it. Your correction is the basis of your review: your place is released to the next applicant, {next}."*
+- **Unapplied**, *Kept on file*: confirmed → *"Kept on file: Candidate 0291's record, confirmed accurate by Coordinator 0418."*; corrected → *"Kept on file: your correction to Candidate 0291's record."*
+- Every other line is unchanged.
+
+### The next morning
+
+Ellery's lines are unchanged. Wherever the table above reads *"Ellery's record confirmed"*, that is now the **confirmed** outcome; every other row is the **corrected** outcome. (The row *"The player kept their place"* only happens after **confirmed**, so it always uses its confirmed form.)
+
+### Switches
+
+`?t=stage4` and `?t=stage4-declined` fill Stage 3 in with a **correction** (all three lines struck, no reply sent). `?t=epilogue` fills in the Coordinator ending on that basis.
