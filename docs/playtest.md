@@ -221,6 +221,20 @@ A design-only session with the owner on 3–4 December 2026, after prototype 23.
 - Is Stage 3 now shorter or longer than before? Does it feel like the game's most personal moment, or like a new form?
 - With *Do not confirm* gone, which do players choose, and do they feel the choice was theirs?
 
+## After prototype 24: Gemini's sketch, and people who feel alive
+
+Two more decisions with the owner after prototype 24 went live. No code changed.
+
+**Gemini's React sketch.** The owner shared a single-file React version of the game that Gemini had written, improvising as it went. It is a simplified retelling, not a better game, and it breaks fixed rules (it loads React, Babel and Tailwind from CDNs at runtime, which the no-network rule forbids; its signature canvas has no text equivalent; its options are buttons, not radios). **Converting the game to React was considered and not recommended:** a full rewrite for no player-facing gain, against `CLAUDE.md`'s "no framework", and the problems are design, not code. Three of its ideas were taken, for phase 14:
+
+- initialling turns each face to an outline at once (the player's own hand does the outlining);
+- each person's own line beside their face when initialled (Mbeki's chair; the Muse report's "story recaps", where they weigh most);
+- the offer names who accepting displaces, before the player chooses (the cost known at the moment of choice).
+
+Not taken: an 8-bed board (the 30 seats are the world; phase 15 would replace the board anyway); fixed departure times (a fake clock was rejected after prototype 21); a closing *"What the Portal Observed About You"* report (a document at the end, like the rejected *"What your answers did"*); a typed objection instead of the drawing (it loses the hand); a stage-jump menu (the `?t=` switches exist); 0347 and 0402 lines that explain or add lore; different reply options for Haddad (the current ones are decided and land); Ellery's example comment reacting to a changed answer (the comment already changes once, to *"Don't accept."*).
+
+**People who feel alive, without an API.** The owner asked whether the people could feel more real and varied without an API key, browser voices or a large code change. Decided, for phase 14b: senders notice silence and hesitate; they remember what the player did and mention each other; Ellery reacts to the shape of a typed reply, never its meaning; small off-stage consequences; a few lines follow the real clock; and two short recorded voice notes (Haddad and Okonkwo). Rejected: **a language model running in the browser** (hundreds of megabytes of model files, a fast graphics chip most phones lack, and no control over tone) and **random line picks** (nothing in the game is random; variation the player caused feels more alive than chance). The earlier *Held back* line in `sound.md` (*"Haddad and Okonkwo do not reply by voice"*) is reversed: each gets one line, the same on every path, so its reason no longer applies.
+
 ## Running a blind AI playtest
 
 For AI reviews with no knowledge of the game, as used after prototype 20:

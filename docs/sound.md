@@ -94,3 +94,12 @@ When Ellery's missed call appears in Stage 3 (with `phone-buzz`), a phone that s
 |---|---|---|
 | `station-announcement` | *Departure*: once, a couple of seconds after it opens, under the coach. | Faint, below the coach |
 | `voice-0347` | Stage 3's end: only when the player presses Play in the voice note's own player. Not a game sound, like the voicemail. | The player's own volume |
+
+## Phase 14b (planned): Haddad and Okonkwo get a voice
+
+Decided with the owner after prototype 24 (see [`playtest.md`](playtest.md#after-prototype-24-geminis-sketch-and-people-who-feel-alive)). This reverses one *Held back* line above (*"Haddad and Okonkwo do not reply by voice"*). The reason given there was that their replies branch, needing four recordings each, and that it would put a lot of audio early. Both are answered: each gets **one** line, the same on every path, and neither plays unless the player presses Play.
+
+- **M. Haddad:** a voice note on her first Stage 2 message, on every path. *"It's Haddad. My children are Sami and Leila. They're seven and four. Please check the list."*
+- **J. Okonkwo:** his follow-up if the player leaves his message unanswered for 40 seconds. *"Are you still there? … It's alright. I'll wait."* Many players will never hear it; that is the point.
+- Rules, wording and files: [`stage-2.md`](stage-2.md#voice-notes). Recordings: [`asset-prompts.md`](asset-prompts.md#8-haddads-and-okonkwos-voice-notes-planned-phase-14b).
+- Unchanged: **the Service never speaks aloud.** Voice belongs to people. Ellery's next-morning line stays text.

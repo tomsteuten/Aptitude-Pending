@@ -494,3 +494,28 @@ Log (bold), on entering the screen: **"Candidate 0418: reservation under review.
 - Does the boarding list make plain, without explanation, that correcting costs the player their place at *Departure*?
 - Does the encounter feel like the game's most personal moment, or like a new kind of form?
 - How long does the screen take? (Watch for it being longer than the three screens it replaces.)
+
+## Phase 14b (planned): Ellery reads the shape of a reply; the clock in their first line
+
+Decided with the owner after prototype 24 (see [`playtest.md`](playtest.md#after-prototype-24-geminis-sketch-and-people-who-feel-alive)). This amends the encounter's rule that Ellery *"never reacts to what the player writes"*: Ellery now reacts to the **shape** of the reply, never its meaning, and never quotes it. It runs in the browser; the words still go nowhere.
+
+**Ellery's answer to a sent reply**, the first rule that fits (case ignored, surrounding spaces ignored):
+
+| The reply | Ellery |
+|---|---|
+| contains *sorry* | *"Don't be sorry. Be quick."* |
+| contains *Ellery* or *0291* | *"Nobody's used my name all night."* *(before 18:00 and after 05:59: "Nobody's used my name all day.")* |
+| ends with *?* | *"I don't know. Nobody tells us."* |
+| is a single word | *"Okay."* |
+| anything else | *"Thank you. I'll keep that."* (as now) |
+
+- The rule that fired is recorded (not the words), so a reload shows the same answer.
+- Tests check each row and the fallback, with the reply escaped, and that nothing but the rule is stored for Ellery's answer.
+
+**The clock in Ellery's first line.** The first of the three opening lines follows the player's local time:
+
+| Local time when the screen opens | First line |
+|---|---|
+| 00:00–04:59 | *"It's Ellery. Gone midnight and you've still got my record open."* |
+| 05:00–11:59 | *"It's Ellery. You're up early. You've got my record open."* |
+| otherwise | *"It's Ellery. I can see you've got my record open."* (as now) |

@@ -21,6 +21,8 @@ Contains every spoiler. This is the single source of truth for the world, the ch
 
 **Phase 13, the test (prototype 24):** Stage 3's three record cards and two confirm forms become one encounter: R. Ellery online for the first time, the player able to strike the lines on their record that will be used against them, 0347 opening the record while they do, and a boarding list showing who moved. Wording in [`stage-3.md`](stage-3.md#prototype-24-phase-13-the-ellery-encounter).
 
+**Planned next (phases 14 and 14b, after prototype 24).** Decided with the owner; wording in the stage docs' *Phase 14* and *Phase 14b* sections. From a Gemini sketch of the game: initialling turns a face to an outline at once; each person's own line beside their face when the player initials; Stage 1's offer names who accepting displaces, before the player chooses. To make people feel alive, without any API and without randomness: senders notice silence (one follow-up after 40 seconds); typing that hesitates; people remember what the player did (how long Item 03 took, who wrote first) and mention each other; Ellery reads the shape of a typed reply, never its meaning; small consequences happen off-stage because of the player; a few lines follow the real clock; and **two more voices**, M. Haddad and J. Okonkwo, one short recorded line each. The Service still never speaks.
+
 **Not taken from the Muse report** (reasons in [`playtest.md`](playtest.md#design-session-after-prototype-231-the-encounter-prototype)): a queue that moves without explanation; a final act assembling the player's own file from kept evidence; a *"What your answers did"* report as a replay hook.
 
 ## Logline

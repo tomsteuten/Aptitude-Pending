@@ -303,3 +303,12 @@ Only the **Unapplied** ending (the final stage, *Departure*: the player submits 
 - under reduced motion, a static frozen bar and a still spinner.
 
 No other glitch, flicker, jitter or distortion anywhere.
+
+## Phase 14b (planned): chat that waits, hesitates and speaks
+
+For Stage 2's messages ([`stage-2.md`](stage-2.md#phase-14b-planned-people-who-feel-alive)). No new kind of component.
+
+- **A follow-up after silence:** one per sender, after 40 seconds unanswered while the page is visible. It arrives like any message (typing indicator, then the line), and it never blocks *Continue*.
+- **Typing that stops and starts:** only before a line back to *"I didn't choose you"*.
+- **Online / Last seen:** a small line beside each sender's name in *Messages*.
+- **Voice notes in a conversation:** the voicemail's player, inside the message, with the transcript always visible and the device-volume caption. Never autoplayed.

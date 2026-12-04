@@ -640,3 +640,15 @@ The accepted path keeps *"They'll ask you about me next."* The bell lists whiche
 ## Item 07 comes back (prototype 23, phase 12)
 
 Item 07 (*Working style*) is unchanged. Its answer is quoted back by the Service at *Departure* (see [`stage-4.md`](stage-4.md#item-07-comes-back)). The blind AI reviewer skimmed the ordinary items but liked having their own answers used against them; this gives one ordinary item a payoff, without making the application longer. Items 01, 02 and 04 stay as they are: they are the camouflage that makes it read as an ordinary application. If later playtests still find them a chore, Item 02 is the first to consider cutting (it would renumber Item 03, which is quoted throughout).
+
+## Phase 14 (planned): the offer names who it displaces
+
+From a Gemini sketch of the game, reviewed after prototype 24 (see [`playtest.md`](playtest.md#after-prototype-24-geminis-sketch-and-people-who-feel-alive)). Today the player learns what accepting costs only on the next screen, where R. Ellery is *"Not offered"*. The direction under test asks that choices cost someone *knowingly*, so the offer says it before the player chooses:
+
+> **Offer of position**
+> Candidates ranked last are offered this position. The position of Allocation coordinator is offered to you. Coordinators are not subject to allocation. One place in Intake 15 is reserved for the coordinator.
+> **Accepting takes that place from the 30 offered. {Rank 30}, ranked 30th, would no longer be offered one.**
+
+- {Rank 30} is whoever ranks 30th under the player's criterion: R. Ellery in every build so far. Their portrait (solid) sits beside the line.
+- *Decline* is unchanged. Nothing else on the screen changes, and the next screen still shows the ranking with Ellery *"Not offered"*: now as a consequence the player chose with open eyes, not a reveal.
+- Tests that check the offer's key strings change with it.
