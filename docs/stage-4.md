@@ -355,6 +355,7 @@ Screens shown after an ending (straight after it, and again from *View your appl
 | Lead line | *Intake 15's coach is waiting at the departure point. Boarding has been called.* (+ the declined path's line) | *Intake 15 is boarding.* · after the next morning: *Intake 15 departed at 05:40 · {date}.* | *Intake 15's coach is still at the departure point.* |
 | *From the Service*, first line | *Intake 15 is held for the boarding list. It leaves when a coordinator confirms this allocation.* | *Intake 15 was held for the boarding list until a coordinator confirmed this allocation.* | unchanged (it is still held) |
 | *Your place*, when kept | *Reserved · under review* (*Held for the coordinator · under review*) | *Reserved · kept* (*Held for the coordinator · kept*) | unchanged |
+| *Your record check*, each row | the bold status, then what it means (*"If you confirm the allocation, your place is released."*, *"You can still give it to them yourself."*…) | the bold status only: the outcome says what it did | the bold status only |
 | The header ([`ui.md`](ui.md#phase-14-prototype-25)) | *Intake 15 coach departs {time} · held for the boarding list* | *Intake 15 coach boarding* · after the next morning: *Intake 15 departed 05:40* | *Intake 15 coach departs —* (unchanged: the frozen state) |
 
 After Withdraw the withdrawn page already speaks in the past (*"…has been released…"*); the header says *held* until the next morning, then *departed*, as the next morning says it did.

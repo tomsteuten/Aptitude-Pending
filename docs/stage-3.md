@@ -562,7 +562,7 @@ The conversation is now at the top, so the lines that arrive later (the reaction
 > R. Ellery · {HH:MM}: “Someone else has my record open. 0347. Keep going or don't.”
 > *(the last line: "R. Ellery · {HH:MM} · sent a drawing: “0402's. They couldn't use it. They're calling us to”")*
 
-The echo replaces the one before it, and goes when a line arrives in view. Screen readers already hear the conversation as it arrives (a polite live region), so the echo is hidden from them rather than heard twice. No toasts over the page.
+It sits just above the button (after the decision, just above *Continue*). The echo replaces the one before it, and goes when a line arrives in view. Screen readers already hear the conversation as it arrives (a polite live region), so the echo is hidden from them rather than heard twice. No toasts over the page.
 
 ### The words that quote it
 
