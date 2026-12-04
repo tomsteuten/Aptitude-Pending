@@ -8,12 +8,13 @@ import { portrait } from '../portrait';
 import { strokePath, padWidth, padHeight, type Signature } from '../signature';
 import {
   stage4Screens, offerOutcome, recordedAllocation, notPlaced, finalChoice, notApplied, lastDecision, corrected, nextApplicant, releasedOnReview,
-  placeHolder, unappliedDelay, approvedInitials, applied, criterion, intake14Placed, endedAt, epilogueSeen, departedAt, type Event, type State,
+  placeHolder, unappliedDelay, approvedInitials, applied, criterion, mbekiIndex, intake14Placed, endedAt, epilogueSeen, departedAt, type Event, type State,
 } from '../state';
 import { button, hhmm, escape, you, noticeSlot, restartLink, shortDate } from '../ui';
 import { strikeAttrs } from '../ui/strike';
 import { setLevel } from '../sound';
-import { initialsMark } from './stage2';
+import { boardingSection, boardingDone } from './closing';
+import { initialsMark, mbekiLine }  from './stage2';
 import type { Context, Stage } from './types';
 
 const declined = (s: State) => offerOutcome(s) === false;
@@ -73,7 +74,7 @@ function notPlacedSection(s: State) {
   const h = final(s) ? placeHolder(s) : 'you';
   const left = notPlaced(recordedAllocation(s) ?? []).filter(i => i !== h);
   return `<section class="not-placed" aria-labelledby="final-left-title"><h2 id="final-left-title">${t.notPlaced(left.length)}</h2>
-  ${left.length ? `<ul class="people">${left.map(i => `<li class="person-row">${portrait(applicants[i], { size: 'md', out: true })}<span class="person-name"><strong>${applicantName(i)}</strong>${lineOf(s, i)}${initialledBy(s, i)}</span></li>`).join('')}</ul>` : ''}</section>`;
+  ${left.length ? `<ul class="people">${left.map(i => `<li class="person-row">${portrait(applicants[i], { size: 'md', out: true })}<span class="person-name"><strong>${applicantName(i)}</strong>${lineOf(s, i)}${i === mbekiIndex ? `<span data-mbeki>${mbekiLine(s)}</span>` : ''}${initialledBy(s, i)}</span></li>`).join('')}</ul>` : ''}</section>`;
 }
 /** The person's own line, in their words, beside their face (phase 14), as on Stage 2's approval. */
 function lineOf(s: State, i: number) {
@@ -118,7 +119,7 @@ function lead(s: State) {
   if (!f) return `${t.lead}${declined(s) ? ` ${t.declined}` : ''}`;
   if (f.ending === 'unapplied') return t.leadUnapplied;
   const end = endedAt(s);
-  return end !== null && epilogueSeen(s) ? t.leadDeparted(shortDate(departedAt(end))) : t.leadBoarding;
+  return end !== null ? t.leadDeparted(shortDate(departedAt(end)), hhmm(end)) : t.leadBoarding;
 }
 
 // ---- Your decision ---------------------------------------------------------------------------------------------
@@ -165,7 +166,7 @@ export function passedLine(s: State): string | null {
   if (n.passedOver) return t.outcome.passedOver;
   return n.to === elleryIndex ? t.outcome.notPassedOver : null;
 }
-const finish = () => `<p class="caption">${recordedAsApplied}</p><div class="actions">${button('Continue →', 'morning', true)}</div>${restartLink()}`;
+const finish = (s: State) => `<p class="caption">${recordedAsApplied}</p><div class="actions">${button('Continue →', 'morning', true, !boardingDone(s))}</div>${restartLink()}`;
 /** The player's drawn response, in their own ink, as an image with its text on the page. */
 function responseFigure(r: Signature) {
   const art = r.kind === 'drawn'
@@ -174,7 +175,7 @@ function responseFigure(r: Signature) {
 }
 function unappliedResult(s: State) {
   return `<p class="not-applied" id="not-applied" tabindex="-1"><span class="tag amber">${t.outcome.notApplied}</span></p>
-  <p>${t.outcome.unprocessed}</p>${lastDecision(s) ? `<p class="caption">${t.outcome.keptOnFile(corrected(s))}</p>` : ''}<p class="records-line">${recordsLine(s)}</p>${finish()}`;
+  <p>${t.outcome.unprocessed}</p>${lastDecision(s) ? `<p class="caption">${t.outcome.keptOnFile(corrected(s))}</p>` : ''}<p class="records-line">${recordsLine(s)}</p>${finish(s)}`;
 }
 function outcome(s: State) {
   const f = final(s)!;
@@ -194,15 +195,15 @@ function outcome(s: State) {
     lines.push(h === null ? t.outcome.noOne : t.withdrawnTo(holderName(h as number)));
   } else lines.push(t.outcome.kept(t.you(you(s))));
   return `<section class="outcome" id="outcome" tabindex="-1" aria-labelledby="outcome-title"><h2 id="outcome-title" class="visually-hidden">${t.decisionTitle}</h2>
-  <p class="notice"><strong>${t.outcome.confirmed(hhmm(f.at))}</strong>${lines.map(l => `<span>${l}</span>`).join(' ')}</p><p class="records-line">${recordsLine(s)}</p>${finish()}</section>`;
+  <p class="notice"><strong>${t.outcome.confirmed(hhmm(f.at))}</strong>${lines.map(l => `<span>${l}</span>`).join(' ')}</p><p class="records-line">${recordsLine(s)}</p>${finish(s)}</section>`;
 }
 
 function page(s: State) {
   return `${noticeSlot(s)}<div class="eyebrow">Intake 15 <span>/</span> Departure</div><h1 tabindex="-1">${t.title}</h1>
   <p class="lead">${lead(s)}</p>
-  ${recordsSection(s)}${serviceBlock(s)}${placeSection(s)}
+  ${final(s) && final(s)?.ending !== 'unapplied' ? boardingSection(s) : ''}${recordsSection(s)}${serviceBlock(s)}${placeSection(s)}
   ${final(s) ? outcome(s) : decision(s)}
-  ${boardSection(s)}${notPlacedSection(s)}`;
+  ${!final(s) || final(s)?.ending === 'unapplied' ? boardSection(s) + notPlacedSection(s) : ''}`;
 }
 
 // ---- The glitch: the Unapplied submission hangs, then "Response could not be applied." ----------------------------------
@@ -238,7 +239,7 @@ export const stage4: Stage = {
   click(action, _el, ctx) {
     const s = ctx.state();
     if (s.screen !== 's4-final') return false;
-    const decide = (a: Parameters<Context['send']>[0]) => { ctx.send(a); document.querySelector<HTMLElement>('#outcome')?.focus(); };
+    const decide = (a: Parameters<Context['send']>[0]) => { ctx.send(a); document.querySelector<HTMLElement>('#outcome')?.focus(); document.querySelector<HTMLElement>('#departure-boarding')?.scrollIntoView({block:'start'}); };
     switch (action) {
       case 'final-confirm': decide({ type: 'final', now: ctx.now(), ending: 'coordinator' }); return true;
       case 'final-give': if (chosen !== null) decide({ type: 'final', now: ctx.now(), ending: 'exchange', to: chosen }); return true;

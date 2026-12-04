@@ -2,14 +2,14 @@
 import {
   applicants, ellery, elleryIndex, criterionNames, bedCount, bedName, briefing, locations, messages, messagePage, senderNames, timetable, board as boardText,
   dependantsListed, additionalInfo, submittedPage, stage2Log, coordinatorLog, recordedAsApplied, candidateId, items, ui, recap, nextStage3,
-  answerBack, notifiedLine, initialledLine, shiftName, ownLine, dependantsNote,
+  peopleText, answerBack, notifiedLine, initialledLine, shiftName, ownLine, dependantsNote,
 } from '../content';
 import { portrait } from '../portrait';
 import { signatureSvg, strokePath, padWidth, padHeight, maxInitials, type Signature } from '../signature';
 import {
   stage2Screens, criterion, offerOutcome, dayOneEndedAt, stageStartedAt, replies, intake14Placed, submitted, approved, notPlaced,
   applied, departureAt, delivered, answered, moved, moveDueAt, departureAtStageStart, stageMove, departureNoted, intake14DepartedAt, currentStage, initialled, allInitialled,
-  autoBoard, type Event, type State,
+  followed, mbekiMessage, mbekiIndex, autoBoard, type Event, type State,
 } from '../state';
 import { button, greeting, attachment, shortDate, hhmm, localDay, restartLink, noticeSlot, you, plural, departureCard, clock, escape } from '../ui';
 import { viewing, animateMove } from '../ui/presence';
@@ -82,7 +82,7 @@ function replySlot(s: State, sender: number) {
 function backLine(s: State, sender: number) {
   const r = replies(s).find(x => x.from === sender)!, back = answered(s, sender), who = senderNames[sender];
   return back ? `<p class="reply back" id="back-${sender}" tabindex="-1"><span class="reply-label">${who} · ${hhmm(back.at)}:</span> <q>“${answerBack(sender, intake14Placed(s) === sender, r.chose)}”</q></p>`
-    : `<p class="typing-line" id="typing-back-${sender}"><span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>${ui.typing(who)}</p>`;
+    : `<p class="typing-line${!r.chose && Date.now()-r.at >= 1000 && Date.now()-r.at < 2000 ? ' hesitating' : ''}" id="typing-back-${sender}"><span class="dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="typing-label">${ui.typing(who)}</span></p>`;
 }
 /** Swap the typing line for the line back, leaving focus where it is. */
 const showBack = (s: State, sender: number) => { const el = document.querySelector(`#typing-back-${sender}`); if (el) el.outerHTML = backLine(s, sender); };
@@ -95,10 +95,11 @@ const typingSender = (s: State) => order(s).find(m => !delivered(s, m.sender))?.
 function mailSlot(s: State, sender: number) {
   const m = order(s).find(x => x.sender === sender)!;
   const d = delivered(s, sender);
-  const head = `<div class="mail-head">${portrait(m.from, { size: 'md' })}<span class="mail-from"><strong id="mail-${m.sender}">${m.from}</strong><span class="caption">${ui.notes.applicant}</span></span></div>`;
+  const back = answered(s,sender);
+  const head = `<div class="mail-head">${portrait(m.from, { size: 'md' })}<span class="mail-from"><strong id="mail-${m.sender}">${m.from}</strong><span class="caption">${ui.notes.applicant}</span><span class="caption sender-presence" id="presence-${sender}">${back ? `Last seen ${hhmm(back.at)}` : 'Online'}</span></span></div>`;
   if (!d) return typingSender(s) === sender ? `<article class="mail typing" aria-labelledby="mail-${m.sender}">${head}<p class="typing-line"><span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>${ui.typing(m.from)}</p></article>` : '';
   return `<article class="mail" aria-labelledby="mail-${m.sender}">${head}
-    <div class="mail-body"><p class="said">${m.text}</p>${quotedRecord(s, m.sender)}<p class="receipt">${ui.seen(hhmm(d.at))}</p><div class="reply-slot" id="reply-${m.sender}">${replySlot(s, m.sender)}</div></div></article>`;
+    <div class="mail-body"><p class="said">${messageText(s,sender,m.text)}</p>${sender === 0 ? `<p class="voice-transcript">${peopleText.haddadVoice}</p>` : ''}<div class="followup-slot" id="followup-${sender}">${followupSlot(s,sender)}</div>${quotedRecord(s, m.sender)}<p class="receipt">${ui.seen(hhmm(d.at))}</p><div class="reply-slot" id="reply-${m.sender}">${replySlot(s, m.sender)}</div></div></article>`;
 }
 function messagesPage(s: State) {
   return `${noticeSlot(s)}${eyebrow('Messages')}<h1 tabindex="-1">${messagePage.title}</h1>
@@ -108,6 +109,7 @@ function messagesPage(s: State) {
 }
 /** Typing first: 1.6 s for the first sender, 1.2 s for the second, and 1.2 s for a line back. People type; the Service never does. */
 const typingMs = [1600, 1200], answerMs = 1200;
+let hesitationTimer = 0;
 let chatTimer = 0, answerTimer = 0;
 /** Redraw each conversation that does not hold focus. */
 function redrawInbox(s: State) {
@@ -130,20 +132,64 @@ function watchChat(ctx: Context) {
 }
 /** A line back arrives 1.2 s after the player's reply (at once after a reload that missed it). */
 function watchAnswers(ctx: Context) {
-  clearTimeout(answerTimer);
-  const s = ctx.state();
-  const from = answering(s)[0];
-  if (s.screen !== 's2-messages' || from === undefined) return;
-  const r = replies(s).find(x => x.from === from)!;
-  answerTimer = window.setTimeout(() => {
-    ctx.send({ type: 'answer-back', now: ctx.now(), from }, false);
-    const now = ctx.state();
-    if (now.screen !== 's2-messages') return;
-    showBack(now, from);
-    ctx.announce(messagePage.answered(senderNames[from]));
+  clearTimeout(answerTimer); clearTimeout(hesitationTimer);
+  const s=ctx.state(); if(s.screen!=='s2-messages') return;
+  const pending=replies(s).filter(r=>!answered(s,r.from)); if(!pending.length) return;
+  const now=ctx.now();
+  const boundaries=pending.flatMap(r=>[...(r.chose ? [] : [r.at+1000,r.at+2000]),r.at+(r.chose?answerMs:3200)]).filter(at=>at>now);
+  const deliver=()=>{
+    for(const r of pending) {
+      if(ctx.state().screen!=='s2-messages') return;
+      if(ctx.now() >= r.at+(r.chose?answerMs:3200)) {
+        ctx.send({type:'answer-back',from:r.from,now:ctx.now()},false);
+        const presence=document.querySelector(`#presence-${r.from}`); if(presence) presence.textContent=`Last seen ${hhmm(ctx.now())}`;
+        ctx.announce(messagePage.answered(senderNames[r.from]));
+      }
+      showBack(ctx.state(),r.from);
+    }
     watchAnswers(ctx);
-  }, Math.max(0, r.at + answerMs - ctx.now()));
+  };
+  answerTimer=window.setTimeout(deliver,boundaries.length?Math.max(1,Math.min(...boundaries)-now):0);
 }
+/** Message variants are derived from saved arrival timestamps and Item 03, never the current clock. */
+function messageText(s: State, sender: number, text: string) {
+  const d = delivered(s,sender)!;
+  const first = order(s)[0].sender === sender;
+  const seconds = Math.round((applied(s,'choice')?.duration ?? 10000)/1000);
+  return [first ? peopleText.clock(d.at) : '', text, first ? '' : peopleText.second[sender], sender !== intake14Placed(s) ? peopleText.duration(seconds) : ''].filter(Boolean).join(' ');
+}
+function followupSlot(s: State, sender: number) {
+  const f = followed(s,sender);
+  if(f) return `<p class="reply followup"><span class="reply-label">${senderNames[sender]} · ${hhmm(f.at)}</span><q>${peopleText.follow[sender]}</q></p>`;
+  return s.messageWait[sender] >= 39000 && !replies(s).some(r=>r.from===sender) ? `<p class="typing-line chat-typing">${ui.typing(senderNames[sender])}</p>` : '';
+}
+let silenceTimer=0, mbekiTimer=0;
+/** Visible unanswered time is checkpointed each second; time away never counts. */
+export function watchPeople(ctx: Context) {
+  clearTimeout(silenceTimer); clearTimeout(mbekiTimer);
+  if(ctx.state().screen==='s2-messages' && document.visibilityState==='visible') {
+    let last=ctx.now();
+    const tick=() => {
+      if(ctx.state().screen!=='s2-messages'||document.visibilityState!=='visible') return;
+      if([0,1].every(from=>delivered(ctx.state(),from) && (followed(ctx.state(),from) || replies(ctx.state()).some(r=>r.from===from)))) return;
+      const now=ctx.now(); ctx.send({type:'message-wait',ms:Math.min(1000,Math.max(1,now-last)),now},false); last=now;
+      for(const from of [0,1]) {
+        if(ctx.state().messageWait[from]>=40000) ctx.send({type:'followup',from,now},false);
+        const slot=document.querySelector(`#followup-${from}`); const html=followupSlot(ctx.state(),from); if(slot && slot.innerHTML!==html) slot.innerHTML=html;
+      }
+      silenceTimer=window.setTimeout(tick,1000);
+    };
+    silenceTimer=window.setTimeout(tick,1000);
+  }
+  const s=ctx.state(), approval=[...s.events].reverse().find(e=>e.type==='approved');
+  if(approval && !mbekiMessage(s)) {
+    const arrive=()=>{ctx.send({type:'mbeki',now:ctx.now()},false); document.querySelectorAll('[data-mbeki]').forEach(el=>el.innerHTML=mbekiLine(ctx.state()));};
+    if(s.screen==='s4-final') arrive();
+    else if(s.screen==='s2-end') mbekiTimer=window.setTimeout(arrive,Math.max(0,approval.at+60000-ctx.now()));
+  }
+}
+export const mbekiLine = (s: State) => { const e=mbekiMessage(s); return e ? `<span class="own-line additional">Message from K. Mbeki · ${hhmm(e.at)}: “${peopleText.chair}”</span>` : ''; };
+
 /** When the player first pointed at or focused a reply button, by sender: the applicant saw the reply from then. */
 const replyStarted = new Map<number, number>();
 
@@ -160,6 +206,7 @@ function timetablePage(s: State, now: number) {
   ];
   return `${noticeSlot(s)}${eyebrow('Timetable')}<h1 tabindex="-1">${timetable.title}</h1>
   <p class="lead">${timetable.intro}</p>
+  <p class="caption message-presence">${senderNames.map(who=>`${who} · Last seen ${hhmm([...s.events].reverse().find(e=>e.type==='messages-left')?.at ?? s.enteredAt)}`).join(' · ')}</p>
   ${attachment('coach')}
   <div class="table-wrap"><table class="timetable"><caption>${timetable.caption}</caption>
   <thead><tr><th scope="col">Intake</th><th scope="col">Assembly</th><th scope="col">Departure</th><th scope="col">Seats</th><th scope="col">Status</th><th scope="col" class="manifest" hidden>${timetable.hiddenHeading}</th></tr></thead>
@@ -388,7 +435,7 @@ function faceOf(i: number, out: boolean) {
 function notPlacedList(s: State) {
   const left = notPlaced(submitted(s)!.beds), ok = stageEventsApproved(s), done = initialled(s);
   const line = (i: number) => { const l = ownLine(applicants[i], intake14Placed(s)); return l ? `<span class="own-line additional">${l}</span>` : ''; };
-  const row = (i: number) => `<li class="person-row initial-row"><span class="person-main">${faceOf(i, !!ok || done.has(i))}<span class="person-name"><strong>${applicants[i]}</strong>${line(i)}${ok ? `<span class="caption">${submittedPage.notified(hhmm(ok.at))}</span>` : ''}</span>
+  const row = (i: number) => `<li class="person-row initial-row"><span class="person-main">${faceOf(i, !!ok || done.has(i))}<span class="person-name"><strong>${applicants[i]}</strong>${line(i)}${i === mbekiIndex ? `<span data-mbeki>${mbekiLine(s)}</span>` : ''}${ok ? `<span class="caption">${submittedPage.notified(hhmm(ok.at))}</span>` : ''}</span>
     ${initialTag(s, i, done.get(i))}</span>${padFor === i && s.initials === null && !done.has(i) ? `<div class="initials-region" id="initials-region">${initialsPad(s)}</div>` : ''}</li>`;
   return `<section class="not-placed" id="not-placed" aria-labelledby="not-placed-title"><h2 id="not-placed-title">${submittedPage.notPlaced(left.length)}</h2>
   <ul class="people">${left.map(row).join('')}</ul>
@@ -600,6 +647,7 @@ export const stage2: Stage = {
 
 /** Listeners that live for the page: drag-and-drop on the board. */
 export function bindStage2(app: HTMLElement, ctx: Context) {
+  document.addEventListener('visibilitychange', () => watchPeople(ctx));
   const target = (t: EventTarget | null) => (t as HTMLElement | null)?.closest?.<HTMLElement>('[data-bed], [data-drop="pool"]') ?? null;
   const clearOver = () => app.querySelectorAll('.over').forEach(x => x.classList.remove('over'));
   app.addEventListener('dragstart', e => {

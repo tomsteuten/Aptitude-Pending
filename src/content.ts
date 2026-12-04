@@ -207,7 +207,7 @@ export const cliffhanger = {
 
 /** Seed of the hidden layer (see the story bible). */
 export const consoleLine = '0291: You looked. Most don\'t. Read everything they put in front of you.';
-export const prototypeLabel = 'Prototype 25';
+export const prototypeLabel = 'Prototype 27';
 
 // ---- Prototype 10: one evening in stages (see docs/stage-2.md) -------------------------------------------
 /** Intake 15's departure, always in the header, labelled in words (see docs/ui.md#departure). */
@@ -305,7 +305,7 @@ export const messagePage = {
 /** Each applicant's one line back, reacting to the player's reply (docs/stage-2.md). `placed`: recorded as placed in Intake 14. */
 export function answerBack(sender: number, placed: boolean, chose: boolean): string {
   const lines = sender === 0
-    ? (placed ? ['Then please choose us again. Their names are Sami and Leila.', 'Then who did? It has your signature on it.']
+    ? (placed ? ['Then please choose us again. All three of us.', 'Then who did? It has your signature on it.']
       : ["That isn't what the record says. It has your signature on it.", "I know. I'm asking you now."])
     : (placed ? ["Then I don't understand why I'm still here.", 'Then someone chose me in your name.']
       : ['Then the record is wrong, and nobody will change it. Can you?', "I understand. I'd still like a bed tonight."]);
@@ -432,7 +432,7 @@ export const coordinatorLog = 'Coordinator log';
 export const epilogue = {
   eyebrow: 'Overnight',
   title: 'The next morning',
-  departed: (date: string, boarded: number) => `Intake 15 departed at 05:40 · ${date}. It was held for the boarding list. ${boarded} boarded.`,
+  departed: (date: string, boarded: number, time: string) => `Intake 15 departed at ${time} · ${date}. It was held for the boarding list. ${boarded} boarded.`,
   aboard: `Candidate ${candidateId} was on it.`,
   notDeparted: 'Intake 15 did not depart. Its allocation remains unprocessed.',
   next: `Candidate ${nextCandidateId} started the assessment at 06:12.`,
@@ -458,7 +458,7 @@ export const epilogue = {
   approved: `06:31 · Intake 16 allocation approved · Coordinator ${candidateId}`,
   approvedLog: `Intake 16 allocation approved · Coordinator ${candidateId} · 06:31.`,
   leave: 'View your application',
-  log: (boarded: number) => [`Intake 15 departed 05:40 · ${boarded} boarded.`, `Candidate ${nextCandidateId}: assessment started.`],
+  log: (boarded: number, time: string) => [`Intake 15 departed ${time} · ${boarded} boarded.`, `Candidate ${nextCandidateId}: assessment started.`],
   logNotDeparted: ['Intake 15: not departed.', `Candidate ${nextCandidateId}: assessment started.`],
 };
 
@@ -683,7 +683,7 @@ export const departure = {
   lead: "Intake 15's coach is waiting at the departure point. Boarding has been called.",
   /** After the ending (phase 14): true then, and after the next morning. */
   leadBoarding: 'Intake 15 is boarding.',
-  leadDeparted: (date: string) => `Intake 15 departed at 05:40 · ${date}.`,
+  leadDeparted: (date: string, time: string) => `Intake 15 departed at ${time} · ${date}.`,
   leadUnapplied: "Intake 15's coach is still at the departure point.",
   declined: 'Bed C-30 is held for the coordinator. That is you.',
   board: 'Block C',
@@ -777,4 +777,19 @@ export const departureLog = {
   submitted: `Response submitted · Coordinator ${candidateId}.`,
   notApplied: 'Response could not be applied.',
   unprocessed: 'Intake 15: unprocessed.',
+};
+
+// Phase 14b: all variants stay local and deterministic.
+export const replyText = (rule: import('./state').TextRule | null | undefined) => ({
+  sorry: "Don't be sorry. Be quick.", 'name-day': "Nobody's used my name all day.", 'name-night': "Nobody's used my name all night.",
+  question: "I don't know. Nobody tells us.", word: 'Okay.', other: "Thank you. I'll keep that.",
+} as Record<string,string>)[rule ?? 'other'] ?? "Thank you. I'll keep that.";
+export const elleryOpening = (rule: import('./state').TextRule | null | undefined) => rule === 'midnight' ? "It's Ellery. Gone midnight and you've still got my record open." : rule === 'morning' ? "It's Ellery. You're up early. You've got my record open." : "It's Ellery. I can see you've got my record open.";
+export const peopleText = {
+  follow: ["Sorry to write again. I just need to know if we're on it.", "Are you still there? … It's alright. I'll wait."],
+  haddadVoice: "It's Haddad. My children are Sami and Leila. They're seven and four. Please check the list.",
+  second: ['I think J. Okonkwo wrote to you too.', "M. Haddad's written to you as well, I think."],
+  clock: (at: number) => new Date(at).getHours() < 5 ? 'Sorry to write so late.' : new Date(at).getHours() < 9 ? 'Sorry to write so early.' : '',
+  duration: (seconds: number) => seconds < 5 ? `Item 03 says you decided in ${seconds} seconds.` : seconds > 20 ? `Item 03 says you took ${seconds} seconds to decide.` : '',
+  chair: 'I can leave the chair.', transport: 'M. Haddad: transport list updated · Sami, Leila added.',
 };

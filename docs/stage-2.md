@@ -529,3 +529,9 @@ Two short recordings, the second and third people (after Ellery and 0347) whose 
 | J. Okonkwo | His silence follow-up (above) | *"Are you still there? … It's alright. I'll wait."* | `public/sound/voice-okonkwo.mp3` |
 
 Recordings: [`asset-prompts.md`](asset-prompts.md#8-haddads-and-okonkwos-voice-notes-planned-phase-14b). If they are not in the repository when phase 14b is built, build everything else, show the transcripts without a player, and list the voice notes as waiting on assets.
+
+## Phase 14b implementation notes (prototype 27)
+
+The wording and rules above apply. Visible, unanswered time is accumulated per sender and saved; hidden-tab and closed-tab time does not count. Follow-ups are recorded once, with a typing indicator just before arrival. Replies to **I didn't choose you** type for one second, pause one second, then type once more before arriving. Continue can deliver pending lines immediately and always remains available. A completed exchange shows **Last seen {HH:MM}**. The next view of a completed allocation also preserves the senders' last-seen times.
+
+Recordings are not yet accessible: branch voice-notes-raw is absent. The owner's supplied generation transcript names Lucy (voice ID k3aBLZ4CYlclaAsNbEhg) and Ollie (eOI2ur2q3RYLvOJKFn3s), with Haddad take 2 and Okonkwo take 3 preferred. Generation IDs alone do not provide downloadable audio. Until actual files arrive, show the exact transcripts without audio controls; do not synthesise replacements.

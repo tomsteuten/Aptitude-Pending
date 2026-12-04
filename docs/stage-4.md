@@ -371,3 +371,31 @@ After Withdraw the withdrawn page already speaks in the past (*"…has been rele
 - **Phase 14: one human line beside each face.** *Built in prototype 25* (above).
 - **Phase 14b: J. Okonkwo, the next morning.** If the player replied to J. Okonkwo in Stage 2, the next morning adds a second message, under Ellery's, quoting the reply back: **Message from J. Okonkwo** · *"You told me “{I chose you. / I didn't choose you.}” I've kept that."* It says nothing about where Okonkwo is. No message if the player never replied. Not logged; listed in the bell, already read.
 - **Phase 14b: K. Mbeki's line** (*"I can leave the chair."*, if the player initialled beside Mbeki) stays beside Mbeki's face in *Not placed* at *Departure*.
+
+## Phase 14c: the ending
+
+Prototype 26 replaces the static ending and the application/morning loop. The four decisions and their allocation logic stay unchanged. This section supersedes the earlier ending presentation.
+
+### The coach leaves on screen
+
+At Coordinator, Exchange, or Withdraw at Departure, the header flips to **Intake 15 departed {HH:MM now}**, with the split-flap sound. The coach swells briefly then fades away. The Block C list marks each placed person **Boarded**, one face every 0.3 seconds, finishing with **C-30** and its holder. Ellery does not board a Stage 2 bed that cost someone else theirs. Unplaced people stay outlined, **Not boarded**; nothing more is shown about them. **Show all** completes boarding immediately; reduced motion shows everything at once. Boarding progress survives reload.
+
+Unapplied keeps its existing frozen submission: the coach stops, the header keeps **—**, and nobody boards.
+
+### One last conversation
+
+After boarding (or the Unapplied result), **Continue →** opens R. Ellery's last live conversation, using the Stage 3 chat presentation. Their ending-dependent note from the earlier table becomes two short messages; references to 0419 starting at six move to the morning. Ellery is **Online** and the player may write one reply (200 characters), or continue without writing. Ellery answers once: **Thank you. I'll keep that.** They then go **Offline**. If phase 14b is built, the answer uses its recorded shape rule instead. All arrival, reply and completion progress is saved; a reload cannot repeat the conversation.
+
+### The next morning
+
+**Continue →** opens a short sequence on one page: the actual Intake 15 departure time and boarded count (or the unprocessed line), then **Candidate 0419 started the assessment at 06:12.**, then **06:31 · Intake 16 allocation approved · Coordinator 0418** with the player's signature. The 06:31 line is absent after Unapplied or without a signature on file. **Continue →** opens the final image.
+
+### The final posting
+
+**Allocation coordinator (temporary)**, the original posting text and details, now **Re-advertised (5th time) · Previous appointees: 0291, 0347, 0402, 0418**, **Closing tonight, 23:59 (your time)**. After Unapplied instead: **Vacancy under review. Applications are paused.** Its only action is **Start a new application**, using the existing clear-save confirmation. The sidebar log remains readable. There is no **View your application**, no return to the ending, and nothing follows this posting. No next-candidate replay mechanics are added.
+
+The save version is raised; old saves begin fresh. Checks cover all four endings, real departure time, reduced motion, Show all, keyboard, reload through each step, final posting variants, no loop, and 390×844 fit.
+
+## Phase 14b: people in the new ending (prototype 27)
+
+The phase 14c final conversation uses the same saved reply-shape rule as Stage 3 (sorry, name/number, question, single word, fallback; in that order). Ellery's answer is recorded as a rule, never an inferred meaning. J. Okonkwo's next-morning message follows Candidate 0419's line and precedes the signature reveal, only if the player replied in the approved Stage 2 attempt: **Message from J. Okonkwo** · **You told me “{I chose you. / I didn't choose you.}” I've kept that.** It says nothing about where he is, is listed read in the bell, and is not logged. K. Mbeki's **I can leave the chair.** stays beside their outlined face if they wrote after approval.

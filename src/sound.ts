@@ -152,3 +152,12 @@ export function setHidden(value: boolean) {
 }
 /** For tests: what is playing now. */
 export const soundState = () => ({ unlocked, on: isOn(), playing: playing(), loops: [...running.keys()], context: ctx?.state ?? 'none', played: [...played], coach: levels.coach });
+
+/** The coach pulls away, once on a decision, never on reload. */
+export function pullAway() {
+  if (!playing() || hidden) return;
+  const c = context(), buf = loaded.get('coach'); if (!c || !buf || !master) return;
+  const g = c.createGain(), src = c.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(g); g.connect(master);
+  g.gain.setValueAtTime(0.08, c.currentTime); g.gain.linearRampToValueAtTime(0.2,c.currentTime + 0.6); g.gain.linearRampToValueAtTime(0,c.currentTime + 3);
+  src.onended = () => { src.disconnect(); g.disconnect(); }; src.start(); src.stop(c.currentTime + 3);
+}

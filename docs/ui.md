@@ -360,3 +360,7 @@ For Stage 2's messages ([`stage-2.md`](stage-2.md#phase-14b-planned-people-who-f
 - **Typing that stops and starts:** only before a line back to *"I didn't choose you"*.
 - **Online / Last seen:** a small line beside each sender's name in *Messages*.
 - **Voice notes in a conversation:** the voicemail's player, inside the message, with the transcript always visible and the device-volume caption. Never autoplayed.
+
+## Phase 14c and 14b (prototypes 26–27)
+
+The departure list is a keyboard-focusable scrolling region, with saved boarding progress and Show all. Reduced motion completes boarding immediately. The header shows the actual decision time as departed. The closing sequence moves forward only: final live conversation, morning sequence, vacancy posting. No View your application loop remains. New chat variations follow the Phase 14b rules above and retain text equivalents, native controls and local-only data.

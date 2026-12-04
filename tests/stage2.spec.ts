@@ -20,7 +20,7 @@ async function pastMessages(page: Page) {
 }
 
 // One evening in stages, Stage 2 and the epilogue (prototype 10). Wording in docs/stage-2.md.
-const key = 'aptitude-pending:v20';
+const key = 'aptitude-pending:v22';
 const feed = (page: Page) => page.locator('#feed');
 /** The header's departure pill. */
 const departure = (page: Page) => page.locator('#dep-board');
@@ -549,12 +549,14 @@ test('giving R. Ellery a bed sticks: Stage 3 and the next morning say so', async
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Open final allocation' }).click();
   await page.getByRole('button', { name: 'Confirm final allocation' }).click();
+  await page.getByRole('button', { name: 'Show all', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue →' }).click();
+  await page.getByRole('button', { name: 'Continue →' }).click();
+  await expect(page.locator('#farewell-thread .said-text')).toHaveText(["You put me on it. I didn't go.", "You did."]);
   await page.getByRole('button', { name: 'Continue →' }).click();
   await heading(page, 'The next morning');
-  // 29 beds filled; Ellery did not take theirs; the player kept bed C-30 and went.
   await expect(page.locator('main')).toContainText('It was held for the boarding list. 29 boarded. Candidate 0418 was on it.');
-  await expect(page.locator('.message q')).toHaveText("You put me on it. I didn't go. You did. 0419 started at six.");
-  await expect(feed(page)).toContainText('Intake 15 departed 05:40 · 29 boarded.');
+  await expect(feed(page)).toContainText('Intake 15 departed 20:00 · 29 boarded.');
 });
 
 test('Continue while an applicant is typing a line back delivers it first; the next press continues', async ({ page }) => {

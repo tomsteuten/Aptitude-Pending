@@ -605,3 +605,7 @@ Decided with the owner after prototype 24 (see [`playtest.md`](playtest.md#after
 | 00:00–04:59 | *"It's Ellery. Gone midnight and you've still got my record open."* |
 | 05:00–11:59 | *"It's Ellery. You're up early. You've got my record open."* |
 | otherwise | *"It's Ellery. I can see you've got my record open."* (as now) |
+
+## Phase 14b implementation notes (prototype 27)
+
+The reply-shape table above applies both here and in phase 14c's final live conversation. Only its rule code is recorded for Ellery's answer; the player's existing sent-message event still keeps their own escaped text locally. Clock-dependent opening and name-reply variants are recorded when first shown, so reload never changes them.

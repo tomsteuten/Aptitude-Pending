@@ -103,3 +103,7 @@ Decided with the owner after prototype 24 (see [`playtest.md`](playtest.md#after
 - **J. Okonkwo:** his follow-up if the player leaves his message unanswered for 40 seconds. *"Are you still there? … It's alright. I'll wait."* Many players will never hear it; that is the point.
 - Rules, wording and files: [`stage-2.md`](stage-2.md#voice-notes). Recordings: [`asset-prompts.md`](asset-prompts.md#8-haddads-and-okonkwos-voice-notes-planned-phase-14b).
 - Unchanged: **the Service never speaks aloud.** Voice belongs to people. Ellery's next-morning line stays text.
+
+## Phase 14c and 14b (prototypes 26–27)
+
+At a departing ending the coach swells briefly and fades over three seconds; the header flips with the existing split-flap sound. Unapplied stops the coach immediately, silently. Nothing replays on reload. Haddad and Okonkwo's planned voice notes currently show transcripts only, pending accessible recordings; no substitute voices are generated. Preferred takes from the owner's generation transcript: Haddad 2, Okonkwo 3.
