@@ -216,7 +216,9 @@ test('the form shows only one noticing note per stage; the rest are recorded sil
 });
 
 test('the form notices time taken when nothing else has been noticed', async ({ page }) => {
-  await page.clock.install();
+  const time = new Date(2026, 10, 28, 20);
+  await page.clock.install({ time });
+  await page.clock.pauseAt(time);
   await about(page);
   await exampleItem(page);
   await answer(page, 'M. Haddad');
