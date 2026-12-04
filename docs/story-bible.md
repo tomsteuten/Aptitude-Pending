@@ -195,3 +195,7 @@ Ideas the owner wants to keep for a future version, not v1. Do not build them un
 ## Phase 14c: the ending (prototype 26)
 
 Supersedes the earlier last-image and next-morning presentation: the four decisions retain their rules, but the coach leaves on screen at the actual decision time (except Unapplied). Boarding ends with C-30. Ellery has one final live conversation, then the next morning shows 0419 and the reused signature. The final image is the vacancy re-advertised with 0418 among previous appointees, or under review with applications paused after Unapplied. Only Start a new application follows; the application/morning loop is removed. See stage-4.md, Phase 14c. Phase 15 remains conditional and replay-as-next-candidate stays parked.
+
+## Phase 14b: people who feel alive (prototype 27)
+
+Builds the specified deterministic follow-ups, hesitant replies, clock and Item 03 memory, cross-mentions, transport-list consequence, Mbeki's chair message and Okonkwo's remembered reply. Ellery's recorded reply-shape rule applies in Stage 3 and the final conversation. No API and no interpretation of meaning. Haddad and Okonkwo voice notes remain transcript-only until the actual audio assets are available. Phase 15 remains pending the owner's phone re-test.

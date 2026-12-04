@@ -395,3 +395,7 @@ After boarding (or the Unapplied result), **Continue →** opens R. Ellery's las
 **Allocation coordinator (temporary)**, the original posting text and details, now **Re-advertised (5th time) · Previous appointees: 0291, 0347, 0402, 0418**, **Closing tonight, 23:59 (your time)**. After Unapplied instead: **Vacancy under review. Applications are paused.** Its only action is **Start a new application**, using the existing clear-save confirmation. The sidebar log remains readable. There is no **View your application**, no return to the ending, and nothing follows this posting. No next-candidate replay mechanics are added.
 
 The save version is raised; old saves begin fresh. Checks cover all four endings, real departure time, reduced motion, Show all, keyboard, reload through each step, final posting variants, no loop, and 390×844 fit.
+
+## Phase 14b: people in the new ending (prototype 27)
+
+The phase 14c final conversation uses the same saved reply-shape rule as Stage 3 (sorry, name/number, question, single word, fallback; in that order). Ellery's answer is recorded as a rule, never an inferred meaning. J. Okonkwo's next-morning message follows Candidate 0419's line and precedes the signature reveal, only if the player replied in the approved Stage 2 attempt: **Message from J. Okonkwo** · **You told me “{I chose you. / I didn't choose you.}” I've kept that.** It says nothing about where he is, is listed read in the bell, and is not logged. K. Mbeki's **I can leave the chair.** stays beside their outlined face if they wrote after approval.
