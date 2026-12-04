@@ -73,7 +73,7 @@ test('the first-start line on About you appears once, with the off switch in it,
   await page.reload();
   await page.mouse.click(5, 300);
   await expect(soundLine(page)).toHaveCount(0);
-  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v19')); // a new application; the sound choice stays
+  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v20')); // a new application; the sound choice stays
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await heading(page, 'About you');
@@ -127,7 +127,7 @@ test("an 'off' choice survives reload and a new application, and turning it back
   await page.reload();
   await page.mouse.click(5, 300);
   await expect(toggle(page)).toHaveAccessibleName('Sound off');
-  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v19')); // a new application; the sound choice stays
+  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v20')); // a new application; the sound choice stays
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await expect(toggle(page)).toHaveAccessibleName('Sound off');
@@ -243,12 +243,12 @@ test('Departure: the boarding announcement plays once, about 2 seconds after it 
   await page.mouse.click(5, 300);
   expect(urls).not.toContain('station-announcement.mp3'); // loaded only when Departure opens
   await page.getByRole('button', { name: 'Begin' }).click();
-  await page.getByRole('button', { name: 'Continue to record check' }).click();
-  await page.getByRole('button', { name: 'Do not confirm' }).click();
+  await page.getByRole('button', { name: 'Confirm accuracy' }).click();
+  await page.getByRole('button', { name: 'Continue →' }).click(); // Ellery's lines at once
   await page.getByRole('button', { name: 'Continue →' }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Continue →' }).click();
-  await page.getByRole('button', { name: 'Do not confirm' }).click();
+  await page.getByRole('button', { name: 'Continue →' }).click(); // past the player's own record
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Open final allocation' }).click();
   await expect.poll(async () => (await sound(page)).played).toContain('announce');
@@ -265,12 +265,12 @@ test('with sound off, Departure plays no announcement; the lead line says boardi
   const urls = soundRequests(page);
   await page.goto('/?t=stage3');
   await page.getByRole('button', { name: 'Begin' }).click();
-  await page.getByRole('button', { name: 'Continue to record check' }).click();
-  await page.getByRole('button', { name: 'Do not confirm' }).click();
+  await page.getByRole('button', { name: 'Confirm accuracy' }).click();
+  await page.getByRole('button', { name: 'Continue →' }).click(); // Ellery's lines at once
   await page.getByRole('button', { name: 'Continue →' }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Continue →' }).click();
-  await page.getByRole('button', { name: 'Do not confirm' }).click();
+  await page.getByRole('button', { name: 'Continue →' }).click(); // past the player's own record
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Open final allocation' }).click();
   await expect(page.locator('main .lead')).toContainText('Boarding has been called.');

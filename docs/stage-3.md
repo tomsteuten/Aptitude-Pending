@@ -4,6 +4,8 @@ Contains spoilers. This document fixes Stage 3's player-facing wording and logic
 
 Phase 7 of the pivot merged the built Stage 3 (the audit, prototypes 14–15) and Stage 4 (pre-departure checks, prototype 16) into this one stage. The prediction items and the Intake 16 task are cut (see the bible's [Cut from v1](story-bible.md#cut-from-v1)); everything else here was built before and is kept.
 
+> **Since prototype 24 (phase 13), the middle of this stage is replaced by the Ellery encounter.** Sections 2 (*Coordinator records*), 3 (*Record check*) and 5 (*Your record*) below describe prototype 23.1 and are kept for history. What replaces them, and the changes to the briefing, the sidebar and the switches, are in [Prototype 24: the Ellery encounter](#prototype-24-phase-13-the-ellery-encounter) at the end of this file. Where they disagree, that section wins.
+
 **Iteration question:** after the records of the three people who sat where the player sits, does a check where the player's answer is simply *kept* feel like freedom or like evidence? And when the player's own record is shown in the format they just used for Ellery's, do they recognise themselves?
 
 ## Where it sits
@@ -291,3 +293,204 @@ Same rules as the voicemail ([`sound.md`](sound.md#more-voice-sparingly-built-in
 ### The player's initials on their own record
 
 *Contact with Candidate 0291* on the player's own record adds, in order, *"Initialled: no place (Assignment 2)"* if the player initialled beside Ellery in the approved Stage 2 allocation ([`stage-2.md`](stage-2.md#initials-beside-each-face-prototype-23-phase-12)). It is listed with the other contacts, so the player sees their own mark in their own record.
+
+## Prototype 24 (phase 13): the Ellery encounter
+
+Decided after prototype 23.1, in the design session recorded in [`playtest.md`](playtest.md#design-session-after-prototype-231-the-encounter-prototype). This is a **prototype of one encounter**: the test of a possible pivot (the bible's [Direction under test](story-bible.md#direction-under-test-after-prototype-231)). It goes into the real game, not behind a switch, so human players meet it in a normal playthrough; if it does not work, it is reverted.
+
+**Why.** Every playtest so far, human and AI, scores people and consequences high and records and forms low. Stage 3 was the longest stretch of forms in the game: a list of three records, then *Confirm accuracy* of Ellery's record, then the same form about the player. And *Do not confirm*, twice, protected Ellery and kept the player's place at no cost, so the stage's choice had no price. The encounter puts the one person the game is about, Ellery, live on the screen for the first time, and gives the player a choice that always costs someone: tell the truth about Ellery, or correct their record in your own name while someone watches.
+
+**Iteration question:** when Ellery is *there*, typing, and someone else opens the record while the player is changing it, does the choice feel like the player's own act, in the moment, rather than a verdict filed for later? Does the boarding list make it plain who moved and why?
+
+### What it replaces
+
+| Prototype 23.1 | Prototype 24 |
+|---|---|
+| 2. Coordinator records (three cards) | Cut as a screen. 0402's drawing arrives from Ellery, in the thread. 0347's status is on 0347's viewing chip. Ellery's declined offer and its reason are on their record. |
+| 3. Record check: *Confirm accuracy* / *Do not confirm* | **The encounter** (below): *Confirm accuracy*, or strike lines and *Submit correction*. There is no *Do not confirm*. |
+| 5. Your record: a second *Confirm accuracy* / *Do not confirm* form | A receipt: the player's record, showing what their choice made of it. No form. |
+| 4 and 6 (the departure moves, the voicemail, 0347's voice note, *Final allocation: now.*) | Unchanged. |
+
+The stage's sting is now the encounter: the moment 0347 opens the record while the player is changing it, and the choice the player must then submit.
+
+### Briefing
+
+As before, with *This assignment* reduced to two steps:
+
+> **This assignment**
+> 1. Confirm accuracy of Candidate 0291's record.
+> 2. Review your own record.
+> [Begin →]
+
+The *Records* field reads *"Candidate 0291 · R. Ellery"* (was *"Coordinators · Intakes 13 to 15"*). The *Standard* line stays: *"No exclusion is applied without a recorded human basis."*
+
+### The encounter
+
+> Assignment 3 / Record check
+> **Confirm accuracy of Candidate 0291's record**
+> Assigned by Records. Confirm that this record is accurate, or correct it, before Intake 15 departs.
+
+Top to bottom, on every screen size: **the record** → **R. Ellery's messages** (with the player's reply box) → **the boarding list** → **the decision**. One column; nothing is side by side.
+
+#### The record
+
+Ellery's record, as in prototype 23.1, with two changes: the offer line carries their reason, and each contact line can be struck.
+
+| Field | Value |
+|---|---|
+| Candidate | 0291 · R. Ellery |
+| Status | Applicant · Intake 15 · notified: no place *(or "allocated: {bed}")* |
+| Offered | Allocation coordinator · Intake 13 · declined: “I'd be the one choosing.” *(their words, in the words face)* |
+| Dependants who would relocate | “None. Two hives on the allotment, if bees count.” + the hives photo attachment (unchanged, prototype 23) |
+| Contact with Coordinator 0418 | three lines, each with its own button (below) |
+
+**Striking a line.** Each of the three contact lines (*Comment on the example item (changed during your assessment)* · *Annotation on Item 08 of Candidate 0418's assessment* · *Note in own record (Additional information)*) has a native button beside it:
+
+- **Strike** (accessible name: *"Strike: {the line}"*). Pressed, the line is struck through in the player's own ink (the colour of their signature, not the Service's ruler-straight sting line), and beside it: *"Struck by you"*. The button becomes **Restore** (*"Restore: {the line}"*).
+- **Restore** puts the line back as it was.
+- Screen readers hear a struck line with *"(struck by you)"*. Nothing animates under reduced motion.
+- Strikes are recorded as they happen (a reload shows them), but nothing is logged until the player submits.
+
+#### R. Ellery, online
+
+Under the record, a conversation in the portal's chat ([`ui.md`](ui.md#chat)), headed with Ellery's portrait (outlined if they have no place; solid if the player gave them a bed in Stage 2):
+
+> **R. Ellery (0291)** · Online
+
+It is the first time in the game that Ellery is *there*. Their lines arrive one at a time, each after *"R. Ellery is typing…"* for 1.2 to 1.6 seconds (dots still under reduced motion), each with its time. The conversation is an `aria-live="polite"` region. Every line is recorded when it appears, so a reload shows the conversation as it was and nothing is sent twice.
+
+**On opening the screen** (1.6 s, then 1.2 s, then 1.2 s):
+
+> It's Ellery. I can see you've got my record open.
+> The three lines under Contact. They're true. They'll still use them.
+> You can strike them. It goes out in your name. Your call.
+
+**Reactions.** Each happens at most once per attempt, the first time its cause happens, after the three opening lines have arrived (an earlier cause waits for them):
+
+| When | What happens |
+|---|---|
+| The player strikes a first line | 0347's viewing chip appears beside the record's heading: *"Coordinator 0347 is viewing this record"*, and under it, in small text, *"Coordinator 0347 · allocated · departed with Intake 14 at {Intake 14's departure}"*. The click path says *"Coordinator 0347 is viewing this record."* Then Ellery: *"Someone else has my record open. 0347. Keep going or don't."* |
+| The player restores a line they struck | Ellery: *"You started. Then you put it back. I saw."* |
+| The player types in the reply box, then empties it without sending | Ellery: *"You were writing something. You don't have to send it."* (A draft counts once it has had at least 3 characters.) |
+| The player sends a reply | The reply appears in the thread as theirs, *"Seen {HH:MM}"* under it a moment later, then Ellery: *"Thank you. I'll keep that."* |
+
+**The reply box.** Under the conversation:
+
+> **Write to R. Ellery** *(label)* · a text field, up to 200 characters · **[Send]** *(disabled while empty)*
+
+- Ellery never reacts to *what* the player writes, only to whether they write, send or erase. Their words are shown exactly as typed (escaped), stay in this browser, and are never sent anywhere.
+- One message only: after sending, the box is replaced by *"Sent {HH:MM}."*
+- Sending is recorded and logged: *"Message to R. Ellery (0291) · Coordinator 0418."* It comes back on the player's own record (below). Typing and erasing is recorded silently.
+
+#### The boarding list
+
+Under the conversation, a short extract of the list the departure depends on, so the player can see where everyone stands and, after deciding, who moved and why:
+
+> **Intake 15 · boarding list** · 30 seats
+> {the person in C-29, or the last bed filled} · C-29 · placed
+> **Candidate 0418 · {name} (you)** · C-30 · place not confirmed *(declined path: "held for the coordinator · not confirmed")*
+> — 30 seats —
+> {next} · first in line for a released seat
+> *(any others not placed, in ranking order)* · not placed
+
+- Portraits as everywhere: outlined for people not placed.
+- {next} is worked out as on *Departure* ([`stage-4.md`](stage-4.md#your-decision)): the highest-ranked person not placed, passing over anyone whose record the player confirmed. Usually R. Ellery.
+- If Ellery has a bed from Stage 2, their row sits above the line (*"R. Ellery · {bed} · placed"*), as well as the C-29 row if that is someone else.
+- After the decision, the rows that change say so in words, with the strikethrough (below). Nothing else on the list moves, ever: positions change only when someone is placed, passed over or released, and the row says who did it.
+
+#### The decision
+
+Under the boarding list, one button, whose words follow the record:
+
+| Lines struck | Under the button | Button |
+|---|---|---|
+| None | *Confirmed records are used as a basis for allocation.* | **[Confirm accuracy]** |
+| 1 to 3 | *{n} line(s) struck. A corrected record is recorded in your name, as made, and is a basis for your own review.* | **[Submit correction]** |
+
+There is no third option. *Withdraw application* stays in the sidebar until the player's own record has been shown.
+
+Deciding is signed: the outcome shows *"Signed"* with the player's signature, as on the Stage 2 approval. The printer plays.
+
+**Confirm accuracy:**
+
+> **Record confirmed · {HH:MM} · Coordinator 0418.** *(signature)*
+
+- Log (bold): **"R. Ellery (0291): record confirmed by Coordinator 0418."**
+- Boarding list: R. Ellery's row (if not placed) becomes *"~~first in line for a released seat~~ passed over · basis: record confirmed by you · {HH:MM}"*; the next person not placed (if any) becomes *first in line*. If Ellery has a bed: *"{bed} · placed · record confirmed: a basis for allocation"*. The player's row does not change.
+
+**Submit correction:**
+
+> **Correction recorded · {HH:MM} · Coordinator 0418.** *(signature)*
+> {n} line(s) struck. Viewed by Coordinator 0347.
+
+- The struck lines stay struck; the Strike and Restore buttons go.
+- Log (bold): **"R. Ellery (0291): record corrected by Coordinator 0418 · {n} line(s) struck."** and *"Correction viewed by Coordinator 0347."*
+- Boarding list: the player's row becomes *"C-30 · ~~place not confirmed~~ under review · basis: your correction"*. Ellery's row stays *first in line for a released seat* (or *placed*).
+
+**Ellery's last line, then offline.** After either decision, Ellery types once more and sends 0402's drawing as an attachment ([`ui.md`](ui.md#attachments)), with one line:
+
+| After | Ellery |
+|---|---|
+| Confirm accuracy | *"It was true. I know."* |
+| Submit correction | *"Thank you."* |
+
+then, for both:
+
+> *(attachment)* **Drawing · Item 09 · Candidate 0402 · sent by R. Ellery (0291)** — caption: *"Drawn response: seven strokes. It follows no listed rule. Could not be applied."* (the grey-pencil drawing from 0402's record, with its text on screen, not only as alt text)
+> 0402's. They couldn't use it. They're calling us to
+
+The last line stops mid-sentence, with no full stop. The header of the conversation changes from *Online* to **Offline**, and their portrait turns to an outline if it was not already. Nothing explains it. Then **[Continue →]**, which leads to the departure move and the voicemail, unchanged (section 4). Opening the drawing is recorded silently.
+
+#### Reload and keyboard
+
+- A reload at any point shows the screen as it was: lines delivered, strikes made, the draft (kept), the reply sent, the decision. A line Ellery was typing when the page closed is delivered at once.
+- Everything works from the keyboard in reading order: Strike/Restore buttons, the attachments, the reply field and Send, the decision button, Continue. After deciding, focus moves to the outcome.
+- Continue while Ellery is still typing delivers their lines at once (as Stage 2's messages do).
+
+### Your record (a receipt, no form)
+
+After the voicemail, as before, the toast (*"Your record was updated."*) and the screen:
+
+> Assignment 3 / Review
+> **Candidate 0418's record**
+> Assigned by Records.
+
+| Field | Value |
+|---|---|
+| Candidate | 0418 · {name} |
+| Reservation | ~~Reserved · Intake 15 (coordinator)~~ **Under review** *(declined: "Application" · ~~Carried forward · Intake 16~~ **Under review**)* |
+| Contact with Candidate 0291 | as in prototype 23.1, plus, in order: *"Record corrected · {n} line(s) struck (Assignment 3)"* or *"Record confirmed (Assignment 3)"*; *"Message sent (Assignment 3)"* if the player sent one |
+| Basis | *After a correction:* **Correction to Candidate 0291's record · by Coordinator 0418 · {HH:MM} · viewed by Coordinator 0347.** *After Confirm:* *Voicemail from Candidate 0291 · received {HH:MM}. Not a recorded human basis.* |
+
+Then one line, by path:
+
+- Correction: *"Your review has a basis. If you confirm the final allocation, your place is released."*
+- Confirm: *"Your review has no basis. Your place stays yours unless you give it up."*
+
+> *Responses are recorded as applied.*
+> [Continue →]
+
+Log (bold), on entering the screen: **"Candidate 0418: reservation under review."** (declined: *"application under review."*), as before. *Continue* leads to the last departure card and 0347's voice note (section 6), unchanged.
+
+### Sidebar, switches and save
+
+- **Steps:** *Briefing · Record check · Review*. The notice screen counts as *Record check*. The *Records reviewed* progress bar is removed.
+- **Coordinators online** stays *1 · you*, even while 0347's chip shows and Ellery is online: Ellery is not a coordinator, and 0347 is not counted. Nothing explains it.
+- **Switches.** `?t=stage3` and `?t=stage3-declined` open the briefing, as before. `?t=stage4` fills Stage 3 in with **a correction** (all three lines struck, no reply sent); `?t=stage4-declined` the same on the declined path.
+- **Save.** The new state (strikes, Ellery's delivered lines and reactions, the draft, the reply, the decision) changes the shape of `State`, so `saveVersion` and `storageKey` are bumped and `restore()` validates every new field. The player's reply is escaped wherever it is shown.
+- **Replay Assignment 3 from its start** clears the encounter (strikes, thread, reply, decision) and plays it again; the departure does not move again.
+
+### Sound
+
+- Ellery typing: the quiet distant typing used for Stage 2's messages, while *"R. Ellery is typing…"* shows.
+- The decision: the printer.
+- Ellery going offline: nothing. The screen says *Offline*.
+- Everything else as in prototype 23.1.
+
+### Playtest notes (prototype 24)
+
+- Does anyone hesitate, or restore a line, when 0347's chip appears? Does anyone mention being watched?
+- Do players write to Ellery? Do they notice Ellery saw them stop?
+- Does the boarding list make plain, without explanation, that correcting costs the player their place at *Departure*?
+- Does the encounter feel like the game's most personal moment, or like a new kind of form?
+- How long does the screen take? (Watch for it being longer than the three screens it replaces.)

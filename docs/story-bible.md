@@ -4,7 +4,24 @@ Contains every spoiler. This is the single source of truth for the world, the ch
 
 **Design decisions after prototype 21** (a design session on player engagement, recorded in [`playtest.md`](playtest.md#design-session-after-prototype-21-engagement)) were built in prototypes 22 and 23 (the roadmap's phases 11 and 12).
 
+**Direction under test after prototype 23.1** (a design session on 4 December 2026, recorded in [`playtest.md`](playtest.md#design-session-after-prototype-231-the-encounter-prototype)): see [Direction under test](#direction-under-test-after-prototype-231). Phase 13 builds one encounter, the Ellery encounter in Stage 3, as its test.
+
 **Revised for the pivot after prototype 16** (see [`roadmap.md`](roadmap.md#the-pivot-decided-after-prototype-16)). Sections say which parts are **built** and which are **planned**. Where a built stage still differs from this bible, the bible describes where it is going and the roadmap says which phase changes it.
+
+## Direction under test (after prototype 23.1)
+
+**Planned, not built, except where it says phase 13.** Human players have found the game plain, disjointed, and said it "doesn't land", while loving the realistic questions, the signature, Ellery's voicemail and the mystery. A blind design review and a report from Muse (three persona playtests) agree on why: every high point is a person and a consequence; every low point is a list, a pattern or a timetable; and the player changes role three times (applicant, coordinator, checker of records) with no question carried through. The direction below answers that. It is tested with **one encounter first** (phase 13); the owner decides after playing it whether to rebuild the middle of the game around it.
+
+- **The application never ends.** Coordinators are not staff: they are applicants whose applications are still being processed. Processing other people is the next stage of the player's application. The job title stays as the lie Stage 1 tells; from Stage 2 on, the portal quietly treats the player as an applicant (*"place not confirmed"*). This already sits in the story (*Coordinators are applicants too*; the declined path's *"carried forward"*); the direction makes it the spine.
+- **A knowable queue.** The player can always see where they stand on Intake 15's boarding list, and the rule is never hidden: positions change only when someone is placed, passed over or released, and each change says who did it. There are 30 seats; the player starts below the line, with Ellery just above them. Nobody climbs except by someone else leaving the list. *Whether a place is worth having* is the open question (0347's *"It's fine here."*, the never-named Interruption), not how the list works.
+- **One person at a time.** The middle of the game is a few encounters, each one person, one act by the player's hand, one visible change to the list, instead of thirty names and a board. Each person is an echo of something the player did earlier (as Haddad and Okonkwo echo Item 03).
+- **Each encounter a different shape.** A message thread, initials beside a face, a record corrected while watched, a call-back, one where doing nothing is the decision. The same shape four times is the formula the pivot after prototype 16 removed.
+- **Every choice costs someone.** No option protects everyone for free.
+- **The truth is knowable in one playthrough.** What the Service wants from the player is their signature, and it keeps using it. Planned for the next morning: *"06:31 · Intake 16 allocation approved · Coordinator 0418"*, with the player's signature, after every ending except Unapplied (Withdraw included: the signature was on file before they left).
+
+**Phase 13, the test (prototype 24):** Stage 3's three record cards and two confirm forms become one encounter: R. Ellery online for the first time, the player able to strike the lines on their record that will be used against them, 0347 opening the record while they do, and a boarding list showing who moved. Wording in [`stage-3.md`](stage-3.md#prototype-24-phase-13-the-ellery-encounter).
+
+**Not taken from the Muse report** (reasons in [`playtest.md`](playtest.md#design-session-after-prototype-231-the-encounter-prototype)): a queue that moves without explanation; a final act assembling the player's own file from kept evidence; a *"What your answers did"* report as a replay hook.
 
 ## Logline
 
@@ -55,13 +72,14 @@ A job application for an "Allocation coordinator" quietly uses your answers to d
 - **Where they appear, in order:**
   1. **Stage 1:** the example comment (*"Is this one real? My sister…"*), which becomes *"Don't accept."* while unseen; a circle drawn on Item 08's matrix with *"it's us"*; one console line; the message at the end (*"They'll ask you about me next."*; on the declined path, since prototype 22, *"You said no. So did I. They'll ask you about me anyway."*).
   2. **Stage 2:** notes left in their record's *Additional information* field, ending on the bees.
-  3. **Stage 3:** their declined coordinator record; the record the player is asked to confirm, which since prototype 20 carries their own answer about dependants (*"None. Two hives on the allotment, if bees count."*), so every player meets the bees; *since prototype 23:* beside that answer, a photo Ellery uploaded with their application, two hives on the allotment, the only attachment a person (not a department) uploaded; the voicemail.
+  3. **Stage 3:** *(phase 13: live, for the first time — three short messages, reactions to what the player does, 0402's drawing, then offline mid-sentence; see [`stage-3.md`](stage-3.md#prototype-24-phase-13-the-ellery-encounter))*; until then, their declined coordinator record; the record the player is asked to confirm, which since prototype 20 carries their own answer about dependants (*"None. Two hives on the allotment, if bees count."*), so every player meets the bees; *since prototype 23:* beside that answer, a photo Ellery uploaded with their application, two hives on the allotment, the only attachment a person (not a department) uploaded; the voicemail.
   4. **The next morning:** a final note, which depends on the ending and on whether the player confirmed their record.
 - **What they will take:** a place that cost no one else theirs. A Stage 2 bed would leave someone else over, so Ellery does not take it; the player's own place, given or released, they take.
 
 ### Candidate 0347 — the coordinator who accepted
 
 - **Status:** allocated; departed with Intake 14. Seen viewing records in Stages 1–2 and once moves Ellery back to Unallocated.
+- *(Phase 13)* Opens Ellery's record while the player is correcting it; the chip then also shows *"allocated · departed with Intake 14 at {time}"*. A correction is logged as *"viewed by Coordinator 0347"*.
 - Sends one cheerful, slightly wrong message in Stage 3: *"It's fine here. You'll see. Accept."*, timestamped before 0347's own departure. *Since prototype 23* it arrives as a short **voice note**, warm and a little too calm, with its transcript always visible: the game's second human voice, after Ellery's frightened one.
 
 ### Candidate 0402 — the coordinator who withdrew
@@ -111,6 +129,8 @@ Stage 1 is the application. Stages 2–4 are assignments, played straight on: ea
 - **Ellery is listed again** *(since prototype 22).* Whatever Stage 1 told Ellery, they are on the board: *"R. Ellery notified: no place. Listed again for your allocation."* A ranking is not an exclusion; only the coordinator's allocation is.
 
 ### Stage 3 — The night shift (built, prototype 17; wording in `stage-3.md`)
+
+**Phase 13 (prototype 24, planned) replaces the records, the check and the player's own check with the Ellery encounter:** Ellery online and typing; the player can confirm their record as it stands, or strike its contact lines and submit a correction in their own name, which 0347 is seen viewing; there is no *Do not confirm*. Confirming makes Ellery's record a basis against them; correcting protects them and makes the correction the basis of the player's own review. A short boarding list shows who moved. Ellery sends 0402's drawing, then goes offline mid-sentence; the voicemail follows as before. The player's own record becomes a receipt, not a form. The bullets below describe prototype 23.1.
 
 Phase 7 merged the built audit (prototypes 14–15) and pre-departure checks (prototype 16) into this one stage.
 

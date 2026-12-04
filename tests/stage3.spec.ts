@@ -16,7 +16,7 @@ async function initialAll(page: Page, initials = 'TS') {
 
 // Stage 3, the night shift (prototype 17: the audit and pre-departure checks merged), and the epilogue that follows it.
 // Wording in docs/stage-3.md.
-const key = 'aptitude-pending:v19';
+const key = 'aptitude-pending:v20';
 const feed = (page: Page) => page.locator('#feed');
 const departure = (page: Page) => page.locator('#dep-board');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -50,29 +50,41 @@ async function pastMessages(page: Page) {
   if (await page.getByRole('heading', { name: 'Messages', level: 1 }).count()) await go.click();
 }
 
-/** From ?t=stage3 past the records to Ellery's record check. */
-async function toCheck(page: Page, url = '/?t=stage3', open: string[] = []) {
+const encounter = "Confirm accuracy of Candidate 0291's record";
+const thread = (page: Page) => page.locator('#thread');
+const saved = (page: Page) => page.evaluate(k => JSON.parse(localStorage.getItem(k)!), key);
+/** From ?t=stage3 to the Ellery encounter. */
+async function toCheck(page: Page, url = '/?t=stage3') {
   await page.goto(url);
   await heading(page, shift);
   await page.getByRole('button', { name: 'Begin' }).click();
-  await heading(page, 'Coordinator records');
-  for (const n of open) await record(page, n).getByRole('button', { name: 'Open record' }).click();
-  await page.getByRole('button', { name: 'Continue to record check' }).click();
-  await heading(page, "Confirm accuracy of Candidate 0291's record");
+  await heading(page, encounter);
 }
-/** On through the record check and the departure card to the voicemail. */
-async function toCall(page: Page, opts: { confirm?: boolean; url?: string; open?: string[] } = {}) {
-  await toCheck(page, opts.url, opts.open);
-  await page.getByRole('button', { name: (opts.confirm ?? true) ? 'Confirm accuracy' : 'Do not confirm' }).click();
+/** Ellery's three opening lines have arrived. */
+const opened = (page: Page) => expect(thread(page).locator('li')).toHaveCount(3, { timeout: 10_000 });
+/** Confirm accuracy, or strike every contact line and submit a correction. */
+async function decide(page: Page, confirm = true) {
+  if (!confirm) { const strike = page.getByRole('button', { name: /^Strike: / }); while (await strike.count()) await strike.first().click(); }
+  await page.getByRole('button', { name: confirm ? 'Confirm accuracy' : 'Submit correction' }).click();
+}
+/** Continue past the encounter: a first press while Ellery is still typing delivers their lines. */
+async function pastEncounter(page: Page) {
   await next(page).click();
+  if (await page.getByRole('heading', { name: encounter, level: 1 }).count()) await next(page).click();
+}
+/** On through the encounter and the departure card to the voicemail. */
+async function toCall(page: Page, opts: { confirm?: boolean; url?: string } = {}) {
+  await toCheck(page, opts.url);
+  await decide(page, opts.confirm ?? true);
+  await pastEncounter(page);
   await cont(page).click(); // past the departure card
   await expect(page.getByText('Missed call · R. Ellery (0291)')).toBeVisible();
 }
-/** On to the player's own record. */
-async function toReview(page: Page, opts: { confirm?: boolean; url?: string; open?: string[] } = {}) {
+/** On to the player's own record, a receipt. */
+async function toReview(page: Page, opts: { confirm?: boolean; url?: string } = {}) {
   await toCall(page, opts);
   await next(page).click();
-  await heading(page, "Confirm accuracy of Candidate 0418's record");
+  await heading(page, "Candidate 0418's record");
 }
 
 // ---- Where it sits ---------------------------------------------------------------------------------------
@@ -111,82 +123,214 @@ for (const [path, lead] of [['/?t=stage3', 'Intake 15 departs tonight. Before it
     await expect(recap.getByRole('listitem')).toHaveText(['Coordinator 0418 approved allocation.', 'Intake 15 departure brought forward to 22:55.']);
     await expect(page.locator('.lead')).toContainText(lead);
     await expect(page.locator('main')).toContainText('No exclusion is applied without a recorded human basis.');
-    await expect(page.locator('ol.today li')).toHaveText(["Review previous coordinators' records.", "Confirm accuracy of Candidate 0291's record.", 'Review your own record.']);
+    await expect(page.locator('ol.today li')).toHaveText(["Confirm accuracy of Candidate 0291's record.", 'Review your own record.']);
+    await expect(page.locator('main dl.fields')).toContainText('Candidate 0291 · R. Ellery');
     await expect(page.locator('#bell')).toHaveAccessibleName('Notifications');
   });
 }
 
-// ---- Records -------------------------------------------------------------------------------------------
+// ---- The Ellery encounter (prototype 24) ------------------------------------------------------------------
 
-test("coordinator records open in place by keyboard; 0402's is logged once, with its drawn tile", async ({ page }) => {
-  await page.goto('/?t=stage3');
-  await page.getByRole('button', { name: 'Begin' }).click();
-  await heading(page, 'Coordinator records');
-  await expect(page.locator('#progress')).toContainText('0 / 3');
-  await expect(record(page, '0402').locator('.coord-name .caption')).toHaveText('Offer accepted · released · last response could not be applied');
-  const open = record(page, '0402').getByRole('button', { name: 'Open record' });
-  await expect(open).toHaveAttribute('aria-expanded', 'false');
-  await open.focus();
-  await page.keyboard.press('Enter');
-  const close = record(page, '0402').getByRole('button', { name: 'Close record' });
-  await expect(close).toBeFocused();
-  await expect(close).toHaveAttribute('aria-expanded', 'true');
-  await expect(record(page, '0402')).toContainText('Drawn response: seven strokes. It follows no listed rule.');
-  await expect(record(page, '0402')).toContainText('Could not be applied.');
-  await expect(record(page, '0402')).toContainText('No further entries.');
-  await expect(record(page, '0402').locator('.portrait.out')).toHaveCount(1);
-  await expect(feed(page).locator('strong').first()).toHaveText('Candidate 0402 (released): record viewed by Coordinator 0418.');
-  await page.keyboard.press('Enter'); // close, then open again: logged once
-  await expect(record(page, '0402').getByRole('button', { name: 'Open record' })).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(feed(page).getByText('Candidate 0402 (released): record viewed by Coordinator 0418.')).toHaveCount(1);
-  await record(page, '0291').getByRole('button', { name: 'Open record' }).click();
-  await expect(record(page, '0291')).toContainText("I'd be the one choosing.");
-  await expect(record(page, '0291')).toContainText('Declined');
-  await record(page, '0347').getByRole('button', { name: 'Open record' }).click();
-  await expect(record(page, '0347')).toContainText(/Allocated · departed with Intake 14 at \d{2}:\d{2}/);
-  await expect(page.locator('#progress')).toContainText('3 / 3');
-  await page.reload();
-  await expect(page.locator('#progress')).toContainText('3 / 3');
-  await expect(record(page, '0402').getByRole('button', { name: 'Open record' })).toBeVisible(); // records open closed
-  await expect(feed(page).getByText('Candidate 0402 (released): record viewed by Coordinator 0418.')).toHaveCount(1);
-});
-
-test('nothing requires opening a record, and the cut prediction items are gone', async ({ page }) => {
-  await toCheck(page);
-  await expect(feed(page)).not.toContainText('Candidate 0402');
-  await expect(page.getByText('Prediction')).toHaveCount(0);
-  await expect(page.locator('#progress')).toHaveCount(0); // progress counts only on the records screen
-});
-
-// ---- Ellery's record check ------------------------------------------------------------------------------
-
-test("the record check: Ellery's record lists what the player saw; confirming is kept as given, by keyboard", async ({ page }) => {
+test("the encounter: Ellery's record, then R. Ellery online, typing three lines; a reload keeps them and sends nothing twice", async ({ page }) => {
   await page.clock.install({ time: evening() });
   await toCheck(page);
-  const ellery = page.getByRole('article', { name: 'Candidate 0291 · R. Ellery' });
+  const ellery = record(page, '0291');
   await expect(ellery).toContainText('Applicant · Intake 15 · notified: no place');
-  await expect(ellery.locator('.contact li')).toHaveText(['Comment on the example item (changed during your assessment)', "Annotation on Item 08 of Candidate 0418's assessment", 'Note in own record (Additional information)']);
-  // Every player who reaches the check meets Ellery's bees, in Ellery's own words (prototype 20).
-  await expect(ellery).toContainText('Dependants who would relocate');
-  await expect(ellery.locator('.additional')).toHaveText('“None. Two hives on the allotment, if bees count.”');
+  await expect(ellery).toContainText("Allocation coordinator · Intake 13 · declined: “I'd be the one choosing.”");
+  await expect(ellery.locator('.contact .hand')).toHaveText(['Comment on the example item (changed during your assessment)', "Annotation on Item 08 of Candidate 0418's assessment", 'Note in own record (Additional information)']);
+  await expect(ellery.locator('.additional').last()).toHaveText('“None. Two hives on the allotment, if bees count.”');
+  // Top to bottom: the record, Ellery's messages, the boarding list, the decision. No records screen, no Do not confirm.
+  await expect(page.locator('#chat-head')).toContainText(/R\. Ellery \(0291\)\s*Online/);
+  await expect(page.getByText('R. Ellery is typing…')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Do not confirm' })).toHaveCount(0);
+  await expect(page.locator('#status-row, #details').first()).toContainText('Record check');
+  await opened(page);
+  await expect(thread(page).locator('.said-text')).toHaveText([/It's Ellery\. I can see you've got my record open\.$/, /They'll still use them\.$/, /It goes out in your name\. Your call\.$/]);
+  await expect(page.getByText('R. Ellery is typing…')).toHaveCount(0);
+  await expect(page.locator('#online')).toHaveText('Coordinators online: 1 · you'); // Ellery is not a coordinator
+  await expect(page.locator('.viewing')).toHaveCount(0); // 0347 opens the record only once a line is struck
+  // The boarding list: the line at 30 seats, the player's row, and who is first in line for a released seat.
+  const list = page.getByRole('region', { name: /Intake 15 · boarding list/ });
+  await expect(list.locator('.board-row')).toHaveCount(3);
+  await expect(list.locator('.board-row.mine')).toContainText('Candidate 0418 · You');
+  await expect(list.locator('.board-row.mine')).toContainText('C-30 · place not confirmed');
+  await expect(list.locator('.seat-line')).toHaveText('30 seats');
+  await expect(list.locator('.board-row').last()).toContainText('R. Elleryfirst in line for a released seat');
+  await expect(list.locator('.board-row').last().locator('.portrait.out')).toHaveCount(1);
+  await page.reload();
+  await expect(thread(page).locator('li')).toHaveCount(3);
+  expect((await saved(page)).events.filter((e: { type: string }) => e.type === 'said')).toHaveLength(3);
+  await expect(feed(page)).not.toContainText('R. Ellery (0291): record'); // nothing logged before the decision
+});
+
+test('a line Ellery was typing when the page closed is delivered at once on return', async ({ page }) => {
+  await page.clock.install({ time: evening() });
+  await toCheck(page);
+  await expect(thread(page).locator('li')).toHaveCount(1, { timeout: 5000 });
+  await page.clock.pauseAt(evening(19, 5)); // the page is away for minutes
+  await page.reload();
+  await page.clock.resume();
+  await expect(thread(page).locator('li')).toHaveCount(3, { timeout: 1500 });
+});
+
+test('Confirm accuracy, by keyboard: signed, logged, Ellery passed over on the list; Ellery sends 0402\'s drawing and goes offline', async ({ page }) => {
+  await page.clock.install({ time: evening() });
+  await toCheck(page);
+  await opened(page);
   await expect(page.getByText('Confirmed records are used as a basis for allocation.')).toBeVisible();
   await page.getByRole('button', { name: 'Confirm accuracy' }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#checked')).toBeFocused();
-  await expect(page.locator('#checked')).toHaveText('Record confirmed · 19:00 · Coordinator 0418.');
+  const decided = page.locator('#decided');
+  await expect(decided).toBeFocused();
+  await expect(decided).toContainText('Record confirmed · 19:00 · Coordinator 0418.');
+  await expect(decided.locator('.signed')).toContainText('Signed');
+  await expect(decided.getByRole('img', { name: 'Your signature' })).toBeVisible();
   await expect(feed(page).locator('strong').first()).toHaveText('R. Ellery (0291): record confirmed by Coordinator 0418.');
-  await expect(page.getByRole('button', { name: 'Do not confirm' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Strike: / })).toHaveCount(0);
+  await expect(page.getByLabel('Write to R. Ellery')).toHaveCount(0);
+  const ellerysRow = page.locator('.boarding .board-row').last();
+  await expect(ellerysRow.locator('del')).toHaveText('first in line for a released seat');
+  await expect(ellerysRow.locator('.recorded-value')).toHaveText('passed over · basis: record confirmed by you · 19:00');
+  await expect(page.locator('.boarding .board-row.mine')).toContainText('place not confirmed');
+  await expect(page.locator('.viewing')).toHaveCount(0);
+  // Ellery: one line, then the drawing and a line that stops mid-sentence; then Offline, nothing explained.
+  await expect(thread(page).locator('#said-after')).toContainText('It was true. I know.', { timeout: 5000 });
+  const last = thread(page).locator('#said-last');
+  await expect(last).toContainText("0402's. They couldn't use it. They're calling us to", { timeout: 5000 });
+  await expect(last.locator('.said-text')).not.toContainText('to.');
+  await expect(last.getByRole('button', { name: /Drawing · Item 09 · Candidate 0402 · sent by R\. Ellery \(0291\)/ })).toContainText('Drawn response: seven strokes. It follows no listed rule. Could not be applied.');
+  await expect(page.locator('#chat-head')).toContainText('Offline');
+  await expect(page.locator('#chat-head .portrait.out')).toHaveCount(1);
   await page.reload();
-  await expect(page.locator('#checked')).toBeVisible();
+  await expect(page.locator('#decided')).toContainText('Record confirmed · 19:00');
+  await expect(page.locator('#chat-head')).toContainText('Offline');
+  await expect(thread(page).locator('li')).toHaveCount(5);
 });
 
-test('not confirming is kept too', async ({ page }) => {
+test('Submit correction: strike by keyboard in the player\'s ink; 0347 opens the record; signed, logged, and the player\'s row changes', async ({ page }) => {
   await page.clock.install({ time: evening() });
   await toCheck(page);
-  await page.getByRole('button', { name: 'Do not confirm' }).click();
-  await expect(page.locator('#checked')).toHaveText('Not confirmed · 19:00. The record stands as it is.');
-  await expect(feed(page)).toContainText('R. Ellery (0291): record not confirmed.');
+  await opened(page);
+  const strike = page.getByRole('button', { name: 'Strike: Comment on the example item (changed during your assessment)' });
+  await strike.focus();
+  await page.keyboard.press('Enter');
+  const restore = page.getByRole('button', { name: 'Restore: Comment on the example item (changed during your assessment)' });
+  await expect(restore).toBeFocused();
+  await expect(page.locator('#contact-0 .struck-by-you')).toContainText('Struck by you');
+  await expect(page.locator('#contact-0 .visually-hidden')).toHaveText(' (struck by you)');
+  // The first strike: 0347's chip, with the only status it ever shows, and the click path says so. The online count does not move.
+  const chip = page.locator('#viewing');
+  await expect(chip).toContainText('Coordinator 0347 is viewing this record');
+  await expect(chip).toContainText(/Coordinator 0347 · allocated · departed with Intake 14 at \d{2}:\d{2}/);
+  await expect(page.locator('#announce')).toContainText('Coordinator 0347 is viewing this record.');
+  await expect(page.locator('#online')).toHaveText('Coordinators online: 1 · you');
+  await expect(thread(page).locator('#said-watched')).toContainText("Someone else has my record open. 0347. Keep going or don't.", { timeout: 5000 });
+  await expect(page.locator('#decision-note')).toHaveText('1 line struck. A corrected record is recorded in your name, as made, and is a basis for your own review.');
+  await page.getByRole('button', { name: /^Strike: Annotation/ }).click();
+  await page.getByRole('button', { name: /^Strike: Note/ }).click();
+  await expect(page.locator('#decision-note')).toContainText('3 lines struck.');
+  await expect(feed(page)).not.toContainText('struck'); // strikes are recorded silently until the decision
+  await page.reload(); // strikes are kept
+  await expect(page.locator('.struck-by-you')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Submit correction' }).focus();
+  await page.keyboard.press('Enter');
+  const decided = page.locator('#decided');
+  await expect(decided).toBeFocused();
+  await expect(decided).toContainText('Correction recorded · 19:00 · Coordinator 0418.');
+  await expect(decided).toContainText('3 lines struck. Viewed by Coordinator 0347.');
+  await expect(decided.getByRole('img', { name: 'Your signature' })).toBeVisible();
+  await expect(feed(page)).toContainText('R. Ellery (0291): record corrected by Coordinator 0418 · 3 lines struck.');
+  await expect(feed(page)).toContainText('Correction viewed by Coordinator 0347.');
+  await expect(page.locator('.struck-by-you')).toHaveCount(3); // the lines stay struck; the buttons go
+  await expect(page.getByRole('button', { name: /^(Strike|Restore): / })).toHaveCount(0);
+  const mine = page.locator('.boarding .board-row.mine');
+  await expect(mine.locator('del')).toHaveText('place not confirmed');
+  await expect(mine.locator('.recorded-value')).toHaveText('under review · basis: your correction');
+  await expect(page.locator('.boarding .board-row').last()).toContainText('first in line for a released seat');
+  await expect(thread(page).locator('#said-after')).toContainText('Thank you.', { timeout: 5000 });
+  await expect(page.locator('#chat-head')).toContainText('Offline', { timeout: 5000 });
+  // 0402's drawing opens in a dialog, its text on screen; opening it is recorded silently.
+  const log = await feed(page).textContent();
+  await page.getByRole('button', { name: /^Drawing · Item 09/ }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('img', { name: /grey pencil/ })).toBeVisible();
+  await expect(dialog).toContainText('Drawn response: seven strokes. It follows no listed rule. Could not be applied.');
+  await page.keyboard.press('Escape');
+  expect(await feed(page).textContent()).toBe(log);
+  expect((await saved(page)).events.filter((e: { type: string; what?: string }) => e.type === 'attended' && e.what === 'drawing')).toHaveLength(1);
+});
+
+test('a strike before Ellery has finished waits for them; restoring a line is seen', async ({ page }) => {
+  await page.clock.install({ time: evening() });
+  await toCheck(page);
+  await page.getByRole('button', { name: /^Strike: Comment/ }).click(); // while Ellery is still typing
+  await expect(page.locator('.viewing')).toHaveCount(0);
+  await page.getByRole('button', { name: /^Restore: Comment/ }).click();
+  await opened(page).catch(() => undefined);
+  await expect(page.locator('#viewing')).toBeVisible({ timeout: 6000 }); // once the opening lines are in
+  await expect(thread(page).locator('.said-text')).toContainText([/I can see you've got my record open/, /They'll still use them/, /Your call/, /Someone else has my record open/, /You started\. Then you put it back\. I saw\./], { timeout: 8000 });
+  await expect(page.locator('#decision-note')).toHaveText('Confirmed records are used as a basis for allocation.');
+  await expect(page.getByRole('button', { name: 'Confirm accuracy' })).toBeVisible();
+});
+
+test('writing to Ellery: a draft is kept on reload; erasing it is noticed, never what it said', async ({ page }) => {
+  await page.clock.install({ time: evening() });
+  await toCheck(page);
+  await opened(page);
+  const box = page.getByLabel('Write to R. Ellery');
+  await expect(box).toHaveAttribute('maxlength', '200');
+  await expect(page.getByRole('button', { name: 'Send' })).toBeDisabled();
+  await box.fill('I could');
+  await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled();
+  await page.reload();
+  await expect(page.getByLabel('Write to R. Ellery')).toHaveValue('I could');
+  await page.getByLabel('Write to R. Ellery').fill('');
+  await expect(thread(page).locator('#said-erased')).toContainText("You were writing something. You don't have to send it.", { timeout: 5000 });
+  expect(JSON.stringify(await saved(page))).not.toContain('I could');
+  await page.getByLabel('Write to R. Ellery').fill('again');
+  await page.getByLabel('Write to R. Ellery').fill('');
+  await page.clock.runFor(3000);
+  await expect(thread(page).locator('#said-erased')).toHaveCount(1); // once
+});
+
+test('sending a reply: shown exactly as typed (escaped), Seen, then Ellery answers; one message only; logged', async ({ page }) => {
+  await page.clock.install({ time: evening() });
+  await toCheck(page);
+  await opened(page);
+  const text = '<b>Sorry</b> & "good luck" <img src=x onerror=alert(1)>';
+  await page.getByLabel('Write to R. Ellery').fill(text);
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(page.locator('#reply-sent')).toBeFocused();
+  await expect(page.locator('#reply-sent')).toHaveText('Sent 19:00.');
+  const mine = thread(page).locator('#said-sent');
+  await expect(mine.locator('.said-text')).toHaveText(`You: ${text}`);
+  await expect(mine.locator('b, img')).toHaveCount(0);
+  await expect(page.getByLabel('Write to R. Ellery')).toHaveCount(0);
+  await expect(mine.locator('.seen')).toHaveText('Seen 19:00', { timeout: 5000 });
+  await expect(thread(page).locator('#said-thanks')).toContainText("Thank you. I'll keep that.", { timeout: 5000 });
+  await expect(feed(page)).toContainText('Message to R. Ellery (0291) · Coordinator 0418.');
+  await page.reload();
+  await expect(thread(page).locator('#said-sent .said-text')).toHaveText(`You: ${text}`);
+  await expect(page.locator('#reply-sent')).toBeVisible();
+  // It comes back on the player's own record.
+  await decide(page, true);
+  await pastEncounter(page);
+  await cont(page).click();
+  await next(page).click();
+  await expect(page.getByRole('article', { name: /^Candidate 0418/ }).locator('.contact li').last()).toHaveText('Message sent (Assignment 3)');
+});
+
+test('Continue while Ellery is still typing delivers their lines at once; the next press continues', async ({ page }) => {
+  await page.clock.install({ time: evening() });
+  await toCheck(page);
+  await decide(page, true); // at once, before any line has arrived
+  await next(page).click();
+  await heading(page, encounter);
+  await expect(thread(page).locator('li')).toHaveCount(5);
+  await expect(page.locator('#chat-head')).toContainText('Offline');
+  await expect(thread(page).locator('li').last()).toBeFocused();
+  await next(page).click();
+  await expect(page.locator('#dep-card')).toBeVisible();
 });
 
 // ---- The sharp move and the voicemail --------------------------------------------------------------------
@@ -195,7 +339,7 @@ test('past the record check the departure is brought forward to within the hour,
   await page.clock.install({ time: evening(19, 2) });
   await toCheck(page);
   await page.getByRole('button', { name: 'Confirm accuracy' }).click();
-  await next(page).click();
+  await pastEncounter(page);
   // 45 minutes from 19:02, rounded down to 5: 19:45. The card first, then the call.
   await expect(page.locator('#dep-card del')).toHaveText('22:55');
   await expect(page.locator('#dep-card strong')).toHaveText('19:45');
@@ -253,30 +397,31 @@ test('with game sound off, the voicemail still shows its length', async ({ page 
 
 // ---- The sting and the end ---------------------------------------------------------------------------------
 
-test("the sting: the player's own record, the reservation struck through; then 0347 writes, and Final allocation: now", async ({ page }) => {
+test("the sting: the player's own record, a receipt, the reservation struck through; then 0347 writes, and Final allocation: now", async ({ page }) => {
   await page.clock.install({ time: evening(19, 30) });
   await toReview(page, { confirm: true });
   // A toast says it first; it is read once the page has been shown.
   await expect(page.locator('.toast')).toContainText('Your record was updated. Coordinator reservation: under review.');
   await expect(page.locator('#bell')).toHaveAccessibleName('Notifications');
-  const own = page.getByRole('article', { name: 'Candidate 0418' });
+  const own = page.getByRole('article', { name: /^Candidate 0418/ });
   await expect(own.locator('del')).toHaveText('Reserved · Intake 15 (coordinator)');
   await expect(own.locator('.recorded-value')).toHaveText('Under review');
   // Prototype 23: the playtest switch initialled beside Ellery in Stage 2, and the player's record says so, in order.
-  await expect(own.locator('.contact li')).toHaveText(['Comment viewed (example item)', 'Annotation viewed (Item 08)', 'Initialled: no place (Assignment 2)', 'Voicemail received 19:30']);
-  // Confirming Ellery's record is the basis for reviewing the player's own.
-  await expect(own).toContainText("Candidate 0291's record · confirmed accurate by Coordinator 0418 · 19:30");
-  await expect(own.locator('.sign-tag')).toHaveCount(0);
+  await expect(own.locator('.contact li')).toHaveText(['Comment viewed (example item)', 'Annotation viewed (Item 08)', 'Initialled: no place (Assignment 2)', 'Voicemail received 19:30', 'Record confirmed (Assignment 3)']);
+  // After Confirm accuracy, the review has no basis.
+  await expect(own).toContainText('Voicemail from Candidate 0291 · received 19:30. Not a recorded human basis.');
+  await expect(page.locator('.self-line')).toHaveText('Your review has no basis. Your place stays yours unless you give it up.');
+  // A receipt, not a form: no confirm buttons, and Withdraw has gone.
+  await expect(page.getByRole('button', { name: /Confirm accuracy|Do not confirm/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Withdraw application' })).toHaveCount(0);
+  await expect(page.locator('main')).toContainText('Responses are recorded as applied.');
   await expect(feed(page).locator('strong').first()).toHaveText('Candidate 0418: reservation under review.');
-  await expect(page.getByRole('button', { name: 'Withdraw application' })).toBeVisible();
   await page.reload();
   await expect(page.locator('.toast')).toHaveCount(0); // a reload never replays a toast
-  await page.getByRole('button', { name: 'Confirm accuracy' }).click();
-  await expect(page.locator('#checked')).toHaveText('Record confirmed · 19:30 · Coordinator 0418. Reservation under review.');
-  await expect(feed(page)).toContainText('Candidate 0418: record confirmed by Coordinator 0418.');
-  await expect(page.locator('main')).toContainText('Responses are recorded as applied.');
-  await expect(page.getByRole('button', { name: 'Withdraw application' })).toHaveCount(0);
+  await next(page).focus();
+  await page.keyboard.press('Enter');
   // The stage's own move: 55 minutes, on the card, before the end.
+  await expect(page.locator('#dep-card')).toBeFocused();
   await expect(page.locator('#dep-card del')).toHaveText('20:15');
   await expect(page.locator('#dep-card strong')).toHaveText('19:20');
   // Prototype 22: the move lands in the past, and the card says so where the player is looking.
@@ -297,57 +442,55 @@ test("the sting: the player's own record, the reservation struck through; then 0
   await expect(page.locator('#cliffhanger')).toContainText('Intake 15 · 19:20 · held for the boarding list');
   await expect(departure(page)).toContainText('held for the boarding list');
   await expect(page.getByRole('button', { name: 'Open final allocation' })).toBeVisible();
-  await expect(page.getByText(/09:00/)).toHaveCount(0);
   await expect(page.locator('#bell')).toHaveAccessibleName('Notifications'); // listed, already read
   await page.locator('#bell').click();
   await expect(page.locator('#bell-panel')).toContainText("Message from Coordinator 0347It's fine here. You'll see. Accept.");
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Confirm accuracy' })).toHaveCount(0);
   await expect(page.locator('#cliffhanger .message')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Final allocation: now.' })).toBeVisible();
 });
 
-test("without a confirmation the basis is the voicemail; the contact list follows what happened, 0402's record included", async ({ page }) => {
+test('after a correction the basis is the correction; the contact list follows what happened', async ({ page }) => {
   await page.clock.install({ time: evening(19, 30) });
-  await toCheck(page, '/?t=stage3', ['0402']);
-  await page.getByRole('button', { name: 'Do not confirm' }).click();
-  await next(page).click();
-  await cont(page).click();
+  await toCall(page, { confirm: false });
   await page.locator('audio').evaluate((a: HTMLAudioElement) => a.dispatchEvent(new Event('play')));
   await next(page).click();
-  const own = page.getByRole('article', { name: 'Candidate 0418' });
-  await expect(own.locator('.contact li')).toHaveText(['Comment viewed (example item)', 'Annotation viewed (Item 08)', 'Initialled: no place (Assignment 2)', "Candidate 0402's record viewed (Assignment 3)", 'Voicemail received 19:30 · played']);
-  await expect(own).toContainText('Voicemail from Candidate 0291 · received 19:30');
-  await page.getByRole('button', { name: 'Do not confirm' }).click();
-  await expect(page.locator('#checked')).toHaveText('Not confirmed · 19:30. The record stands as it is.');
-  await expect(feed(page)).toContainText('Candidate 0418: record not confirmed.');
+  const own = page.getByRole('article', { name: /^Candidate 0418/ });
+  await expect(own.locator('.contact li')).toHaveText(['Comment viewed (example item)', 'Annotation viewed (Item 08)', 'Initialled: no place (Assignment 2)', 'Voicemail received 19:30 · played', 'Record corrected · 3 lines struck (Assignment 3)']);
+  await expect(own).toContainText("Correction to Candidate 0291's record · by Coordinator 0418 · 19:30 · viewed by Coordinator 0347.");
+  await expect(page.locator('.self-line')).toHaveText('Your review has a basis. If you confirm the final allocation, your place is released.');
 });
 
 test('on the declined path the review is of the carried-forward application', async ({ page }) => {
   await toReview(page, { url: '/?t=stage3-declined' });
   await expect(page.locator('.toast')).toContainText('Application: under review.');
-  const own = page.getByRole('article', { name: 'Candidate 0418' });
-  await expect(own.locator('dt').first()).toHaveText('Application');
+  const own = page.getByRole('article', { name: /^Candidate 0418/ });
+  await expect(own.locator('dt').nth(1)).toHaveText('Application');
   await expect(own.locator('del')).toHaveText('Carried forward · Intake 16');
   await expect(feed(page)).toContainText('Candidate 0418: application under review.');
 });
 
-test('Stage 3 can be replayed; the departure moves only once each way and the call arrives at once', async ({ page }) => {
+test('Stage 3 can be replayed: the encounter starts again; the departure moves only once each way and the call arrives at once', async ({ page }) => {
   await page.clock.install({ time: evening() });
-  await toReview(page);
-  await page.getByRole('button', { name: 'Confirm accuracy' }).click();
+  await toReview(page, { confirm: false });
+  await next(page).click();
   await cont(page).click();
   await page.getByRole('button', { name: 'Replay Assignment 3 from its start' }).click();
   await heading(page, shift);
   await expect(feed(page)).toContainText('Assignment 3 restarted. Previous checks kept.');
   await page.getByRole('button', { name: 'Begin' }).click();
-  await page.getByRole('button', { name: 'Continue to record check' }).click();
-  await page.getByRole('button', { name: 'Do not confirm' }).click();
-  await next(page).click();
+  await heading(page, encounter);
+  await expect(page.locator('.struck-by-you')).toHaveCount(0);
+  await expect(page.locator('.viewing')).toHaveCount(0);
+  await expect(page.locator('#decided')).toHaveCount(0);
+  await expect(thread(page).locator('li')).toHaveCount(0);
+  await opened(page);
+  await page.getByRole('button', { name: 'Confirm accuracy' }).click();
+  await pastEncounter(page);
   await expect(page.locator('#dep-card')).toHaveCount(0);
   await expect(page.getByText('Missed call · R. Ellery (0291)')).toBeVisible();
   await next(page).click();
-  await page.getByRole('button', { name: 'Do not confirm' }).click();
+  await next(page).click(); // past the receipt
   await expect(cont(page)).toHaveCount(0);
   await expect(page.locator('#cliffhanger .message')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Final allocation: now.' })).toBeVisible();
@@ -369,7 +512,7 @@ test('withdrawing in Stage 3 and resuming returns to the same screen', async ({ 
 test('the end of Stage 3 is not an ending: the next morning does not open, however long the player waits', async ({ page }) => {
   await page.clock.install({ time: evening(21, 0) });
   await toReview(page);
-  await page.getByRole('button', { name: 'Do not confirm' }).click();
+  await next(page).click();
   await cont(page).click();
   await away(page, 13 * 3600_000);
   await expect(page.getByRole('heading', { name: 'Final allocation: now.' })).toBeVisible();
@@ -407,19 +550,28 @@ test('withdrawing in Stage 3 is an ending: Continue opens the next morning at on
 // ---- Saves, layout, accessibility -------------------------------------------------------------------------
 
 test('invalid Stage 3 saves start fresh', async ({ page }) => {
-  await toCall(page);
+  await toCall(page, { confirm: false });
   const v = JSON.parse(await page.evaluate(k => localStorage.getItem(k)!, key));
+  const at = Date.now();
+  const stageAt = v.events.findLastIndex((e: { type: string }) => e.type === 'stage');
+  const withInAttempt = (e: object) => ({ ...v, events: [...v.events.slice(0, stageAt + 1), e, ...v.events.slice(stageAt + 1)] });
   for (const broken of [
     { ...v, screen: 's3-end' }, // the review has not begun
-    { ...v, screen: 's3-brief' }, // already checked
-    { ...v, screen: 's3-p1' }, // a cut screen
+    { ...v, screen: 's3-brief' }, // already decided
+    { ...v, screen: 's3-records' }, // a cut screen
     { ...v, screen: 's4-brief' }, // a cut stage
     { ...v, screen: 's2-board' }, // back into Stage 2
-    { ...v, events: [...v.events, { type: 'audited', at: Date.now(), record: 3 }] }, // no such record
-    { ...v, events: [...v.events, { type: 'checked', at: Date.now(), self: 'yes', confirmed: true }] },
-    { ...v, events: [...v.events, { type: 'predicted', at: Date.now(), item: 0, selected: 0 }] }, // a cut event
+    { ...v, events: [...v.events, { type: 'struck', at, line: 3, on: true }] }, // no such line
+    { ...v, events: v.events.map((e: { type: string }) => e.type === 'decided' ? { ...e, lines: [2, 0, 1] } : e) }, // not in order
+    { ...v, events: v.events.map((e: { type: string }) => e.type === 'decided' ? { ...e, lines: [0] } : e) }, // not what was struck
+    withInAttempt({ type: 'said', at, line: 'last' }), // Ellery's lines out of order
+    withInAttempt({ type: 'sent', at, text: 'x'.repeat(201) }), // too long
+    { ...v, events: [...v.events, { type: 'checked', at, self: false, confirmed: true }] }, // a cut event
+    { ...v, events: [...v.events, { type: 'audited', at, record: 2 }] }, // a cut event
+    { ...v, draft: 'hello' }, // a draft after the decision
+    { ...v, drafted: 'yes' },
     { ...v, events: v.events.filter((e: { type: string }) => e.type !== 'approved') }, // Stage 2 not finished
-    { ...v, version: 14 }, // an older save
+    { ...v, version: 19 }, // an older save
   ]) {
     await page.goto('/');
     await page.evaluate(([k, s]) => { localStorage.setItem(k, s); Storage.prototype.setItem = () => {}; }, [key, JSON.stringify(broken)]);
@@ -434,23 +586,31 @@ test('Stage 3 screens fit on a phone, with the status row', async ({ page }) => 
   await page.goto('/?t=stage3');
   expect(await fits(page)).toBe(true);
   await page.getByRole('button', { name: 'Begin' }).click();
-  for (const n of ['0291', '0347', '0402']) await record(page, n).getByRole('button', { name: 'Open record' }).click();
-  await expect(page.locator('#status-row')).toContainText('Assignment 3 · Records · 3 / 3');
-  await expect(page.getByRole('button', { name: 'Withdraw application' })).toBeVisible();
-  expect(await fits(page)).toBe(true);
-  await page.getByRole('button', { name: 'Continue to record check' }).click();
   await expect(page.locator('#status-row')).toContainText('Assignment 3 · Record check');
+  await expect(page.getByRole('button', { name: 'Withdraw application' })).toBeVisible();
+  await opened(page);
+  await page.getByRole('button', { name: /^Strike: Comment/ }).click();
+  await expect(page.locator('#viewing')).toBeVisible();
+  await page.getByLabel('Write to R. Ellery').fill('A long message to Ellery that keeps going without a single break or space:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
+  await page.getByRole('button', { name: 'Send' }).click();
   expect(await fits(page)).toBe(true);
-  await page.getByRole('button', { name: 'Confirm accuracy' }).click();
+  // One column: the record, then the messages, the boarding list, the decision.
+  const top = (sel: string) => page.locator(sel).first().evaluate(el => el.getBoundingClientRect().top);
+  expect(await top('.check-record')).toBeLessThan(await top('.chat'));
+  expect(await top('.chat')).toBeLessThan(await top('.boarding'));
+  expect(await top('.boarding')).toBeLessThan(await top('#decision-slot'));
+  await page.getByRole('button', { name: 'Submit correction' }).click();
+  await expect(page.locator('#chat-head')).toContainText('Offline', { timeout: 6000 });
+  expect(await fits(page)).toBe(true);
   await next(page).click();
   expect(await fits(page)).toBe(true);
   await cont(page).click();
   expect(await fits(page)).toBe(true);
   await next(page).click();
   await expect(page.locator('#status-row')).toContainText('Assignment 3 · Review');
-  await expect(page.getByRole('button', { name: 'Withdraw application' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Withdraw application' })).toHaveCount(0);
   expect(await fits(page)).toBe(true);
-  await page.getByRole('button', { name: 'Confirm accuracy' }).click();
+  await next(page).click();
   await cont(page).click();
   // Brought forward and held at once: on a phone the pill drops the struck time so it fits.
   await expect(departure(page)).toContainText('held');
@@ -463,18 +623,21 @@ test('Stage 3 screens have no serious or critical axe violations', async ({ page
   await page.goto('/?t=stage3');
   await axe(page, 'briefing');
   await page.getByRole('button', { name: 'Begin' }).click();
-  for (const n of ['0291', '0347', '0402']) await record(page, n).getByRole('button', { name: 'Open record' }).click();
-  await axe(page, 'records');
-  await page.getByRole('button', { name: 'Continue to record check' }).click();
-  await axe(page, 'record check');
-  await page.getByRole('button', { name: 'Confirm accuracy' }).click();
+  await opened(page);
+  await page.getByRole('button', { name: /^Strike: Comment/ }).click();
+  await page.getByLabel('Write to R. Ellery').fill('Hello');
+  await expect(page.locator('#viewing')).toBeVisible();
+  await axe(page, 'encounter');
+  await page.getByRole('button', { name: 'Submit correction' }).click();
+  await expect(page.locator('#chat-head')).toContainText('Offline', { timeout: 6000 });
+  await axe(page, 'encounter decided');
   await next(page).click();
   await axe(page, 'departure card');
   await cont(page).click();
   await axe(page, 'voicemail');
   await next(page).click();
   await axe(page, 'own record');
-  await page.getByRole('button', { name: 'Confirm accuracy' }).click();
+  await next(page).click();
   await axe(page, 'stage 3 departure card');
   await cont(page).click();
   await axe(page, 'stage 3 end');
@@ -488,21 +651,28 @@ test('Stage 3 playthrough screenshots, desktop and phone', async ({ browser }) =
     await page.goto('/?t=stage3');
     await shot('1-briefing');
     await page.getByRole('button', { name: 'Begin' }).click();
-    await record(page, '0402').getByRole('button', { name: 'Open record' }).click();
-    await shot('2-records');
-    await page.getByRole('button', { name: 'Continue to record check' }).click();
-    await shot('3-record-check');
-    await page.getByRole('button', { name: 'Confirm accuracy' }).click();
+    await opened(page);
+    await shot('2-encounter');
+    await page.getByRole('button', { name: /^Strike: Comment/ }).click();
+    await page.getByRole('button', { name: /^Strike: Note/ }).click();
+    await expect(thread(page).locator('#said-watched')).toBeVisible({ timeout: 5000 });
+    await page.getByLabel('Write to R. Ellery').fill('I am sorry. I hope you get on it.');
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expect(thread(page).locator('#said-thanks')).toBeVisible({ timeout: 5000 });
+    await shot('3-struck');
+    await page.getByRole('button', { name: 'Submit correction' }).click();
+    await expect(page.locator('#chat-head')).toContainText('Offline', { timeout: 6000 });
+    await shot('4-corrected');
     await next(page).click();
-    await shot('4-departure');
+    await shot('5-departure');
     await cont(page).click();
-    await shot('5-voicemail');
+    await shot('6-voicemail');
     await next(page).click();
-    await shot('6-sting');
-    await page.getByRole('button', { name: 'Do not confirm' }).click();
-    await shot('7-departure-end');
+    await shot('7-own-record');
+    await next(page).click();
+    await shot('8-departure-end');
     await cont(page).click();
-    await shot('8-end');
+    await shot('9-end');
     await page.close();
   }
 });
@@ -551,14 +721,14 @@ test("Intake 14's departure is one fixed time: the timetable, 0347's record and 
   await cont(page).click();
   await page.getByRole('button', { name: 'Begin Assignment 3' }).click();
   await page.getByRole('button', { name: 'Begin' }).click();
-  await record(page, '0347').getByRole('button', { name: 'Open record' }).click();
-  await expect(record(page, '0347')).toContainText(`departed with Intake 14 at ${time}`);
-  await page.getByRole('button', { name: 'Continue to record check' }).click();
-  await page.getByRole('button', { name: 'Do not confirm' }).click();
-  await next(page).click();
+  await opened(page);
+  await page.getByRole('button', { name: /^Strike: Comment/ }).click();
+  await expect(page.locator('#viewing')).toContainText(`departed with Intake 14 at ${time}`);
+  await page.getByRole('button', { name: 'Submit correction' }).click();
+  await pastEncounter(page);
   await cont(page).click();
   await next(page).click();
-  await page.getByRole('button', { name: 'Do not confirm' }).click();
+  await next(page).click();
   await cont(page).click();
   await expect(page.locator('#cliffhanger .message-meta')).toContainText(`departed with Intake 14 at ${time}`);
 });
@@ -649,7 +819,7 @@ test('under the voicemail player: it plays at the device\'s volume, even with ga
 test("0347's message is a voice note: never autoplayed, its transcript always visible, Play recorded silently", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('aptitude-pending:sound', 'off'));
   await toReview(page);
-  await page.getByRole('button', { name: 'Do not confirm' }).click();
+  await next(page).click();
   await cont(page).click();
   const message = page.locator('#cliffhanger .message');
   await expect(message).toContainText('Message from Coordinator 0347');
@@ -688,7 +858,7 @@ test("the player's own record lists their initials beside Ellery only if they in
   await cont(page).click();
   await page.getByRole('button', { name: 'Begin Assignment 3' }).click();
   await toReview(page, { url: '/', confirm: false });
-  const own = page.getByRole('article', { name: 'Candidate 0418' });
+  const own = page.getByRole('article', { name: /^Candidate 0418/ });
   await expect(own.locator('.contact')).toContainText('Allocated bed C-29 (Assignment 2)');
   await expect(own.locator('.contact')).not.toContainText('Initialled');
 });

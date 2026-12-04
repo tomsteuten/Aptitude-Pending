@@ -182,6 +182,45 @@ The owner passed on three fixes from a playtest of prototype 22 (the "Muse playt
 
 **To watch:** whether players now place people by hand rather than pressing *Auto-allocate*, and whether that changes who they leave over.
 
+## Design session after prototype 23.1 (the encounter prototype)
+
+A design-only session with the owner on 3–4 December 2026, after prototype 23.1. No code changed. Two inputs:
+
+- **A blind design review** by Claude Code: the whole game played twice before reading any docs (desktop 1280 at 20:40: accepted, truthful replies, Ellery swapped into a bed, both records refused, place given to K. Mbeki; phone 390 at 23:30: declined, both replies untrue, auto-allocated, both records confirmed, a drawn response). Saved in [`playtest-reviews/2026-12-03-blind-design-review.md`](playtest-reviews/2026-12-03-blind-design-review.md).
+- **A design report from Muse** with three constrained persona playtests (the Skimmer, the Distracted Phone Player, the Feelings-First Player), proposing a pivot. Summarised in [`playtest-reviews/2026-12-04-muse-design-report.md`](playtest-reviews/2026-12-04-muse-design-report.md).
+
+**What the owner reports from human players:** the realistic opening questions, the signature, Ellery's voicemail and the mystery are loved; the game is a bit plain, sometimes confusing, disjointed; it "doesn't land".
+
+**What both reviews found.** Every high point is a person and a consequence (Item 03's receipt with the player's signature; Haddad's and Okonkwo's replies; Ellery's message and voicemail; the final allocation). Every low point is a list, a pattern or a timetable (the ordinary and pattern items, the timetable, the 30-name board, the repeated departure notices, and, in the blind review, Stage 3's two confirm forms). The player changes role three times with no question carried through. In Stage 3, *Do not confirm* twice protected Ellery and kept the player's place at no cost: the stage's choice had no price. Ellery, the heart of the game, is never live.
+
+### Decided
+
+| Decision | Where |
+|---|---|
+| **Prototype one encounter first**, in the real game, before deciding on any rebuild: the Ellery encounter in Stage 3. | Phase 13; [`stage-3.md`](stage-3.md#prototype-24-phase-13-the-ellery-encounter) |
+| **The application never ends** as the direction under test: coordinators are applicants still being processed. The job title stays as Stage 1's lie. | Bible, [Direction under test](story-bible.md#direction-under-test-after-prototype-231) |
+| **The queue is knowable.** Positions change only when someone is placed, passed over or released, and each change says who did it. (The Muse report proposed a queue that moves with no explanation; rejected below.) | Bible; phase 13's boarding list |
+| **No free refusal.** *Do not confirm* is removed: the encounter offers *Confirm accuracy* or *Submit correction*, and each costs someone. | Phase 13 |
+| **Ellery reacts to what the player does, not to what they write**: a real reply box, one message, never parsed. Ellery's lines react to sending, erasing a draft, and striking then restoring a line. | Phase 13 |
+| **The 06:31 reveal** (*"Intake 16 allocation approved · Coordinator 0418"*, with the player's signature) after every ending except Unapplied, Withdraw included. | Phase 14 |
+| The Muse report's small fixes (Item 03 framing line, Mbeki's chair, Auto-allocate warning, Haddad's dependants), and cutting the protection line at *Departure* and Item 02. | Phase 14 |
+
+### Not taken from the Muse report, with reasons
+
+- **A queue that moves with no explanation** ("14th becomes 3rd"). It contradicts the owner's preference for a knowable truth and the principle that the interface explains itself; a number that moves often for no findable reason becomes noise, as the departure notices did (the report's own pattern 4); and it invites score-chasing. The knowable queue keeps *"is this saving me or destroying me?"* in the story (what a place is worth), not in a hidden rule.
+- **Act 3: assembling the player's own file from evidence kept during the shift.** An inventory of documents at the climax: the paperwork players find dull. The final allocation already scores highest; keep its shape.
+- **A *"What your answers did"* report as a replay hook.** A document that explains everything afterwards (the *stakes arrive retrospectively* problem the report itself diagnoses), and it pushes towards the multiple playthroughs the owner has parked. The 06:31 line does the closing job in one line.
+- **Showing refusal as an explicit choice in Act 1.** It would give the ending away. Seeding the drawn answer earlier (0402, Ellery's red pen) is kept as a consideration for phase 15.
+- **Four or five encounters of the same shape.** Kept as an idea, but each must be a different shape, or it becomes the formula removed after prototype 16.
+
+### To watch after prototype 24
+
+- Does anyone hesitate, restore a line or withdraw when 0347's chip appears?
+- Do players write to Ellery? Does *"You started. Then you put it back. I saw."* land as being seen by a person, or as surveillance by the game?
+- Does the boarding list make it plain that correcting costs the player their place at *Departure*, without anyone explaining it?
+- Is Stage 3 now shorter or longer than before? Does it feel like the game's most personal moment, or like a new form?
+- With *Do not confirm* gone, which do players choose, and do they feel the choice was theirs?
+
 ## Running a blind AI playtest
 
 For AI reviews with no knowledge of the game, as used after prototype 20:
