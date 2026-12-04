@@ -72,7 +72,7 @@ export const closingSidebar = () => ({ title: 'Candidate 0418', steps: [], curre
 export function closingClick(action: string, ctx: Context) {
   if (action === 'boarding-all') { ctx.send({ type: 'board', count: boardingRows(ctx.state()).length, now: ctx.now() }); document.querySelector<HTMLElement>('[data-action="morning"]')?.focus(); return true; }
   if (action === 'closing-send') { ctx.send({ type: 'closing-send', now: ctx.now() }); return true; }
-  if (action === 'closing-next') { ctx.send({ type: 'closing-next', now: ctx.now() }); return true; }
+  if (action === 'closing-next') { ctx.send({ type: 'closing-next', now: ctx.now() }); scrollTo(0, 0); return true; }
   return false;
 }
 export function bindClosing(app: HTMLElement, ctx: Context) {

@@ -255,7 +255,7 @@ test('reduced motion boards at once; every closing screen fits 390×844, keyboar
   await morning(page).focus(); await page.keyboard.press('Enter'); await heading(page,'R. Ellery (0291)');
   await page.getByLabel('Write to R. Ellery').fill('Thank you.'); await page.getByRole('button',{name:'Send',exact:true}).focus(); await page.keyboard.press('Enter');
   await morning(page).click(); expect(await fits(page)).toBe(true); await axe(page,'farewell');
-  await morning(page).click(); await heading(page,'The next morning'); await morning(page).click();
+  await morning(page).click(); await heading(page,'The next morning'); expect(await page.evaluate(()=>scrollY)).toBe(0); await morning(page).click();
   expect(await fits(page)).toBe(true); await axe(page,'morning');
   await morning(page).click(); expect(await fits(page)).toBe(true); await axe(page,'posting');
   await page.screenshot({path:'test-results/ending-phone.png',fullPage:true});

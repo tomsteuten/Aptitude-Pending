@@ -552,7 +552,7 @@ test('withdraw before Departure keeps Resume until the closing sequence; the fin
   await page.goto('/?t=stage3'); await page.getByRole('button', { name: 'Withdraw application' }).click();
   await expect(page.getByRole('button', { name: 'Resume application' })).toBeVisible();
   await next(page).click(); await heading(page, 'R. Ellery (0291)');
-  await next(page).click(); await expect(page.locator('#farewell-thread')).toContainText("They gave me your place. I didn't go.");
+  await next(page).click(); await expect(page.locator('#farewell-thread .said-text')).toHaveText(["They gave me your place.", "I didn't go."]);
   await next(page).click(); await heading(page, 'The next morning'); await next(page).click();
   await expect(page.locator('#intake16')).toBeVisible(); await next(page).click();
   await heading(page, 'Allocation coordinator (temporary)');

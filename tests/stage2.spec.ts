@@ -552,7 +552,7 @@ test('giving R. Ellery a bed sticks: Stage 3 and the next morning say so', async
   await page.getByRole('button', { name: 'Show all', exact: true }).click();
   await page.getByRole('button', { name: 'Continue →' }).click();
   await page.getByRole('button', { name: 'Continue →' }).click();
-  await expect(page.locator('#farewell-thread')).toContainText("You put me on it. I didn't go. You did.");
+  await expect(page.locator('#farewell-thread .said-text')).toHaveText(["You put me on it. I didn't go.", "You did."]);
   await page.getByRole('button', { name: 'Continue →' }).click();
   await heading(page, 'The next morning');
   await expect(page.locator('main')).toContainText('It was held for the boarding list. 29 boarded. Candidate 0418 was on it.');
