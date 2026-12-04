@@ -451,3 +451,50 @@ Placing people one by one on the board meant scrolling up to the applicant list 
 - When Coordinator 0347's move redraws the board, focus stays where it was.
 - **On a desktop (1100 px wide or more)** *Unallocated* and *Block C* sit side by side, each in its own column that scrolls on its own, so a placement needs no page scrolling. The record tray stays pinned to the bottom of the screen, a little lower than before so the columns fit above it.
 - Unchanged: 30 cards, 29 beds, *Auto-allocate*, *Clear board*, drag-and-drop, and what screen readers hear.
+
+## Phase 14 (planned): the initials outline the face; one line beside each face
+
+From a Gemini sketch of the game, reviewed after prototype 24 (see [`playtest.md`](playtest.md#after-prototype-24-geminis-sketch-and-people-who-feel-alive)). Both change *Allocation submitted* only.
+
+**Initialling outlines the face, at once.** Today each portrait in *Not placed* turns to an outline on approval. From phase 14 it turns the moment the player initials beside it: the player's own hand does the outlining, one face at a time. The fade takes about a second (instant under reduced motion). Screen readers hear *"Initialled beside {name}. Outlined."* *Return to the board* restores the portraits with the initials, as before. Approval changes nothing more on the faces.
+
+**One human line beside each face.** Under each name in *Not placed*, the person's own *Additional information*, in their words, in the words face, exactly as on the board's record (for example K. Mbeki: *"Can I bring my mother's chair? It folds."*; R. Ellery: their note, shortened to its last sentence, *"Someone will need to feed the bees."*). People whose *Additional information* is *"—"* show nothing. It is the Muse report's "story recap", placed where it weighs most: beside the face the player is about to initial. The same line comes with them to *Departure*'s *Not placed* list.
+
+## Phase 14b (planned): people who feel alive
+
+Decided with the owner after prototype 24 (see [`playtest.md`](playtest.md#after-prototype-24-geminis-sketch-and-people-who-feel-alive)). **No API, nothing sent anywhere, nothing random:** every variation comes from what the player did, or from their real clock. All new lines are recorded when they appear, so a reload shows them as they were.
+
+### Silence is noticed
+
+On *Messages*, if a message has been on screen for **40 seconds** without a reply, while the page is visible and the player is still on *Messages*, its sender sends one follow-up. Once per sender per attempt; never after the player has replied; nothing fails, and *Continue* is unaffected.
+
+| Sender | Follow-up |
+|---|---|
+| M. Haddad | *"Sorry to write again. I just need to know if we're on it."* (text) |
+| J. Okonkwo | a **voice note**, 0:03 or so, with its transcript: *"Are you still there? … It's alright. I'll wait."* (see [Voice notes](#voice-notes)) |
+
+**Typing that stops and starts.** Before a line back to *"I didn't choose you"*, the sender's *"{name} is typing…"* shows for about a second, stops for about a second, then starts again before the line arrives. Nowhere else, so it reads as hesitation, not a pattern. Dots still under reduced motion.
+
+### They remember, and they know each other
+
+- **The second sender mentions the first.** Whoever writes second adds one sentence at the end: M. Haddad *"I think J. Okonkwo wrote to you too."*; J. Okonkwo *"M. Haddad's written to you as well, I think."*
+- **They know how long the player took.** The sender recorded as *not placed* adds one sentence, from the player's Item 03 response time (already recorded): under 5 seconds, *"Item 03 says you decided in {n} seconds."*; over 20 seconds, *"Item 03 says you took {n} seconds to decide."*; otherwise nothing. Nothing explains how they can see it.
+- **The clock.** The first message of the evening opens with *"Sorry to write so late."* between 00:00 and 04:59, *"Sorry to write so early."* between 05:00 and 08:59, local time; otherwise nothing.
+- **Haddad's names on every path.** Since her voice note names Sami and Leila on every path, her line back *"Then please choose us again. Their names are Sami and Leila."* becomes *"Then please choose us again. All three of us."*
+- **K. Mbeki writes once,** only if the player initialled beside Mbeki in the approved allocation: under Mbeki's outlined face, a minute after approval or when the player next looks at the list, *"Message from K. Mbeki · {HH:MM}: “I can leave the chair.”"* Not logged. It never says what happens next.
+
+### Things happen off-stage, because of the player
+
+- **Haddad's transport list.** If the player told M. Haddad *"I chose you"* and placed M. Haddad in the approved allocation, the log adds at the start of Assignment 3: *"M. Haddad: transport list updated · Sami, Leila added."* Otherwise nothing. Never anything about people without a place.
+- **Online, then last seen.** In *Messages*, each sender's name shows *Online* while their conversation is open, and *Last seen {HH:MM}* once the player has moved on. Nothing more.
+
+### Voice notes
+
+Two short recordings, the second and third people (after Ellery and 0347) whose voices are heard. Rules as for 0347's voice note ([`sound.md`](sound.md#more-voice-sparingly-built-in-prototype-23)): a native audio player, never autoplayed, plays only on Play, playable with game sound off, `preload="metadata"`, transcript always visible, the caption *"Plays at your device's volume, even with game sound off."*, Play recorded silently.
+
+| Who | Where | Transcript | File |
+|---|---|---|---|
+| M. Haddad | Attached to her first message, on every path | *"It's Haddad. My children are Sami and Leila. They're seven and four. Please check the list."* | `public/sound/voice-haddad.mp3` |
+| J. Okonkwo | His silence follow-up (above) | *"Are you still there? … It's alright. I'll wait."* | `public/sound/voice-okonkwo.mp3` |
+
+Recordings: [`asset-prompts.md`](asset-prompts.md#8-haddads-and-okonkwos-voice-notes-planned-phase-14b). If they are not in the repository when phase 14b is built, build everything else, show the transcripts without a player, and list the voice notes as waiting on assets.

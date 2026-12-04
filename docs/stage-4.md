@@ -319,3 +319,9 @@ Ellery's lines are unchanged. Wherever the table above reads *"Ellery's record c
 ### Switches
 
 `?t=stage4` and `?t=stage4-declined` fill Stage 3 in with a **correction** (all three lines struck, no reply sent). `?t=epilogue` fills in the Coordinator ending on that basis.
+
+## Phase 14 and 14b (planned)
+
+- **Phase 14: one human line beside each face.** The *Not placed* list shows, under each name, the person's own *Additional information* line, as on Stage 2's approval ([`stage-2.md`](stage-2.md#phase-14-planned-the-initials-outline-the-face-one-line-beside-each-face)).
+- **Phase 14b: J. Okonkwo, the next morning.** If the player replied to J. Okonkwo in Stage 2, the next morning adds a second message, under Ellery's, quoting the reply back: **Message from J. Okonkwo** · *"You told me “{I chose you. / I didn't choose you.}” I've kept that."* It says nothing about where Okonkwo is. No message if the player never replied. Not logged; listed in the bell, already read.
+- **Phase 14b: K. Mbeki's line** (*"I can leave the chair."*, if the player initialled beside Mbeki) stays beside Mbeki's face in *Not placed* at *Departure*.
