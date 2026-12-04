@@ -3,7 +3,7 @@ import { candidateId, ellery, epilogue as text, coordinatorLog, applicants, elle
 import { portrait } from '../portrait';
 import {
   epilogueScreens, endedAt, departedAt, boardedCount, elleryBed, ending, onStage4, placeHolder, playerBoarded, elleryBoarded, elleryConfirmed,
-  corrected, finalChoice, nextApplicant, type Event, type State,
+  latestReplies, corrected, finalChoice, nextApplicant, type Event, type State,
 } from '../state';
 import { button, shortDate, hhmm, approvedBy } from '../ui';
 import { closingPhase, farewellLines } from '../state';
@@ -34,6 +34,10 @@ function activity(e: Event, s: State): string[] | null {
   return [`<strong>${departed}</strong>`, next];
 }
 
+export function okonkwoNote(s: State): string | null {
+  const reply = latestReplies(s).find(r=>r.from===1);
+  return reply ? `You told me “${reply.chose ? 'I chose you.' : "I didn't choose you."}” I've kept that.` : null;
+}
 function page(s: State, now: number) {
   if (closingPhase(s) === 'chat') return farewellPage(s);
   if (closingPhase(s) === 'posting') return finalPosting(s);
@@ -42,7 +46,7 @@ function page(s: State, now: number) {
     : `${text.departed(shortDate(end), boardedCount(s), hhmm(end))}${playerBoarded(s) ? ` ${text.aboard}` : ''}`;
   const revealed = s.events.some(e => e.type === 'morning-reveal');
   return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> ${text.eyebrow}</div><h1 tabindex="-1">${text.title}</h1>
-  <p class="lead">${departed}</p><p>${text.next}</p>
+  <p class="lead">${departed}</p><p>${text.next}</p>${okonkwoNote(s) ? `<figure class="message"><figcaption><strong>Message from J. Okonkwo</strong><q>${okonkwoNote(s)}</q></figcaption></figure>` : ''}
   ${revealed && intake16Shown(s) ? `<div class="intake16" id="intake16"><p class="intake16-line">${text.approved}</p>${approvedBy(s)}</div>` : ''}
   <div class="actions">${button('Continue →', 'closing-next', true)}</div>`;
 }

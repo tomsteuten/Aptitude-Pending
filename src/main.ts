@@ -15,7 +15,7 @@ import { playStrikes, resetStrikes } from './ui/strike';
 import { openDialog } from './ui/dialog';
 import { signTag } from './ui/tracker';
 import { stage1, signatureRegion, setTypingSignature, previousResponse } from './stages/stage1';
-import { stage2, bindStage2, refreshInitialsPad, closeAutoQuestion } from './stages/stage2';
+import { stage2, watchPeople, bindStage2, refreshInitialsPad, closeAutoQuestion } from './stages/stage2';
 import { stage3, bindStage3 } from './stages/stage3';
 import { stage4, bindStage4, refreshResponse, responseStroke } from './stages/stage4';
 import { bindClosing, closingClick, watchBoarding } from './stages/closing';
@@ -138,7 +138,7 @@ const soundLineHtml = () => `<p class="sound-line" id="sound-line">${isOn() ? ui
 let chipShown = false, cardShown = false;
 function syncSound() {
   // The hum plays from Start application, cuts to silence at the Stage 2 approval, and is silent the next morning.
-  setLoops({ hum: !secondary && startedAt(state) !== null && !approved(state) && state.screen !== 'epilogue', typing: !!app.querySelector('.mail.typing, .chat-typing'),
+  setLoops({ hum: !secondary && startedAt(state) !== null && !approved(state) && state.screen !== 'epilogue', typing: !!app.querySelector('.mail.typing, .chat-typing, .typing-line:not(.hesitating)'),
     coach: !secondary && state.screen === 's4-final' && !finalChoice(state) });
   const chip = !!app.querySelector('.viewing'), card = !!app.querySelector('.dep-card .actions');
   if (chip && !chipShown) cue('joined');
@@ -195,6 +195,7 @@ function render(focus: string | null = 'h1') {
   syncDeparture();
   afterRender();
   watchBoarding(ctx);
+  watchPeople(ctx);
   strikes();
 }
 

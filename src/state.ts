@@ -2,8 +2,8 @@
 import { details, example, items, recordedChoice, cardRecorded, bedCount, applicants, elleryIndex, type ItemId } from './content';
 import { validSignature, validInitials, type Signature } from './signature';
 
-export const saveVersion = 21;
-export const storageKey = 'aptitude-pending:v21';
+export const saveVersion = 22;
+export const storageKey = 'aptitude-pending:v22';
 export const stage1Screens = ['posting', 'about', 'example', 'avail', 'judge', 'choice', 'receipt', 'rota', 'criterion', 'm1', 'style', 'm2', 'tile', 'm3', 'status', 'offer', 'assignment', 'returned', 'withdrawn'] as const;
 export const stage2Screens = ['s2-brief', 's2-messages', 's2-timetable', 's2-board', 's2-end'] as const;
 export const stage3Screens = ['s3-brief', 's3-record', 's3-call', 's3-end'] as const;
@@ -90,7 +90,7 @@ export type Event =
   /** The player's one message to Ellery, exactly as typed (escaped wherever shown; it never leaves the browser). */
   | { type: 'sent'; at: number; text: string }
   /** One of Ellery's lines arrived. */
-  | { type: 'said'; at: number; line: Said }
+  | { type: 'said'; at: number; line: Said; rule: TextRule | null }
   /** The decision: `lines` struck (a correction), or none (Confirm accuracy). Signed. */
   | { type: 'decided'; at: number; lines: number[] }
   /** The player continued past their own record: the end of Stage 3. */
@@ -106,9 +106,12 @@ export type Event =
   | { type: 'unapplied'; at: number }
   // Prototype 23: the player's hand.
   /** The player initialled beside the face of someone their submitted allocation leaves without a bed. */
+  | { type: 'followed'; at: number; from: number }
+  | { type: 'messages-left'; at: number }
+  | { type: 'mbeki'; at: number }
   | { type: 'boarding'; at: number; count: number }
   | { type: 'closing'; at: number; phase: 'chat' | 'morning' | 'posting' }
-  | { type: 'farewell'; at: number; line: number }
+  | { type: 'farewell'; at: number; line: number; rule: TextRule | null }
   | { type: 'farewell-sent'; at: number; text: string }
   | { type: 'morning-reveal'; at: number }
   | { type: 'initialled'; at: number; applicant: number }
@@ -127,7 +130,7 @@ export type Notice = { kind: 'changed'; item: ItemId } | { kind: 'considered'; i
   | { kind: 'away'; duration: number; moved: [number, number] | null };
 
 export interface State {
-  version: 21;
+  version: 22;
   screen: Screen;
   name: string;
   signature: Signature | null;
@@ -157,6 +160,7 @@ export interface State {
   /** The initials being drawn or typed before they are adopted. */
   initialsDraft: Signature | null;
   /** Prototype 24: the reply to R. Ellery while it is being written (kept on a reload), and whether it has counted as a draft. */
+  messageWait: number[];
   closingDraft: string;
   draft: string;
   drafted: boolean;
@@ -164,10 +168,13 @@ export interface State {
 }
 
 export const initial = (now: number): State => ({
-  version: 21, screen: 'posting', name: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], noticed: [], response: null, initials: null, initialsDraft: null, closingDraft: '', draft: '', drafted: false, events: [],
+  version: 22, screen: 'posting', name: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], noticed: [], response: null, initials: null, initialsDraft: null, messageWait: [0,0], closingDraft: '', draft: '', drafted: false, events: [],
 });
 
 export type Action =
+  | { type: 'message-wait'; ms: number; now: number }
+  | { type: 'followup'; from: number; now: number }
+  | { type: 'mbeki'; now: number }
   | { type: 'board'; now: number; count: number }
   | { type: 'closing-draft'; value: string }
   | { type: 'closing-send' | 'closing-line' | 'closing-next' | 'morning-reveal'; now: number }
@@ -505,6 +512,42 @@ export function epilogueSeen(s: State): boolean {
 
 const nextScreen: Partial<Record<Screen, Screen>> = { about: 'example', example: 'avail', avail: 'judge', judge: 'choice', choice: 'receipt', receipt: 'rota', rota: 'criterion', criterion: 'm1', m1: 'style', style: 'm2', m2: 'tile', tile: 'm3', m3: 'status', status: 'offer', ...stage2Next, ...stage3Next };
 
+// Deterministic text variations: a rule is saved, never a guessed meaning.
+export type TextRule = 'sorry' | 'name-day' | 'name-night' | 'question' | 'word' | 'other' | 'midnight' | 'morning' | 'ordinary';
+const replyRules: TextRule[] = ['sorry','name-day','name-night','question','word','other'];
+const openingRules: TextRule[] = ['midnight','morning','ordinary'];
+export function replyShape(text: string, now: number): TextRule {
+  const t = text.trim().toLowerCase(), h = new Date(now).getHours();
+  if (t.includes('sorry')) return 'sorry';
+  if (t.includes('ellery') || t.includes('0291')) return h >= 18 || h < 6 ? 'name-night' : 'name-day';
+  if (t.endsWith('?')) return 'question';
+  return /^\S+$/.test(t) ? 'word' : 'other';
+}
+export const openingRule = (now: number): TextRule => new Date(now).getHours() < 5 ? 'midnight' : new Date(now).getHours() < 12 ? 'morning' : 'ordinary';
+export const followed = (s: State, from: number) => stageEvents(s).find((e): e is Extract<Event,{type:'followed'}>=>e.type==='followed' && e.from===from);
+export const mbekiIndex = applicants.indexOf('K. Mbeki');
+export const mbekiMessage = (s: State) => s.events.find(e=>e.type==='mbeki');
+/** Replies associated with the latest approved allocation, even after Stage 2 ends. */
+export function approvedReplies(s: State) {
+  let current: Extract<Event,{type:'replied'}>[] = [], kept = current;
+  for (const e of s.events) { if (e.type==='stage' && e.stage===2) current=[]; if(e.type==='replied') current.push(e); if(e.type==='approved') kept=[...current]; }
+  return kept;
+}
+export function latestReplies(s: State) { let replies: Extract<Event,{type:'replied'}>[] = []; for(const e of s.events) { if(e.type==='stage' && e.stage===2) replies=[]; if(e.type==='replied') replies.push(e); } return replies; }
+export const transportUpdated = (s: State) => approvedReplies(s).some(r=>r.from===0 && r.chose) && (recordedAllocation(s)?.includes(applicants.indexOf('M. Haddad')) ?? false);
+function validPeople(s: State): boolean {
+  let stage=1, deliveredSet = new Set<number>(), repliedSet=new Set<number>(), followSet=new Set<number>(), left=false, mbeki=false;
+  for(const e of s.events) {
+    if(e.type==='stage') { stage=e.stage; deliveredSet=new Set(); repliedSet=new Set(); followSet=new Set(); left=false; }
+    if(e.type==='delivered') deliveredSet.add(e.from);
+    if(e.type==='replied') repliedSet.add(e.from);
+    if(e.type==='messages-left') { if(stage!==2||left) return false; left=true; }
+    if(e.type==='followed') { if(stage!==2||left||!deliveredSet.has(e.from)||repliedSet.has(e.from)||followSet.has(e.from)) return false; followSet.add(e.from); }
+    if(e.type==='mbeki') { if(mbeki||!approvedInitials({...s,events:s.events.slice(0,s.events.indexOf(e))}).has(mbekiIndex)) return false; mbeki=true; }
+  }
+  return true;
+}
+
 // Saved presentation facts; the allocation rules above remain the authority for who boards.
 export function boardingRows(s: State): { who: number | 'you'; bed: number }[] {
   if (endedAt(s) === null || ending(s) === 'unapplied') return [];
@@ -556,7 +599,7 @@ export function reduce(s: State, a: Action): State {
     case 'closing-line': {
       if (s.screen !== 'epilogue' || closingPhase(s) !== 'chat' || closingReady(s)) return s;
       const line = farewellLines(s) < 2 ? farewellLines(s) : 2;
-      return { ...s, events: [...s.events, { type: 'farewell', at: a.now, line }] };
+      return { ...s, events: [...s.events, { type: 'farewell', at: a.now, line, rule: line === 2 ? replyShape(farewellReply(s)!.text, a.now) : null }] };
     }
     case 'morning-reveal': return s.screen === 'epilogue' && closingPhase(s) === 'morning' && !s.events.some(e => e.type === 'morning-reveal') ? { ...s, events: [...s.events, { type: 'morning-reveal', at: a.now }] } : s;
     case 'closing-next': {
@@ -589,6 +632,7 @@ export function reduce(s: State, a: Action): State {
         const final = cleanName(s.name);
         return { ...base, name: final, events: [...s.events, { type: 'about', at: a.now, relocate: s.about.relocate, alsoEntered: alsoEntered(s.nameDrafts, final) }] };
       }
+      if (s.screen === 's2-messages') return { ...base, events: [...s.events, { type: 'messages-left', at: a.now }] };
       if (s.screen === 'example') return s.exampleAnswer === null ? s : { ...base, events: [...s.events, { type: 'example', at: a.now }] };
       if (s.screen === 's3-record') {
         // Past the record check: the departure is brought forward sharply (once), then the missed call. On a replay the call arrives at once.
@@ -643,12 +687,12 @@ export function reduce(s: State, a: Action): State {
       if (s.screen === 's2-end' && currentStage(s) === 2 && approved(s) && departureNoted(s, 2))
         return { ...s, screen: 's3-brief', enteredAt: a.now, notice: null, events: [...s.events, { type: 'stage', at: a.now, stage: 3, replay: false }] };
       if (dayOneEndedAt(s) === null || onStage2(s) || !['assignment', 'returned'].includes(s.screen)) return s;
-      return { ...s, screen: 's2-brief', enteredAt: a.now, notice: null, board: emptyBoard(), events: [...s.events, { type: 'stage', at: a.now, stage: 2, replay: false }] };
+      return { ...s, screen: 's2-brief', enteredAt: a.now, notice: null, board: emptyBoard(), messageWait: [0,0], events: [...s.events, { type: 'stage', at: a.now, stage: 2, replay: false }] };
     }
     case 'replay':
-      if (isStage3Screen(s.screen)) return { ...s, screen: 's3-brief', enteredAt: a.now, notice: null, closingDraft: '', draft: '', drafted: false, events: [...s.events, { type: 'stage', at: a.now, stage: 3, replay: true }] };
+      if (isStage3Screen(s.screen)) return { ...s, screen: 's3-brief', enteredAt: a.now, notice: null, messageWait: [0,0], closingDraft: '', draft: '', drafted: false, events: [...s.events, { type: 'stage', at: a.now, stage: 3, replay: true }] };
       if (!isStage2Screen(s.screen)) return s;
-      return { ...s, screen: 's2-brief', enteredAt: a.now, notice: null, board: emptyBoard(), events: [...s.events, { type: 'stage', at: a.now, stage: 2, replay: true }] };
+      return { ...s, screen: 's2-brief', enteredAt: a.now, notice: null, board: emptyBoard(), messageWait: [0,0], events: [...s.events, { type: 'stage', at: a.now, stage: 2, replay: true }] };
     // ---- The Ellery encounter (prototype 24) ----
     case 'strike': {
       if (s.screen !== 's3-record' || decision(s) || !isIndex(a.line, contactLineCount) || !isTime(a.now)) return s;
@@ -666,18 +710,18 @@ export function reduce(s: State, a: Action): State {
     }
     case 'send-reply': {
       if (s.screen !== 's3-record' || decision(s) || sentReply(s) || !s.draft.trim()) return s;
-      return { ...s, closingDraft: '', draft: '', drafted: false, events: [...s.events, { type: 'sent', at: a.now, text: s.draft.slice(0, maxReply) }] };
+      return { ...s, messageWait: [0,0], closingDraft: '', draft: '', drafted: false, events: [...s.events, { type: 'sent', at: a.now, text: s.draft.slice(0, maxReply) }] };
     }
     case 'say': {
       const next = typingNow(s);
-      return next && next.line === a.line ? { ...s, events: [...s.events, { type: 'said', at: a.now, line: a.line }] } : s;
+      return next && next.line === a.line ? { ...s, events: [...s.events, { type: 'said', at: a.now, line: a.line, rule: a.line === 'thanks' ? replyShape(sentReply(s)!.text, a.now) : a.line === 'open-0' ? openingRule(s.enteredAt) : null }] } : s;
     }
     case 'decide': {
       if (s.screen !== 's3-record' || decision(s)) return s;
       const lines = struckLines(s);
       // A correction is always seen: if 0347's chip has not appeared yet, it appears now.
       const watch: Event[] = lines.length && watchedAt(s) === null ? [{ type: 'watched', at: a.now }] : [];
-      return { ...s, closingDraft: '', draft: '', drafted: false, events: [...s.events, ...watch, { type: 'decided', at: a.now, lines }] };
+      return { ...s, messageWait: [0,0], closingDraft: '', draft: '', drafted: false, events: [...s.events, ...watch, { type: 'decided', at: a.now, lines }] };
     }
     case 'receipt':
       if (s.screen !== 's3-end' || reviewAt(s) === null || receiptDone(s)) return s;
@@ -697,6 +741,19 @@ export function reduce(s: State, a: Action): State {
     }
     case 'voicemail': return s.screen === 's3-call' && voicemailAt(s) === null ? { ...s, events: [...s.events, { type: 'voicemail', at: a.now }] } : s;
     case 'listened': return s.screen === 's3-call' && voicemailAt(s) !== null && !listened(s) ? { ...s, events: [...s.events, { type: 'listened', at: a.now }] } : s;
+    case 'message-wait': {
+      if (s.screen !== 's2-messages' || !Number.isFinite(a.ms) || a.ms <= 0 || a.ms > 2000) return s;
+      return { ...s, messageWait: s.messageWait.map((ms, from) => delivered(s,from) && !replies(s).some(r => r.from === from) && !followed(s,from) ? Math.min(40000,ms+a.ms) : ms) };
+    }
+    case 'followup': {
+      if (s.screen !== 's2-messages' || !isIndex(a.from,2) || s.messageWait[a.from] < 40000 || !delivered(s,a.from) || replies(s).some(r=>r.from===a.from) || followed(s,a.from)) return s;
+      return { ...s, events: [...s.events, { type: 'followed', at: a.now, from: a.from }] };
+    }
+    case 'mbeki': {
+      const approval = [...s.events].reverse().find(e=>e.type==='approved');
+      if (!approval || mbekiMessage(s) || !approvedInitials(s).has(mbekiIndex) || (a.now < approval.at+60000 && !(s.screen==='s4-final'))) return s;
+      return { ...s, events: [...s.events, { type: 'mbeki', at: a.now }] };
+    }
     case 'reply':
       if (s.screen !== 's2-messages' || !isIndex(a.from, senders) || typeof a.chose !== 'boolean' || !delivered(s, a.from) || replies(s).some(r => r.from === a.from)) return s;
       return { ...s, events: [...s.events, { type: 'replied', at: a.now, from: a.from, chose: a.chose, seenAt: Math.min(a.now, Math.max(delivered(s, a.from)!.at, a.seenAt ?? a.now)) }] };
@@ -814,7 +871,7 @@ function validEvent(e: unknown): boolean {
     case 'struck': return isIndex(x.line, contactLineCount) && typeof x.on === 'boolean';
     case 'watched': case 'erased': case 'receipt': return true;
     case 'sent': return typeof x.text === 'string' && x.text.trim().length > 0 && x.text.length <= maxReply;
-    case 'said': return saidLines.includes(x.line as Said);
+    case 'said': return saidLines.includes(x.line as Said) && (x.line === 'thanks' ? replyRules.includes(x.rule as TextRule) : x.line === 'open-0' ? openingRules.includes(x.rule as TextRule) : x.rule === null);
     case 'decided': return Array.isArray(x.lines) && x.lines.length <= contactLineCount && x.lines.every((l, i, all) => isIndex(l, contactLineCount) && (i === 0 || l > all[i - 1]));
     case 'departure-noted': return isIndex(x.stage, 6) && (x.stage as number) > 0;
     case 'replied': return isIndex(x.from, senders) && typeof x.chose === 'boolean' && isTime(x.seenAt) && (x.seenAt as number) <= (x.at as number);
@@ -824,9 +881,10 @@ function validEvent(e: unknown): boolean {
     case 'submitted': return validBoard(x.beds);
     case 'boarding': return isIndex(x.count, 31);
     case 'closing': return ['chat','morning','posting'].includes(x.phase as string);
-    case 'farewell': return isIndex(x.line, 3);
+    case 'farewell': return isIndex(x.line, 3) && (x.line === 2 ? replyRules.includes(x.rule as TextRule) : x.rule === null);
     case 'farewell-sent': return typeof x.text === 'string' && x.text.trim().length > 0 && x.text.length <= maxReply;
-    case 'morning-reveal': return true;
+    case 'morning-reveal': case 'messages-left': case 'mbeki': return true;
+    case 'followed': return isIndex(x.from,2);
     case 'initialled': return isIndex(x.applicant, applicants.length);
     case 'attended': return attendedKinds.includes(x.what as Attended);
     default: return false;
@@ -867,7 +925,7 @@ function validEncounters(events: Event[]): boolean {
         case 'struck': if (e.on === struckIn(ev).includes(e.line)) return false; break;
         case 'watched': if (has('watched') || !ev.some(x => x.type === 'struck' && x.on)) return false; break;
         case 'erased': case 'sent': if (has('erased') && e.type === 'erased') return false; if (has('sent')) return false; break;
-        case 'said': if (nextSaidIn(ev)?.line !== e.line) return false; break;
+        case 'said': if (nextSaidIn(ev)?.line !== e.line || (e.line === 'thanks' && e.rule !== replyShape((ev.find(x=>x.type==='sent') as Extract<Event,{type:'sent'}>).text,e.at))) return false; break;
         case 'decided': if (e.lines.join() !== struckIn(ev).join() || (e.lines.length > 0 && !has('watched'))) return false; break;
         case 'receipt': if (has('receipt') || !has('review') || !has('decided')) return false; break;
       }
@@ -890,7 +948,7 @@ function validClosing(s: State): boolean {
       else if (phase !== 'morning' || !revealed) return false;
       phase = e.phase;
     }
-    if (e.type === 'farewell') { if (phase !== 'chat') return false; if (e.line < 2) { if (e.line !== lines) return false; lines++; } else { if (lines !== 2 || !replied || answer) return false; answer = true; } }
+    if (e.type === 'farewell') { if (phase !== 'chat') return false; if (e.line < 2) { if (e.line !== lines) return false; lines++; } else { if (lines !== 2 || !replied || answer || e.rule !== replyShape(farewellReply(s)!.text,e.at)) return false; answer = true; } }
     if (e.type === 'farewell-sent') { if (phase !== 'chat' || replied) return false; replied = true; }
     if (e.type === 'morning-reveal') { if (phase !== 'morning' || revealed) return false; revealed = true; }
   }
@@ -938,6 +996,7 @@ export function restore(raw: string | null, now: number): State {
     if (!Array.isArray(s.events) || !s.events.every(validEvent) || !validSubmissions(s.events)) return fresh;
     if (s.initials === null && s.events.some(e => e.type === 'initialled')) return fresh;
     if (!validEncounters(s.events)) return fresh;
+    if (!Array.isArray(s.messageWait) || s.messageWait.length !== 2 || !s.messageWait.every(ms => typeof ms === 'number' && Number.isFinite(ms) && ms >= 0 && ms <= 40000) || !validPeople(s)) return fresh;
     if (typeof s.closingDraft !== 'string' || s.closingDraft.length > maxReply || (s.closingDraft && (s.screen !== 'epilogue' || closingPhase(s) !== 'chat' || farewellReply(s)))) return fresh;
     if (!validClosing(s)) return fresh;
     if (typeof s.draft !== 'string' || s.draft.length > maxReply || typeof s.drafted !== 'boolean' || (s.drafted && !s.draft.trim())) return fresh;

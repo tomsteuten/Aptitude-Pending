@@ -8,13 +8,13 @@ import { portrait } from '../portrait';
 import { strokePath, padWidth, padHeight, type Signature } from '../signature';
 import {
   stage4Screens, offerOutcome, recordedAllocation, notPlaced, finalChoice, notApplied, lastDecision, corrected, nextApplicant, releasedOnReview,
-  placeHolder, unappliedDelay, approvedInitials, applied, criterion, intake14Placed, endedAt, epilogueSeen, departedAt, type Event, type State,
+  placeHolder, unappliedDelay, approvedInitials, applied, criterion, mbekiIndex, intake14Placed, endedAt, epilogueSeen, departedAt, type Event, type State,
 } from '../state';
 import { button, hhmm, escape, you, noticeSlot, restartLink, shortDate } from '../ui';
 import { strikeAttrs } from '../ui/strike';
 import { setLevel } from '../sound';
 import { boardingSection, boardingDone } from './closing';
-import { initialsMark } from './stage2';
+import { initialsMark, mbekiLine }  from './stage2';
 import type { Context, Stage } from './types';
 
 const declined = (s: State) => offerOutcome(s) === false;
@@ -74,7 +74,7 @@ function notPlacedSection(s: State) {
   const h = final(s) ? placeHolder(s) : 'you';
   const left = notPlaced(recordedAllocation(s) ?? []).filter(i => i !== h);
   return `<section class="not-placed" aria-labelledby="final-left-title"><h2 id="final-left-title">${t.notPlaced(left.length)}</h2>
-  ${left.length ? `<ul class="people">${left.map(i => `<li class="person-row">${portrait(applicants[i], { size: 'md', out: true })}<span class="person-name"><strong>${applicantName(i)}</strong>${lineOf(s, i)}${initialledBy(s, i)}</span></li>`).join('')}</ul>` : ''}</section>`;
+  ${left.length ? `<ul class="people">${left.map(i => `<li class="person-row">${portrait(applicants[i], { size: 'md', out: true })}<span class="person-name"><strong>${applicantName(i)}</strong>${lineOf(s, i)}${i === mbekiIndex ? `<span data-mbeki>${mbekiLine(s)}</span>` : ''}${initialledBy(s, i)}</span></li>`).join('')}</ul>` : ''}</section>`;
 }
 /** The person's own line, in their words, beside their face (phase 14), as on Stage 2's approval. */
 function lineOf(s: State, i: number) {

@@ -3,13 +3,13 @@
 // the sharp departure move and Ellery's voicemail; the player's own record as a receipt; then 0347's message.
 // Wording in docs/stage-3.md (prototype 24: the Ellery encounter).
 import {
-  nightShift, shiftName, recap, recordCheck, elleryChat, boardingList as bl, drawing, voicemail, watcherMessage, stage3End, stage3Log,
+  replyText, elleryOpening, peopleText, nightShift, shiftName, recap, recordCheck, elleryChat, boardingList as bl, drawing, voicemail, watcherMessage, stage3End, stage3Log,
   coordinatorLog, recordedAsApplied, ellery, elleryIndex, bedName, bedCount, applicants, applicantName, deviceVolume, ui,
 } from '../content';
 import { portrait } from '../portrait';
 import { signatureSvg } from '../signature';
 import {
-  stage3Screens, offerOutcome, stageStartedAt, departureAtStageStart, departureAt, intake14DepartedAt, watcherSentAt,
+  transportUpdated, stage3Screens, offerOutcome, stageStartedAt, departureAtStageStart, departureAt, intake14DepartedAt, watcherSentAt,
   voicemailAt, listened, reviewAt, sharpThisAttempt, sharpMove, stageMove, departureNoted, elleryViewed, elleryBed, currentStage,
   approvedInitials, attended, recordedAllocation, autoBoard, notPlaced, decision, struckLines, watchedAt, sentReply, saidLinesNow, said,
   typingNow, elleryOffline, watchDue, receiptDone, maxReply, type Event, type Said, type State,
@@ -30,7 +30,7 @@ const list = (lines: string[]) => `<ul class="contact">${lines.map(l => `<li>${l
 // ---- Activity feed ---------------------------------------------------------------------------------
 function activity(e: Event, s: State): string[] | null {
   switch (e.type) {
-    case 'stage': return e.stage === 3 ? [e.replay ? stage3Log.restarted : stage3Log.started(shiftName(e.at))] : null;
+    case 'stage': return e.stage === 3 ? [e.replay ? stage3Log.restarted : stage3Log.started(shiftName(e.at)), ...(!e.replay && transportUpdated({...s,events:s.events.slice(0,s.events.indexOf(e))}) ? [peopleText.transport] : [])] : null;
     // The encounter is recorded as it happens, silently; only the decision and a sent message are logged.
     case 'decided': return e.lines.length ? [`<strong>${stage3Log.elleryCorrected(e.lines.length)}</strong>`, stage3Log.viewedCorrection] : [`<strong>${stage3Log.elleryConfirmed}</strong>`];
     case 'sent': return [stage3Log.message];
@@ -96,11 +96,12 @@ function recordArticle(s: State) {
 // -- R. Ellery, online: their lines arrive one at a time after "R. Ellery is typing…"; the player can write once --
 function saidText(s: State, line: Said): string {
   switch (line) {
-    case 'open-0': case 'open-1': case 'open-2': return elleryChat.opening[Number(line.slice(5))];
+    case 'open-0': return elleryOpening(said(s, 'open-0')?.rule);
+    case 'open-1': case 'open-2': return elleryChat.opening[Number(line.slice(5))];
     case 'watched': return elleryChat.watched;
     case 'restored': return elleryChat.restored;
     case 'erased': return elleryChat.erased;
-    case 'thanks': return elleryChat.thanks;
+    case 'thanks': return replyText(said(s, 'thanks')?.rule);
     case 'after': return decision(s)?.lines.length ? elleryChat.afterCorrect : elleryChat.afterConfirm;
     case 'last': return elleryChat.last;
   }

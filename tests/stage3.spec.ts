@@ -16,7 +16,7 @@ async function initialAll(page: Page, initials = 'TS') {
 
 // Stage 3, the night shift (prototype 17: the audit and pre-departure checks merged), and the epilogue that follows it.
 // Wording in docs/stage-3.md.
-const key = 'aptitude-pending:v21';
+const key = 'aptitude-pending:v22';
 const feed = (page: Page) => page.locator('#feed');
 const departure = (page: Page) => page.locator('#dep-board');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -320,7 +320,7 @@ test('sending a reply: shown exactly as typed (escaped), Seen, then Ellery answe
   await expect(mine.locator('b, img')).toHaveCount(0);
   await expect(page.getByLabel('Write to R. Ellery')).toHaveCount(0);
   await expect(mine.locator('.seen')).toHaveText('Seen 19:00', { timeout: 5000 });
-  await expect(thread(page).locator('#said-thanks')).toContainText("Thank you. I'll keep that.", { timeout: 5000 });
+  await expect(thread(page).locator('#said-thanks')).toContainText("Don't be sorry. Be quick.", { timeout: 5000 });
   await expect(feed(page)).toContainText('Message to R. Ellery (0291) · Coordinator 0418.');
   await page.reload();
   await expect(thread(page).locator('#said-sent .said-text')).toHaveText(`You: ${text}`);

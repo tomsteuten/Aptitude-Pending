@@ -1,7 +1,7 @@
 // The ending's saved, forward-only presentation. Allocation decisions stay in state.ts.
-import { applicants, applicantName, bedName, ellery, posting, postingDetails, coordinatorLog } from '../content';
+import { applicants, applicantName, bedName, ellery, replyText, peopleText, posting, postingDetails, coordinatorLog } from '../content';
 import { portrait } from '../portrait';
-import { boardingRows, boardingProgress, closingPhase, farewellLines, farewellReply, farewellSaid, ending, endedAt, maxReply, type State } from '../state';
+import { mbekiMessage, mbekiIndex, boardingRows, boardingProgress, closingPhase, farewellLines, farewellReply, farewellSaid, ending, endedAt, maxReply, type State } from '../state';
 import { button, escape, hhmm, restartLink } from '../ui';
 import { reducedMotion } from '../ui/motion';
 import { ellerysLine } from './epilogue';
@@ -14,7 +14,7 @@ export function boardingSection(s: State) {
   const left = applicants.map((_, i) => i).filter(i => !rows.some(r => r.who === i));
   return `<section class="boarding departure-boarding" id="departure-boarding" aria-labelledby="departure-boarding-title"><h2 id="departure-boarding-title">Block C · boarding list</h2><p class="boarding-count" role="status">${progress} of ${rows.length} boarded</p>
   ${progress < rows.length ? button('Show all', 'boarding-all') : ''}<ol class="boarding-list" tabindex="0" aria-label="Block C boarding progress">${rows.map((r, i) => row(r.who, r.bed, i)).join('')}</ol>
-  <h3>Not boarded</h3><ul class="people">${left.map(i => `<li class="person-row">${portrait(applicants[i], { out: true })}<span><strong>${applicantName(i)}</strong><span class="caption">Not boarded</span></span></li>`).join('')}${rows.some(r => r.who === 'you') ? '' : `<li class="person-row">${portrait('Candidate 0418', { out: true })}<span>Candidate 0418 · ${escape(s.name.trim() || 'You')}<span class="caption">Not boarded</span></span></li>`}</ul></section>`;
+  <h3>Not boarded</h3><ul class="people">${left.map(i => `<li class="person-row">${portrait(applicants[i], { out: true })}<span><strong>${applicantName(i)}</strong>${i === mbekiIndex && mbekiMessage(s) ? `<span class="own-line">${peopleText.chair}</span>` : ''}<span class="caption">Not boarded</span></span></li>`).join('')}${rows.some(r => r.who === 'you') ? '' : `<li class="person-row">${portrait('Candidate 0418', { out: true })}<span>Candidate 0418 · ${escape(s.name.trim() || 'You')}<span class="caption">Not boarded</span></span></li>`}</ul></section>`;
 }
 export const boardingDone = (s: State) => ending(s) === 'unapplied' || boardingProgress(s) >= boardingRows(s).length;
 export function farewellText(s: State): string[] {
@@ -26,9 +26,10 @@ export function farewellText(s: State): string[] {
 }
 export function farewellPage(s: State) {
   const n = farewellLines(s), reply = farewellReply(s), answered = farewellSaid(s), texts = farewellText(s);
+  const answer = s.events.find((e): e is Extract<import('../state').Event,{type:'farewell'}> => e.type === 'farewell' && e.line === 2);
   const offline = answered || (n >= 2 && !reply && s.events.some(e => e.type === 'closing' && e.phase !== 'chat'));
   return `<div class="eyebrow">Intake 15 <span>/</span> One last message</div><h1 tabindex="-1">R. Ellery (0291)</h1><section class="chat encounter" aria-label="Conversation with R. Ellery"><div class="chat-head">${portrait(ellery, { size: 'md', out: false })}<span class="chat-name"><strong>R. Ellery (0291)</strong><span class="chat-status${offline ? ' offline' : ''}">${offline ? 'Offline' : 'Online'}</span></span></div>
-  <ol class="thread" id="farewell-thread" aria-live="polite">${texts.slice(0, n).map(text => `<li class="said"><span class="said-text">${text}</span></li>`).join('')}${reply ? `<li class="said mine"><span class="said-text">${escape(reply.text)}</span><span class="seen">Seen ${hhmm(reply.at)}</span></li>` : ''}${answered ? `<li class="said"><span class="said-text">Thank you. I'll keep that.</span></li>` : ''}</ol>
+  <ol class="thread" id="farewell-thread" aria-live="polite">${texts.slice(0, n).map(text => `<li class="said"><span class="said-text">${text}</span></li>`).join('')}${reply ? `<li class="said mine"><span class="said-text">${escape(reply.text)}</span><span class="seen">Seen ${hhmm(reply.at)}</span></li>` : ''}${answered ? `<li class="said"><span class="said-text">${replyText(answer?.rule)}</span></li>` : ''}</ol>
   ${n < 2 || (reply && !answered) ? `<p class="chat-typing">R. Ellery is typing…</p>` : ''}
   ${reply ? '' : `<div class="reply-box"><label for="closing-reply" class="field-label">Write to R. Ellery</label><textarea id="closing-reply" class="text" maxlength="${maxReply}" rows="2">${escape(s.closingDraft)}</textarea><div class="actions">${button('Send', 'closing-send', false, !s.closingDraft.trim(), 'id="closing-send"')}</div></div>`}</section>
   <div class="actions">${button('Continue →', 'closing-next', true)}</div>`;

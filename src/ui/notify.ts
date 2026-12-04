@@ -2,7 +2,7 @@
 // Stings toast when they happen; messages that arrive while the player is looking at them are listed already read.
 import { ui, cliffhanger, epilogue, senderNames, watcherMessage, voicemail, reviewNote, applicants, notifiedLine } from '../content';
 import { offerOutcome, notPlaced, type State } from '../state';
-import { ellerysLine } from '../stages/epilogue';
+import { ellerysLine, okonkwoNote } from '../stages/epilogue';
 import { hhmm, escape } from '../ui';
 import { reducedMotion } from './motion';
 import { cue } from '../sound';
@@ -25,6 +25,7 @@ export function notifications(s: State): Note[] {
     else if (e.type === 'voicemail' && !out.some(n => n.id.startsWith('vm-'))) note('vm', { title: voicemail.missed, line: voicemail.length, toast: false });
     else if (e.type === 'review') note('rv', { ...reviewNote(offerOutcome(s) === false), toast: true });
     else if (e.type === 'epilogue') note('ep', { title: epilogue.from, line: ellerysLine(s), toast: false });
+    else if(e.type === 'closing' && e.phase === 'morning' && okonkwoNote(s)) note('oko',{title:'Message from J. Okonkwo',line:okonkwoNote(s)!,toast:false});
   }
   return out.reverse();
 }
