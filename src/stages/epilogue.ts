@@ -5,7 +5,9 @@ import {
   epilogueScreens, endedAt, departedAt, boardedCount, elleryBed, ending, onStage4, placeHolder, playerBoarded, elleryBoarded, elleryConfirmed,
   corrected, finalChoice, nextApplicant, type Event, type State,
 } from '../state';
-import { button, shortDate, restartLink, approvedBy } from '../ui';
+import { button, shortDate, hhmm, approvedBy } from '../ui';
+import { closingPhase, farewellLines } from '../state';
+import { farewellPage, finalPosting, watchClosing, closingSidebar } from './closing';
 import type { Stage } from './types';
 
 /** Ellery's line: the first that fits (docs/stage-4.md). Ellery takes a place only if it cost no one else theirs. */
@@ -26,28 +28,29 @@ export function ellerysLine(s: State): string {
 /** The 06:31 line (phase 14): after every ending except Unapplied, once a signature is on file. */
 export const intake16Shown = (s: State) => ending(s) !== 'unapplied' && s.signature !== null;
 function activity(e: Event, s: State): string[] | null {
-  if (e.type !== 'epilogue') return null;
-  const [departed, next] = ending(s) === 'unapplied' ? text.logNotDeparted : text.log(boardedCount(s));
-  return [`<strong>${departed}</strong>`, next, ...(intake16Shown(s) ? [text.approvedLog] : [])];
+  if (e.type === 'morning-reveal') return intake16Shown(s) ? [text.approvedLog] : [];
+  if (e.type !== 'closing' || e.phase !== 'morning') return null;
+  const [departed, next] = ending(s) === 'unapplied' ? text.logNotDeparted : text.log(boardedCount(s), hhmm(endedAt(s) ?? e.at));
+  return [`<strong>${departed}</strong>`, next];
 }
 
 function page(s: State, now: number) {
+  if (closingPhase(s) === 'chat') return farewellPage(s);
+  if (closingPhase(s) === 'posting') return finalPosting(s);
   const end = endedAt(s) ?? now;
   const departed = ending(s) === 'unapplied' ? text.notDeparted
-    : `${text.departed(shortDate(departedAt(end)), boardedCount(s))}${playerBoarded(s) ? ` ${text.aboard}` : ''}`;
-  // Outlined means out: Ellery's portrait is solid only if they left on Intake 15, or if nothing went.
-  const out = !(elleryBoarded(s) || ending(s) === 'unapplied');
+    : `${text.departed(shortDate(end), boardedCount(s), hhmm(end))}${playerBoarded(s) ? ` ${text.aboard}` : ''}`;
+  const revealed = s.events.some(e => e.type === 'morning-reveal');
   return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> ${text.eyebrow}</div><h1 tabindex="-1">${text.title}</h1>
-  <p class="lead">${departed}</p>
-  <p>${text.next}</p>
-  <figure class="message">${portrait(ellery, { size: 'md', out })}<figcaption><strong>${text.from}</strong><q>${ellerysLine(s)}</q></figcaption></figure>
-  ${intake16Shown(s) ? `<div class="intake16" id="intake16"><p class="intake16-line">${text.approved}</p>${approvedBy(s)}</div>` : ''}
-  <div class="actions">${button(text.leave, 'leave-epilogue', true)}</div>${restartLink()}`;
+  <p class="lead">${departed}</p><p>${text.next}</p>
+  ${revealed && intake16Shown(s) ? `<div class="intake16" id="intake16"><p class="intake16-line">${text.approved}</p>${approvedBy(s)}</div>` : ''}
+  <div class="actions">${button('Continue →', 'closing-next', true)}</div>`;
 }
 
 export const epilogueStage: Stage = {
   screens: epilogueScreens,
   page,
   activity,
-  sidebar: () => ({ title: 'Candidate ' + candidateId, steps: [], current: -1, progress: null, feedTitle: coordinatorLog }),
+  sidebar: closingSidebar,
+  afterRender: watchClosing,
 };

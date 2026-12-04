@@ -814,3 +814,9 @@ button.sign-tag.initial-here[aria-expanded="true"]{box-shadow:inset 0 -3px 0 rgb
 @media(prefers-reduced-motion:reduce){
   .turning>.portrait:first-child{animation:none;opacity:0}
 }
+
+/* The departure happens in view, one face at a time, without a thirty-row page. */
+.departure-boarding { scroll-margin-top: 6rem; }
+.departure-boarding .boarding-list { max-height: min(42vh, 24rem); overflow-y: auto; overscroll-behavior: contain; }
+.departure-boarding .boarded .boarding-status { color: var(--green, #193f37); font-weight: 600; }
+.departure-boarding .caption { display: block; }

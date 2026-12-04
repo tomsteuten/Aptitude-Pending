@@ -33,6 +33,6 @@ export function syncDeparture() {
   const key = el.dataset.key ?? '';
   const before = shown;
   shown = key;
-  if (before === null || before === key || !el.classList.contains('moved')) return;
+  if (before === null || before === key || (!el.classList.contains('moved') && !key.startsWith('true|'))) return;
   el.classList.remove('playing'); void el.offsetWidth; el.classList.add('playing');
 }

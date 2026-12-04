@@ -2,10 +2,10 @@ import './style.css';
 import '@fontsource-variable/inter';
 import { candidateId, nextCandidateId, titles, secondWindow, consoleLine, prototypeLabel, changedComment, locations, ui } from './content';
 import { strokePath, pointCount, maxStrokes, maxPoints, padWidth, padHeight } from './signature';
-import { setSound, isOn, preference, unlock, isUnlocked, setLoops, setHidden, cue, vibrate, rememberOn, soundState } from './sound';
+import { setSound, isOn, preference, unlock, isUnlocked, setLoops, setHidden, cue, vibrate, rememberOn, pullAway, soundState } from './sound';
 import {
   initial, restore, reduce, storageKey, startedAt, isItem, canWithdraw, canSubmitAbout, dayOneEndedAt, onStage2, playtestDay1, playtestStage2, playtestStage3, playtestEnding,
-  departureAt, departedAt, endedAt, epilogueSeen, onlineCount, freshMove, approved, currentStage, finalChoice, notApplied, ending, type Action, type State, type Event,
+  boardingRows, departureAt, departedAt, endedAt, epilogueSeen, onlineCount, freshMove, approved, currentStage, finalChoice, notApplied, ending, type Action, type State, type Event,
 } from './state';
 import { pad, feedTime, noticeText, clock, hhmm, attachmentView, restartButton, restartConfirm } from './ui';
 import { bell, refreshBell, toggleBell, bellOpen, notifications, toast, clearToasts, keepToasts } from './ui/notify';
@@ -18,6 +18,7 @@ import { stage1, signatureRegion, setTypingSignature, previousResponse } from '.
 import { stage2, bindStage2, refreshInitialsPad, closeAutoQuestion } from './stages/stage2';
 import { stage3, bindStage3 } from './stages/stage3';
 import { stage4, bindStage4, refreshResponse, responseStroke } from './stages/stage4';
+import { bindClosing, closingClick, watchBoarding } from './stages/closing';
 import { epilogueStage } from './stages/epilogue';
 import type { Context, Stage } from './stages/types';
 
@@ -50,7 +51,7 @@ function send(action: Action, redraw = true) {
     // The Stage 2 approval: the hum has just cut to silence (it is no longer wanted), then the stamp.
     if (added.some(e => e.type === 'approved')) cue('stamp', stampAfterMs);
     // The final allocation, confirmed in the player's name. The Unapplied ending is silent: the coach stops, nothing else.
-    else if (added.some(e => e.type === 'final' && e.ending !== 'unapplied')) cue('stamp');
+    else if (added.some(e => (e.type === 'final' && e.ending !== 'unapplied') || (e.type === 'withdrawn' && currentStage(state) === 4))) { cue('stamp'); cue('flap'); pullAway(); }
     else if (added.some(e => e.type === 'final' || e.type === 'unapplied')) { /* silence */ }
     else if (added.some(e => e.type === 'voicemail')) { cue('buzz'); vibrate(); }
     // Departure opens: the boarding announcement, once, faint, under the coach (never on a reload: only when the stage begins).
@@ -160,7 +161,7 @@ function pillText(): DepartureText {
   const end = endedAt(state);
   // After the Unapplied ending Intake 15 stays unprocessed: no departure time at all.
   if (ending(state) === 'unapplied' && notApplied(state)) return { departed: false, time: '—', from: null, held: false };
-  if (end !== null && epilogueSeen(state)) return { departed: true, time: hhmm(departedAt(end)), from: null, held: false };
+  if (end !== null && ending(state) !== 'unapplied' && (currentStage(state) === 4 || epilogueSeen(state))) return { departed: true, time: hhmm(departedAt(end)), from: null, held: false };
   // Once the player has confirmed the final allocation it is no longer held: it is boarding (phase 14).
   const f = finalChoice(state);
   if (f && f.ending !== 'unapplied' && ending(state) !== null) return { departed: false, boarding: true, time: '', from: null, held: false };
@@ -193,6 +194,7 @@ function render(focus: string | null = 'h1') {
   if (focus) document.querySelector<HTMLElement>(focus)?.focus();
   syncDeparture();
   afterRender();
+  watchBoarding(ctx);
   strikes();
 }
 
@@ -237,6 +239,7 @@ app.addEventListener('click', e => {
     document.querySelector('#details')?.classList.toggle('open', detailsOpen);
     return;
   }
+  if (closingClick(action, ctx)) return;
   if (action === 'continue-departure') { send({ type: 'continue-departure', now }); document.querySelector<HTMLElement>('#cliffhanger')?.focus(); return; }
   if (action === 'start') { startSound(); send({ type: 'start', now, zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone' }); scrollTo(0, 0); }
   else if (action === 'sound-line') { setSound(!isOn()); unlock(); refreshSound(); document.querySelector<HTMLElement>('[data-action="sound-line"]')?.focus(); }
@@ -433,6 +436,7 @@ favicon(false);
 bindStage2(app, ctx);
 bindStage3(app, ctx);
 bindStage4(app, ctx);
+bindClosing(app, ctx);
 const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone';
 const switches = new URLSearchParams(location.search).get('t');
 /** A stage switch on a game that has reached an ending starts a fresh application, filled in to that point (prototype 23.1). */
@@ -473,7 +477,13 @@ if (switches === 'stage4' || switches === 'stage4-declined') {
 /** `?t=epilogue` shows the next morning straight away, filling in an ending first if needed. */
 if (switches === 'epilogue') {
   if (endedAt(state) === null) state = playtestEnding(Date.now(), zone());
+  state = reduce(state, { type: 'board', count: 30, now: Date.now() });
+  // Some endings have fewer than 30 boarders.
+  state = reduce(state, { type: 'board', count: boardingRows(state).length, now: Date.now() });
   state = reduce(state, { type: 'epilogue', now: Date.now() });
+  state = reduce(state, { type: 'closing-next', now: Date.now() });
+  state = reduce(state, { type: 'closing-next', now: Date.now() });
+  state = reduce(state, { type: 'morning-reveal', now: Date.now() });
   save();
 }
 /** Playtest switches that fill in earlier stages leave nothing unread. */

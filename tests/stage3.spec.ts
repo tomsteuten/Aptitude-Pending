@@ -16,7 +16,7 @@ async function initialAll(page: Page, initials = 'TS') {
 
 // Stage 3, the night shift (prototype 17: the audit and pre-departure checks merged), and the epilogue that follows it.
 // Wording in docs/stage-3.md.
-const key = 'aptitude-pending:v20';
+const key = 'aptitude-pending:v21';
 const feed = (page: Page) => page.locator('#feed');
 const departure = (page: Page) => page.locator('#dep-board');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -547,18 +547,17 @@ test('approving Stage 2 is not an ending', async ({ page }) => {
   await heading(page, 'Allocation submitted');
 });
 
-test('withdrawing in Stage 3 is an ending: Continue opens the next morning at once, and it cannot be resumed after', async ({ page }) => {
+test('withdraw before Departure keeps Resume until the closing sequence; the final posting has no return', async ({ page }) => {
   await page.clock.install({ time: evening(22, 0) });
-  await page.goto('/?t=stage3');
-  await page.getByRole('button', { name: 'Withdraw application' }).click();
+  await page.goto('/?t=stage3'); await page.getByRole('button', { name: 'Withdraw application' }).click();
   await expect(page.getByRole('button', { name: 'Resume application' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Start a new application' })).toBeVisible();
-  await page.getByRole('button', { name: 'Continue →' }).click();
-  await heading(page, 'The next morning');
-  await expect(page.locator('.message q')).toHaveText("They gave me your place. I didn't go. 0419 started at six.");
-  await page.getByRole('button', { name: 'View your application' }).click();
-  await heading(page, 'Application withdrawn');
+  await next(page).click(); await heading(page, 'R. Ellery (0291)');
+  await next(page).click(); await expect(page.locator('#farewell-thread')).toContainText("They gave me your place. I didn't go.");
+  await next(page).click(); await heading(page, 'The next morning'); await next(page).click();
+  await expect(page.locator('#intake16')).toBeVisible(); await next(page).click();
+  await heading(page, 'Allocation coordinator (temporary)');
   await expect(page.getByRole('button', { name: 'Resume application' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'View your application' })).toHaveCount(0);
 });
 
 // ---- Saves, layout, accessibility -------------------------------------------------------------------------

@@ -207,7 +207,7 @@ export const cliffhanger = {
 
 /** Seed of the hidden layer (see the story bible). */
 export const consoleLine = '0291: You looked. Most don\'t. Read everything they put in front of you.';
-export const prototypeLabel = 'Prototype 25';
+export const prototypeLabel = 'Prototype 26';
 
 // ---- Prototype 10: one evening in stages (see docs/stage-2.md) -------------------------------------------
 /** Intake 15's departure, always in the header, labelled in words (see docs/ui.md#departure). */
@@ -432,7 +432,7 @@ export const coordinatorLog = 'Coordinator log';
 export const epilogue = {
   eyebrow: 'Overnight',
   title: 'The next morning',
-  departed: (date: string, boarded: number) => `Intake 15 departed at 05:40 · ${date}. It was held for the boarding list. ${boarded} boarded.`,
+  departed: (date: string, boarded: number, time: string) => `Intake 15 departed at ${time} · ${date}. It was held for the boarding list. ${boarded} boarded.`,
   aboard: `Candidate ${candidateId} was on it.`,
   notDeparted: 'Intake 15 did not depart. Its allocation remains unprocessed.',
   next: `Candidate ${nextCandidateId} started the assessment at 06:12.`,
@@ -458,7 +458,7 @@ export const epilogue = {
   approved: `06:31 · Intake 16 allocation approved · Coordinator ${candidateId}`,
   approvedLog: `Intake 16 allocation approved · Coordinator ${candidateId} · 06:31.`,
   leave: 'View your application',
-  log: (boarded: number) => [`Intake 15 departed 05:40 · ${boarded} boarded.`, `Candidate ${nextCandidateId}: assessment started.`],
+  log: (boarded: number, time: string) => [`Intake 15 departed ${time} · ${boarded} boarded.`, `Candidate ${nextCandidateId}: assessment started.`],
   logNotDeparted: ['Intake 15: not departed.', `Candidate ${nextCandidateId}: assessment started.`],
 };
 
@@ -683,7 +683,7 @@ export const departure = {
   lead: "Intake 15's coach is waiting at the departure point. Boarding has been called.",
   /** After the ending (phase 14): true then, and after the next morning. */
   leadBoarding: 'Intake 15 is boarding.',
-  leadDeparted: (date: string) => `Intake 15 departed at 05:40 · ${date}.`,
+  leadDeparted: (date: string, time: string) => `Intake 15 departed at ${time} · ${date}.`,
   leadUnapplied: "Intake 15's coach is still at the departure point.",
   declined: 'Bed C-30 is held for the coordinator. That is you.',
   board: 'Block C',
