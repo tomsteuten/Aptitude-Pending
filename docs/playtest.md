@@ -235,6 +235,21 @@ Not taken: an 8-bed board (the 30 seats are the world; phase 15 would replace th
 
 **People who feel alive, without an API.** The owner asked whether the people could feel more real and varied without an API key, browser voices or a large code change. Decided, for phase 14b: senders notice silence and hesitate; they remember what the player did and mention each other; Ellery reacts to the shape of a typed reply, never its meaning; small off-stage consequences; a few lines follow the real clock; and two short recorded voice notes (Haddad and Okonkwo). Rejected: **a language model running in the browser** (hundreds of megabytes of model files, a fast graphics chip most phones lack, and no control over tone) and **random line picks** (nothing in the game is random; variation the player caused feels more alive than chance). The earlier *Held back* line in `sound.md` (*"Haddad and Okonkwo do not reply by voice"*) is reversed: each gets one line, the same on every path, so its reason no longer applies.
 
+## Owner's phone test of prototype 24
+
+The owner played prototype 24 on an Android phone, the first play of the Ellery encounter (the test of the [direction under test](story-bible.md#direction-under-test-after-prototype-231)):
+
+> "it doesn't really work on phone. too much vertical screen to cover what is going on, i didn't notice ellery's comments. i don't get what striking the text even means."
+
+**Measured at 390 × 844:** the encounter was about 2,400 px tall, nearly three screens; Ellery's first message started about 1,290 px down, below the whole record and the three *Strike* buttons; the buttons came before anything said what striking does.
+
+**What it means.** It is a verdict on the layout and the wording, not yet on the direction: the player never had Ellery and the choice on screen together. So:
+
+- **The verdict is pending a re-test** after phase 14's layout fix (prototype 25: Ellery's conversation first, the lines they mean directly under it, *Remove from record* with a sentence saying what it does, the cost beside the button; [`stage-3.md`](stage-3.md#phase-14-the-encounter-on-a-phone-prototype-25)).
+- **Phase 15 (rebuilding the middle around encounters) stays conditional on that re-test.**
+
+**To watch in the re-test:** whether Ellery's first lines are read before the buttons are pressed; whether *Remove from record* and its sentence make the choice plain; whether the cost sentence beside the button changes which button is pressed; whether 0347's chip is noticed now that it sits by the lines.
+
 ## Running a blind AI playtest
 
 For AI reviews with no knowledge of the game, as used after prototype 20:

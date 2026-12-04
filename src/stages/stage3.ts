@@ -4,7 +4,7 @@
 // Wording in docs/stage-3.md (prototype 24: the Ellery encounter).
 import {
   nightShift, shiftName, recap, recordCheck, elleryChat, boardingList as bl, drawing, voicemail, watcherMessage, stage3End, stage3Log,
-  coordinatorLog, recordedAsApplied, ellery, elleryIndex, bedName, bedCount, applicants, deviceVolume, ui,
+  coordinatorLog, recordedAsApplied, ellery, elleryIndex, bedName, bedCount, applicants, applicantName, deviceVolume, ui,
 } from '../content';
 import { portrait } from '../portrait';
 import { signatureSvg } from '../signature';
@@ -69,9 +69,13 @@ const drawingView = () => `<figure class="location drawing-view">${drawnTile('la
 function contactLine(s: State, i: number) {
   const text = recordCheck.elleryLines[i], struck = struckLines(s).includes(i), done = !!decision(s);
   const control = done ? '' : `<button type="button" class="secondary strike-button" data-action="strike" data-line="${i}" aria-label="${struck ? recordCheck.restore : recordCheck.strike}: ${text}">${struck ? recordCheck.restore : recordCheck.strike}</button>`;
-  return `<span class="contact-text${struck ? ' struck-by-you' : ''}"><span class="hand">${text}</span>${struck ? `<span class="visually-hidden"> (struck by you)</span><span class="struck-tag" aria-hidden="true">${recordCheck.struckByYou}</span>` : ''}</span>${control}`;
+  return `<span class="contact-text${struck ? ' struck-by-you' : ''}"><span class="hand">${text}</span>${struck ? `<span class="visually-hidden"> ${recordCheck.struckSpoken}</span><span class="struck-tag" aria-hidden="true">${recordCheck.struckByYou}</span>` : ''}</span>${control}`;
 }
 const contactList = (s: State) => `<ul class="contact strikeable">${recordCheck.elleryLines.map((_, i) => `<li id="contact-${i}">${contactLine(s, i)}</li>`).join('')}</ul>`;
+/** The three lines Ellery is talking about, directly under the conversation (phase 14), with what removing one means. */
+const contactSection = (s: State, now: number) => `<section class="contact-block" id="contact-block" aria-labelledby="contact-title">
+  <div class="contact-head"><h2 id="contact-title">${recordCheck.elleryContact}</h2><span id="viewing-slot">${viewingChip(s, now)}</span></div>
+  <p class="caption contact-explain">${recordCheck.contactExplain}</p><div id="contact-list">${contactList(s)}</div></section>`;
 /** Coordinator 0347's chip, from the player's first strike: the only place it carries 0347's status. */
 function viewingChip(s: State, now: number) {
   if (watchedAt(s) === null) return '';
@@ -80,13 +84,13 @@ function viewingChip(s: State, now: number) {
 }
 /** Outlined means out: solid only if the player gave Ellery a bed in Stage 2, and not once they have gone offline. */
 const elleryOut = (s: State) => ellerysBed(s) === null || elleryOffline(s);
-function recordArticle(s: State, now: number) {
+/** The rest of Ellery's record, compact, last on the screen and always shown, so every player can meet the bees (phase 14). */
+function recordArticle(s: State) {
   const offered = `${recordCheck.elleryOffered[1]} <span class="additional">“${recordCheck.elleryReason}”</span>`;
-  return `<article class="coord open check-record" aria-labelledby="check-title"><div class="coord-head">${portrait(ellery, { size: 'md', out: ellerysBed(s) === null })}
-    <span class="coord-name"><strong id="check-title">Candidate 0291 · ${ellery}</strong></span><span id="viewing-slot">${viewingChip(s, now)}</span></div>
-    <div class="coord-body">${fields([...recordCheck.ellery(recordCheck.elleryStatus(ellerysBed(s))), [recordCheck.elleryOffered[0], offered],
-      [recordCheck.elleryDependants[0], `<span class="additional">“${recordCheck.elleryDependants[1]}”</span>${attachment('hives')}`],
-      [recordCheck.elleryContact, `<div id="contact-list">${contactList(s)}</div>`]])}</div></article>`;
+  return `<article class="coord open check-record compact-record" aria-labelledby="check-title"><div class="coord-head">${portrait(ellery, { size: 'md', out: ellerysBed(s) === null })}
+    <span class="coord-name"><strong id="check-title">Candidate 0291 · ${ellery}</strong></span></div>
+    <div class="coord-body">${fields([[recordCheck.ellery('')[1][0], recordCheck.elleryStatus(ellerysBed(s))], [recordCheck.elleryOffered[0], offered],
+      [recordCheck.elleryDependants[0], `<span class="additional">“${recordCheck.elleryDependants[1]}”</span>${attachment('hives')}`]])}</div></article>`;
 }
 
 // -- R. Ellery, online: their lines arrive one at a time after "R. Ellery is typing…"; the player can write once --
@@ -125,15 +129,19 @@ function threadItems(s: State): { id: string; html: () => string }[] {
 const typingLine = (s: State) => typingNow(s) ? `<p class="typing-line chat-typing" id="ellery-typing"><span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>${ui.typing(ellery)}</p>` : '';
 const chatHead = (s: State) => `${portrait(ellery, { size: 'md', out: elleryOut(s) })}<span class="chat-name"><strong id="chat-title">${elleryChat.name}</strong>
   <span class="chat-status${elleryOffline(s) ? ' offline' : ''}"><span class="presence-dot" aria-hidden="true"></span>${elleryOffline(s) ? elleryChat.offline : elleryChat.online}</span></span>`;
+/** The reply box is folded behind "Write to R. Ellery" (phase 14); a kept draft opens it. This page view only. */
+let replyOpen = false;
 function replyBox(s: State) {
   const m = sentReply(s);
   if (m) return `<p class="caption reply-sent" id="reply-sent" tabindex="-1">${elleryChat.sent(hhmm(m.at))}</p>`;
   if (decision(s)) return '';
-  return `<div class="reply-box"><label class="field-label" for="reply-text">${elleryChat.replyLabel}</label>
+  if (s.draft) replyOpen = true;
+  if (!replyOpen) return `<div class="reply-open">${button(elleryChat.write, 'write-reply', false, false, 'aria-expanded="false" aria-controls="reply-slot" id="write-reply"')}</div>`;
+  return `<div class="reply-box" id="reply-box"><label class="field-label" for="reply-text">${elleryChat.replyLabel}</label>
   <textarea id="reply-text" class="text" rows="2" maxlength="${maxReply}" autocomplete="off" aria-describedby="reply-limit">${escape(s.draft)}</textarea>
   <div class="reply-row"><span class="caption" id="reply-limit">${elleryChat.limit}</span>${button(elleryChat.send, 'send-reply', false, !s.draft.trim(), 'id="send-reply"')}</div></div>`;
 }
-const chatSection = (s: State) => `<section class="chat" aria-labelledby="chat-title"><div class="chat-head" id="chat-head">${chatHead(s)}</div>
+const chatSection = (s: State) => `<section class="chat encounter" aria-labelledby="chat-title"><div class="chat-head" id="chat-head">${chatHead(s)}</div>
   <ol class="thread" id="thread" aria-live="polite">${threadItems(s).map(i => i.html()).join('')}</ol>
   <div id="typing-slot">${typingLine(s)}</div><div id="reply-slot">${replyBox(s)}</div></section>`;
 
@@ -173,31 +181,50 @@ function boardingSection(s: State) {
 }
 
 // -- The decision: one button, whose words follow the record; signed --
+/** Just above the button: Ellery's newest line, when it arrived out of view (phase 14). Hidden from screen readers, who hear the thread. */
+const echoSlot = '<p class="ellery-echo" id="ellery-echo" aria-hidden="true" hidden></p>';
 function decisionBlock(s: State) {
   const d = decision(s);
   if (!d) {
     const n = struckLines(s).length;
-    return `<p class="caption" id="decision-note">${n ? recordCheck.correctionNote(n) : recordCheck.basisNote}</p>
-    <div class="actions">${button(n ? recordCheck.correct : recordCheck.confirm, 'decide', true, false, 'id="decide"')}</div>`;
+    return `<p class="decision-note" id="decision-note">${n ? recordCheck.correctionNote(n, releasedTo(s)) : recordCheck.confirmNote(ellerysBed(s) === null)}</p>
+    ${echoSlot}<div class="actions">${button(n ? recordCheck.correct : recordCheck.confirm, 'decide', true, false, 'id="decide"')}</div>`;
   }
   const n = d.lines.length;
   return `<div class="notice decided" id="decided" tabindex="-1"><p><strong>${n ? recordCheck.corrected(hhmm(d.at)) : recordCheck.confirmed(hhmm(d.at))}</strong></p>
   ${n ? `<p>${recordCheck.correctedLine(n)}</p>` : ''}${s.signature ? `<p class="signed"><span class="caption">${ui.signed}</span>${signatureSvg(s.signature, 'signature small')}</p>` : ''}</div>
-  <div class="actions">${button('Continue →', 'next', true)}</div>`;
+  ${echoSlot}<div class="actions">${button('Continue →', 'next', true)}</div>`;
 }
+/** Who a correction would release the player's place to: the highest-ranked person not placed, as at Departure. */
+const releasedTo = (s: State) => { const left = notPlaced(recordedAllocation(s) ?? autoBoard()); return left.length ? applicants[left[0]] : null; };
+/** Phase 14, on every screen size: Ellery first, then the lines they mean, the cost beside the button, the boarding list, the rest of the record. */
 function recordPage(s: State, now: number) {
-  return `${noticeSlot(s)}${eyebrow(recordCheck.eyebrow)}<h1 tabindex="-1">${recordCheck.title('0291')}</h1>
-  <p class="intro">${recordCheck.assigned} ${recordCheck.intro}</p>
-  ${recordArticle(s, now)}${chatSection(s)}${boardingSection(s)}
-  <section class="decision-slot" id="decision-slot" aria-label="${recordCheck.eyebrow}">${decisionBlock(s)}</section>`;
+  return `${noticeSlot(s)}<div class="encounter-top">${eyebrow(recordCheck.eyebrow)}<h1 tabindex="-1">${recordCheck.title('0291')}</h1>
+  <p class="intro">${recordCheck.assigned} ${recordCheck.intro}</p></div>
+  ${chatSection(s)}${contactSection(s, now)}
+  <section class="decision-slot" id="decision-slot" aria-label="${recordCheck.eyebrow}">${decisionBlock(s)}</section>
+  ${boardingSection(s)}${recordArticle(s)}`;
 }
 
 // -- Updating the encounter in place, so focus stays where the player is --
 const set = (sel: string, html: string) => { const el = document.querySelector(sel); if (el) el.innerHTML = html; };
+/** A line of Ellery's that arrives out of view is echoed just above the decision (phase 14). Screen readers hear the thread itself. */
+function echo(s: State, el: HTMLElement | null, line: Said | null) {
+  const out = document.querySelector<HTMLElement>('#ellery-echo');
+  if (!out || !el || !line) return;
+  const r = el.getBoundingClientRect(), top = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+  const inView = r.bottom > top && r.top < innerHeight;
+  const e = said(s, line);
+  out.hidden = inView || !e;
+  out.textContent = inView || !e ? '' : elleryChat.echo(hhmm(e.at), saidText(s, line), line === 'last');
+}
 function refreshThread(s: State) {
   const thread = document.querySelector('#thread');
   if (!thread) return;
-  for (const item of threadItems(s)) if (!thread.querySelector(`#${item.id}`)) thread.insertAdjacentHTML('beforeend', item.html());
+  for (const item of threadItems(s)) if (!thread.querySelector(`#${item.id}`)) {
+    thread.insertAdjacentHTML('beforeend', item.html());
+    if (item.id.startsWith('said-') && item.id !== 'said-sent') echo(s, thread.querySelector<HTMLElement>(`#${item.id}`), item.id.slice(5) as Said);
+  }
   set('#sent-seen', seenText(s));
   set('#typing-slot', typingLine(s));
   set('#chat-head', chatHead(s));
@@ -242,7 +269,7 @@ function callPage(s: State, now: number) {
   const card = sharpThisAttempt(s) && move ? departureCard(move, at !== null).replace('data-action="continue-departure"', 'data-action="voicemail"') : '';
   if (at === null) return `${noticeSlot(s)}${eyebrow(voicemail.eyebrow)}<h1 tabindex="-1" class="visually-hidden">${voicemail.eyebrow}</h1>${card}`;
   return `${noticeSlot(s)}${eyebrow(voicemail.eyebrow)}<h1 tabindex="-1" class="visually-hidden">${voicemail.eyebrow}</h1>${card}
-  <section class="call" id="call" tabindex="-1" aria-labelledby="call-title"><div class="call-head">${portrait(ellery, { size: 'md', out: true })}
+  <section class="call" id="call" tabindex="-1" aria-labelledby="call-title"><div class="call-head">${portrait(ellery, { size: 'md', out: ellerysBed(s) === null })}
     <span><strong id="call-title">${voicemail.missed}</strong><span class="caption">${clock(at, now)} · ${voicemail.length}</span></span></div>
     <figure class="voicemail"><figcaption class="visually-hidden">${voicemail.player}</figcaption>
     <audio controls preload="metadata" src="${soundUrl('voicemail-mix')}" aria-label="${voicemail.player}" aria-describedby="voicemail-volume"></audio>
@@ -322,8 +349,14 @@ export const stage3: Stage = {
         set(`#contact-${i}`, contactLine(now, i));
         set('#decision-slot', decisionBlock(now));
         document.querySelector<HTMLElement>(`[data-line="${i}"]`)?.focus();
-        ctx.announce(`${recordCheck.elleryLines[i]}${struckLines(now).includes(i) ? ' (struck by you)' : ''}.`);
+        ctx.announce(`${recordCheck.elleryLines[i]}${struckLines(now).includes(i) ? ` ${recordCheck.struckSpoken}` : ''}.`);
         watchEllery(ctx);
+        return true;
+      }
+      case 'write-reply': {
+        replyOpen = true;
+        set('#reply-slot', replyBox(ctx.state()));
+        document.querySelector<HTMLElement>('#reply-text')?.focus();
         return true;
       }
       case 'send-reply': {
@@ -362,6 +395,7 @@ export const stage3: Stage = {
   },
   afterRender(ctx) {
     clearTimeout(typingTimer);
+    if (ctx.state().screen !== 's3-record') replyOpen = false;
     if (ctx.state().screen === 's3-record') watchEllery(ctx);
     // Pressing Play is recorded once per attempt. The voicemail is the player's own choice: it plays whatever the game-sound setting.
     const audio = document.querySelector<HTMLAudioElement>('.voicemail audio');

@@ -2,14 +2,14 @@
 import {
   applicants, ellery, elleryIndex, criterionNames, bedCount, bedName, briefing, locations, messages, messagePage, senderNames, timetable, board as boardText,
   dependantsListed, additionalInfo, submittedPage, stage2Log, coordinatorLog, recordedAsApplied, candidateId, items, ui, recap, nextStage3,
-  answerBack, notifiedLine, initialledLine, shiftName,
+  answerBack, notifiedLine, initialledLine, shiftName, ownLine, dependantsNote,
 } from '../content';
 import { portrait } from '../portrait';
 import { signatureSvg, strokePath, padWidth, padHeight, maxInitials, type Signature } from '../signature';
 import {
   stage2Screens, criterion, offerOutcome, dayOneEndedAt, stageStartedAt, replies, intake14Placed, submitted, approved, notPlaced,
   applied, departureAt, delivered, answered, moved, moveDueAt, departureAtStageStart, stageMove, departureNoted, intake14DepartedAt, currentStage, initialled, allInitialled,
-  type Event, type State,
+  autoBoard, type Event, type State,
 } from '../state';
 import { button, greeting, attachment, shortDate, hhmm, localDay, restartLink, noticeSlot, you, plural, departureCard, clock, escape } from '../ui';
 import { viewing, animateMove } from '../ui/presence';
@@ -173,8 +173,15 @@ function timetablePage(s: State, now: number) {
 let selected: number | null = null;
 /** On a phone, the record shrinks to a one-line bar while the player chooses a bed (prototype 22). Desktop ignores it. */
 let placing = false;
-/** Whether the selected applicant was picked from Unallocated (a new placement) or up from a bed (a move). */
+/** Whether the selected applicant was picked from Unallocated (a new placement) or up from a bed (a move), and which bed. */
 let pickedFromBed = false;
+let pickedBed: number | null = null;
+/** People sent back to Unallocated by a placement on their bed, with the bed (phase 14): their card says so. This page view only. */
+const returnedFrom = new Map<number, string>();
+/** Auto-allocate is asking before it replaces the player's placements (phase 14). */
+let autoAsking = false;
+/** Beds whose occupant the player chose differently from the criterion: what Auto-allocate would replace. */
+const handPlaced = (s: State) => { const auto = autoBoard(); return s.board.filter((x, b) => x !== null && x !== auto[b]).length; };
 
 /** Focus an element and bring it into view (prototype 23, Muse playtest): within its own column on a desktop, then the page,
  * only if needed, between the sticky header and the record tray. */
@@ -212,7 +219,7 @@ function record(s: State) {
   <div class="record-full">${selected === elleryIndex ? `<div class="record-meta">${viewing(s, 'record')}</div>` : ''}<div class="record-head"><span class="person">${portrait(who)}<strong>${who}${selected === elleryIndex ? ' · Candidate 0291' : ''}</strong></span>
     <span class="record-actions">${button(boardText.toBeds, 'to-beds')}<button type="button" class="link" data-action="deselect">${boardText.deselect}</button></span></div>
     <dl class="fields record-fields"><dt>Rank under your criterion</dt><dd>${selected + 1} of ${applicants.length}</dd>
-    <dt>Dependants listed</dt><dd>${dependantsListed[selected]}</dd>
+    <dt>Dependants listed</dt><dd>${dependantsNote(who, dependantsListed[selected])}</dd>
     <dt>Additional information</dt><dd class="additional">${info ?? '—'}</dd></dl></div>`;
 }
 
@@ -222,7 +229,8 @@ function boardRegion(s: State, now = Date.now()) {
   const placed = intake14Placed(s);
   const move = moved(s);
   // After 0347's move: the bed shows the change, and Ellery's card says who moved it.
-  const movedCard = (i: number) => move && i === elleryIndex ? `<span class="moved-by">${ui.movedBy}</span>` : '';
+  const movedCard = (i: number) => move && i === elleryIndex ? `<span class="moved-by">${ui.movedBy}</span>`
+    : returnedFrom.has(i) ? `<span class="moved-by returned">${boardText.returnedFrom(returnedFrom.get(i)!)}</span>` : '';
   const card = (i: number) => `<li><button type="button" class="card${move && i === elleryIndex && now - move.at < 3000 ? ' fresh' : ''}" data-action="card" data-card="${i}" draggable="true" aria-pressed="${selected === i}">${portrait(applicants[i])}<span class="card-text"><span class="card-name">${applicants[i]}</span>${additionalInfo(applicants[i], placed) ? `<span class="tag">${boardText.note}</span>` : ''}${movedCard(i)}</span></button></li>`;
   const empty = (b: number) => move && move.bed === b
     ? `${tracked(ellery, boardText.empty, move.at, now)}${updated(move.at, now)}` : `<span class="bed-empty">${boardText.empty}</span>`;
@@ -243,11 +251,33 @@ function boardPage(s: State) {
   ${attachment('corridor')}
   <p class="intro">${boardText.intro}</p>
   <div class="board-meta" id="board-meta">${boardViewing(s)}</div>
-  <div class="actions wrap board-tools">${button(boardText.auto(criterionName(s)), 'auto', false, false, 'aria-describedby="auto-note"')}${button(boardText.clear, 'clear-board')}<span class="caption" id="auto-note">${boardText.autoNote}</span></div>
+  <div class="actions wrap board-tools" id="board-tools">${boardTools(s)}</div>
   <div id="board-region">${boardRegion(s)}</div>
   <div class="actions">${button(boardText.submit, 'submit', true)}</div><p class="caption">${boardText.submitNote}</p>`;
 }
 
+/** The tools row; while Auto-allocate is asking, its question in the row's place, like Start a new application. */
+function boardTools(s: State) {
+  if (autoAsking) return `<span class="auto-confirm" role="group" aria-labelledby="auto-question"><span class="auto-question" id="auto-question" tabindex="-1">${boardText.autoConfirm(handPlaced(s))}</span>
+    <span class="actions wrap">${button(boardText.replaceThem, 'auto-replace', true)}${button(boardText.cancel, 'auto-cancel')}</span></span>`;
+  return `${button(boardText.auto(criterionName(s)), 'auto', false, false, 'aria-describedby="auto-note"')}${button(boardText.clear, 'clear-board')}<span class="caption" id="auto-note">${boardText.autoNote}</span>`;
+}
+function setTools(s: State, focus: string) {
+  const t = document.querySelector('#board-tools'); if (t) t.innerHTML = boardTools(s);
+  document.querySelector<HTMLElement>(focus)?.focus();
+}
+function autoAllocate(ctx: Context) {
+  selected = null; returnedFrom.clear();
+  ctx.send({ type: 'auto', now: ctx.now() }, false);
+  ctx.announce(`${plural(bedCount, 'bed')} allocated by criterion. ${ellery} is unallocated.`);
+  refreshBoard(ctx, '[data-action="auto"]');
+}
+/** Esc closes Auto-allocate's question, with focus back on the button. */
+export function closeAutoQuestion(s: State) {
+  if (!autoAsking) return false;
+  autoAsking = false; setTools(s, '[data-action="auto"]');
+  return true;
+}
 /** 0347 views the board only from the moment R. Ellery is put in a bed until the move. */
 const boardViewing = (s: State) => s.board.includes(elleryIndex) && !moved(s) ? viewing(s, 'board') : '';
 function refreshBoard(ctx: Context, focus?: string) {
@@ -269,15 +299,23 @@ function refreshBoard(ctx: Context, focus?: string) {
   if (focus) document.querySelector<HTMLElement>(focus)?.focus();
 }
 
-function place(ctx: Context, applicant: number, bed: number | null) {
+function place(ctx: Context, applicant: number, bed: number | null, from: number | null = null) {
   const before = ctx.state().board;
   const displaced = bed === null ? null : before[bed];
   ctx.send({ type: 'place', applicant, bed, now: ctx.now() }, false);
   selected = null;
-  watchMove(ctx);
+  returnedFrom.delete(applicant);
   const who = applicants[applicant];
-  ctx.announce(bed === null ? `${who} returned to Unallocated.`
-    : `${who} placed in ${bedName(bed)}.${displaced !== null && displaced !== applicant ? ` ${applicants[displaced]} returned to Unallocated.` : ''}`);
+  // A person moved from a bed onto an occupied bed swaps with its occupant (phase 14); from Unallocated, the occupant goes back, and their card says so.
+  if (displaced !== null && displaced !== applicant && from !== null) {
+    ctx.send({ type: 'place', applicant: displaced, bed: from, now: ctx.now() }, false);
+    ctx.announce(`${who} placed in ${bedName(bed!)}. ${applicants[displaced]} moved to ${bedName(from)}.`);
+  } else {
+    if (displaced !== null && displaced !== applicant) returnedFrom.set(displaced, bedName(bed!));
+    ctx.announce(bed === null ? `${who} returned to Unallocated.`
+      : `${who} placed in ${bedName(bed)}.${displaced !== null && displaced !== applicant ? ` ${applicants[displaced]} returned to Unallocated.` : ''}`);
+  }
+  watchMove(ctx);
 }
 
 /** Coordinator 0347 moves R. Ellery back to Unallocated 4 s after the player places them, once per attempt, even across a reload. */
@@ -296,10 +334,11 @@ function watchMove(ctx: Context) {
   }, Math.max(0, due - ctx.now()));
 }
 
-function select(ctx: Context, i: number, toPlace = false, fromBed = false) {
+function select(ctx: Context, i: number, toPlace = false, fromBed: number | null = null) {
   selected = i;
   placing = toPlace;
-  pickedFromBed = fromBed;
+  pickedFromBed = fromBed !== null;
+  pickedBed = fromBed;
   ctx.send({ type: 'view', now: ctx.now(), applicant: i }, false);
 }
 
@@ -339,9 +378,17 @@ export function initialsPad(s: State) {
   return `${body}<div class="actions">${button(ini.adopt, 'initials-adopt', true, !d, 'id="initials-adopt"')}</div>`;
 }
 /** Everyone without a bed, by face, each with their initials. Approving outlines them: outlined means out. */
+/** The face just initialled (this page view): its outline fades in over the photo, about a second (phase 14). */
+let turning: number | null = null;
+/** Initialling outlines the face at once (phase 14): the player's own hand does the outlining. */
+function faceOf(i: number, out: boolean) {
+  if (!out || turning !== i) return face(applicants[i], { size: 'md', out });
+  return `<span class="turning">${face(applicants[i], { size: 'md' })}${face(applicants[i], { size: 'md', out: true })}</span>`;
+}
 function notPlacedList(s: State) {
   const left = notPlaced(submitted(s)!.beds), ok = stageEventsApproved(s), done = initialled(s);
-  const row = (i: number) => `<li class="person-row initial-row"><span class="person-main">${face(applicants[i], { size: 'md', out: !!ok })}<span class="person-name"><strong>${applicants[i]}</strong>${ok ? `<span class="caption">${submittedPage.notified(hhmm(ok.at))}</span>` : ''}</span>
+  const line = (i: number) => { const l = ownLine(applicants[i], intake14Placed(s)); return l ? `<span class="own-line additional">${l}</span>` : ''; };
+  const row = (i: number) => `<li class="person-row initial-row"><span class="person-main">${faceOf(i, !!ok || done.has(i))}<span class="person-name"><strong>${applicants[i]}</strong>${line(i)}${ok ? `<span class="caption">${submittedPage.notified(hhmm(ok.at))}</span>` : ''}</span>
     ${initialTag(s, i, done.get(i))}</span>${padFor === i && s.initials === null && !done.has(i) ? `<div class="initials-region" id="initials-region">${initialsPad(s)}</div>` : ''}</li>`;
   return `<section class="not-placed" id="not-placed" aria-labelledby="not-placed-title"><h2 id="not-placed-title">${submittedPage.notPlaced(left.length)}</h2>
   <ul class="people">${left.map(row).join('')}</ul>
@@ -368,8 +415,9 @@ export function refreshInitialsPad(s: State, focus?: string) {
 function initial(ctx: Context, i: number) {
   ctx.send({ type: 'initial', now: ctx.now(), applicant: i }, false);
   if (!initialled(ctx.state()).has(i)) return;
-  padFor = null; typingInitials = false;
+  padFor = null; typingInitials = false; turning = i;
   refreshInitials(ctx.state());
+  turning = null;
   ctx.announce(ini.announce(applicants[i]));
   const next = document.querySelector<HTMLElement>('[data-action="initial"]');
   (next ?? document.querySelector<HTMLElement>('[data-action="approve"]'))?.focus();
@@ -410,7 +458,7 @@ const progressHtml = (s: State) => {
 export const stage2: Stage = {
   screens: stage2Screens,
   page(s, now) {
-    if (s.screen !== 's2-board') selected = null;
+    if (s.screen !== 's2-board') { selected = null; returnedFrom.clear(); autoAsking = false; }
     if (s.screen !== 's2-end') { padFor = null; typingInitials = false; }
     switch (s.screen) {
       case 's2-messages': return messagesPage(s);
@@ -478,12 +526,12 @@ export const stage2: Stage = {
         if (selected !== null) {
           // A new placement brings the next unplaced card back, with focus: Enter, Enter, Enter places everyone. A move stays on the bed.
           const who = selected, fresh = !pickedFromBed;
-          place(ctx, who, b);
+          place(ctx, who, b, pickedFromBed && pickedBed !== b ? pickedBed : null);
           refreshBoard(ctx, `[data-bed="${b}"]`);
           if (fresh) { const next = nextCard(who); if (next) reveal(next); }
           return true;
         }
-        if (occ !== null) { ctx.send({ type: 'place', applicant: occ, bed: null, now: ctx.now() }, false); watchMove(ctx); select(ctx, occ, true, true); ctx.announce(`${applicants[occ]} picked up from ${bedName(b)}. Choose a bed.`); }
+        if (occ !== null) { ctx.send({ type: 'place', applicant: occ, bed: null, now: ctx.now() }, false); returnedFrom.delete(occ); watchMove(ctx); select(ctx, occ, true, b); ctx.announce(`${applicants[occ]} picked up from ${bedName(b)}. Choose a bed.`); }
         else ctx.announce('Select an applicant first.');
         refreshBoard(ctx, `[data-bed="${b}"]`);
         return true;
@@ -534,8 +582,14 @@ export const stage2: Stage = {
         document.querySelector<HTMLElement>('#approved-notice')?.focus();
         return true;
       }
-      case 'auto': selected = null; ctx.send({ type: 'auto', now: ctx.now() }, false); ctx.announce(`${plural(bedCount, 'bed')} allocated by criterion. ${ellery} is unallocated.`); refreshBoard(ctx, '[data-action="auto"]'); return true;
-      case 'clear-board': selected = null; ctx.send({ type: 'clear-board', now: ctx.now() }, false); ctx.announce('Board cleared.'); refreshBoard(ctx, '[data-action="clear-board"]'); return true;
+      case 'auto': {
+        // Placements made by hand are not replaced without asking (phase 14).
+        if (handPlaced(s) > 0) { autoAsking = true; setTools(s, '#auto-question'); return true; }
+        autoAllocate(ctx); return true;
+      }
+      case 'auto-replace': autoAsking = false; setTools(s, '[data-action="auto"]'); autoAllocate(ctx); return true;
+      case 'auto-cancel': closeAutoQuestion(s); return true;
+      case 'clear-board': selected = null; returnedFrom.clear(); ctx.send({ type: 'clear-board', now: ctx.now() }, false); ctx.announce('Board cleared.'); refreshBoard(ctx, '[data-action="clear-board"]'); return true;
       case 'submit': selected = null; ctx.send({ type: 'submit', now: ctx.now() }); scrollTo(0, 0); return true;
       case 'replay': ctx.send({ type: 'replay', now: ctx.now() }); scrollTo(0, 0); return true;
       default: return false;
@@ -581,7 +635,9 @@ export function bindStage2(app: HTMLElement, ctx: Context) {
     const raw = e.dataTransfer?.getData('text/plain') ?? '';
     const i = Number(raw);
     if (raw === '' || !Number.isInteger(i)) return;
-    place(ctx, i, t.dataset.bed !== undefined ? Number(t.dataset.bed) : null);
+    // Dragged from a bed onto an occupied bed: a swap, as with a click (phase 14).
+    const fromBed = ctx.state().board.indexOf(i), to = t.dataset.bed !== undefined ? Number(t.dataset.bed) : null;
+    place(ctx, i, to, fromBed >= 0 && to !== null && to !== fromBed ? fromBed : null);
     refreshBoard(ctx);
   });
 }

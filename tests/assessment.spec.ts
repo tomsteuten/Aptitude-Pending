@@ -62,6 +62,7 @@ async function toStatus(page: Page, criterion = 'Order of application', opts: { 
 }
 
 test('accept path: answers are applied to people, the rule ranks the player last, accepting costs R. Ellery', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 10, 28, 19, 0) });
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
   await about(page, { name: 'Sam' });
   await expect(page.getByText('Thank you, Sam.')).toBeVisible();
@@ -73,6 +74,8 @@ test('accept path: answers are applied to people, the rule ranks the player last
   await answer(page, 'M. Haddad');
   await expect(page.locator('.recorded del')).toHaveText('M. Haddad');
   await expect(page.locator('.recorded strong')).toHaveText('J. Okonkwo');
+  // Phase 14: the altered record reads as the Service's act, not a misclick.
+  await expect(page.locator('.recorded-by')).toHaveText('Recorded by the Service, in your name.');
   await expect(page.locator('.applied')).toContainText('M. Haddad notified: no place.');
   await expect(feed(page)).toContainText('M. Haddad notified: no place.');
   await page.reload();
@@ -86,6 +89,9 @@ test('accept path: answers are applied to people, the rule ranks the player last
   await expect(page.getByText('your application ranks 31 of 31', { exact: false })).toBeVisible();
   await expect(page.getByText(/Your application was started today at \d{2}:\d{2}\. The other 30 were received before it\./)).toBeVisible();
   await expect(page.getByRole('row', { name: /31 Candidate 0418 · Sam \(you\) Not offered/ })).toBeVisible();
+  // K. Mbeki, where Mbeki is first seen: the one person in the ranking with a line of their own (phase 14).
+  await expect(page.getByRole('row', { name: /^29 K\. Mbeki/ })).toContainText("“Can I bring my mother's chair? It folds.”");
+  await expect(page.locator('table.ranking .own-line')).toHaveCount(1);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Application status' })).toBeVisible();
   await page.getByRole('button', { name: 'Continue' }).click();
@@ -93,6 +99,9 @@ test('accept path: answers are applied to people, the rule ranks the player last
   // Prototype 22: the offer links the ranking to the position, and the Service does not say "We" here.
   await expect(page.locator('main .lead')).toHaveText('Candidates ranked last are offered this position. The position of Allocation coordinator is offered to you. Coordinators are not subject to allocation. One place in Intake 15 is reserved for the coordinator.');
   await expect(page.locator('main')).not.toContainText(/\bWe\b/);
+  // Phase 14: the offer names who accepting displaces, before the player chooses; their face solid.
+  await expect(page.locator('#displaces')).toHaveText('Accepting takes that place from the 30 offered. R. Ellery, ranked 30th, would no longer be offered one.');
+  await expect(page.locator('#displaces .portrait')).not.toHaveClass(/out/);
   await page.getByRole('button', { name: 'Accept' }).click();
   await expect(page.getByRole('row', { name: /30 R\. Ellery Not offered/ })).toBeVisible();
   await page.reload();
@@ -505,6 +514,7 @@ test('Item 08 is recorded with one figure fewer, which removes a place', async (
   await expect(page.getByRole('heading', { name: 'Response recorded' })).toBeVisible();
   await expect(page.locator('.tile-receipt del')).toHaveText('4 figures');
   await expect(page.locator('.tile-receipt strong')).toHaveText('3 figures');
+  await expect(page.locator('.recorded-by')).toHaveText('Recorded by the Service, in your name.');
   await expect(page.locator('.applied')).toContainText('Places: 31 → 30 · 31 applicants.');
   await expect(feed(page)).toContainText('Item 08 applied to Intake 15.');
   await page.reload();
@@ -673,7 +683,7 @@ test('no footer, only a build stamp; the source carries a comment and the consol
   await page.goto('/');
   await expect(page.locator('footer')).toHaveCount(0);
   await expect(page.getByText('nothing is sent anywhere', { exact: false })).toHaveCount(0);
-  await expect(page.locator('.build')).toHaveText(/^Prototype 24 · ([0-9a-f]{7}|dev)$/);
+  await expect(page.locator('.build')).toHaveText(/^Prototype 25 · ([0-9a-f]{7}|dev)$/);
   expect(await page.content()).toContain('<!-- 0291: they read the console too -->');
   await expect.poll(() => lines.some(l => l === "0291: You looked. Most don't. Read everything they put in front of you.")).toBe(true);
 });

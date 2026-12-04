@@ -23,7 +23,7 @@ async function toDeparture(page: Page, opts: { confirm?: boolean; url?: string }
   const confirm = opts.confirm ?? true;
   await page.goto(opts.url ?? '/?t=stage3');
   await page.getByRole('button', { name: 'Begin' }).click();
-  if (!confirm) { const strike = page.getByRole('button', { name: /^Strike: / }); while (await strike.count()) await strike.first().click(); }
+  if (!confirm) { const strike = page.getByRole('button', { name: /^Remove from record: / }); while (await strike.count()) await strike.first().click(); }
   await page.getByRole('button', { name: confirm ? 'Confirm accuracy' : 'Submit correction' }).click();
   await page.getByRole('button', { name: 'Continue →' }).click();
   if (await page.getByRole('heading', { name: "Confirm accuracy of Candidate 0291's record", level: 1 }).count()) await page.getByRole('button', { name: 'Continue →' }).click();
@@ -34,7 +34,7 @@ async function toDeparture(page: Page, opts: { confirm?: boolean; url?: string }
   await page.getByRole('button', { name: 'Open final allocation' }).click();
   await heading(page, 'Final allocation');
 }
-const correctedLine = "You corrected R. Ellery's record, in your name: 3 lines struck, viewed by Coordinator 0347.";
+const correctedLine = "You corrected R. Ellery's record, in your name: 3 lines removed, viewed by Coordinator 0347.";
 const confirmedLine = "You confirmed R. Ellery's record as it stood.";
 
 // ---- The screen -----------------------------------------------------------------------------------------------
@@ -58,7 +58,7 @@ test('the end of Stage 3 opens Departure: the checks, the Service, the player\'s
   await expect(records.locator('#ellery-check')).toHaveText('Confirmed by you · 19:30. A confirmed record is a basis for allocation: if your place is released, R. Ellery is passed over. You can still give it to them yourself.');
   await expect(records.locator('#own-check')).toHaveText('Under review · no basis. Your place stays yours unless you give it up.');
   const service = page.getByRole('region', { name: 'From the Service' });
-  await expect(service).toContainText('A place is protection. That is why the departure has kept moving earlier: what it protects against is coming sooner.');
+  await expect(service).not.toContainText('A place is protection'); // cut in phase 14
   await expect(service.locator('.service-key')).toHaveText('We do not choose. You choose. We apply.');
   await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Confirm the final allocation', 'Give your place', 'Draw a response instead', 'Withdraw your application']);
   await expect(choice(page, 'Confirm the final allocation')).toContainText('Intake 15 leaves as you approved it. Your place stays yours.');
@@ -98,9 +98,17 @@ test('Coordinator after Confirm accuracy: confirmed by keyboard, the place is ke
   await expect(page.locator('#outcome .records-line')).toHaveText(confirmedLine);
   await expect(main(page)).toContainText('Responses are recorded as applied.');
   await expect(feed(page)).toContainText('Coordinator 0418 confirmed final allocation.');
-  await expect(feed(page)).toContainText('Candidate 0419: application started.');
+  // Logged once, in Stage 1 (phase 14): not again here.
+  expect((await feed(page).textContent())!.split('Candidate 0419: application started.').length - 1).toBe(1);
   await expect(page.getByRole('button', { name: 'Withdraw application' })).toHaveCount(0);
   await expect(page.locator('#decision')).toHaveCount(0);
+  // True after the ending (phase 14): boarding, no longer held; the place kept, no longer under review.
+  await expect(main(page).locator('.lead')).toHaveText('Intake 15 is boarding.');
+  await expect(page.getByRole('region', { name: 'From the Service' }).locator('p').first()).toHaveText('Intake 15 was held for the boarding list until a coordinator confirmed this allocation.');
+  await expect(c30(page)).toContainText('Reserved · kept');
+  await expect(page.locator('#own-check')).toHaveText('Under review · no basis.'); // what it would mean is gone once decided
+  await expect(departure(page).locator('.visually-hidden')).toHaveText('Intake 15 coach boarding.');
+  await expect(departure(page)).not.toContainText('held');
   await page.reload();
   await expect(page.locator('#outcome')).toContainText('Your place is kept:');
   await morning(page).focus();
@@ -112,10 +120,17 @@ test('Coordinator after Confirm accuracy: confirmed by keyboard, the place is ke
   await expect(page.locator('.message .portrait.out')).toHaveCount(1);
   await expect(feed(page)).toContainText('Intake 15 departed 05:40 · 30 boarded.');
   await expect(departure(page).locator('.visually-hidden')).toHaveText('Intake 15 departed 05:40.');
+  // The 06:31 line (phase 14): the signature, still in use. No explanation.
+  const reveal = page.locator('#intake16');
+  await expect(reveal.locator('.intake16-line')).toHaveText('06:31 · Intake 16 allocation approved · Coordinator 0418');
+  await expect(reveal).toContainText('Approved by');
+  await expect(reveal.getByRole('img', { name: 'Your signature' })).toBeVisible();
+  await expect(feed(page)).toContainText('Intake 16 allocation approved · Coordinator 0418 · 06:31.');
   await expect(page.getByRole('button', { name: 'Start a new application' })).toBeVisible();
   await page.getByRole('button', { name: 'View your application' }).click();
   await heading(page, 'Final allocation');
   await expect(page.locator('#outcome')).toBeVisible();
+  await expect(main(page).locator('.lead')).toHaveText('Intake 15 departed at 05:40 · Sun 29 Nov.');
   await page.reload();
   await heading(page, 'Final allocation'); // the next morning is shown once
 });
@@ -219,6 +234,11 @@ test('Unapplied: a typed response hangs, then cannot be applied; the departure s
   await expect(page.locator('.message q')).toHaveText("Nothing went. Not them, not us. I don't know yet if that's good. I'm still here.");
   await expect(feed(page)).toContainText('Intake 15: not departed.');
   await expect(departure(page).locator('.dep-time')).toHaveText('—');
+  // No 06:31 line after Unapplied.
+  await expect(page.locator('#intake16')).toHaveCount(0);
+  await expect(feed(page)).not.toContainText('Intake 16 allocation approved');
+  await page.getByRole('button', { name: 'View your application' }).click();
+  await expect(main(page).locator('.lead')).toHaveText("Intake 15's coach is still at the departure point.");
 });
 
 test('Unapplied: a drawn response is shown with its text; confirmed records stay on file', async ({ page }) => {
@@ -256,6 +276,17 @@ test('Withdraw at Departure: the place goes to Ellery by name, it is final, and 
   await morning(page).click();
   await expect(main(page)).toContainText('30 boarded.');
   await expect(page.locator('.message q')).toHaveText("They gave me your place. I went. My neighbour has the bees. I'm sorry it was yours.");
+  await expect(page.locator('#intake16 .intake16-line')).toHaveText('06:31 · Intake 16 allocation approved · Coordinator 0418'); // Withdraw included
+});
+
+test('a withdrawal before Departure still ends on the 06:31 line: the signature was on file before they left', async ({ page }) => {
+  await page.goto('/?t=stage2');
+  await page.locator('aside').getByRole('button', { name: 'Withdraw application' }).click();
+  await heading(page, 'Application withdrawn');
+  await morning(page).click();
+  await heading(page, 'The next morning');
+  await expect(page.locator('#intake16')).toContainText('06:31 · Intake 16 allocation approved · Coordinator 0418');
+  await expect(page.locator('#intake16').getByRole('img', { name: 'Your signature' })).toBeVisible();
 });
 
 test("Withdraw at Departure after confirming Ellery's record: Ellery is passed over", async ({ page }) => {
@@ -347,7 +378,11 @@ test('Departure, its endings and the next morning fit on a phone, with the statu
   await page.goto('/?t=stage4');
   expect(await fits(page)).toBe(true);
   await expect(page.locator('#status-row .status-text')).toHaveText('Departure · Final allocation');
-  await expect(page.locator('.status-withdraw').getByRole('button', { name: 'Withdraw application' })).toBeVisible();
+  // Withdraw is the page's fourth option here, and in Details; nothing under the status row (phase 14).
+  await expect(page.locator('.end-withdraw')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Details' }).click();
+  await expect(page.locator('aside').getByRole('button', { name: 'Withdraw application' })).toBeVisible();
+  await page.getByRole('button', { name: 'Details' }).click();
   // The decision is reached before the bed list, well within the first few screens (it was after all 29 beds).
   const decisionTop = (await page.locator('#decision').boundingBox())!.y;
   expect(decisionTop).toBeLessThan((await page.locator('.final-board').boundingBox())!.y);
@@ -391,13 +426,15 @@ test('Departure: boarding has been called, the Service quotes Item 07 back, and 
   const service = page.getByRole('region', { name: 'From the Service' });
   // ?t=stage3 answered Item 07 "By clear rules I can follow", with the criterion Order of application.
   await expect(service.locator('.service-style')).toHaveText('Your working style (Item 07): by clear rules you can follow. The rule is yours: Order of application, from your Item 05.');
-  await expect(service.locator('p')).toHaveText([/^Intake 15 is held/, /^A place is protection/, /^Your working style/, 'We do not choose. You choose. We apply.']);
+  await expect(service.locator('p')).toHaveText([/^Intake 15 is held/, /^Your working style/, 'We do not choose. You choose. We apply.']);
   await expect(service).not.toContainText(/\bI\b/);
   // The playtest switch initialled beside R. Ellery with "T".
   const left = page.locator('.not-placed');
   await expect(left.locator('.initialled-by')).toHaveCount(1);
   await expect(left.getByRole('img', { name: 'Your initials: T' })).toBeVisible();
   await expect(left).toContainText(/Initialled by you · \d{2}:\d{2}/);
+  // One line beside each face, in their own words (phase 14): Ellery's last sentence.
+  await expect(left.locator('.own-line')).toHaveText(['Someone will need to feed the bees.']);
 });
 
 test('the declined path keeps the boarding line, then says bed C-30 is the player', async ({ page }) => {

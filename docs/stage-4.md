@@ -320,8 +320,54 @@ Ellery's lines are unchanged. Wherever the table above reads *"Ellery's record c
 
 `?t=stage4` and `?t=stage4-declined` fill Stage 3 in with a **correction** (all three lines struck, no reply sent). `?t=epilogue` fills in the Coordinator ending on that basis.
 
+## Phase 14 (prototype 25)
+
+### The 06:31 line (the reveal)
+
+The next morning gains one line, after Ellery's message, on every ending **except Unapplied** (Withdraw included, before or at *Departure*: the signature was on file before they left):
+
+> 06:31 · Intake 16 allocation approved · Coordinator 0418
+> Approved by *(the player's signature, or their typed name, as an image labelled "Your signature")*
+
+- It is shown as Stage 2's approval showed it (*Approved by* and the signature). Nothing explains it.
+- Log (not bold, with the morning's lines): *"Intake 16 allocation approved · Coordinator 0418 · 06:31."*
+- After Unapplied: neither the line nor the log line. A player who withdrew before signing the declaration has no signature on file: no line either.
+
+### *From the Service*: the protection line is cut
+
+> **From the Service**
+> Intake 15 is held for the boarding list. It leaves when a coordinator confirms this allocation.
+> *{the player's Item 07 answer, quoted back}*
+> **We do not choose. You choose. We apply.**
+
+*"A place is protection. That is why the departure has kept moving earlier: what it protects against is coming sooner."* is removed: it explained what the story should leave to the player, and it sat between the status line and the player's own answer.
+
+### One line beside each face in *Not placed*
+
+Under each name, the person's own *Additional information* line, in the words face, as on Stage 2's approval ([`stage-2.md`](stage-2.md#phase-14-planned-the-initials-outline-the-face-one-line-beside-each-face)); then the initials, as before.
+
+### True after the ending
+
+Screens shown after an ending (straight after it, and again from *View your application*) now say what is true then:
+
+| Where | Before the decision | After Coordinator or Exchange | After Unapplied |
+|---|---|---|---|
+| Lead line | *Intake 15's coach is waiting at the departure point. Boarding has been called.* (+ the declined path's line) | *Intake 15 is boarding.* · after the next morning: *Intake 15 departed at 05:40 · {date}.* | *Intake 15's coach is still at the departure point.* |
+| *From the Service*, first line | *Intake 15 is held for the boarding list. It leaves when a coordinator confirms this allocation.* | *Intake 15 was held for the boarding list until a coordinator confirmed this allocation.* | unchanged (it is still held) |
+| *Your place*, when kept | *Reserved · under review* (*Held for the coordinator · under review*) | *Reserved · kept* (*Held for the coordinator · kept*) | unchanged |
+| *Your record check*, each row | the bold status, then what it means (*"If you confirm the allocation, your place is released."*, *"You can still give it to them yourself."*…) | the bold status only: the outcome says what it did | the bold status only |
+| The header ([`ui.md`](ui.md#phase-14-prototype-25)) | *Intake 15 coach departs {time} · held for the boarding list* | *Intake 15 coach boarding* · after the next morning: *Intake 15 departed 05:40* | *Intake 15 coach departs —* (unchanged: the frozen state) |
+
+After Withdraw the withdrawn page already speaks in the past (*"…has been released…"*); the header says *held* until the next morning, then *departed*, as the next morning says it did.
+
+### Smaller changes
+
+- **"Candidate 0419: application started."** is no longer logged at *Departure* (it was logged in Stage 1 too; see [`opening-sequence.md`](opening-sequence.md#phase-14-prototype-25-stage-1s-other-changes)). The next morning's *"Candidate 0419: assessment started."* is unchanged.
+- **Removed, not struck.** The summing-up sentence after a correction reads *"You corrected R. Ellery's record, in your name: {n} line(s) removed, viewed by Coordinator 0347."* ([`stage-3.md`](stage-3.md#phase-14-the-encounter-on-a-phone-prototype-25)).
+- **Withdraw on a phone** is in *Details* and at the end of the page, no longer under the status row ([`ui.md`](ui.md#phase-14-prototype-25)). At *Departure* it is also the fourth option, as before.
+
 ## Phase 14 and 14b (planned)
 
-- **Phase 14: one human line beside each face.** The *Not placed* list shows, under each name, the person's own *Additional information* line, as on Stage 2's approval ([`stage-2.md`](stage-2.md#phase-14-planned-the-initials-outline-the-face-one-line-beside-each-face)).
+- **Phase 14: one human line beside each face.** *Built in prototype 25* (above).
 - **Phase 14b: J. Okonkwo, the next morning.** If the player replied to J. Okonkwo in Stage 2, the next morning adds a second message, under Ellery's, quoting the reply back: **Message from J. Okonkwo** · *"You told me “{I chose you. / I didn't choose you.}” I've kept that."* It says nothing about where Okonkwo is. No message if the player never replied. Not logged; listed in the bell, already read.
 - **Phase 14b: K. Mbeki's line** (*"I can leave the chair."*, if the player initialled beside Mbeki) stays beside Mbeki's face in *Not placed* at *Departure*.

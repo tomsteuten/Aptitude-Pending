@@ -68,16 +68,21 @@ export function toggleBell(s: State, markRead: (ids: string[]) => void, force?: 
 
 // ---- Toasts ----------------------------------------------------------------------------------------
 export const toastMs = 6000;
+/** Toasts live in a second row of the header (phase 14), under the departure, the bell and the sound button, so they never hide
+ * the departure and never sit over the page. The header is redrawn with the page, so the row is carried over (`keepToasts`). */
+let hostEl: HTMLElement | null = null;
 const host = () => {
-  let h = document.querySelector<HTMLElement>('#toasts');
-  if (!h) {
-    h = document.createElement('div');
-    h.id = 'toasts'; h.className = 'toasts';
-    h.setAttribute('aria-live', 'polite'); h.setAttribute('aria-relevant', 'additions');
-    document.body.append(h);
+  if (!hostEl) {
+    hostEl = document.createElement('div');
+    hostEl.id = 'toasts'; hostEl.className = 'toasts';
+    hostEl.setAttribute('aria-live', 'polite'); hostEl.setAttribute('aria-relevant', 'additions');
   }
-  return h;
+  const header = document.querySelector('header');
+  if (hostEl.parentElement !== (header ?? document.body)) (header ?? document.body).append(hostEl);
+  return hostEl;
 };
+/** After the page (and its header) is redrawn: the toasts still showing stay, in the new header. */
+export function keepToasts() { if (hostEl?.children.length) host(); }
 const toasts = () => [...document.querySelectorAll<HTMLElement>('#toasts .toast')];
 /** A toast belongs to the page it arrived on: when the page changes, any still showing go (the bell keeps them). */
 export function clearToasts() { toasts().forEach(t => t.remove()); }

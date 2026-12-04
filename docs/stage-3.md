@@ -4,7 +4,7 @@ Contains spoilers. This document fixes Stage 3's player-facing wording and logic
 
 Phase 7 of the pivot merged the built Stage 3 (the audit, prototypes 14–15) and Stage 4 (pre-departure checks, prototype 16) into this one stage. The prediction items and the Intake 16 task are cut (see the bible's [Cut from v1](story-bible.md#cut-from-v1)); everything else here was built before and is kept.
 
-> **Since prototype 24 (phase 13), the middle of this stage is replaced by the Ellery encounter.** Sections 2 (*Coordinator records*), 3 (*Record check*) and 5 (*Your record*) below describe prototype 23.1 and are kept for history. What replaces them, and the changes to the briefing, the sidebar and the switches, are in [Prototype 24: the Ellery encounter](#prototype-24-phase-13-the-ellery-encounter) at the end of this file. Where they disagree, that section wins.
+> **Since prototype 24 (phase 13), the middle of this stage is replaced by the Ellery encounter.** Sections 2 (*Coordinator records*), 3 (*Record check*) and 5 (*Your record*) below describe prototype 23.1 and are kept for history. What replaces them, and the changes to the briefing, the sidebar and the switches, are in [Prototype 24: the Ellery encounter](#prototype-24-phase-13-the-ellery-encounter) at the end of this file. Where they disagree, that section wins. **Since prototype 25 (phase 14)** the encounter's layout and wording for a phone are in [Phase 14: the encounter on a phone](#phase-14-the-encounter-on-a-phone-prototype-25), which supersedes the layout parts of the prototype 24 section.
 
 **Iteration question:** after the records of the three people who sat where the player sits, does a check where the player's answer is simply *kept* feel like freedom or like evidence? And when the player's own record is shown in the format they just used for Ellery's, do they recognise themselves?
 
@@ -494,6 +494,92 @@ Log (bold), on entering the screen: **"Candidate 0418: reservation under review.
 - Does the boarding list make plain, without explanation, that correcting costs the player their place at *Departure*?
 - Does the encounter feel like the game's most personal moment, or like a new kind of form?
 - How long does the screen take? (Watch for it being longer than the three screens it replaces.)
+
+## Phase 14: the encounter on a phone (prototype 25)
+
+**Why.** The owner's first phone test of prototype 24: *"it doesn't really work on phone. too much vertical screen to cover what is going on, i didn't notice ellery's comments. i don't get what striking the text even means."* Measured at 390 × 844, the encounter was about 2,400 px tall, nearly three screens. Ellery's first message started about 1,290 px down, below the whole record and the three *Strike* buttons, and the buttons came before anything said what striking does.
+
+This section **supersedes the layout parts of the prototype 24 section** (its *Top to bottom…* order, *The record*'s position and its *Strike* / *Restore* wording, the reply box, and the words under the decision button). Everything it does not mention is unchanged: Ellery's reactions and their timing, 0347's chip and when it appears, the single reply, the boarding list's rows, both outcomes, Ellery's last lines and going offline, the voicemail after it, reload and keyboard.
+
+### Ellery first
+
+Top to bottom, on every screen size:
+
+1. **The title and one short instruction.**
+   > Assignment 3 / Record check
+   > **Confirm accuracy of Candidate 0291's record**
+   > Assigned by Records. Confirm it, or correct it, before Intake 15 departs.
+2. **R. Ellery's conversation:** *R. Ellery (0291) · Online*, their lines as they arrive, and under them one button, **[Write to R. Ellery]** (below).
+3. **Directly under it, the three lines Ellery is talking about**, with one sentence saying what they are and what removing one does (below). 0347's viewing chip appears beside this heading, as it did beside the record's.
+4. **The consequence sentence and the decision button**, together (below).
+5. **The boarding list**, unchanged.
+6. **The rest of Ellery's record**, compact and always shown (not folded away, so every player can still meet the bees):
+   > **Candidate 0291 · R. Ellery**
+   > Status · Applicant · Intake 15 · notified: no place *(or "allocated: {bed}")*
+   > Offered · Allocation coordinator · Intake 13 · declined: “I'd be the one choosing.”
+   > Dependants who would relocate · “None. Two hives on the allotment, if bees count.” + the hives photo
+
+**Target:** at 390 × 844, once Ellery's opening lines have arrived, the title, Ellery's first line and the first contact line with its button are on the first screen without scrolling; the decision button is within about one more screen.
+
+### Saying what removing a line means
+
+> **Contact with Coordinator 0418**
+> These lines record R. Ellery's contact with you. Confirmed records are used as a basis for allocation. You can remove a line; the change is recorded in your name.
+> Comment on the example item (changed during your assessment) · **[Remove from record]**
+> Annotation on Item 08 of Candidate 0418's assessment · **[Remove from record]**
+> Note in own record (Additional information) · **[Remove from record]**
+
+- **Remove from record** (accessible name *"Remove from record: {the line}"*), was *Strike*. Pressed, the line is drawn through in the player's own ink, as before, with **"Removed by you"** beside it (was *"Struck by you"*); screen readers hear *"(removed by you)"*. The button becomes **Put back** (*"Put back: {the line}"*), was *Restore*.
+- Nothing else about it changes: recorded as it happens, logged only on the decision, no animation.
+
+### Ellery's opening lines
+
+The second and third match the new words:
+
+> It's Ellery. I can see you've got my record open.
+> The three lines about you. They're true. They'll use them to pass me over.
+> You can take them off. It goes out in your name. Your call.
+
+### The reply, folded away
+
+Under Ellery's lines, one button: **[Write to R. Ellery]** (a native button that says whether the box is open). Pressing it opens the reply box as before (*Write to R. Ellery* label, the field, *Up to 200 characters.*, **[Send]**), with focus in the field. A draft kept from before a reload opens it straight away. After sending, the box is replaced by *"Sent {HH:MM}."* as before. After the decision, with nothing sent, the button goes.
+
+### The cost, beside the button
+
+The sentence above the button now says what each choice costs, before the player chooses:
+
+| Lines removed | Sentence | Button |
+|---|---|---|
+| None | *"Confirming makes this record a basis for allocation: if your place is released, R. Ellery is passed over."* *(if Ellery has a bed from Stage 2: "Confirming makes this record a basis for allocation.")* | **[Confirm accuracy]** |
+| 1 to 3 | *"{n} line(s) removed. A correction protects R. Ellery, and it becomes the basis of your own review: if you confirm the final allocation, your place is released to {next}."* | **[Submit correction]** |
+
+{next} follows the real rule at *Departure*: the highest-ranked person not placed. That is R. Ellery unless the player gave Ellery a bed in Stage 2; then it is whoever is first in line on the boarding list. If no one is left to take it: *"…your place is released."*
+
+### New lines are not missed
+
+The conversation is now at the top, so the lines that arrive later (the reactions, 0402's drawing, going offline) are usually in view. When one arrives while the conversation is scrolled out of view (the player is down at the decision), it is echoed in one line just above the decision:
+
+> R. Ellery · {HH:MM}: “Someone else has my record open. 0347. Keep going or don't.”
+> *(the last line: "R. Ellery · {HH:MM} · sent a drawing: “0402's. They couldn't use it. They're calling us to”")*
+
+It sits just above the button (after the decision, just above *Continue*). The echo replaces the one before it, and goes when a line arrives in view. Screen readers already hear the conversation as it arrives (a polite live region), so the echo is hidden from them rather than heard twice. No toasts over the page.
+
+### The words that quote it
+
+| Where | Was | Now |
+|---|---|---|
+| The outcome | *{n} line(s) struck. Viewed by Coordinator 0347.* | *{n} line(s) removed. Viewed by Coordinator 0347.* |
+| Log (bold) | *R. Ellery (0291): record corrected by Coordinator 0418 · {n} line(s) struck.* | *… · {n} line(s) removed.* |
+| Your record (the receipt) | *Record corrected · {n} line(s) struck (Assignment 3)* | *Record corrected · {n} line(s) removed (Assignment 3)* |
+| *Departure*'s summing-up sentence | *You corrected R. Ellery's record, in your name: {n} line(s) struck, viewed by Coordinator 0347.* | *…: {n} line(s) removed, viewed by Coordinator 0347.* |
+
+### The voicemail portrait
+
+The missed call's portrait was always outlined. It now follows *Outlined means out*: solid if the player gave Ellery a bed in Stage 2, outlined otherwise.
+
+### Tests
+
+Updated: the encounter's buttons, lines and sentences above. New: at 390 × 844, Ellery's first line and the first *Remove from record* button are within the first screen; the decision button is within two; *Write to R. Ellery* opens the box by keyboard and a kept draft reopens it on reload; the consequence sentence for each case, including a bed for Ellery; the echo when the conversation is out of view.
 
 ## Phase 14b (planned): Ellery reads the shape of a reply; the clock in their first line
 

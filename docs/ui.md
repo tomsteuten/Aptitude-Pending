@@ -284,6 +284,54 @@ For the Ellery encounter in Stage 3 ([`stage-3.md`](stage-3.md#prototype-24-phas
 - **Strike (the player's).** On Ellery's record the player can strike a line with a native **Strike** button (then **Restore**). The line is drawn in the player's own ink (the signature's colour), not the Service's ruler-straight sting line, with *"Struck by you"* beside it. Screen readers hear *"(struck by you)"*. It is not the sting strikethrough: it does not animate.
 - **Boarding list.** A short extract of Intake 15's list (the line at 30 seats, the player's row, who is first in line for a released seat). Rows change only when someone is placed, passed over or released, and each change says so in words, using the sting strikethrough for the old value.
 
+## Phase 14 (prototype 25)
+
+Fixes queued after prototype 24, and the encounter on a phone ([`stage-3.md`](stage-3.md#phase-14-the-encounter-on-a-phone-prototype-25)).
+
+### A toast no longer hides the departure
+
+A toast took the header bar's place, hiding *"Intake 15 coach departs …"* (and the bell) while it showed. Now **a toast is a second row of the header**, under the departure, the bell and the sound button. The header grows by the toast while it shows and shrinks back when it goes; it still never sits over the page, one shows at a time, and everything else about toasts (about 6 seconds, paused while hovered or focused, *Dismiss notification*, cleared when the page changes, kept in the bell, announced politely) is unchanged. This replaces *"While it shows, it covers the header's departure, bell and sound button"* above.
+
+### The departure on a phone is labelled in words
+
+The phone's pill read *"Departs 22:55"*, the one place the departure was not labelled. It now reads **"Intake 15 departs 22:55"** (*"Intake 15 departed 05:40"*, *"Intake 15 departs 22:55 · held"*). To make room, the brand's name is hidden on narrow screens (the **ap** mark stays), and the pill may wrap onto two lines when a date is shown. Screen readers hear the full wording, as before.
+
+| State | Desktop | Phone |
+|---|---|---|
+| Before departure | Intake 15 coach departs **22:55** | Intake 15 departs **22:55** |
+| Just brought forward | Intake 15 coach departs ~~23:40~~ **22:55** · brought forward | Intake 15 departs ~~23:40~~ **22:55** |
+| Time passed | Intake 15 coach departs **22:55** · held for the boarding list | Intake 15 departs **22:55** · held |
+| After Coordinator or Exchange, before the next morning | Intake 15 coach **boarding** | Intake 15 **boarding** |
+| After the next morning | Intake 15 departed **05:40** | Intake 15 departed **05:40** |
+| After Unapplied | Intake 15 coach departs **—** | Intake 15 departs **—** |
+
+*Boarding* is new: once the player has confirmed the final allocation, *held for the boarding list* is no longer true ([`stage-4.md`](stage-4.md#true-after-the-ending)).
+
+### Departure moves stay ahead until the last one
+
+Started late (say 23:30), the first moves landed in the past: Stage 2's move to 22:55 had passed before it was made, and every card said *"That time has passed."* Two rules, both still only moving the departure earlier and still shown old → new:
+
+- **A late start leaves room.** The departure starts at the posting's 23:59, or, if that is less than 2 hours after the application starts, 2 hours after the start (rounded up to 5 minutes). The posting still says *"Closing tonight, 23:59 (your time)"*.
+- **A move lands at least 10 minutes ahead.** Until Stage 3's last move (on completing the stage), a move (a stage's, Stage 3's sharp one, or one after time away) never lands less than 10 minutes from now (rounded up to 5 minutes), as long as that is still earlier than the departure it replaces. If the departure is already that close, it moves 5 minutes earlier. Stage 3's last move is unchanged: it usually lands in the past, and the departure is held for the boarding list.
+
+A player who is very slow, or away a long time, can still see the departure pass before the last move: nothing fails, it is held, and the card says so.
+
+### Withdraw on a phone
+
+*Withdraw application* sat prominently under the status row on every screen. It moves to the **end of the page** (a small link under everything else) and into **Details**, where the desktop sidebar has it. It is still on every screen where it is available; at *Departure* it is also the fourth option, so the end-of-page link is left out there. This replaces *Withdraw application stays visible as a small link under the status row* above.
+
+### Asking before replacing
+
+*Auto-allocate*'s question (*"Auto-allocate replaces your {n} placements."* · *Replace them* · *Cancel*) confirms in the page, like *Start a new application*: in the control's place, focus on the question, Esc cancels and puts focus back ([`stage-2.md`](stage-2.md#phase-14-prototype-25-the-board)).
+
+### The player's strike is "Remove from record"
+
+The player's own strike on Ellery's record (prototype 24, above) is renamed: **Remove from record** / **Put back**, with *"Removed by you"* beside a removed line. One sentence above the lines says what removing does. The component is unchanged.
+
+### The next morning's 06:31 line
+
+The epilogue's last line uses the approval's *Approved by* and the player's signature, as on Stage 2's approval ([`stage-4.md`](stage-4.md#the-0631-line-the-reveal)). No new component.
+
 ## Decided, not built: installing on Android (Release)
 
 The owner plays on an Android phone; Chrome should offer **Install app**, giving the game its own home-screen icon and a full-screen window, always on the latest version.

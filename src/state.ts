@@ -423,16 +423,33 @@ const stage3Next: Partial<Record<Screen, Screen>> = { 's3-brief': 's3-record', '
 const at = (ms: number, h: number, m: number, days = 0) => { const d = new Date(ms); d.setDate(d.getDate() + days); d.setHours(h, m, 0, 0); return d.getTime(); };
 /** The posting's "Closing tonight, 23:59": the 23:59 of the day the application started. */
 export const closingAt = (start: number) => at(start, 23, 59);
-/** Intake 15's current departure. Before the application starts, tonight's 23:59. */
+/** A late start still leaves room for the evening's moves (phase 14): at least this long after the start. */
+export const departureLead = 2 * 60 * 60_000;
+/** Until Stage 3's last move, a move lands at least this far ahead, whenever that still moves it earlier (phase 14). */
+export const moveAhead = 10 * 60_000;
+const fiveMin = 5 * 60_000;
+const upTo5 = (ms: number) => Math.ceil(ms / fiveMin) * fiveMin;
+/** Intake 15's first departure: the posting's 23:59, or, if that is less than 2 hours after the start, 2 hours after it (rounded up to 5 minutes). */
+export const firstDeparture = (start: number) => Math.max(closingAt(start), upTo5(start + departureLead));
+/** Intake 15's current departure. Before the application starts, as if it started now. */
 export function departureAt(s: State, now: number): number {
   const moves = s.events.filter((e): e is Extract<Event, { type: 'departure' }> => e.type === 'departure');
-  return moves.length ? moves[moves.length - 1].to : closingAt(startedAt(s) ?? now);
+  return moves.length ? moves[moves.length - 1].to : firstDeparture(startedAt(s) ?? now);
+}
+/** Where a move from `from` towards `target` lands. Until Stage 3's last move: at least 10 minutes ahead (rounded up to 5) if that is
+ * still earlier than `from`; if the departure is already that close, 5 minutes earlier. Always earlier than `from`. */
+export function landing(from: number, target: number, now: number): number {
+  const floor = upTo5(now + moveAhead);
+  if (target >= floor) return target;
+  return floor < from ? floor : from - fiveMin;
 }
 /** Minutes a long absence brings departure forward: a third of the time away, rounded to 5, from 5 to 60. */
 export const awayCut = (ms: number) => Math.min(60, Math.max(5, Math.round(ms / 60_000 / 3 / 5) * 5));
 const moveDeparture = (s: State, now: number, minutes: number, reason: 'stage' | 'away', stage: number | null): Event => {
-  const from = departureAt(s, now);
-  return { type: 'departure', at: now, from, to: from - minutes * 60_000, reason, stage };
+  const from = departureAt(s, now), target = from - minutes * 60_000;
+  // Stage 3's own move (on completing it) is the last: it is not held ahead, and usually leaves the departure held. So is any move after it.
+  const last = stage === 3 || !!stageMove(s, 3);
+  return { type: 'departure', at: now, from, to: last ? target : landing(from, target, now), reason, stage };
 };
 type Departure = Extract<Event, { type: 'departure' }>;
 /** The move that completing `stage` made, if any. */
@@ -455,7 +472,7 @@ function sharpen(s: State, now: number): Event[] {
   if (sharpMove(s)) return [];
   const from = departureAt(s, now);
   const within = Math.floor((now + sharpWithin) / 300_000) * 300_000;
-  return [{ type: 'departure', at: now, from, to: Math.min(from - sharpMin, within), reason: 'sharp', stage: 3 }];
+  return [{ type: 'departure', at: now, from, to: landing(from, Math.min(from - sharpMin, within), now), reason: 'sharp', stage: 3 }];
 }
 /** Completing a stage brings departure forward once, however often the stage is replayed. */
 const completeStage = (s: State, now: number, stage: number): Event[] =>

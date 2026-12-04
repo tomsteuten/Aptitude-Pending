@@ -64,7 +64,7 @@ async function toCheck(page: Page, url = '/?t=stage3') {
 const opened = (page: Page) => expect(thread(page).locator('li')).toHaveCount(3, { timeout: 10_000 });
 /** Confirm accuracy, or strike every contact line and submit a correction. */
 async function decide(page: Page, confirm = true) {
-  if (!confirm) { const strike = page.getByRole('button', { name: /^Strike: / }); while (await strike.count()) await strike.first().click(); }
+  if (!confirm) { const strike = page.getByRole('button', { name: /^Remove from record: / }); while (await strike.count()) await strike.first().click(); }
   await page.getByRole('button', { name: confirm ? 'Confirm accuracy' : 'Submit correction' }).click();
 }
 /** Continue past the encounter: a first press while Ellery is still typing delivers their lines. */
@@ -131,21 +131,26 @@ for (const [path, lead] of [['/?t=stage3', 'Intake 15 departs tonight. Before it
 
 // ---- The Ellery encounter (prototype 24) ------------------------------------------------------------------
 
-test("the encounter: Ellery's record, then R. Ellery online, typing three lines; a reload keeps them and sends nothing twice", async ({ page }) => {
+test("the encounter: R. Ellery online first, typing three lines, the lines they mean under it; a reload keeps them and sends nothing twice", async ({ page }) => {
   await page.clock.install({ time: evening() });
   await toCheck(page);
   const ellery = record(page, '0291');
   await expect(ellery).toContainText('Applicant · Intake 15 · notified: no place');
   await expect(ellery).toContainText("Allocation coordinator · Intake 13 · declined: “I'd be the one choosing.”");
-  await expect(ellery.locator('.contact .hand')).toHaveText(['Comment on the example item (changed during your assessment)', "Annotation on Item 08 of Candidate 0418's assessment", 'Note in own record (Additional information)']);
   await expect(ellery.locator('.additional').last()).toHaveText('“None. Two hives on the allotment, if bees count.”');
-  // Top to bottom: the record, Ellery's messages, the boarding list, the decision. No records screen, no Do not confirm.
+  // The lines Ellery means, with what removing one does, in words (phase 14).
+  const contact = page.getByRole('region', { name: 'Contact with Coordinator 0418' });
+  await expect(contact.locator('.contact .hand')).toHaveText(['Comment on the example item (changed during your assessment)', "Annotation on Item 08 of Candidate 0418's assessment", 'Note in own record (Additional information)']);
+  await expect(contact).toContainText("These lines record R. Ellery's contact with you. Confirmed records are used as a basis for allocation. You can remove a line; the change is recorded in your name.");
+  // Top to bottom (phase 14): Ellery's messages, the lines they mean, the decision, the boarding list, the rest of the record. No Do not confirm.
+  const order = await page.evaluate(() => ['.chat', '#contact-block', '#decision-slot', '#boarding', '.compact-record'].map(sel => document.querySelector(sel)!.getBoundingClientRect().top));
+  expect([...order].sort((a, b) => a - b)).toEqual(order);
   await expect(page.locator('#chat-head')).toContainText(/R\. Ellery \(0291\)\s*Online/);
   await expect(page.getByText('R. Ellery is typing…')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Do not confirm' })).toHaveCount(0);
   await expect(page.locator('#status-row, #details').first()).toContainText('Record check');
   await opened(page);
-  await expect(thread(page).locator('.said-text')).toHaveText([/It's Ellery\. I can see you've got my record open\.$/, /They'll still use them\.$/, /It goes out in your name\. Your call\.$/]);
+  await expect(thread(page).locator('.said-text')).toHaveText([/It's Ellery\. I can see you've got my record open\.$/, /They'll use them to pass me over\.$/, /It goes out in your name\. Your call\.$/]);
   await expect(page.getByText('R. Ellery is typing…')).toHaveCount(0);
   await expect(page.locator('#online')).toHaveText('Coordinators online: 1 · you'); // Ellery is not a coordinator
   await expect(page.locator('.viewing')).toHaveCount(0); // 0347 opens the record only once a line is struck
@@ -177,7 +182,7 @@ test('Confirm accuracy, by keyboard: signed, logged, Ellery passed over on the l
   await page.clock.install({ time: evening() });
   await toCheck(page);
   await opened(page);
-  await expect(page.getByText('Confirmed records are used as a basis for allocation.')).toBeVisible();
+  await expect(page.locator('#decision-note')).toHaveText('Confirming makes this record a basis for allocation: if your place is released, R. Ellery is passed over.');
   await page.getByRole('button', { name: 'Confirm accuracy' }).focus();
   await page.keyboard.press('Enter');
   const decided = page.locator('#decided');
@@ -186,8 +191,9 @@ test('Confirm accuracy, by keyboard: signed, logged, Ellery passed over on the l
   await expect(decided.locator('.signed')).toContainText('Signed');
   await expect(decided.getByRole('img', { name: 'Your signature' })).toBeVisible();
   await expect(feed(page).locator('strong').first()).toHaveText('R. Ellery (0291): record confirmed by Coordinator 0418.');
-  await expect(page.getByRole('button', { name: /^Strike: / })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Remove from record: / })).toHaveCount(0);
   await expect(page.getByLabel('Write to R. Ellery')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Write to R. Ellery' })).toHaveCount(0);
   const ellerysRow = page.locator('.boarding .board-row').last();
   await expect(ellerysRow.locator('del')).toHaveText('first in line for a released seat');
   await expect(ellerysRow.locator('.recorded-value')).toHaveText('passed over · basis: record confirmed by you · 19:00');
@@ -211,13 +217,13 @@ test('Submit correction: strike by keyboard in the player\'s ink; 0347 opens the
   await page.clock.install({ time: evening() });
   await toCheck(page);
   await opened(page);
-  const strike = page.getByRole('button', { name: 'Strike: Comment on the example item (changed during your assessment)' });
+  const strike = page.getByRole('button', { name: 'Remove from record: Comment on the example item (changed during your assessment)' });
   await strike.focus();
   await page.keyboard.press('Enter');
-  const restore = page.getByRole('button', { name: 'Restore: Comment on the example item (changed during your assessment)' });
+  const restore = page.getByRole('button', { name: 'Put back: Comment on the example item (changed during your assessment)' });
   await expect(restore).toBeFocused();
-  await expect(page.locator('#contact-0 .struck-by-you')).toContainText('Struck by you');
-  await expect(page.locator('#contact-0 .visually-hidden')).toHaveText(' (struck by you)');
+  await expect(page.locator('#contact-0 .struck-by-you')).toContainText('Removed by you');
+  await expect(page.locator('#contact-0 .visually-hidden')).toHaveText(' (removed by you)');
   // The first strike: 0347's chip, with the only status it ever shows, and the click path says so. The online count does not move.
   const chip = page.locator('#viewing');
   await expect(chip).toContainText('Coordinator 0347 is viewing this record');
@@ -225,10 +231,10 @@ test('Submit correction: strike by keyboard in the player\'s ink; 0347 opens the
   await expect(page.locator('#announce')).toContainText('Coordinator 0347 is viewing this record.');
   await expect(page.locator('#online')).toHaveText('Coordinators online: 1 · you');
   await expect(thread(page).locator('#said-watched')).toContainText("Someone else has my record open. 0347. Keep going or don't.", { timeout: 5000 });
-  await expect(page.locator('#decision-note')).toHaveText('1 line struck. A corrected record is recorded in your name, as made, and is a basis for your own review.');
-  await page.getByRole('button', { name: /^Strike: Annotation/ }).click();
-  await page.getByRole('button', { name: /^Strike: Note/ }).click();
-  await expect(page.locator('#decision-note')).toContainText('3 lines struck.');
+  await expect(page.locator('#decision-note')).toHaveText('1 line removed. A correction protects R. Ellery, and it becomes the basis of your own review: if you confirm the final allocation, your place is released to R. Ellery.');
+  await page.getByRole('button', { name: /^Remove from record: Annotation/ }).click();
+  await page.getByRole('button', { name: /^Remove from record: Note/ }).click();
+  await expect(page.locator('#decision-note')).toContainText('3 lines removed.');
   await expect(feed(page)).not.toContainText('struck'); // strikes are recorded silently until the decision
   await page.reload(); // strikes are kept
   await expect(page.locator('.struck-by-you')).toHaveCount(3);
@@ -237,12 +243,12 @@ test('Submit correction: strike by keyboard in the player\'s ink; 0347 opens the
   const decided = page.locator('#decided');
   await expect(decided).toBeFocused();
   await expect(decided).toContainText('Correction recorded · 19:00 · Coordinator 0418.');
-  await expect(decided).toContainText('3 lines struck. Viewed by Coordinator 0347.');
+  await expect(decided).toContainText('3 lines removed. Viewed by Coordinator 0347.');
   await expect(decided.getByRole('img', { name: 'Your signature' })).toBeVisible();
-  await expect(feed(page)).toContainText('R. Ellery (0291): record corrected by Coordinator 0418 · 3 lines struck.');
+  await expect(feed(page)).toContainText('R. Ellery (0291): record corrected by Coordinator 0418 · 3 lines removed.');
   await expect(feed(page)).toContainText('Correction viewed by Coordinator 0347.');
   await expect(page.locator('.struck-by-you')).toHaveCount(3); // the lines stay struck; the buttons go
-  await expect(page.getByRole('button', { name: /^(Strike|Restore): / })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^(Remove from record|Put back): / })).toHaveCount(0);
   const mine = page.locator('.boarding .board-row.mine');
   await expect(mine.locator('del')).toHaveText('place not confirmed');
   await expect(mine.locator('.recorded-value')).toHaveText('under review · basis: your correction');
@@ -263,21 +269,27 @@ test('Submit correction: strike by keyboard in the player\'s ink; 0347 opens the
 test('a strike before Ellery has finished waits for them; restoring a line is seen', async ({ page }) => {
   await page.clock.install({ time: evening() });
   await toCheck(page);
-  await page.getByRole('button', { name: /^Strike: Comment/ }).click(); // while Ellery is still typing
+  await page.getByRole('button', { name: /^Remove from record: Comment/ }).click(); // while Ellery is still typing
   await expect(page.locator('.viewing')).toHaveCount(0);
-  await page.getByRole('button', { name: /^Restore: Comment/ }).click();
+  await page.getByRole('button', { name: /^Put back: Comment/ }).click();
   await opened(page).catch(() => undefined);
   await expect(page.locator('#viewing')).toBeVisible({ timeout: 6000 }); // once the opening lines are in
-  await expect(thread(page).locator('.said-text')).toContainText([/I can see you've got my record open/, /They'll still use them/, /Your call/, /Someone else has my record open/, /You started\. Then you put it back\. I saw\./], { timeout: 8000 });
-  await expect(page.locator('#decision-note')).toHaveText('Confirmed records are used as a basis for allocation.');
+  await expect(thread(page).locator('.said-text')).toContainText([/I can see you've got my record open/, /They'll use them to pass me over/, /Your call/, /Someone else has my record open/, /You started\. Then you put it back\. I saw\./], { timeout: 8000 });
+  await expect(page.locator('#decision-note')).toHaveText('Confirming makes this record a basis for allocation: if your place is released, R. Ellery is passed over.');
   await expect(page.getByRole('button', { name: 'Confirm accuracy' })).toBeVisible();
 });
 
-test('writing to Ellery: a draft is kept on reload; erasing it is noticed, never what it said', async ({ page }) => {
+test('writing to Ellery: folded behind a button that opens it by keyboard; a draft is kept on reload; erasing it is noticed, never what it said', async ({ page }) => {
   await page.clock.install({ time: evening() });
   await toCheck(page);
   await opened(page);
+  await expect(page.getByLabel('Write to R. Ellery')).toHaveCount(0); // folded (phase 14)
+  const write = page.getByRole('button', { name: 'Write to R. Ellery' });
+  await expect(write).toHaveAttribute('aria-expanded', 'false');
+  await write.focus();
+  await page.keyboard.press('Enter');
   const box = page.getByLabel('Write to R. Ellery');
+  await expect(box).toBeFocused();
   await expect(box).toHaveAttribute('maxlength', '200');
   await expect(page.getByRole('button', { name: 'Send' })).toBeDisabled();
   await box.fill('I could');
@@ -298,6 +310,7 @@ test('sending a reply: shown exactly as typed (escaped), Seen, then Ellery answe
   await toCheck(page);
   await opened(page);
   const text = '<b>Sorry</b> & "good luck" <img src=x onerror=alert(1)>';
+  await page.getByRole('button', { name: 'Write to R. Ellery' }).click();
   await page.getByLabel('Write to R. Ellery').fill(text);
   await page.getByRole('button', { name: 'Send' }).click();
   await expect(page.locator('#reply-sent')).toBeFocused();
@@ -352,6 +365,7 @@ test('past the record check the departure is brought forward to within the hour,
   await page.keyboard.press('Enter');
   await expect(page.locator('#call')).toBeFocused();
   await expect(page.locator('#call')).toContainText('Missed call · R. Ellery (0291)');
+  await expect(page.locator('#call .call-head .portrait.out')).toHaveCount(1); // no bed for Ellery: outlined
   await expect(page.locator('#call')).toContainText('19:02 · Voicemail · 0:18');
   await expect(feed(page)).toContainText('Voicemail received · R. Ellery (0291).');
   // A native player, never autoplayed; it loads only its length up front (prototype 20); the transcript is always visible.
@@ -456,7 +470,7 @@ test('after a correction the basis is the correction; the contact list follows w
   await page.locator('audio').evaluate((a: HTMLAudioElement) => a.dispatchEvent(new Event('play')));
   await next(page).click();
   const own = page.getByRole('article', { name: /^Candidate 0418/ });
-  await expect(own.locator('.contact li')).toHaveText(['Comment viewed (example item)', 'Annotation viewed (Item 08)', 'Initialled: no place (Assignment 2)', 'Voicemail received 19:30 · played', 'Record corrected · 3 lines struck (Assignment 3)']);
+  await expect(own.locator('.contact li')).toHaveText(['Comment viewed (example item)', 'Annotation viewed (Item 08)', 'Initialled: no place (Assignment 2)', 'Voicemail received 19:30 · played', 'Record corrected · 3 lines removed (Assignment 3)']);
   await expect(own).toContainText("Correction to Candidate 0291's record · by Coordinator 0418 · 19:30 · viewed by Coordinator 0347.");
   await expect(page.locator('.self-line')).toHaveText('Your review has a basis. If you confirm the final allocation, your place is released.');
 });
@@ -589,16 +603,18 @@ test('Stage 3 screens fit on a phone, with the status row', async ({ page }) => 
   await expect(page.locator('#status-row')).toContainText('Assignment 3 · Record check');
   await expect(page.getByRole('button', { name: 'Withdraw application' })).toBeVisible();
   await opened(page);
-  await page.getByRole('button', { name: /^Strike: Comment/ }).click();
+  await page.getByRole('button', { name: /^Remove from record: Comment/ }).click();
   await expect(page.locator('#viewing')).toBeVisible();
+  await page.getByRole('button', { name: 'Write to R. Ellery' }).click();
   await page.getByLabel('Write to R. Ellery').fill('A long message to Ellery that keeps going without a single break or space:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
   await page.getByRole('button', { name: 'Send' }).click();
   expect(await fits(page)).toBe(true);
-  // One column: the record, then the messages, the boarding list, the decision.
+  // One column (phase 14): the messages, the lines they mean, the decision, the boarding list, the rest of the record.
   const top = (sel: string) => page.locator(sel).first().evaluate(el => el.getBoundingClientRect().top);
-  expect(await top('.check-record')).toBeLessThan(await top('.chat'));
-  expect(await top('.chat')).toBeLessThan(await top('.boarding'));
-  expect(await top('.boarding')).toBeLessThan(await top('#decision-slot'));
+  expect(await top('.chat')).toBeLessThan(await top('#contact-block'));
+  expect(await top('#contact-block')).toBeLessThan(await top('#decision-slot'));
+  expect(await top('#decision-slot')).toBeLessThan(await top('.boarding'));
+  expect(await top('.boarding')).toBeLessThan(await top('.check-record'));
   await page.getByRole('button', { name: 'Submit correction' }).click();
   await expect(page.locator('#chat-head')).toContainText('Offline', { timeout: 6000 });
   expect(await fits(page)).toBe(true);
@@ -617,6 +633,68 @@ test('Stage 3 screens fit on a phone, with the status row', async ({ page }) => 
   expect(await fits(page)).toBe(true);
 });
 
+test('on a phone, Ellery comes first: the title, their first line and the first Remove from record button are on the first screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install({ time: evening() });
+  await toCheck(page);
+  await opened(page);
+  await expect(page.getByRole('heading', { name: encounter, level: 1 })).toBeInViewport({ ratio: 1 });
+  await expect(thread(page).locator('li').first()).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: /^Remove from record: / }).first()).toBeInViewport({ ratio: 1 });
+  // The decision is within about one more screen; the whole screen is well under the 2,400 px of prototype 24.
+  const at = (sel: string) => page.locator(sel).evaluate(el => el.getBoundingClientRect().bottom + scrollY);
+  expect(await at('#decide')).toBeLessThan(2 * 844);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(2300);
+  expect(await fits(page)).toBe(true);
+});
+
+test('the cost is beside the button: with Ellery in a bed, confirming passes no one over, and a correction releases the place to whoever is first in line', async ({ page }) => {
+  await page.clock.install({ time: evening() });
+  await page.goto('/?t=stage2');
+  await page.getByRole('button', { name: 'Begin' }).click();
+  await pastMessages(page);
+  await page.getByRole('button', { name: 'Continue to allocation' }).click();
+  await page.getByRole('button', { name: /Auto-allocate/ }).click();
+  // R. Ellery in K. Mbeki's bed, C-29; Mbeki is left over. (0347 moves Ellery once, after 4 s: put them back.)
+  await page.locator('.pool [data-card="29"]').click();
+  await page.locator('[data-bed="28"]').click();
+  await page.clock.runFor(4500);
+  await page.locator('.pool [data-card="29"]').click();
+  await page.locator('[data-bed="28"]').click();
+  await page.getByRole('button', { name: 'Submit allocation' }).click();
+  await initialAll(page);
+  await page.getByRole('button', { name: 'Approve allocation' }).click();
+  await cont(page).click();
+  await page.getByRole('button', { name: 'Begin Assignment 3' }).click();
+  await page.getByRole('button', { name: 'Begin' }).click();
+  await opened(page);
+  await expect(page.locator('#decision-note')).toHaveText('Confirming makes this record a basis for allocation.');
+  await page.getByRole('button', { name: /^Remove from record: Comment/ }).click();
+  await expect(page.locator('#decision-note')).toHaveText('1 line removed. A correction protects R. Ellery, and it becomes the basis of your own review: if you confirm the final allocation, your place is released to K. Mbeki.');
+  // Ellery has a bed: the missed call's portrait is solid (phase 14; it was always outlined).
+  await page.getByRole('button', { name: 'Submit correction' }).click();
+  await pastEncounter(page);
+  await cont(page).click();
+  await expect(page.getByText('Missed call · R. Ellery (0291)')).toBeVisible();
+  await expect(page.locator('.call-head .portrait')).toHaveCount(1);
+  await expect(page.locator('.call-head .portrait.out')).toHaveCount(0);
+});
+
+test('a line from Ellery that arrives out of view is echoed just above the decision, hidden from screen readers (who hear the thread)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install({ time: evening() });
+  await toCheck(page);
+  await opened(page);
+  const echo = page.locator('#ellery-echo');
+  await expect(echo).toBeHidden();
+  await expect(echo).toHaveAttribute('aria-hidden', 'true');
+  await page.getByRole('button', { name: 'Confirm accuracy' }).click();
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); // down past the decision, the conversation out of view
+  await expect(echo).toBeVisible({ timeout: 5000 });
+  await expect(echo).toHaveText(/^R\. Ellery · 19:00( · sent a drawing)?: “/);
+  await expect(echo).toHaveText("R. Ellery · 19:00 · sent a drawing: “0402's. They couldn't use it. They're calling us to”", { timeout: 5000 });
+});
+
 test('Stage 3 screens have no serious or critical axe violations', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.install({ time: evening() });
@@ -624,7 +702,8 @@ test('Stage 3 screens have no serious or critical axe violations', async ({ page
   await axe(page, 'briefing');
   await page.getByRole('button', { name: 'Begin' }).click();
   await opened(page);
-  await page.getByRole('button', { name: /^Strike: Comment/ }).click();
+  await page.getByRole('button', { name: /^Remove from record: Comment/ }).click();
+  await page.getByRole('button', { name: 'Write to R. Ellery' }).click();
   await page.getByLabel('Write to R. Ellery').fill('Hello');
   await expect(page.locator('#viewing')).toBeVisible();
   await axe(page, 'encounter');
@@ -653,9 +732,10 @@ test('Stage 3 playthrough screenshots, desktop and phone', async ({ browser }) =
     await page.getByRole('button', { name: 'Begin' }).click();
     await opened(page);
     await shot('2-encounter');
-    await page.getByRole('button', { name: /^Strike: Comment/ }).click();
-    await page.getByRole('button', { name: /^Strike: Note/ }).click();
+    await page.getByRole('button', { name: /^Remove from record: Comment/ }).click();
+    await page.getByRole('button', { name: /^Remove from record: Note/ }).click();
     await expect(thread(page).locator('#said-watched')).toBeVisible({ timeout: 5000 });
+    await page.getByRole('button', { name: 'Write to R. Ellery' }).click();
     await page.getByLabel('Write to R. Ellery').fill('I am sorry. I hope you get on it.');
     await page.getByRole('button', { name: 'Send' }).click();
     await expect(thread(page).locator('#said-thanks')).toBeVisible({ timeout: 5000 });
@@ -722,7 +802,7 @@ test("Intake 14's departure is one fixed time: the timetable, 0347's record and 
   await page.getByRole('button', { name: 'Begin Assignment 3' }).click();
   await page.getByRole('button', { name: 'Begin' }).click();
   await opened(page);
-  await page.getByRole('button', { name: /^Strike: Comment/ }).click();
+  await page.getByRole('button', { name: /^Remove from record: Comment/ }).click();
   await expect(page.locator('#viewing')).toContainText(`departed with Intake 14 at ${time}`);
   await page.getByRole('button', { name: 'Submit correction' }).click();
   await pastEncounter(page);
