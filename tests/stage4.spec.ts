@@ -86,7 +86,7 @@ test('on the declined path bed C-30 is the place held for the coordinator, and t
 
 test('invalid Departure saves start fresh', async ({ page }) => {
   await page.goto('/?t=stage4');
-  await expect(page.getByRole('heading', { name: 'Final allocation' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Final allocation', level: 1 })).toBeVisible();
   const saved = await page.evaluate(k => localStorage.getItem(k)!, key);
   const v = JSON.parse(saved);
   const final = (x: object) => ({ type: 'final', at: Date.now(), to: null, response: null, ...x });
