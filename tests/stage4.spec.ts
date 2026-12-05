@@ -86,6 +86,7 @@ test('on the declined path bed C-30 is the place held for the coordinator, and t
 
 test('invalid Departure saves start fresh', async ({ page }) => {
   await page.goto('/?t=stage4');
+  await expect(page.getByRole('heading', { name: 'Final allocation' })).toBeVisible();
   const saved = await page.evaluate(k => localStorage.getItem(k)!, key);
   const v = JSON.parse(saved);
   const final = (x: object) => ({ type: 'final', at: Date.now(), to: null, response: null, ...x });
@@ -145,6 +146,7 @@ test('each Item 07 answer has its own line at Departure', async ({ page }) => {
   for (const [answer, line] of lines) {
     // Rewrite the saved Item 07 answer of a filled-in game: the line follows it.
     await page.goto('/?t=stage4');
+    await heading(page, 'Final allocation');
     const i = ['By clear rules I can follow', ...lines.map(l => l[0])].indexOf(answer);
     await page.evaluate(([k, v]) => {
       const s = JSON.parse(localStorage.getItem(k as string)!);

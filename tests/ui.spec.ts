@@ -480,6 +480,7 @@ test('a Sign here tag marks the declaration, and reads Signed once signed', asyn
 
 test('a save with an unknown sting or notification id starts fresh; a prototype 10 save is ignored', async ({ page, context }) => {
   await page.goto('/?t=stage2');
+  await heading(page, 'Intake 15 orientation');
   const good = JSON.parse((await page.evaluate(k => localStorage.getItem(k), key))!);
   await page.close();
   // Each bad save is written before the app loads (the page being left saves on its way out).

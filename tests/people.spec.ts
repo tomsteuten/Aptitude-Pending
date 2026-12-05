@@ -4,6 +4,7 @@ const time=(h=20)=>new Date(2026,11,4,h,0);
 const next=(p:Page)=>p.getByRole('button',{name:'Continue →',exact:true});
 async function messages(p:Page,h=20,seconds=10) {
   await p.clock.install({time:time(h)}); await p.goto('/?t=stage2');
+  await expect(p.getByRole('heading', { name: 'Intake 15 orientation' })).toBeVisible();
   await p.evaluate(({key,seconds})=>{const s=JSON.parse(localStorage.getItem(key)!); s.events.find((e:any)=>e.type==='applied'&&e.item==='choice').duration=seconds*1000; localStorage.setItem(key,JSON.stringify(s)); Storage.prototype.setItem=()=>{};},{key,seconds});
   await p.reload(); await p.getByRole('button',{name:'Begin'}).click(); await next(p).click();
   await expect(p.locator('.inbox .mail')).toHaveCount(2);

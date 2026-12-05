@@ -226,6 +226,7 @@ test('started at 23:30, the departure starts two hours on, and Stage 2\'s move l
 for (const [h, m] of [[23, 30], [10, 0]] as const) test(`started at ${h}:${String(m).padStart(2, '0')}, every move before Stage 3's last lands ahead; the last may pass`, async ({ page }) => {
   await page.clock.install({ time: new Date(2026, 10, 28, h, m) });
   await page.goto('/?t=stage4');
+  await expect(page.getByRole('heading', { name: 'Final allocation' })).toBeVisible();
   const s = await page.evaluate(k => JSON.parse(localStorage.getItem(k)!), key);
   const moves = s.events.filter((e: { type: string }) => e.type === 'departure') as { at: number; from: number; to: number; reason: string; stage: number }[];
   expect(moves.map(e => `${e.reason} ${e.stage}`)).toEqual(['stage 1', 'stage 2', 'sharp 3', 'stage 3']);
