@@ -609,3 +609,7 @@ Decided with the owner after prototype 24 (see [`playtest.md`](playtest.md#after
 ## Phase 14b implementation notes (prototype 27)
 
 The reply-shape table above applies both here and in phase 14c's final live conversation. Only its rule code is recorded for Ellery's answer; the player's existing sent-message event still keeps their own escaped text locally. Clock-dependent opening and name-reply variants are recorded when first shown, so reload never changes them.
+
+## Prototype 28
+
+Ellery can answer an authored question about the bees, 0347 or the record. Filing the record calls boarding forward once and delivers the voicemail. At the final allocation the coach is held for the coordinator's signature. A departed coordinator's credentials remain active.
