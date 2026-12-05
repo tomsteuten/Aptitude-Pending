@@ -250,6 +250,50 @@ The owner played prototype 24 on an Android phone, the first play of the Ellery 
 
 **To watch in the re-test:** whether Ellery's first lines are read before the buttons are pressed; whether *Remove from record* and its sentence make the choice plain; whether the cost sentence beside the button changes which button is pressed; whether 0347's chip is noticed now that it sits by the lines.
 
+## Design session after prototype 28 (the Singularity spine)
+
+A design-only conversation with the owner on 5 December 2026, after prototype 28. No code changed; the proposal is written up in the bible's [Proposed spine](story-bible.md#proposed-spine-is-approval-good-or-bad-after-prototype-28) and is **not yet agreed**.
+
+**The owner's report and idea.** Most human playtesters find the game intriguing for a few minutes, then let down and bored. The owner proposed: an unnamed disaster, *the Singularity*, not revealed straight away; an organisation simply called *the Service* (already the case); decisions that affect the people around the player (already the case); and a player who is made to feel it matters to be approved by the Service, never sure whether approval helps or harms them against the disaster. The owner also suspected the game had avoided horror clichés too hard and might lean into them a little to be less bland and confusing.
+
+**What was said back, in short.**
+
+- Most of this is already the game. What is new is the name, making *is approval good or bad?* the stated through-question, and a little more genre.
+- **The through-question is the best part of the idea,** because it is the thing the earlier reviews found missing (the player changes role three times with no question carried through). It works only if the player wants approval first, both readings get concrete evidence, the evidence is split about evenly, and the player's own acts show their belief.
+- **A full rebuild was argued against.** The reviews place the boredom in lists, boards and timetables, not in a lack of lore or cliché; Stage 1 is the best-liked part; the shell, sound, UI and tests are built. Phase 15 (rebuilding the middle) was already the answer, and this spine becomes its organising idea.
+- **"Singularity" as the Service's own word was questioned:** it is a loaded real-world term that tells players *AI takeover* within minutes. Proposed instead: the Service says *the Interruption*, applicants say *the Singularity*, and the gap between the two is a quiet hint. Left to the owner.
+- **On clichés:** "bland" and "restrained" are different problems. Take the genre's quiet devices (named threat, a trusted informant who may be lying, a clock that means something, a mid-game turn, world traces, a clear early goal); leave its loud ones (glitches, jump scares, creepy audio, villain speeches).
+- **Confusion is a signposting problem,** not a lore problem: record swaps read as bugs, *"Not offered"* then an offer. The Muse report's small fixes cover it.
+
+**Caveat on the evidence.** Most of the diagnosis comes from AI reviews and persona playtests, plus the owner's account of human players and a few individual human playtests. No timings or drop-off points from humans are recorded. The Muse report itself says personas expose the conditions for boredom, not boredom, and that humans win where they differ.
+
+### Proposed, awaiting the owner
+
+| Proposal | Where |
+|---|---|
+| *Is approval good or bad?* as the stated spine. | Bible, [Proposed spine](story-bible.md#proposed-spine-is-approval-good-or-bad-after-prototype-28) |
+| Two names: *the Interruption* (the Service's) and *the Singularity* (the people's), never defined; or the Interruption alone. | Bible, *Names for the disaster* |
+| An early, unexplained first mention of the disaster in Stage 1. | Bible, *What the player sees of it* |
+| A readiness line, in words, moving old → new; optionally driving the departure's moves. | Bible, *What the player sees of it* |
+| One mid-game turn that is a person (candidate: the same sentence in two mouths). | Bible, *Where the story turns* |
+| Phase 15 reshaped around the spine, split into steps, each its own owner-approved prompt. | [`roadmap.md`](roadmap.md#next) |
+
+### Not taken, with reasons
+
+- **A full rebuild from scratch.** Argued above; it would discard the best-liked stage and the tested shell for no player-facing gain the middle's rebuild would not also give.
+- **Glitches, jump scares, creepy audio.** They would break the polite, plain tone the players love, and the Unapplied freeze only works because nothing else glitches.
+- **A countdown to the Singularity.** The coach is the only clock; a second one dilutes it.
+- **Telling the player which reading is true,** at the climax or in a closing report. It repeats the problem the reviews found with *"From the Service"* explaining its own metaphor.
+
+### To watch before anything is built
+
+Watch three to five people play, aloud if they are willing, and record **the minute at which each first drifts** and what was on screen. The questions that matter before anything is built:
+
+- Where is the first drift: Stage 1, the move to Stage 2, the board, or Stage 3?
+- Does anyone ask, unprompted, whether being approved is good? If they do, that is the spine already working.
+- Do they feel the Service's approval as something they want?
+- Which single moment do they bring up afterwards?
+
 ## Running a blind AI playtest
 
 For AI reviews with no knowledge of the game, as used after prototype 20:

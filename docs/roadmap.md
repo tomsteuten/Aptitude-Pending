@@ -68,7 +68,20 @@ Decided after prototype 23.1 (design session, [`playtest.md`](playtest.md#design
 | 15 | **Only if the owner's re-test of the encounter says so: rebuild the middle.** *The application never ends* as the spine; the knowable queue visible from Stage 2; the bed board, the timetable and the rest of Stage 3 replaced by about four encounters of different shapes, each an echo of something the player did, with the Ellery encounter kept; one departure move, felt fully. Stage 1, the voicemail (in its late position) and the final allocation kept. Designed with the owner before it is built: likely more than one phase. | Planned with the owner |
 | 16 | **Release.** A final review pass and a short playtest kit in `docs/` (it can reuse the blind AI playtest method in `playtest.md`). **Installable on Android** as a home-screen app with its own icon, updating itself from GitHub Pages: no offline cache ([`ui.md`](ui.md#decided-not-built-installing-on-android-release)). Worth one more blind AI review and, if possible, a human playtest first. GitHub Pages is the only place the game is published. | Release merged |
 
-Phases 14c (prototype 26) and 14b (prototype 27) are implemented. The two voice recordings are waiting on accessible assets. The verdict on the direction under test is still to come: the owner re-tests the encounter in prototype 25 on a phone, and phase 15 stays conditional on that re-test.
+
+**Proposed after prototype 28 (not agreed; nothing built).** A design conversation on 5 December 2026 proposed that phase 15 be organised around one through-question, *is the Service's approval good or bad?* (bible: [Proposed spine](story-bible.md#proposed-spine-is-approval-good-or-bad-after-prototype-28); reasoning: [`playtest.md`](playtest.md#design-session-after-prototype-28-the-singularity-spine)). It keeps Stage 1, the shell and the Ellery encounter, and rebuilds the middle. **If the owner agrees, phase 15 splits into steps, each its own "Do phase N and merge" prompt, each wording-first:**
+
+| # | Step | Done when |
+|---|---|---|
+| 15-0 | **Evidence.** Watch three to five humans play the current build and record where each first drifts ([`playtest.md`](playtest.md#to-watch-before-anything-is-built)); the owner re-tests prototype 25 on a phone. | The owner decides whether the middle is rebuilt, and whether the spine stands |
+| 15a | **Wording only, no code.** The owner settles the bible's open questions (names, readiness line, mid-game turn, good ending, number and shape of encounters); the stage docs gain the encounter list, each echoing one of Stage 1's four items (01, 03, 05, 08). | The owner approves the docs |
+| 15b | **The world around the player.** The disaster's first mention in Stage 1; the readiness line in words, old → new, logged, and (if chosen) driving the departure's moves; applicants' rumours. Any change to `State` or `Event` bumps `saveVersion` and `storageKey`. | Merged; a human playtest of Stage 1 into Stage 2 |
+| 15c | **One new encounter** built on the spine, tested with humans before the rest (the same one-encounter-first rule as phase 13). | The owner says go or stop |
+| 15d | **The rest of the middle:** the remaining encounters replace the Stage 2 board and Stage 3 paperwork. Stage 1, the voicemail, the Ellery encounter and the final allocation are kept. | Merged |
+
+Phase 16 (release) follows whichever of these the owner chooses. Nothing in this table is to be started without the owner asking.
+
+Phases 14c (prototype 26) and 14b (prototype 27) are implemented. The two voice recordings are waiting on accessible assets. The verdict on the direction under test is still to come: the owner re-tests the encounter in prototype 25 on a phone, and phase 15 stays conditional on that re-test and on the owner's review of the proposal above.
 
 ### Later, only if v1 lands
 

@@ -6,6 +6,8 @@ Contains every spoiler. This is the single source of truth for the world, the ch
 
 **Direction under test after prototype 23.1** (a design session on 4 December 2026, recorded in [`playtest.md`](playtest.md#design-session-after-prototype-231-the-encounter-prototype)): see [Direction under test](#direction-under-test-after-prototype-231). Phase 13 builds one encounter, the Ellery encounter in Stage 3, as its test.
 
+**Proposed after prototype 28** (a design conversation on 5 December 2026, recorded in [`playtest.md`](playtest.md#design-session-after-prototype-28-the-singularity-spine)): see [Proposed spine](#proposed-spine-is-approval-good-or-bad-after-prototype-28). **Not agreed and not built.**
+
 **Revised for the pivot after prototype 16** (see [`roadmap.md`](roadmap.md#the-pivot-decided-after-prototype-16)). Sections say which parts are **built** and which are **planned**. Where a built stage still differs from this bible, the bible describes where it is going and the roadmap says which phase changes it.
 
 ## Direction under test (after prototype 23.1)
@@ -26,6 +28,91 @@ Contains every spoiler. This is the single source of truth for the world, the ch
 **Next (phases 14 and 14b, after prototype 24).** Phase 14 is built in prototype 25; phase 14b is planned. Decided with the owner; wording in the stage docs' *Phase 14* and *Phase 14b* sections. From a Gemini sketch of the game: initialling turns a face to an outline at once; each person's own line beside their face when the player initials; Stage 1's offer names who accepting displaces, before the player chooses. To make people feel alive, without any API and without randomness: senders notice silence (one follow-up after 40 seconds); typing that hesitates; people remember what the player did (how long Item 03 took, who wrote first) and mention each other; Ellery reads the shape of a typed reply, never its meaning; small consequences happen off-stage because of the player; a few lines follow the real clock; and **two more voices**, M. Haddad and J. Okonkwo, one short recorded line each. The Service still never speaks.
 
 **Not taken from the Muse report** (reasons in [`playtest.md`](playtest.md#design-session-after-prototype-231-the-encounter-prototype)): a queue that moves without explanation; a final act assembling the player's own file from kept evidence; a *"What your answers did"* report as a replay hook.
+
+## Proposed spine: is approval good or bad? (after prototype 28)
+
+**Proposed, not agreed, not built.** Drafted after a design conversation on 5 December 2026 (recorded in [`playtest.md`](playtest.md#design-session-after-prototype-28-the-singularity-spine)). Nothing here may be built until the owner has reviewed it; where it disagrees with the rest of this bible, the rest stands until the owner says otherwise. It extends [Direction under test](#direction-under-test-after-prototype-231) (the application never ends, a knowable queue, one person at a time) and answers the one thing that direction lacks: a question the player carries from the first screen to the last.
+
+**Why.** Human players find the game intriguing for a few minutes and then let down and bored. The reviews say the boredom sits in lists, boards and timetables, and that the game changes the player's role three times with no question carried through. The loved moments are all a person plus a consequence. The spine below gives the person-sized moments something to add up to.
+
+### The question
+
+The player is made to want the Service's approval, and is never sure whether approval protects them or damages them. They are never told. They are shown things, and the things point both ways.
+
+This is the game as it already is (0347's *"It's fine here. You'll see. Accept."* against Ellery's *"Don't accept."*), made the stated spine instead of one thread among several. It only works if four things hold:
+
+1. **The player wants approval first.** Before doubt can bite, the player sees what being approved looks like, in small human terms: a line from someone who was placed, the coach, the Residence. The cost of wanting it is already in Stage 1 (accepting displaces Ellery, named before the choice). Add the wanting, not another warning.
+2. **Both readings get concrete, findable evidence.** Ambiguity feels like mystery when the player holds two specific facts that point opposite ways, and like confusion when they hold none. Every Stage 2 and 3 encounter gives the player one fact for one reading. No encounter settles it. Every fact is something a portal would show: a message, a record, a time, a photo.
+3. **The evidence is split roughly evenly,** and the Service's own statements are literally true (it never lies from Stage 2 on, per *Stage 1 lies; later stages don't need to*). The reassuring facts come from people who have a reason to be reassuring.
+4. **The player's belief shows in what they do.** No question asks them what they believe. What they did (took the place, gave it, refused, drew) already says, and the next morning's lines may notice it. The Service never states what a place is.
+
+### Names for the disaster
+
+Two words, never defined.
+
+- **The Interruption** is the Service's word, in its notices and wording. It is a polite euphemism, in the Service's passive voice.
+- **The Singularity** is the word applicants use among themselves (Ellery, a message, a comment on the posting). It is the public word. The gap between the official word and the people's word is the first hint the player has that the two are not describing the same thing in the same way.
+
+**Open decision for the owner:** whether *"the Singularity"* appears at all. Its risk is that it is a loaded real-world term: players will read *AI takeover, the Service is the AI* within minutes, which replaces the bible's deliberate ambiguity (a system that is compliant to the letter, or a pretext) with a stock answer. The risk is lower if only people say it and the Service never does. If the owner prefers one word, keep *the Interruption*.
+
+### What the player sees of it
+
+Small, plain, in the portal's own voice. Never a glitch.
+
+- **The first mention is early and unexplained** (Stage 1): in the posting's small print, the vacancy's footer or an applicant's comment, once. The player should have a name for the threat before Stage 2.
+- **A readiness line in the header or footer,** in words, in the Service's voice, that moves as the evening goes on. Like the departure, it is labelled in words, shows old → new with the old struck through, and is logged. **Option for the owner:** let the departure's moves follow it (*"Intake 15 coach departs 22:55"* because *"Readiness: 3 → 2"*), so the clock means something, as the reviews found it stops meaning anything once a move lands in the past.
+- **Rumour, not information.** Applicants disagree about what it is. None of them is right. The Service does not correct them.
+- **No countdown to the Singularity itself.** The only clock is the coach.
+
+### Where the story turns (one moment)
+
+One moment in the middle of the game changes what the player thinks they know, and the player has to act on it. It is a person, not a screen. **Candidate, to be designed with the owner:** the same sentence in two mouths. A message from a placed applicant (or a second voice note) reassures in words that are close to 0347's, so the player cannot tell whether that is comfort or a script. Not to be built until the owner has chosen between this and other candidates.
+
+### The middle, rebuilt (phase 15, if the owner confirms it)
+
+Stage 2's board and Stage 3's remaining paperwork give way to **four or five encounters**, as the direction under test already says:
+
+- one person each, one act by the player's hand each, one visible change to the player's own queue position each;
+- each a **different shape** (a message thread, initials beside a face, a record corrected while watched, a call-back, one where doing nothing is the decision);
+- each an echo of something the player did in Stage 1, which since prototype 28 has four items (availability 01, the choice of applicant 03, the allocation criterion 05, Ellery's annotated figures 08);
+- each gives the player one fact for or against approval;
+- every choice costs someone, and no option protects everyone for free.
+
+The Ellery encounter is kept. The voicemail is kept late. The final allocation is kept. The queue stays knowable (positions change only when someone is placed, passed over or released, and each change says who).
+
+### What does not change
+
+- The Service never says "I", never threatens, never explains itself except for *"We do not choose. You choose. We apply."*
+- The interface is a credible portal. Nothing glitches except the Unapplied ending.
+- What the Interruption is stays open, and what happens to people with no place is never shown. What the player did is never open.
+- No jump scares, no creepy audio, no villain speeches. The tone is plain, deliberate and polite.
+- Nothing from [Cut from v1](#cut-from-v1) is rebuilt by this.
+
+### What the genre should lend, and what it should not
+
+The game is nearer a bureaucratic paranoia thriller than a horror game. Restraint fails when nothing escalates or pays off, so lean on the genre where it does that:
+
+- a **named threat** (above);
+- a **trusted informant who may be lying** (Ellery, 0347);
+- a **clock that means something** (the departure, tied to readiness);
+- a **mid-game turn** (above);
+- **world traces** at the edges of the portal;
+- a **clear goal in the first minutes** (be approved; keep your place).
+
+Do not take the genre's loud devices. They would break the one tone players love.
+
+### Confusion is a signposting problem
+
+Players' confusion was about mechanics: record swaps read as bugs, *"Not offered"* followed by an offer, a list of people with no reason to care. The Muse report's small fixes (a framing line at Item 03, Mbeki's chair, a Haddad dependants line, Auto-allocate never silently overwriting) address that and are independent of this spine. Lore does not fix them.
+
+### Open questions for the owner
+
+1. Is *"the Singularity"* used (people only), or is it *"the Interruption"* alone?
+2. Does a readiness line drive the departure's moves, or sit beside them?
+3. Which candidate is the mid-game turn?
+4. Is there a good ending? The four endings today each cost someone. Whether any of them should read as clearly *right* is a decision about the spine.
+5. How many encounters, and which Stage 1 answers does each echo?
+6. Should human playtesters see Stage 1 plus one encounter built on this spine before the rest is built? (Recommended: yes.)
 
 ## Logline
 
