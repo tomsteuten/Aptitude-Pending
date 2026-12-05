@@ -4,13 +4,14 @@
 import { deadline } from '../content';
 import { escape } from '../ui';
 
-export type DepartureText = { time: string; from: string | null; held: boolean; departed: boolean; boarding?: boolean };
+export type DepartureText = { time: string; from: string | null; held: boolean; departed: boolean; boarding?: boolean; status?: string };
 let shown: string | null = null;
 
 const coach = '<svg class="dep-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 3h12a2 2 0 0 1 2 2v9a1 1 0 0 1-1 1h-1v1.5a1 1 0 0 1-2 0V15H6v1.5a1 1 0 0 1-2 0V15H3a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2Zm0 2v4h12V5Zm1 6.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Zm10 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z" fill="currentColor"/></svg>';
 
 export function departurePill(d: DepartureText) {
   // After the player confirmed the final allocation (phase 14): boarding, with no time to strike or hold.
+  if (d.status) return `<p class="dep" id="dep-board" data-key="${escape(d.status)}">${coach}<strong class="dep-time">${escape(d.status)}</strong></p>`;
   if (d.boarding) return `<p class="dep boarding" id="dep-board" data-key="boarding"><span class="visually-hidden">${deadline.boarding}.</span>
   <span class="dep-visual" aria-hidden="true">${coach}<span class="dep-long">${deadline.boarding}</span><span class="dep-short">${deadline.boardingShort}</span></span></p>`;
   const spoken = d.departed ? `${deadline.departed} ${d.time}.` : deadline.spoken(d.time, d.from, d.held);

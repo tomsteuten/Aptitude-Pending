@@ -402,4 +402,4 @@ The phase 14c final conversation uses the same saved reply-shape rule as Stage 3
 
 ## Prototype 28
 
-The decision receipt identifies the player's place and the outcome of the named cases using the boarding list. A dependant transport listing is distinct from a boarding record. When a drawn response cannot be applied, the coach stays at Northgate with everyone waiting. The farewell, next candidate, and final vacancy follow.
+The decision receipt identifies the player's place and the outcome of the named cases using the boarding list. A dependant transport listing is distinct from a boarding record. When a drawn response cannot be applied, the coach stays at Northgate with everyone waiting. The farewell, next candidate, and final vacancy follow. A bed restored to Ellery and approved in Assignment 2 now carries through to boarding.

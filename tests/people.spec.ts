@@ -1,5 +1,5 @@
 import {test,expect,type Page} from '@playwright/test';
-const key='aptitude-pending:v22';
+const key='aptitude-pending:v23';
 const time=(h=20)=>new Date(2026,11,4,h,0);
 const next=(p:Page)=>p.getByRole('button',{name:'Continue →',exact:true});
 async function messages(p:Page,h=20,seconds=10) {

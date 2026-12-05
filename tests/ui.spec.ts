@@ -21,7 +21,7 @@ async function pastMessages(page: Page) {
 }
 
 // The portal's interface (prototype 11). Wording in docs/ui.md.
-const key = 'aptitude-pending:v22';
+const key = 'aptitude-pending:v23';
 const feed = (page: Page) => page.locator('#feed');
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 /** Sting toasts (the first-start sound toast is tested in sound.spec.ts). */

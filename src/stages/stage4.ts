@@ -13,7 +13,7 @@ import {
 import { button, hhmm, escape, you, noticeSlot, restartLink, shortDate } from '../ui';
 import { strikeAttrs } from '../ui/strike';
 import { setLevel } from '../sound';
-import { boardingSection, boardingDone } from './closing';
+import { decisionReceipt, boardingSection, boardingDone } from './closing';
 import { initialsMark, mbekiLine }  from './stage2';
 import type { Context, Stage } from './types';
 
@@ -175,7 +175,7 @@ function responseFigure(r: Signature) {
 }
 function unappliedResult(s: State) {
   return `<p class="not-applied" id="not-applied" tabindex="-1"><span class="tag amber">${t.outcome.notApplied}</span></p>
-  <p>${t.outcome.unprocessed}</p>${lastDecision(s) ? `<p class="caption">${t.outcome.keptOnFile(corrected(s))}</p>` : ''}<p class="records-line">${recordsLine(s)}</p>${finish(s)}`;
+  <p>${t.outcome.unprocessed}</p>${decisionReceipt(s)}${lastDecision(s) ? `<p class="caption">${t.outcome.keptOnFile(corrected(s))}</p>` : ''}<p class="records-line">${recordsLine(s)}</p>${finish(s)}`;
 }
 function outcome(s: State) {
   const f = final(s)!;
@@ -195,10 +195,12 @@ function outcome(s: State) {
     lines.push(h === null ? t.outcome.noOne : t.withdrawnTo(holderName(h as number)));
   } else lines.push(t.outcome.kept(t.you(you(s))));
   return `<section class="outcome" id="outcome" tabindex="-1" aria-labelledby="outcome-title"><h2 id="outcome-title" class="visually-hidden">${t.decisionTitle}</h2>
-  <p class="notice"><strong>${t.outcome.confirmed(hhmm(f.at))}</strong>${lines.map(l => `<span>${l}</span>`).join(' ')}</p><p class="records-line">${recordsLine(s)}</p>${finish(s)}</section>`;
+  <p class="notice"><strong>${t.outcome.confirmed(hhmm(f.at))}</strong>${lines.map(l => `<span>${l}</span>`).join(' ')}</p>${decisionReceipt(s)}<p class="records-line">${recordsLine(s)}</p>${finish(s)}</section>`;
 }
 
 function page(s: State) {
+  if (s.edition === 28 && final(s)) return `<div class="eyebrow">Intake 15 / Departure</div><h1 tabindex="-1">Final allocation</h1>
+    ${outcome(s)}${boardingSection(s)}`;
   return `${noticeSlot(s)}<div class="eyebrow">Intake 15 <span>/</span> Departure</div><h1 tabindex="-1">${t.title}</h1>
   <p class="lead">${lead(s)}</p>
   ${final(s) && final(s)?.ending !== 'unapplied' ? boardingSection(s) : ''}${recordsSection(s)}${serviceBlock(s)}${placeSection(s)}
@@ -239,7 +241,7 @@ export const stage4: Stage = {
   click(action, _el, ctx) {
     const s = ctx.state();
     if (s.screen !== 's4-final') return false;
-    const decide = (a: Parameters<Context['send']>[0]) => { ctx.send(a); document.querySelector<HTMLElement>('#outcome')?.focus(); document.querySelector<HTMLElement>('#departure-boarding')?.scrollIntoView({block:'start'}); };
+    const decide = (a: Parameters<Context['send']>[0]) => { ctx.send(a); document.querySelector<HTMLElement>('#outcome')?.focus(); if (s.edition === 27) document.querySelector<HTMLElement>('#departure-boarding')?.scrollIntoView({ block: 'start' }); };
     switch (action) {
       case 'final-confirm': decide({ type: 'final', now: ctx.now(), ending: 'coordinator' }); return true;
       case 'final-give': if (chosen !== null) decide({ type: 'final', now: ctx.now(), ending: 'exchange', to: chosen }); return true;

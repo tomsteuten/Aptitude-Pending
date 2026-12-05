@@ -17,6 +17,9 @@ export function ellerysLine(s: State): string {
   if (k === 'unapplied') return confirmed ? t.unappliedConfirmed : t.unapplied;
   const holder = placeHolder(s);
   if (holder === elleryIndex) return k === 'exchange' ? (confirmed ? t.givenConfirmed : t.given) : t.released;
+  if (elleryBoarded(s)) return confirmed
+    ? "I got on. They kept the record you signed. My neighbour has the bees."
+    : "I got on. I thought they'd take my name off again. My neighbour has the bees.";
   if (elleryBed(s) !== null) return playerBoarded(s) ? t.placedYouWent : t.placed;
   if (k === 'coordinator' && !corrected(s)) return confirmed ? t.keptConfirmed : t.kept;
   if (k === 'exchange') return (confirmed ? t.gaveConfirmed : t.gave)(applicants[finalChoice(s)!.to!]);

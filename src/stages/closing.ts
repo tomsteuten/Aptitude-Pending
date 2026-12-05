@@ -1,11 +1,25 @@
 // The ending's saved, forward-only presentation. Allocation decisions stay in state.ts.
 import { applicants, applicantName, bedName, ellery, replyText, peopleText, posting, postingDetails, coordinatorLog } from '../content';
 import { portrait } from '../portrait';
-import { mbekiMessage, mbekiIndex, boardingRows, boardingProgress, closingPhase, farewellLines, farewellReply, farewellSaid, ending, endedAt, maxReply, type State } from '../state';
+import { transportUpdated, mbekiMessage, mbekiIndex, boardingRows, boardingProgress, closingPhase, farewellLines, farewellReply, farewellSaid, ending, endedAt, maxReply, type State } from '../state';
 import { button, escape, hhmm, restartLink } from '../ui';
 import { reducedMotion } from '../ui/motion';
 import { ellerysLine } from './epilogue';
 import type { Context } from './types';
+
+export function decisionReceipt(s: State) {
+  if (s.edition !== 28) return '';
+  const held = ending(s) === 'unapplied';
+  const aboard = new Set(boardingRows(s).map(row => row.who));
+  const cast = ['M. Haddad', 'J. Okonkwo', 'K. Mbeki', ellery, 'A. Moreau'];
+  const listed = cast.filter(name => aboard.has(applicants.indexOf(name)));
+  const stayed = cast.filter(name => !aboard.has(applicants.indexOf(name)));
+  const children = transportUpdated(s) ? 'Sami and Leila are listed for transport with Haddad.' : 'Sami and Leila are still missing from the transport list.';
+  return `<section class="decision-receipt" aria-label="Departure result"><h2>${held ? 'The coach stayed at Northgate.' : 'Intake 15 has its boarding list.'}</h2>
+    <p>${held ? 'Everyone is still waiting, including you. Your response is on file, and the Service has no signed allocation it can use.' : aboard.has('you') ? 'You kept C-30 and will travel with Intake 15.' : 'You will stay at Northgate. Your name is off the boarding list.'}</p>
+    ${held ? '' : `<dl class="fields">${listed.length ? `<dt>On the coach list</dt><dd>${listed.join(', ')}.</dd>` : ''}${stayed.length ? `<dt>Staying here</dt><dd>${stayed.join(', ')}.</dd>` : ''}</dl>`}
+    <p>${children}</p></section>`;
+}
 
 export function boardingSection(s: State) {
   if (endedAt(s) === null || ending(s) === 'unapplied') return '';
@@ -31,7 +45,7 @@ export function farewellPage(s: State) {
   return `<div class="eyebrow">Intake 15 <span>/</span> One last message</div><h1 tabindex="-1">R. Ellery (0291)</h1><section class="chat encounter" aria-label="Conversation with R. Ellery"><div class="chat-head">${portrait(ellery, { size: 'md', out: false })}<span class="chat-name"><strong>R. Ellery (0291)</strong><span class="chat-status${offline ? ' offline' : ''}">${offline ? 'Offline' : 'Online'}</span></span></div>
   <ol class="thread" id="farewell-thread" aria-live="polite">${texts.slice(0, n).map(text => `<li class="said"><span class="said-text">${text}</span></li>`).join('')}${reply ? `<li class="said mine"><span class="said-text">${escape(reply.text)}</span><span class="seen">Seen ${hhmm(reply.at)}</span></li>` : ''}${answered ? `<li class="said"><span class="said-text">${replyText(answer?.rule)}</span></li>` : ''}</ol>
   ${n < 2 || (reply && !answered) ? `<p class="chat-typing">R. Ellery is typing…</p>` : ''}
-  ${reply ? '' : `<div class="reply-box"><label for="closing-reply" class="field-label">Write to R. Ellery</label><textarea id="closing-reply" class="text" maxlength="${maxReply}" rows="2">${escape(s.closingDraft)}</textarea><div class="actions">${button('Send', 'closing-send', false, !s.closingDraft.trim(), 'id="closing-send"')}</div></div>`}</section>
+  ${reply || s.edition === 28 ? '' : `<div class="reply-box"><label for="closing-reply" class="field-label">Write to R. Ellery</label><textarea id="closing-reply" class="text" maxlength="${maxReply}" rows="2">${escape(s.closingDraft)}</textarea><div class="actions">${button('Send', 'closing-send', false, !s.closingDraft.trim(), 'id="closing-send"')}</div></div>`}</section>
   <div class="actions">${button('Continue →', 'closing-next', true)}</div>`;
 }
 export function finalPosting(s: State) {

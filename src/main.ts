@@ -4,7 +4,7 @@ import { candidateId, nextCandidateId, titles, secondWindow, consoleLine, protot
 import { strokePath, pointCount, maxStrokes, maxPoints, padWidth, padHeight } from './signature';
 import { setSound, isOn, preference, unlock, isUnlocked, setLoops, setHidden, cue, vibrate, rememberOn, pullAway, soundState } from './sound';
 import {
-  initial, restore, reduce, storageKey, startedAt, isItem, canWithdraw, canSubmitAbout, dayOneEndedAt, onStage2, playtestDay1, playtestStage2, playtestStage3, playtestEnding,
+  initial, restore, reduce, storageKey, previousStorageKey, sharpMove, startedAt, isItem, canWithdraw, canSubmitAbout, dayOneEndedAt, onStage2, playtestDay1, playtestStage2, playtestStage3, playtestEnding,
   boardingRows, departureAt, departedAt, endedAt, epilogueSeen, onlineCount, freshMove, approved, currentStage, finalChoice, notApplied, ending, type Action, type State, type Event,
 } from './state';
 import { pad, feedTime, noticeText, clock, hhmm, attachmentView, restartButton, restartConfirm } from './ui';
@@ -24,8 +24,23 @@ import type { Context, Stage } from './stages/types';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 let storageAvailable = true;
+let ownershipStored = false;
 let state: State = initial(Date.now());
-try { state = restore(localStorage.getItem(storageKey), Date.now()); } catch { storageAvailable = false; }
+let secondary = true;
+let booting = true;
+let playSoundOnLoad = false;
+const ownerKey = 'aptitude-pending:active-window';
+const windowId = Array.from(crypto.getRandomValues(new Uint32Array(3))).join('-');
+
+function ownsSave() {
+  if (secondary) return false;
+  if (!ownershipStored) return true;
+  try {
+    const owner = localStorage.getItem(ownerKey);
+    if (owner && owner !== windowId) { showLocked(); return false; }
+  } catch { storageAvailable = false; }
+  return true;
+}
 
 const stages: Stage[] = [stage1, stage2, stage3, stage4, epilogueStage];
 /** The stage that owns a screen. While withdrawn, the stage being resumed. */
@@ -33,8 +48,9 @@ const stageOf = (s: State): Stage => { const where = s.screen === 'withdrawn' &&
 const button = (text: string, action: string, primary = false) => `<button type="button" data-action="${action}" class="${primary ? 'primary' : 'secondary'}">${text}</button>`;
 
 // ---- Persistence ----------------------------------------------------------------------
-function save() { if (secondary) return; try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { storageAvailable = false; } }
+function save() { if (!ownsSave()) return; try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { storageAvailable = false; } }
 function send(action: Action, redraw = true) {
+  if (!ownsSave()) return;
   const before = state.events.length;
   const notesBefore = new Set(notifications(state).map(n => n.id));
   const onlineBefore = onlineCount(state);
@@ -160,14 +176,25 @@ function pillText(): DepartureText {
   const now = Date.now();
   const end = endedAt(state);
   // After the Unapplied ending Intake 15 stays unprocessed: no departure time at all.
-  if (ending(state) === 'unapplied' && notApplied(state)) return { departed: false, time: '—', from: null, held: false };
+  if (ending(state) === 'unapplied' && notApplied(state)) return { status: state.edition === 28 ? 'Coach held at Northgate' : undefined, departed: false, time: '—', from: null, held: false };
   if (end !== null && ending(state) !== 'unapplied' && (currentStage(state) === 4 || epilogueSeen(state))) return { departed: true, time: hhmm(departedAt(end)), from: null, held: false };
   // Once the player has confirmed the final allocation it is no longer held: it is boarding (phase 14).
   const f = finalChoice(state);
   if (f && f.ending !== 'unapplied' && ending(state) !== null) return { departed: false, boarding: true, time: '', from: null, held: false };
   const at = departureAt(state, now);
+  if (state.edition === 28) {
+    const status = now >= at || currentStage(state) >= 4 ? 'Held for your signature' : sharpMove(state) ? 'Boarding called' : undefined;
+    return { departed: false, time: clock(at, now), from: null, held: now >= at, status };
+  }
   const move = freshMove(state);
   return { departed: false, time: clock(at, now), from: move ? clock(move.from, now) : null, held: now >= at };
+}
+let deadlineTimer = 0;
+function scheduleDeparture() {
+  clearTimeout(deadlineTimer);
+  if (state.edition !== 28 || !startedAt(state) || endedAt(state) !== null) return;
+  const remaining = departureAt(state, Date.now()) - Date.now();
+  if (remaining > 0) deadlineTimer = window.setTimeout(() => { if (!secondary) refreshChrome(); }, remaining + 1);
 }
 function refreshChrome() {
   const f = document.querySelector('#feed'); if (f) f.innerHTML = feed();
@@ -182,6 +209,7 @@ function refreshChrome() {
 
 let renderedScreen: string | null = null;
 function render(focus: string | null = 'h1') {
+  if (secondary) return;
   resetStrikes();
   if (renderedScreen !== null && renderedScreen !== state.screen) clearToasts();
   renderedScreen = state.screen;
@@ -193,6 +221,7 @@ function render(focus: string | null = 'h1') {
   keepToasts();
   if (focus) document.querySelector<HTMLElement>(focus)?.focus();
   syncDeparture();
+  scheduleDeparture();
   afterRender();
   watchBoarding(ctx);
   watchPeople(ctx);
@@ -231,6 +260,12 @@ app.addEventListener('click', e => {
   e.preventDefault();
   const now = Date.now();
   const action = el.dataset.action!;
+  if (secondary) {
+    if (action === 'takeover' || action === 'new-confirm') claim(true, action === 'new-confirm');
+    else if (action === 'new-request' || action === 'new-cancel') showLocked(action === 'new-request');
+    return;
+  }
+  if (!ownsSave()) return;
   if (stageOf(state).click?.(action, el, ctx)) return;
   if (action === 'bell') { toggleBell(state, markRead); if (bellOpen()) document.querySelector<HTMLElement>('#bell-panel .bell-title')?.setAttribute('tabindex', '-1'); return; }
   if (action === 'attachment') { const key = el.dataset.photo as keyof typeof locations; if (locations[key]) openDialog(locations[key].label, attachmentView(key), el); return; }
@@ -354,24 +389,72 @@ function awayTitle(away: boolean) {
   } else { document.title = titles.normal; favicon(false); }
 }
 
-/** A second window on the same device is registered as the next candidate and does not load the application. */
-let secondary = false;
-const channel = 'BroadcastChannel' in window ? new BroadcastChannel('aptitude-pending') : null;
-if (channel) {
-  channel.onmessage = m => {
-    if (secondary) return;
-    if (m.data === 'hello') { channel.postMessage('here'); send({ type: 'second-window', now: Date.now() }, false); }
-    else if (m.data === 'here' && !secondary) becomeSecondary();
-  };
-  channel.postMessage('hello');
-}
-function becomeSecondary() {
+// Only the active window may restore, reset, or write this origin's application.
+const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('aptitude-pending') : null;
+let fallbackBusy = false;
+if (channel) channel.onmessage = ({ data }) => {
+  if (data === 'claimed' && !secondary) ownsSave();
+  if (data === 'hello' && !secondary) {
+    channel.postMessage('here');
+    send({ type: 'second-window', now: Date.now() }, false);
+  }
+  if (data === 'here') fallbackBusy = true;
+};
+addEventListener('storage', event => { if (event.key === ownerKey && !secondary) ownsSave(); });
+
+function showLocked(confirm = false) {
+  booting = false;
   secondary = true;
-  setLoops({ hum: false, typing: false });
+  clearTimeout(titleTimer);
+  clearToasts();
+  setLoops({ hum: false, typing: false, coach: false });
   document.title = `Candidate ${nextCandidateId} · Application`;
-  app.innerHTML = `<header><span class="brand"><span class="brand-mark" aria-hidden="true">a<span>p</span></span><span>APTITUDE<span class="brand-light">PENDING</span></span></span><span class="header-label">Candidate portal <span class="dot"></span> <span class="header-session">Candidate ${nextCandidateId}</span></span></header>
-  <div class="layout single"><main id="main" tabindex="-1"><div class="eyebrow">Candidate ${nextCandidateId}</div><h1 tabindex="-1">${secondWindow.heading}</h1><p class="lead">${secondWindow.text}</p></main></div>
-`;
+  app.innerHTML = `<div class="layout single"><main id="main"><div class="eyebrow">Candidate portal</div>
+    <h1 tabindex="-1">Candidate ${nextCandidateId}</h1><p>${secondWindow.text}</p>
+    ${confirm ? `<p>This clears the saved answers, signature and allocation on this browser.</p>
+      <div class="actions">${button('Clear and start again', 'new-confirm', true)}${button('Cancel', 'new-cancel')}</div>`
+    : `<div class="actions wrap">${button('Continue this application here', 'takeover', true)}${button('Start a new application', 'new-request')}</div>`}</main></div>`;
+  app.querySelector<HTMLElement>(confirm ? '[data-action="new-cancel"]' : 'h1')?.focus();
+}
+function loadApplication(fresh: boolean) {
+  secondary = false;
+  ownershipStored = false;
+  try {
+    localStorage.setItem(ownerKey, windowId);
+    ownershipStored = true;
+    const raw = localStorage.getItem(storageKey) ?? localStorage.getItem(previousStorageKey);
+    state = fresh ? initial(Date.now()) : restore(raw, Date.now());
+    localStorage.setItem(storageKey, JSON.stringify(state));
+    localStorage.removeItem(previousStorageKey);
+  } catch { storageAvailable = false; if (fresh) state = initial(Date.now()); }
+  channel?.postMessage('claimed');
+  setTypingSignature(false);
+  document.title = titles.normal;
+  startApplication();
+  booting = false;
+  if (playSoundOnLoad) resumeSound();
+}
+async function claim(takeover = false, fresh = false) {
+  if (navigator.locks) {
+    try {
+      await navigator.locks.request('aptitude-pending:application', takeover ? { steal: true } : { ifAvailable: true }, async lock => {
+        if (!lock) { showLocked(); channel?.postMessage('hello'); return; }
+        loadApplication(fresh);
+        await new Promise<void>(resolve => addEventListener('pagehide', () => resolve(), { once: true }));
+      });
+      return;
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') { showLocked(); return; }
+      if (!(error instanceof DOMException && error.name === 'SecurityError')) throw error;
+    }
+  }
+  // In insecure contexts, discover live tabs and fence their writes with the owner key.
+  if (!takeover && channel) {
+    fallbackBusy = false; channel.postMessage('hello');
+    await new Promise(resolve => setTimeout(resolve, 100));
+    if (fallbackBusy) { showLocked(); return; }
+  }
+  loadApplication(fresh);
 }
 
 /** Signature pad: pointer, pen or touch strokes in viewBox units. */
@@ -423,6 +506,7 @@ app.addEventListener('pointercancel', endStroke);
 /** A returning player (already started) hears sound again from their first gesture, unless they turned it off.
  * A new player's sound starts with Start application itself, so nothing is fetched before that click. */
 function resumeSound() {
+  if (booting) { playSoundOnLoad = true; return; }
   if (secondary || isUnlocked() || startedAt(state) === null) return;
   unlock(); syncSound();
   removeEventListener('pointerdown', resumeSound); removeEventListener('keydown', resumeSound);
@@ -439,60 +523,64 @@ bindStage3(app, ctx);
 bindStage4(app, ctx);
 bindClosing(app, ctx);
 const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone';
-const switches = new URLSearchParams(location.search).get('t');
-/** A stage switch on a game that has reached an ending starts a fresh application, filled in to that point (prototype 23.1). */
-if (switches && /^stage[234](-declined)?$/.test(switches) && endedAt(state) !== null) state = initial(Date.now());
-/** `?t=stage2` (or `?t=stage2-declined`) opens Stage 2 straight away, filling in Stage 1 first if needed. */
-if (switches === 'stage2' || switches === 'stage2-declined') {
-  const now = Date.now();
-  if (!onStage2(state)) {
-    if (dayOneEndedAt(state) === null) state = playtestDay1(now, zone(), switches === 'stage2');
-    if (state.screen === 'epilogue') state = reduce(state, { type: 'leave-epilogue', now });
-    if (state.screen === 'withdrawn') state = reduce(state, { type: 'resume', now });
-    state = reduce(state, { type: 'begin', now });
+function startApplication() {
+  const switches = new URLSearchParams(location.search).get('t');
+  /** A stage switch on a game that has reached an ending starts a fresh application, filled in to that point (prototype 23.1). */
+  if (switches && /^stage[234](-declined)?$/.test(switches) && endedAt(state) !== null) state = initial(Date.now(), state.edition);
+  /** `?t=stage2` (or `?t=stage2-declined`) opens Stage 2 straight away, filling in Stage 1 first if needed. */
+  if (switches === 'stage2' || switches === 'stage2-declined') {
+    const now = Date.now();
+    if (!onStage2(state)) {
+      if (dayOneEndedAt(state) === null) state = playtestDay1(now, zone(), switches === 'stage2', state.edition);
+      if (state.screen === 'epilogue') state = reduce(state, { type: 'leave-epilogue', now });
+      if (state.screen === 'withdrawn') state = reduce(state, { type: 'resume', now });
+      state = reduce(state, { type: 'begin', now });
+      save();
+    }
+  }
+  /** `?t=stage3` (or `?t=stage3-declined`) opens Stage 3 straight away, filling in Stages 1 and 2 first if needed. */
+  if (switches === 'stage3' || switches === 'stage3-declined') {
+    const now = Date.now();
+    if (currentStage(state) < 3) {
+      if (state.screen === 'epilogue') state = reduce(state, { type: 'leave-epilogue', now });
+      if (state.screen === 'withdrawn') state = reduce(state, { type: 'resume', now });
+      state = playtestStage2(now, zone(), switches === 'stage3', dayOneEndedAt(state) === null ? null : state, state.edition);
+      state = reduce(state, { type: 'begin', now });
+      save();
+    }
+  }
+  /** `?t=stage4` (or `?t=stage4-declined`) opens Departure, the final stage, filling in Stages 1–3 first if needed. */
+  if (switches === 'stage4' || switches === 'stage4-declined') {
+    const now = Date.now();
+    if (currentStage(state) < 4) {
+      if (state.screen === 'epilogue') state = reduce(state, { type: 'leave-epilogue', now });
+      if (state.screen === 'withdrawn') state = reduce(state, { type: 'resume', now });
+      state = playtestStage3(now, zone(), switches === 'stage4', dayOneEndedAt(state) === null || state.screen === 'withdrawn' ? null : state, state.edition);
+      state = reduce(state, { type: 'begin', now });
+      save();
+    }
+  }
+  /** `?t=epilogue` shows the next morning straight away, filling in an ending first if needed. */
+  if (switches === 'epilogue') {
+    if (endedAt(state) === null) state = playtestEnding(Date.now(), zone(), state.edition);
+    state = reduce(state, { type: 'board', count: 30, now: Date.now() });
+    // Some endings have fewer than 30 boarders.
+    state = reduce(state, { type: 'board', count: boardingRows(state).length, now: Date.now() });
+    state = reduce(state, { type: 'epilogue', now: Date.now() });
+    state = reduce(state, { type: 'closing-next', now: Date.now() });
+    state = reduce(state, { type: 'closing-next', now: Date.now() });
+    state = reduce(state, { type: 'morning-reveal', now: Date.now() });
     save();
   }
-}
-/** `?t=stage3` (or `?t=stage3-declined`) opens Stage 3 straight away, filling in Stages 1 and 2 first if needed. */
-if (switches === 'stage3' || switches === 'stage3-declined') {
-  const now = Date.now();
-  if (currentStage(state) < 3) {
-    if (state.screen === 'epilogue') state = reduce(state, { type: 'leave-epilogue', now });
-    if (state.screen === 'withdrawn') state = reduce(state, { type: 'resume', now });
-    state = playtestStage2(now, zone(), switches === 'stage3', dayOneEndedAt(state) === null ? null : state);
-    state = reduce(state, { type: 'begin', now });
-    save();
+  /** Playtest switches that fill in earlier stages leave nothing unread. */
+  if (switches) {
+    state = reduce(state, { type: 'read', ids: notifications(state).map(n => n.id) }); save();
+    // Applied once: a reload keeps the player's progress rather than re-running the switch.
+    const params = new URLSearchParams(location.search); params.delete('t');
+    history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`);
   }
+  render(null);
+  if (document.visibilityState === 'visible') send({ type: 'visible', now: Date.now() }, false);
 }
-/** `?t=stage4` (or `?t=stage4-declined`) opens Departure, the final stage, filling in Stages 1–3 first if needed. */
-if (switches === 'stage4' || switches === 'stage4-declined') {
-  const now = Date.now();
-  if (currentStage(state) < 4) {
-    if (state.screen === 'epilogue') state = reduce(state, { type: 'leave-epilogue', now });
-    if (state.screen === 'withdrawn') state = reduce(state, { type: 'resume', now });
-    state = playtestStage3(now, zone(), switches === 'stage4', dayOneEndedAt(state) === null || state.screen === 'withdrawn' ? null : state);
-    state = reduce(state, { type: 'begin', now });
-    save();
-  }
-}
-/** `?t=epilogue` shows the next morning straight away, filling in an ending first if needed. */
-if (switches === 'epilogue') {
-  if (endedAt(state) === null) state = playtestEnding(Date.now(), zone());
-  state = reduce(state, { type: 'board', count: 30, now: Date.now() });
-  // Some endings have fewer than 30 boarders.
-  state = reduce(state, { type: 'board', count: boardingRows(state).length, now: Date.now() });
-  state = reduce(state, { type: 'epilogue', now: Date.now() });
-  state = reduce(state, { type: 'closing-next', now: Date.now() });
-  state = reduce(state, { type: 'closing-next', now: Date.now() });
-  state = reduce(state, { type: 'morning-reveal', now: Date.now() });
-  save();
-}
-/** Playtest switches that fill in earlier stages leave nothing unread. */
-if (switches) {
-  state = reduce(state, { type: 'read', ids: notifications(state).map(n => n.id) }); save();
-  // Applied once: a reload keeps the player's progress rather than re-running the switch.
-  const params = new URLSearchParams(location.search); params.delete('t');
-  history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`);
-}
-render(null);
-if (document.visibilityState === 'visible') send({ type: 'visible', now: Date.now() }, false);
+void claim();
+addEventListener('pageshow', e => { if (e.persisted) { secondary = true; void claim(); } });
