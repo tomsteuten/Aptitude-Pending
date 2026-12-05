@@ -681,3 +681,7 @@ The log said it twice: when Stage 1 ended (Ranking confirmed, or the offer decli
 ### Item 02 is kept
 
 Phase 14 planned to cut Item 02 (*Workplace judgement*). It is **not cut**: every later item would renumber, and *Item 03* (the receipt, the messages that quote it, the log, the Stage 3 record), *Item 05*, *Item 07*, *Item 08* and *Item 09* are named by number throughout the game and its docs. Skipping a number (*Item 01*, then *Item 03 of 09*) would read as a bug. It stays as camouflage, as decided in prototype 23; if it is ever cut, it should be in a phase that renumbers every reference at once.
+
+## Prototype 28
+
+New applications use four assessment items from the original bank: availability (01), the choice of applicant (03), allocation criterion (05), and Ellery's annotated figures (08). The numbers identify source records. Ellery’s note appears on the vacancy and their practice response appears above the practice answers. The Item 03 receipt puts the two applicants and the signature together. “Dispute this record” leaves the recorded allocation in place and attaches the player's objection. Applications already saved in the previous edition keep their original route.

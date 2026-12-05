@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const key = 'aptitude-pending:v22';
+const key = 'aptitude-pending:v23';
 const feed = (page: Page) => page.locator('#feed');
 
 /** Sign the declaration with the typed alternative. */
@@ -685,7 +685,7 @@ test('no footer, only a build stamp; the source carries a comment and the consol
   await page.goto('/');
   await expect(page.locator('footer')).toHaveCount(0);
   await expect(page.getByText('nothing is sent anywhere', { exact: false })).toHaveCount(0);
-  await expect(page.locator('.build')).toHaveText(/^Prototype 27 · ([0-9a-f]{7}|dev)$/);
+  await expect(page.locator('.build')).toHaveText(/^Prototype 28 · ([0-9a-f]{7}|dev)$/);
   expect(await page.content()).toContain('<!-- 0291: they read the console too -->');
   await expect.poll(() => lines.some(l => l === "0291: You looked. Most don't. Read everything they put in front of you.")).toBe(true);
 });

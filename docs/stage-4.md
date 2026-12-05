@@ -399,3 +399,7 @@ The save version is raised; old saves begin fresh. Checks cover all four endings
 ## Phase 14b: people in the new ending (prototype 27)
 
 The phase 14c final conversation uses the same saved reply-shape rule as Stage 3 (sorry, name/number, question, single word, fallback; in that order). Ellery's answer is recorded as a rule, never an inferred meaning. J. Okonkwo's next-morning message follows Candidate 0419's line and precedes the signature reveal, only if the player replied in the approved Stage 2 attempt: **Message from J. Okonkwo** · **You told me “{I chose you. / I didn't choose you.}” I've kept that.** It says nothing about where he is, is listed read in the bell, and is not logged. K. Mbeki's **I can leave the chair.** stays beside their outlined face if they wrote after approval.
+
+## Prototype 28
+
+The decision receipt identifies the player's place and the outcome of the named cases using the boarding list. A dependant transport listing is distinct from a boarding record. When a drawn response cannot be applied, the coach stays at Northgate with everyone waiting. The farewell, next candidate, and final vacancy follow. A bed restored to Ellery and approved in Assignment 2 now carries through to boarding.

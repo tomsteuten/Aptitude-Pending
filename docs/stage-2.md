@@ -535,3 +535,7 @@ Recordings: [`asset-prompts.md`](asset-prompts.md#8-haddads-and-okonkwos-voice-n
 The wording and rules above apply. Visible, unanswered time is accumulated per sender and saved; hidden-tab and closed-tab time does not count. Follow-ups are recorded once, with a typing indicator just before arrival. Replies to **I didn't choose you** type for one second, pause one second, then type once more before arriving. Continue can deliver pending lines immediately and always remains available. A completed exchange shows **Last seen {HH:MM}**. The next view of a completed allocation also preserves the senders' last-seen times.
 
 Recordings are not yet accessible: branch voice-notes-raw is absent. The owner's supplied generation transcript names Lucy (voice ID k3aBLZ4CYlclaAsNbEhg) and Ollie (eOI2ur2q3RYLvOJKFn3s), with Haddad take 2 and Okonkwo take 3 preferred. Generation IDs alone do not provide downloadable audio. Until actual files arrive, show the exact transcripts without audio controls; do not synthesise replacements.
+
+## Prototype 28
+
+The Service supplies a proposed list in filing order, with C-30 held separately. The screen identifies the player's requested criterion and the basis actually used. Review the person without a place, preview a named exchange, then apply or undo it. The full manual board remains available. Haddad can see a dispute attached to Item 03. Approval uses the mark from the declaration beside each person left out.

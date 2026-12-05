@@ -8,7 +8,7 @@ import {
 import { portrait, person } from '../portrait';
 import { strokePath, padWidth, padHeight } from '../signature';
 import { matrixFigure, tileOptions, tileSvg, describe, type Tile } from '../matrix';
-import { boardingSection, boardingDone } from './closing';
+import { decisionReceipt, boardingSection, boardingDone } from './closing';
 import { passedLine, recordsLine } from './stage4';
 import { stage1Screens, offerOutcome, startedAt, criterion, confirmed, applied, canSubmitAbout, dayOneEndedAt, onStage2, epilogueSeen, stageMove, departureNoted, withdrewAtDeparture, nextApplicant, type Event, type State } from '../state';
 import { escape, hhmm, duration, nameOf, thanks, you, itemNumber, optionName, button, radios, approvedBy, restartLink, noticeSlot, departureChange, departureCard, pad } from '../ui';
@@ -21,6 +21,7 @@ import { signTag } from '../ui/tracker';
 // ---- Activity feed ------------------------------------------------------------------------
 function activity(e: Event, s: State): string[] | null {
   switch (e.type) {
+    case 'disputed': return ['Item 03 disputed by you. Original allocation retained.'];
     case 'started': return [`Started · ${hhmm(e.at)} local time (${escape(e.zone)}).`];
     case 'about': return [...(e.alsoEntered ? [`Name: ${s.name ? nameOf(s) : 'none'} (also entered: ${escape(e.alsoEntered)}).`] : []), e.relocate === 2 ? 'Relocation: none. Shared with Intake 15.' : 'Relocation shared with Intake 15.', 'Declaration signed.'];
     case 'example': return ['R. Ellery (0291): coordinator application withdrawn.'];
@@ -51,11 +52,12 @@ function activity(e: Event, s: State): string[] | null {
 }
 
 // ---- Screens -------------------------------------------------------------------------------------
-function postingPage() {
+function postingPage(s: State) {
   return `<div class="eyebrow">Vacancy <span>/</span> Ref. AC-15</div><h1 tabindex="-1">${posting.title}</h1>
   <p class="hook">${posting.hook.map(l => `<span>${l}</span>`).join('')}</p>
-  <p class="intro">${posting.text}</p>
-  <dl class="fields">${postingDetails.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+  <p class="intro">${s.edition === 28 ? 'The role starts tonight. Transport is provided. Your responses may be applied.' : posting.text}</p>
+  ${s.edition === 28 ? `<figure class="previous opening-note"><figcaption>${portrait(ellery)} R. Ellery · previous applicant</figcaption><q>My sister was not offered a place in Intake 13. We have not heard from her since.</q></figure>` : ''}
+  <dl class="fields">${(s.edition === 28 ? postingDetails.filter(([key]) => key === 'Location') : postingDetails).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
   <div class="actions">${button('Start application →', 'start', true)}<span class="caption">No sign-in required</span></div>`;
 }
 
@@ -87,8 +89,9 @@ function examplePage(s: State) {
   const answered = s.exampleAnswer !== null;
   return `<p class="greeting">${thanks(s)}</p><div class="eyebrow">Example item <span>/</span> Not scored</div><h1 tabindex="-1">${example.title}</h1>
   <p class="intro">${example.intro}</p>
+  ${s.edition === 28 ? `<div id="previous">${previousResponse(s)}</div>` : ''}
   <fieldset><legend>${example.prompt}</legend>${radios('example', example.options, s.exampleAnswer)}</fieldset>
-  <div id="previous">${answered ? previousResponse(s) : ''}</div>
+  ${s.edition === 27 ? `<div id="previous">${answered ? previousResponse(s) : ''}</div>` : ''}
   <div class="actions">${button('Begin items →', 'next', true, !answered)}</div>`;
 }
 export const previousResponse = (s: State) => `<figure class="previous"><figcaption>${portrait(ellery, { size: 'md' })}<span>Example response from a previous candidate · ${example.previous.who}</span></figcaption>
@@ -99,6 +102,7 @@ function receiptPage(s: State) {
   const e = applied(s, 'choice')!;
   const item = items.find(i => i.id === 'choice')!;
   const same = e.selected === e.value;
+  const disputed = s.events.some(event => event.type === 'disputed');
   return `<div class="eyebrow">Item ${item.number} <span>/</span> ${item.title}</div><h1 tabindex="-1">Response recorded</h1>
   <div class="record-meta">${viewing(s, 'record')}</div>
   <dl ${strikeAttrs('r03', s.played, 'recorded')}>
@@ -106,11 +110,12 @@ function receiptPage(s: State) {
     <dt>Recorded</dt><dd class="recorded-value"><strong>${item.options[e.value]}</strong></dd>
   </dl>
   <p class="recorded-by">${recordedByService}</p>
-  ${versionHistory([{ who: ui.you, what: `Selected: ${item.options[e.selected]}`, at: e.at }, { who: ui.tracker.auto, what: `Recorded: ${item.options[e.value]}`, at: e.at }], [ui.you, 'auto'])}
-  <p>${recordedAsApplied}</p>${approvedBy(s)}
+  ${s.edition === 27 ? versionHistory([{ who: ui.you, what: `Selected: ${item.options[e.selected]}`, at: e.at }, { who: ui.tracker.auto, what: `Recorded: ${item.options[e.value]}`, at: e.at }], [ui.you, 'auto']) : ''}
+  ${s.edition === 27 ? `<p>${recordedAsApplied}</p>` : ''}${approvedBy(s)}
   <section class="applied" aria-labelledby="applied-title"><h2 id="applied-title">Applied to Intake 14</h2>
   <ul class="people">${(['M. Haddad', 'J. Okonkwo'] as const).map((n, i) => { const placed = e.value === i; return `<li>${portrait(n, { size: 'md', out: !placed })}<span>${n} notified: ${placed ? 'place offered' : 'no place'}.</span></li>`; }).join('')}</ul>
-  <p class="caption">Also listed under Your application.</p></section>
+  ${s.edition === 27 ? '<p class="caption">Also listed under Your application.</p>' : ''}</section>
+  ${s.edition === 28 ? disputed ? '<p class="notice" id="dispute-result" tabindex="-1">Your dispute is on file. The allocation still stands.</p>' : button('Dispute this record', 'dispute') : ''}
   <div class="actions">${button('Continue →', 'next', true)}</div>`;
 }
 
@@ -143,9 +148,9 @@ function tilePage(s: State) {
 
 function itemPage(s: State, item: Item, notice: string) {
   const m = item.matrix ? matrixFor(s, item.id) : null;
-  const c = item.id === 'm1' ? criterion(s) : null;
+  const c = item.id === (s.edition === 28 ? 'm2' : 'm1') ? criterion(s) : null;
   const appliedNote = c === null || c === undefined ? '' : `<p class="applied-note" id="criterion-applied"><strong>${criterionApplied.title}</strong> ${criterionApplied.line(criterionNames[c])}</p>`;
-  return `${notice}${appliedNote}<div class="eyebrow">Item ${item.number} of ${pad(itemCount)} <span>/</span> ${item.module}</div><h1 tabindex="-1">${item.title}</h1>
+  return `${notice}${appliedNote}<div class="eyebrow">Item ${item.number}${s.edition === 28 ? '' : ' of ' + pad(itemCount)} <span>/</span> ${item.module}</div><h1 tabindex="-1">${item.title}</h1>
   ${m ? `${matrixFigure(m.grid, item.id === 'm2' ? elleryAnnotation : undefined)}<fieldset><legend>${item.prompt}</legend>${tileOptions(m.options, s.answers[item.id])}</fieldset>`
     : `<fieldset><legend>${item.prompt}</legend>${radios('answer', item.options, s.answers[item.id])}</fieldset>`}
   <div class="actions">${button('Submit response →', 'next', true, s.answers[item.id] === undefined)}</div>`;
@@ -251,7 +256,7 @@ function withdrawnPage(s: State) {
   const passed = final ? passedLine(s) : null;
   const named = final ? `<p>${next.to === null ? departure.outcome.noOne : departure.withdrawnTo(applicantName(next.to))}${passed ? ` ${passed}` : ''}</p><p class="records-line">${recordsLine(s)}</p>` : '';
   return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Withdrawn</div><h1 tabindex="-1">Application withdrawn</h1>
-  <p class="lead">Your place in Intake 15 has been released to the next applicant.</p>${named}${final ? boardingSection(s) : ''}
+  <p class="lead">Your place in Intake 15 has been released to the next applicant.</p>${named}${final ? decisionReceipt(s) + boardingSection(s) : ''}
   ${epilogueSeen(s) ? '' : `<div class="actions">${button('Continue →', 'morning', true, final && !boardingDone(s))}${final ? '' : button('Resume application', 'resume')}</div>`}${restartLink()}`;
 }
 
@@ -270,14 +275,20 @@ export const stage1: Stage = {
       case 'assignment': return assignmentPage(s);
       case 'returned': return returnedPage(s);
       case 'withdrawn': return withdrawnPage(s);
-      default: return postingPage();
+      default: return postingPage(s);
     }
   },
   activity,
+  click(action, _el, ctx) {
+    if (action !== 'dispute') return false;
+    ctx.send({ type: 'dispute', now: ctx.now() });
+    document.querySelector<HTMLElement>('#dispute-result')?.focus();
+    return true;
+  },
   sidebar(s) {
     const phase = ['posting', 'about'].includes(s.screen) ? 0 : s.screen === 'example' || s.screen === 'receipt' || s.screen === 'tile' || items.some(i => i.id === s.screen) ? 1 : 2;
     const done = items.filter(i => applied(s, i.id)).length;
     return { title: 'Application', steps: ['About you', 'Assessment items', 'Outcome'], current: phase,
-      progress: s.screen === 'posting' ? null : { label: 'Items submitted', done, total: itemCount }, feedTitle: 'Your application' };
+      progress: s.screen === 'posting' ? null : { label: 'Items submitted', done, total: s.edition === 28 ? 4 : itemCount }, feedTitle: 'Your application' };
   },
 };

@@ -7,6 +7,7 @@ import {
   coordinatorLog, recordedAsApplied, ellery, elleryIndex, bedName, bedCount, applicants, applicantName, deviceVolume, ui,
 } from '../content';
 import { portrait } from '../portrait';
+import { elleryQuestions } from '../content';
 import { signatureSvg } from '../signature';
 import {
   transportUpdated, stage3Screens, offerOutcome, stageStartedAt, departureAtStageStart, departureAt, intake14DepartedAt, watcherSentAt,
@@ -101,7 +102,7 @@ function saidText(s: State, line: Said): string {
     case 'watched': return elleryChat.watched;
     case 'restored': return elleryChat.restored;
     case 'erased': return elleryChat.erased;
-    case 'thanks': return replyText(said(s, 'thanks')?.rule);
+    case 'thanks': return (s.edition === 28 ? elleryQuestions.find(q => q.ask === sentReply(s)?.text)?.answer : undefined) ?? replyText(said(s, 'thanks')?.rule);
     case 'after': return decision(s)?.lines.length ? elleryChat.afterCorrect : elleryChat.afterConfirm;
     case 'last': return elleryChat.last;
   }
@@ -136,6 +137,7 @@ function replyBox(s: State) {
   const m = sentReply(s);
   if (m) return `<p class="caption reply-sent" id="reply-sent" tabindex="-1">${elleryChat.sent(hhmm(m.at))}</p>`;
   if (decision(s)) return '';
+  if (s.edition === 28) return `<fieldset class="question-list"><legend>Ask Ellery</legend>${elleryQuestions.map((q, i) => button(q.ask, 'ask-ellery', false, false, `data-question="${i}"`)).join('')}</fieldset>`;
   if (s.draft) replyOpen = true;
   if (!replyOpen) return `<div class="reply-open">${button(elleryChat.write, 'write-reply', false, false, 'aria-expanded="false" aria-controls="reply-slot" id="write-reply"')}</div>`;
   return `<div class="reply-box" id="reply-box"><label class="field-label" for="reply-text">${elleryChat.replyLabel}</label>
@@ -267,7 +269,7 @@ function deliverAll(ctx: Context) {
 // ---- 3. The sharp move, then the voicemail ---------------------------------------------------------------------
 function callPage(s: State, now: number) {
   const at = voicemailAt(s), move = sharpMove(s);
-  const card = sharpThisAttempt(s) && move ? departureCard(move, at !== null).replace('data-action="continue-departure"', 'data-action="voicemail"') : '';
+  const card = s.edition === 27 && sharpThisAttempt(s) && move ? departureCard(move, at !== null).replace('data-action="continue-departure"', 'data-action="voicemail"') : '';
   if (at === null) return `${noticeSlot(s)}${eyebrow(voicemail.eyebrow)}<h1 tabindex="-1" class="visually-hidden">${voicemail.eyebrow}</h1>${card}`;
   return `${noticeSlot(s)}${eyebrow(voicemail.eyebrow)}<h1 tabindex="-1" class="visually-hidden">${voicemail.eyebrow}</h1>${card}
   <section class="call" id="call" tabindex="-1" aria-labelledby="call-title"><div class="call-head">${portrait(ellery, { size: 'md', out: ellerysBed(s) === null })}
@@ -292,6 +294,7 @@ function contactLines(s: State) {
 function watcherNote(s: State, now: number) {
   return `<figure class="message">${portrait('Coordinator 0347', { size: 'md' })}<figcaption><strong>${watcherMessage.from}</strong>
   <span class="caption message-meta">${watcherMessage.meta(clock(watcherSentAt(s, now), now), clock(intake14DepartedAt(s, now), now))}</span>
+  ${s.edition === 28 ? '<span class="caption">Account permissions: may amend allocation records after departure.</span>' : ''}
   <span class="caption voice-length">${watcherMessage.length}</span>
   <audio class="voice-note" controls preload="metadata" src="${soundUrl('voice-0347')}" aria-label="${watcherMessage.player}" aria-describedby="voice-volume"></audio>
   <span class="caption" id="voice-volume">${deviceVolume}</span>
@@ -360,7 +363,13 @@ export const stage3: Stage = {
         document.querySelector<HTMLElement>('#reply-text')?.focus();
         return true;
       }
+      case 'ask-ellery':
       case 'send-reply': {
+        if (action === 'ask-ellery') {
+          const q = elleryQuestions[Number(el.dataset.question)];
+          if (!q || s.edition !== 28) return true;
+          ctx.send({ type: 'draft', value: q.ask, now: ctx.now() }, false);
+        }
         ctx.send({ type: 'send-reply', now: ctx.now() }, false);
         if (!sentReply(ctx.state())) return true;
         set('#reply-slot', replyBox(ctx.state()));

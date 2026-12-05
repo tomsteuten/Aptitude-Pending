@@ -120,7 +120,7 @@ export const titles = {
 
 export const secondWindow = {
   heading: `Candidate ${nextCandidateId}`,
-  text: `An application is already active on this device as Candidate ${candidateId}. This window has been registered as Candidate ${nextCandidateId}. Please continue in your existing window.`,
+  text: `An application is already active on this device as Candidate ${candidateId}. This window has been registered as Candidate ${nextCandidateId}. You can continue here or return to the other window.`,
 };
 
 // ---- Prototype 06 ----------------------------------------------------------------
@@ -207,7 +207,7 @@ export const cliffhanger = {
 
 /** Seed of the hidden layer (see the story bible). */
 export const consoleLine = '0291: You looked. Most don\'t. Read everything they put in front of you.';
-export const prototypeLabel = 'Prototype 27';
+export const prototypeLabel = 'Prototype 28';
 
 // ---- Prototype 10: one evening in stages (see docs/stage-2.md) -------------------------------------------
 /** Intake 15's departure, always in the header, labelled in words (see docs/ui.md#departure). */
@@ -596,6 +596,11 @@ export const recordCheck = {
   selfConfirmed: 'Your review has no basis. Your place stays yours unless you give it up.',
 };
 /** R. Ellery, online (prototype 24). Ellery reacts to what the player does, never to what they write. */
+export const elleryQuestions = [
+  { ask: 'Who will look after the bees?', answer: "My neighbour has the key. I left it under the spare lid in case I didn't come back." },
+  { ask: 'Who is 0347?', answer: "The coordinator before you. I saw them get on the Intake 14 coach. Their account is still signing things." },
+  { ask: 'What happens if I correct this?', answer: "They lose the reason to pass me over. Your name goes on the correction. They'll open your file next." },
+] as const;
 export const elleryChat = {
   name: `${ellery} (0291)`,
   online: 'Online',

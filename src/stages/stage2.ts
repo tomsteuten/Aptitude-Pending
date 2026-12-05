@@ -4,6 +4,7 @@ import {
   dependantsListed, additionalInfo, submittedPage, stage2Log, coordinatorLog, recordedAsApplied, candidateId, items, ui, recap, nextStage3,
   peopleText, answerBack, notifiedLine, initialledLine, shiftName, ownLine, dependantsNote,
 } from '../content';
+import { proposal, updateProposal } from './proposal';
 import { portrait } from '../portrait';
 import { signatureSvg, strokePath, padWidth, padHeight, maxInitials, type Signature } from '../signature';
 import {
@@ -50,6 +51,8 @@ function activity(e: Event, s: State): string[] | null {
 // ---- 1. Briefing ---------------------------------------------------------------------------------------
 function briefPage(s: State, now: number) {
   const ok = accepted(s);
+  if (s.edition === 28) return `${eyebrow('Briefing')}<h1 tabindex="-1">${briefing.title}</h1><p class="lead">${ok ? recap.noPlace : briefing.declined}</p>
+    <p>Two applicants have written to you about the record you signed. Their beds are on your list.</p><div class="actions">${button('Read messages →', 'next', true)}</div>`;
   return `${noticeSlot(s)}${eyebrow('Briefing')}<h1 tabindex="-1">${briefing.title}</h1>
   <section class="recap" aria-labelledby="recap-title"><h2 id="recap-title">${recap.first}</h2>
   <ul><li>${ok ? recap.noPlace : recap.offeredPlace}</li><li>${recap.departure(clock(departureAtStageStart(s, now), now))}</li></ul></section>
@@ -99,7 +102,7 @@ function mailSlot(s: State, sender: number) {
   const head = `<div class="mail-head">${portrait(m.from, { size: 'md' })}<span class="mail-from"><strong id="mail-${m.sender}">${m.from}</strong><span class="caption">${ui.notes.applicant}</span><span class="caption sender-presence" id="presence-${sender}">${back ? `Last seen ${hhmm(back.at)}` : 'Online'}</span></span></div>`;
   if (!d) return typingSender(s) === sender ? `<article class="mail typing" aria-labelledby="mail-${m.sender}">${head}<p class="typing-line"><span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>${ui.typing(m.from)}</p></article>` : '';
   return `<article class="mail" aria-labelledby="mail-${m.sender}">${head}
-    <div class="mail-body"><p class="said">${messageText(s,sender,m.text)}</p>${sender === 0 ? `<p class="voice-transcript">${peopleText.haddadVoice}</p>` : ''}<div class="followup-slot" id="followup-${sender}">${followupSlot(s,sender)}</div>${quotedRecord(s, m.sender)}<p class="receipt">${ui.seen(hhmm(d.at))}</p><div class="reply-slot" id="reply-${m.sender}">${replySlot(s, m.sender)}</div></div></article>`;
+    <div class="mail-body"><p class="said">${messageText(s,sender,m.text)}</p>${sender === 0 && s.events.some(e => e.type === 'disputed') ? '<p class="said">I saw your dispute on the record. Does that change whether my children can come?</p>' : ''}${sender === 0 ? `<p class="voice-transcript">${peopleText.haddadVoice}</p>` : ''}<div class="followup-slot" id="followup-${sender}">${followupSlot(s,sender)}</div>${quotedRecord(s, m.sender)}<p class="receipt">${ui.seen(hhmm(d.at))}</p><div class="reply-slot" id="reply-${m.sender}">${replySlot(s, m.sender)}</div></div></article>`;
 }
 function messagesPage(s: State) {
   return `${noticeSlot(s)}${eyebrow('Messages')}<h1 tabindex="-1">${messagePage.title}</h1>
@@ -294,6 +297,15 @@ function boardRegion(s: State, now = Date.now()) {
 }
 
 function boardPage(s: State) {
+  if (s.edition === 28) return `${eyebrow('Allocation')}<h1 tabindex="-1">Review the proposed allocation</h1>
+    <p>Northgate · 30 applicants · 29 beds. C-30 is ${accepted(s) ? 'reserved for you' : 'held for the coordinator'}.</p>
+    <p class="caption">Requested rule: ${criterionName(s)}. The Service supplied its list in filing order.${criterion(s) === 2 ? ' Haddad has two children. Neither appears in the dependants column.' : ''}</p>
+    <section id="proposal" aria-label="Review an allocation">${proposal(s)}</section>
+    <div id="board-meta">${boardViewing(s)}</div>
+    <div class="actions">${button('Submit allocation', 'submit', true, moveDueAt(s) !== null, 'id="proposal-submit"')}</div>
+    <details class="manual-board"><summary>Open the full board and place applicants manually</summary>
+    <p>${boardText.intro}</p><div id="board-tools" class="actions wrap">${boardTools(s)}</div><div id="board-region">${boardRegion(s)}</div></details>
+    <details><summary>Transport and accommodation</summary><p>Assembly: Northgate registration hall. Destination: withheld from applicants.</p>${attachment('coach')}${attachment('corridor')}</details>`;
   return `${noticeSlot(s)}${eyebrow('Allocation')}<h1 tabindex="-1">${boardText.title}</h1>
   ${attachment('corridor')}
   <p class="intro">${boardText.intro}</p>
@@ -307,7 +319,7 @@ function boardPage(s: State) {
 function boardTools(s: State) {
   if (autoAsking) return `<span class="auto-confirm" role="group" aria-labelledby="auto-question"><span class="auto-question" id="auto-question" tabindex="-1">${boardText.autoConfirm(handPlaced(s))}</span>
     <span class="actions wrap">${button(boardText.replaceThem, 'auto-replace', true)}${button(boardText.cancel, 'auto-cancel')}</span></span>`;
-  return `${button(boardText.auto(criterionName(s)), 'auto', false, false, 'aria-describedby="auto-note"')}${button(boardText.clear, 'clear-board')}<span class="caption" id="auto-note">${boardText.autoNote}</span>`;
+  return `${button(s.edition === 28 ? 'Restore Service proposal' : boardText.auto(criterionName(s)), 'auto', false, false, 'aria-describedby="auto-note"')}${button(boardText.clear, 'clear-board')}<span class="caption" id="auto-note">${boardText.autoNote}</span>`;
 }
 function setTools(s: State, focus: string) {
   const t = document.querySelector('#board-tools'); if (t) t.innerHTML = boardTools(s);
@@ -335,6 +347,11 @@ function refreshBoard(ctx: Context, focus?: string) {
   const was = document.activeElement as HTMLElement | null;
   const keep = !focus && r?.contains(was) ? was?.dataset.bed !== undefined ? `[data-bed="${was.dataset.bed}"]` : was?.dataset.card !== undefined ? `.pool [data-card="${was.dataset.card}"]` : null : null;
   if (r) r.innerHTML = boardRegion(s);
+  if (s.edition === 28) {
+    updateProposal(s, focus === '#review-result' || focus === '#review-person' ? focus.slice(1) : undefined);
+    const submit = document.querySelector<HTMLButtonElement>('#proposal-submit');
+    if (submit) submit.disabled = moveDueAt(s) !== null;
+  }
   ['.pool', '.beds'].forEach((sel, i) => { const el = document.querySelector(sel); if (el) el.scrollTop = scrolls[i]; });
   if (keep) document.querySelector<HTMLElement>(keep)?.focus({ preventScroll: true });
   const p = document.querySelector('#progress');
@@ -343,7 +360,7 @@ function refreshBoard(ctx: Context, focus?: string) {
   if (m) m.innerHTML = boardViewing(s);
   const row = document.querySelector('#status-progress');
   if (row) row.textContent = `${placedCount(s)} / ${bedCount}`;
-  if (focus) document.querySelector<HTMLElement>(focus)?.focus();
+  if (focus && !focus.startsWith('#review-')) document.querySelector<HTMLElement>(focus)?.focus();
 }
 
 function place(ctx: Context, applicant: number, bed: number | null, from: number | null = null) {
@@ -489,7 +506,7 @@ function endPage(s: State) {
   <dl class="fields"><dt>Intake</dt><dd>15</dd><dt>Submitted</dt><dd>${hhmm(sub.at)} · Coordinator ${candidateId}</dd><dt>Approval</dt><dd id="approval">${ok ? `<strong>${submittedPage.approved(hhmm(ok.at))}</strong>` : submittedPage.awaiting}</dd></dl>
   ${tracker(sub.at, !!ok, submittedPage.reviewer(you(s)), s.signature)}
   <p class="lead"><strong>${submittedPage.recordedAs}</strong></p>
-  ${recordedTable(sub.beds)}
+  ${s.edition === 28 ? `<details><summary>View all ${sub.beds.filter(b => b !== null).length} placements</summary>${recordedTable(sub.beds)}</details>` : recordedTable(sub.beds)}
   ${notPlacedList(s)}
   <p class="caption">${recordedAsApplied}</p>
   ${ok ? afterApproval(s) : `<div id="approve-actions">${approveActions(s)}</div>`}`;
@@ -517,8 +534,9 @@ export const stage2: Stage = {
   },
   activity,
   sidebar(s) {
-    const current = Math.min(3, stage2Screens.indexOf(s.screen as typeof stage2Screens[number]));
-    return { title: 'Assignment 2', steps: ['Briefing', 'Messages', 'Timetable', 'Allocation'], current: Math.max(0, current),
+    const steps = s.edition === 28 ? ['Briefing', 'Messages', 'Allocation'] : ['Briefing', 'Messages', 'Timetable', 'Allocation'];
+    const current = s.screen === 's2-brief' ? 0 : s.screen === 's2-messages' ? 1 : s.screen === 's2-timetable' ? 2 : steps.length - 1;
+    return { title: 'Assignment 2', steps, current,
       progress: s.screen === 's2-board' || s.screen === 's2-end' ? { label: 'Beds allocated', done: s.screen === 's2-end' ? submittedCount(s) : placedCount(s), total: bedCount } : null,
       feedTitle: coordinatorLog };
   },
@@ -550,6 +568,17 @@ export const stage2: Stage = {
         ctx.announce(pending.map(f => messagePage.answered(senderNames[f])).join(' '));
         return true;
       }
+      case 'review-exchange': {
+        const bed = Number(el.dataset.bedIndex), incoming = Number(el.dataset.incoming);
+        const outgoing = el.dataset.outgoing === '' ? null : Number(el.dataset.outgoing);
+        ctx.send({ type: 'exchange', bed, incoming, outgoing, now: ctx.now() }, false);
+        refreshBoard(ctx, '#review-result'); watchMove(ctx);
+        return true;
+      }
+      case 'undo-exchange':
+        ctx.send({ type: 'undo-exchange', now: ctx.now() }, false);
+        refreshBoard(ctx, '#review-person'); watchMove(ctx);
+        return true;
       case 'card': {
         // Picking a card goes straight to the first empty bed (prototype 23, Muse playtest); on a phone the record becomes its one-line bar.
         const i = Number(el.dataset.card);
@@ -598,7 +627,7 @@ export const stage2: Stage = {
       case 'initial': {
         const i = Number(el.dataset.applicant);
         if (!Number.isInteger(i)) return true;
-        if (s.initials) { initial(ctx, i); return true; }
+        if (s.initials || s.edition === 28) { initial(ctx, i); return true; }
         // The first time: a pad under that row. Focus goes to Type instead, the keyboard's way to initial.
         padFor = padFor === i ? null : i;
         refreshInitials(s, padFor === null ? `[data-applicant="${i}"]` : '#initials-region [data-action="initials-type"], #typed-initials');
@@ -647,6 +676,10 @@ export const stage2: Stage = {
 
 /** Listeners that live for the page: drag-and-drop on the board. */
 export function bindStage2(app: HTMLElement, ctx: Context) {
+  app.addEventListener('change', event => {
+    const id = (event.target as HTMLElement).id;
+    if (id === 'review-person' || id === 'review-bed') updateProposal(ctx.state(), id);
+  });
   document.addEventListener('visibilitychange', () => watchPeople(ctx));
   const target = (t: EventTarget | null) => (t as HTMLElement | null)?.closest?.<HTMLElement>('[data-bed], [data-drop="pool"]') ?? null;
   const clearOver = () => app.querySelectorAll('.over').forEach(x => x.classList.remove('over'));

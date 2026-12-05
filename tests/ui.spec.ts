@@ -21,7 +21,7 @@ async function pastMessages(page: Page) {
 }
 
 // The portal's interface (prototype 11). Wording in docs/ui.md.
-const key = 'aptitude-pending:v22';
+const key = 'aptitude-pending:v23';
 const feed = (page: Page) => page.locator('#feed');
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 /** Sting toasts (the first-start sound toast is tested in sound.spec.ts). */
@@ -480,6 +480,7 @@ test('a Sign here tag marks the declaration, and reads Signed once signed', asyn
 
 test('a save with an unknown sting or notification id starts fresh; a prototype 10 save is ignored', async ({ page, context }) => {
   await page.goto('/?t=stage2');
+  await heading(page, 'Intake 15 orientation');
   const good = JSON.parse((await page.evaluate(k => localStorage.getItem(k), key))!);
   await page.close();
   // Each bad save is written before the app loads (the page being left saves on its way out).

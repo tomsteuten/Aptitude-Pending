@@ -825,3 +825,11 @@ button.sign-tag.initial-here[aria-expanded="true"]{box-shadow:inset 0 -3px 0 rgb
 .voice-transcript { font-family: Georgia, serif; border-left: 2px solid #d6dfda; padding-left: 1rem; }
 .followup .reply-label { display: block; }
 .sender-presence { font-size: .75rem; }
+
+#proposal { max-width: 38rem; padding: 1rem; border: 1px solid var(--line); border-radius: .5rem; }
+#proposal select { width: 100%; max-width: 100%; }
+.exchange-preview { margin: 1rem 0; padding-inline-start: .8rem; border-inline-start: 3px solid currentColor; }
+.exchange-preview p { margin: .25rem 0; }
+.manual-board, .question-list { margin: 1rem 0; }
+.question-list button { display: block; margin: .4rem 0; }
+.opening-note { max-width: 34rem; }
