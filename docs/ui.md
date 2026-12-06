@@ -2,7 +2,7 @@
 
 ## The overhaul (December 2026) — read this first
 
-The overhauled game (see [`story-bible.md`](story-bible.md)) keeps the portal's look and most components. **Where this section and the older sections below disagree, this section wins.** Older sections describing the allocation board, the approval tracker, the record checks, Withdraw, *held for the boarding list*, departure moves that stay ahead, time away or the glitch describe the previous game (tag `v0.28-classic`).
+The overhauled game (see [`story-bible.md`](story-bible.md)) keeps the portal's look and most components. **Where this section and the older sections below disagree, this section wins.** Older sections describing the allocation board, the approval tracker, the record checks, Withdraw, *held for the boarding list*, departure moves that stay ahead, time away or the glitch describe the previous game (commit `91c4860`, prototype 28).
 
 **Header.**
 - Until the offer: brand · **"Applications close 23:59 (your time)"** · sound. No bell, no presence.

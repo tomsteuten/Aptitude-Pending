@@ -17,7 +17,7 @@ Numbers in the docs (minutes, counts, durations) are examples or current values 
 
 Aptitude Pending is a short, browser-only narrative game: a job application that turns on the player. It is played in one sitting, about 15 minutes: Stage 1 (the application), Stage 2 (the night: three one-person assignments) and Stage 3 (Departure, the endings and the next morning), played straight on. The player's emergency contact becomes the person whose seat depends on what they sign. Intake 15's departure, a real local clock time that only moves earlier, carries the pressure, and it can leave without the player. It is built with TypeScript and Vite, with no framework and no backend, and progress is saved in localStorage. It deploys to GitHub Pages at https://tomsteuten.github.io/Aptitude-Pending/.
 
-**The overhaul (decided December 2026).** The bible, the stage docs and these rules describe the overhauled three-stage game. Phase 17 (prototype 29) built it; the previous four-stage game is in git history (tag `v0.28-classic`). A throwaway prototype of the new middle and ending is in `docs/prototype/` for reference.
+**The overhaul (decided December 2026).** The bible, the stage docs and these rules describe the overhauled three-stage game. Phase 17 (prototype 29) built it; the previous four-stage game is in git history (commit `91c4860`, prototype 28). A throwaway prototype of the new middle and ending is in `docs/prototype/` for reference.
 
 ## How the owner works with you
 

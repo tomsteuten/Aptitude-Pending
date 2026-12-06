@@ -1,6 +1,6 @@
 # Stage 3 — Departure
 
-Player-facing wording for Stage 3 after the overhaul (December 2026): the turn, the final decision against the real clock, the endings and the next morning. The story is in [`story-bible.md`](story-bible.md). The previous Stages 3 and 4 are in git history at tag `v0.28-classic`.
+Player-facing wording for Stage 3 after the overhaul (December 2026): the turn, the final decision against the real clock, the endings and the next morning. The story is in [`story-bible.md`](story-bible.md). The previous Stages 3 and 4 are in git history at commit `91c4860` (prototype 28).
 
 ## 1. The turn: Coordinator 0347
 
