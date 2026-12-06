@@ -1,5 +1,25 @@
 # Sound (prototype 13; the voicemail in prototype 16, now in Stage 3)
 
+## The overhaul (December 2026) — read this first
+
+The overhauled game (see [`story-bible.md`](story-bible.md)) uses only existing files in `public/sound/`. **Where this section and the older sections below disagree, this section wins.**
+
+| Moment | Sound | On-screen equivalent |
+|---|---|---|
+| *Start application* onwards | `hum-loop`, quiet | — (ambience only) |
+| Each receipt (Items 01–05) | `print` | the receipt |
+| Declaration signed; Accept; each applied response | `stamp` | *Approved by* and the receipt |
+| The Service notice; each departure move | `notice` | the toast and the notice on the page |
+| Each message from a person | `notice` (quieter) | the message, and a toast if off screen |
+| Ellery's missed call (Assignment 3) | `phone-buzz` | *Missed call · R. Ellery (0291)* |
+| The voicemail | `voicemail-mix` (player, device volume) | the transcript, always visible |
+| 0347's voice note (Stage 3) | `voice-0347` (player, device volume) | the transcript, always visible |
+| Departure | `coach-idle-loop`, then `station-announcement` once, faint | the coach photo, *Boarding has been called* |
+| The coach leaves | the idle stops | *Intake 15 departed at {time}* |
+
+Unused after the overhaul: `typing-loop`, `joined`, `flap`, `tick`, `operator-*` (the voicemail mix already contains the operator). The freeze's silence is gone with the freeze.
+
+
 Contains spoilers. This document fixes what the game sounds like, when each sound plays, and the rules that keep sound optional. The files come from the sound pack in `assets/raw/sound/` (credits in `CREDITS.txt`), shipped as compressed MP3s in `public/sound/`. The shared interface is in [`ui.md`](ui.md); the story is in [`story-bible.md`](story-bible.md).
 
 **The aim.** The portal sounds like an ordinary office system late at night: a ventilation hum, a printer, a polite chime. Nothing musical, nothing that reads as horror. The one designed moment is the silence before the Stage 2 stamp.

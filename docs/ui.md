@@ -1,5 +1,37 @@
 # The portal's interface (prototype 11)
 
+## The overhaul (December 2026) — read this first
+
+The overhauled game (see [`story-bible.md`](story-bible.md)) keeps the portal's look and most components. **Where this section and the older sections below disagree, this section wins.** Older sections describing the allocation board, the approval tracker, the record checks, Withdraw, *held for the boarding list*, departure moves that stay ahead, time away or the glitch describe the previous game (tag `v0.28-classic`).
+
+**Header.**
+- Until the offer: brand · **"Applications close 23:59 (your time)"** · sound. No bell, no presence.
+- At the assessment the middle changes in place to **"Intake 15 coach departs 23:59"** (the same time), announced in the click path. From the offer on it is the departure board, labelled in words, old → new on every move (old struck through for about 90 seconds), logged.
+- When fewer than 5 minutes remain, the departure pill takes the alert outline. Never a countdown, never seconds.
+- On a phone (≤ 430 px) the label shortens to **"Coach departs 21:35"**; it never wraps the header onto two rows.
+- After an ending: *"Intake 15 coach departed 21:35"* or *"Intake 15 · did not depart"*.
+
+**Status row** (new; from the offer on; under the header on every width, replacing the phone-only status row): *{person}: seat C-30 · reserved / under review / released* (the last two in the alert colour) · *You: seat C-29 / no seat* · *Coordinators online: 3 / 2 / only you* · after 0402's notes, *Precedents on file: {n} of 5,000*. It wraps; it never scrolls sideways.
+
+**Kept and used:**
+- *Chat* for every message thread, with the typing indicator (instant under reduced motion and on reload) and one notification chime per message.
+- *Presence*: the coordinators-online count (now in the status row) and 0347's chip on Item 03's receipt, Assignment 2's form and the player's record.
+- *Tracked changes*: the offer's ~~Emergency contact~~ → **Person you would bring**.
+- *Strike*: Item 03's receipt only.
+- *Dialog* (attachments): 0402's notes, the hives photo.
+- *Signing*: the declaration; *Adopt your initials* and the mark pad in Assignment 3; *Submit with your signature* at Departure.
+- *Voicemail* player and transcript (Assignment 3) and the 0347 voice note (Stage 3).
+- *Notifications*: the bell appears with the offer; toasts for the Service notice, each departure move and each message when the thread is off screen. A toast never covers the header.
+- *The log*, renamed *Your record*: a short list, key lines in bold.
+
+**New, small:**
+- **Updated badge.** When the Service closes a loophole, the form's heading gains a pill: *Updated 21:41 · Select one (enforced)*. Amber, words only.
+- **Alert card** for *Response could not be applied.*, with the cost in the alert colour.
+- **Receipt** reused for every applied response (*Approved by*, *Basis · recorded · {n} on file*).
+
+**Removed:** the allocation board and its drag/tap placing; the approval tracker and *Sign here* tags on beds; *Return to the board*; *Remove from record*; Withdraw; the one glitch (the frozen progress bar); *since your last assignment*.
+
+
 Contains spoilers. This document fixes the wording and rules of the portal's interface, the parts every stage shares: notifications, presence, approvals, the departure board, tracked changes, strikethroughs, chat, signing and attachments. Stage-specific uses are in [`opening-sequence.md`](opening-sequence.md) (Stage 1) and [`stage-2.md`](stage-2.md). The story is in [`story-bible.md`](story-bible.md).
 
 **The aim.** The portal is a credible, modern HR system, the kind people use at work: friendly, polished, live. Nothing is broken. The system works as designed, and the player did it. The interface makes the quiet changes noticeable; it never makes them loud.
