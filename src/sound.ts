@@ -7,15 +7,15 @@ type Ctor = typeof AudioContext;
 const AudioCtor: Ctor | undefined = typeof window !== 'undefined'
   ? (window.AudioContext ?? (window as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext) : undefined;
 
-export type Cue = 'print' | 'tick' | 'stamp' | 'notice' | 'joined' | 'flap' | 'buzz' | 'announce';
-type Loop = 'hum' | 'typing' | 'coach';
-const loopNames: Loop[] = ['hum', 'typing', 'coach'];
+export type Cue = 'print' | 'stamp' | 'notice' | 'chime' | 'buzz' | 'announce';
+type Loop = 'hum' | 'coach';
+const loopNames: Loop[] = ['hum', 'coach'];
 type Name = Cue | Loop;
 const files: Record<Name, string> = {
-  hum: 'hum-loop', typing: 'typing-loop', coach: 'coach-idle-loop', print: 'print', tick: 'tick', stamp: 'stamp', notice: 'notice', joined: 'joined', flap: 'flap', buzz: 'phone-buzz', announce: 'station-announcement',
+  hum: 'hum-loop', coach: 'coach-idle-loop', print: 'print', stamp: 'stamp', notice: 'notice', chime: 'notice', buzz: 'phone-buzz', announce: 'station-announcement',
 };
 /** Playback levels. The hum sits well below every one-off sound. */
-const levels: Record<Name, number> = { hum: 0.14, typing: 0.2, coach: 0.05, print: 0.42, tick: 0.3, stamp: 0.55, notice: 0.42, joined: 0.36, flap: 0.45, buzz: 0.45, announce: 0.07 };
+const levels: Record<Name, number> = { hum: 0.14, coach: 0.3, print: 0.42, stamp: 0.55, notice: 0.42, chime: 0.22, buzz: 0.45, announce: 0.07 };
 export const soundUrl = (name: string) => `${import.meta.env.BASE_URL}sound/${name}.mp3`;
 
 let ctx: AudioContext | null = null;
@@ -23,9 +23,9 @@ let master: GainNode | null = null;
 const buffers = new Map<Name, Promise<AudioBuffer | null>>();
 const loaded = new Map<Name, AudioBuffer>();
 const running = new Map<Loop, { src: AudioBufferSourceNode; gain: GainNode }>();
-const wanted: Record<Loop, boolean> = { hum: false, typing: false, coach: false };
+const wanted: Record<Loop, boolean> = { hum: false, coach: false };
 /** Files fetched as soon as sound may play. The coach and the boarding announcement wait until the final stage asks for them. */
-const preload = () => (Object.keys(files) as Name[]).filter(n => n !== 'coach' && n !== 'announce');
+const preload = () => (Object.keys(files) as Name[]).filter(n => n !== 'coach' && n !== 'announce' && n !== 'chime');
 let unlocked = false;
 let hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
 
@@ -113,13 +113,7 @@ export function setSound(value: boolean) {
 /** Record "on" as the remembered choice without changing anything else (the first start). */
 export const rememberOn = () => remember('on');
 
-/** Change a loop's level gently (the coach rises with the player's steps). */
-export function setLevel(name: Loop, value: number) {
-  levels[name] = value;
-  const r = running.get(name);
-  if (r && ctx) r.gain.gain.setTargetAtTime(value, ctx.currentTime, 0.6);
-}
-/** Which loops the page wants: the hum, and the typing while a typing indicator is on screen. */
+/** Which loops the page wants: the hum, and the coach at the departure point. */
 export function setLoops(want: Partial<Record<Loop, boolean>>) {
   Object.assign(wanted, want);
   syncLoops();
@@ -151,13 +145,5 @@ export function setHidden(value: boolean) {
   else if (playing() && ctx.state === 'suspended') void ctx.resume();
 }
 /** For tests: what is playing now. */
-export const soundState = () => ({ unlocked, on: isOn(), playing: playing(), loops: [...running.keys()], context: ctx?.state ?? 'none', played: [...played], coach: levels.coach });
+export const soundState = () => ({ unlocked, on: isOn(), playing: playing(), loops: [...running.keys()], context: ctx?.state ?? 'none', played: [...played] });
 
-/** The coach pulls away, once on a decision, never on reload. */
-export function pullAway() {
-  if (!playing() || hidden) return;
-  const c = context(), buf = loaded.get('coach'); if (!c || !buf || !master) return;
-  const g = c.createGain(), src = c.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(g); g.connect(master);
-  g.gain.setValueAtTime(0.08, c.currentTime); g.gain.linearRampToValueAtTime(0.2,c.currentTime + 0.6); g.gain.linearRampToValueAtTime(0,c.currentTime + 3);
-  src.onended = () => { src.disconnect(); g.disconnect(); }; src.start(); src.stop(c.currentTime + 3);
-}

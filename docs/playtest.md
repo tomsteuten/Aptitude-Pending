@@ -268,3 +268,45 @@ For AI reviews with no knowledge of the game, as used after prototype 20:
 
 - Run two or three sessions: each finds different paths and endings.
 - **Save each review in `docs/playtest-reviews/`** (one file per review, dated), so findings can be quoted, not only summarised. The two reviews behind prototype 20 were not saved, which is why the first section lists findings rather than quotations. Screenshots stay in the reviewer's own page; link it from the saved review.
+
+## The overhaul (December 2026)
+
+**What the owner reported:** most human testers found the game intriguing for a few minutes, then felt let down and bored. The owner proposed a rebuild: an unknown disaster called the Singularity, the Service, decisions that land on others, and approval that may or may not be good; and leaning a little into horror conventions.
+
+**How it was reviewed.** Two Claude sessions argued it out (one conservative, one critical of the first), then a fresh-eyes agent with no history of the project played the live build (prototype 28) and answered in three rounds: its own diagnosis, then the owner's idea, then the two earlier opinions. Its full answers were relayed to the owner.
+
+**The diagnosis everyone ended up agreeing on:**
+1. The best reveal (Item 03) came at minute four; everything after repeated it, and the mysteries players liked never paid off.
+2. Later choices were blind: thirty strangers, rule chains, final options that converged, a hidden rule (Haddad's children and the *"I chose you"* reply).
+3. The game kept acting for the player (Item 08, 0347 undoing a placement): every override drained the guilt.
+4. Nothing escalated; the restraint rules left nothing that rises.
+5. The player changed role three times with no question carried through.
+6. Leftovers read as bugs: *"brought forward to 23:59"* when it was already 23:59; references to scenes the player never saw; items numbered 01/03/05/08 shown as "4 items".
+
+**Decided:**
+- Overhaul the structure, not the world. The premise was never what failed.
+- **The player's own person**, harvested as an ordinary emergency contact and relabelled at the offer. Their seat depends on what the player signs.
+- **Answers the Service cannot apply** as the middle's engine, each working once and costing the player's person.
+- **Answer the human question, keep the cosmology open**: the precedent count; the Singularity as the applicants' word; 0347 is Mara Ellery.
+- **Ordinary first** (the owner's call after playing the prototype): Stage 1 reads as a real application until Item 03, and every ordinary answer comes back.
+- **A real clock** that can leave without the player.
+- Genre conventions used: things changing while unseen, found notes, isolation, a pattern set and broken, one hesitation quoted back, the player's name used once, a twist that recasts Item 03. Not used: jump scares, fake crashes, glitch text, villain speeches, messages in the player's name they didn't write, a readiness bar.
+
+**Not taken, with reasons:**
+- *"The Singularity"* as the Service's own word: it gives the twist away (players read "the Service is an AI" at once). It stays the applicants' word.
+- Impossible timestamps and messages the player didn't write: they read as bugs, or as overrides that drain complicity.
+- A full rebuild of the world: the world, Stage 1 and the shell were the parts players liked.
+
+**A throwaway prototype** of the new middle and ending was built and played by the owner, then kept in [`docs/prototype/`](prototype/) for reference.
+
+### Testing the overhaul with people
+
+Give it to 4–5 people who have not played, on their phones, sound on. Explain nothing. Watch, or ask them to talk aloud. Note:
+
+1. The minute they first skim or go quiet.
+2. Whether Stage 1 felt like a real application, and when they first felt something was wrong.
+3. Whether they can say afterwards what each of their choices did.
+4. Whether they name a person unprompted (their own person, Haddad, Ellery, Mara).
+5. Whether they ask *"what if I'd…"*.
+6. **The riskiest assumption:** whether finding answers the Service cannot apply feels like a desperate human act or like a logic puzzle with people as tokens.
+7. Whether the clock felt like pressure or punishment, and whether anyone was left behind.

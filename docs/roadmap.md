@@ -18,7 +18,23 @@ Claude reads this file, the story bible and `CLAUDE.md`, then:
 
 Questions come all at once, at the start, and only when a decision really belongs to the owner.
 
+## The overhaul (decided December 2026)
+
+Human players kept finding the game intriguing for a few minutes, then plain and disjointed. A design session with the owner and a fresh-eyes review by an agent that played the live build agreed why: the best reveal (Item 03) came at minute four and the rest repeated it; later choices were blind (strangers, rule chains, endings that converged); the game kept overriding the player; nothing escalated; and the player changed role three times with no question carried through. Recorded in [`playtest.md`](playtest.md#the-overhaul-december-2026).
+
+So, replacing the pivot below where they differ:
+
+- **Three stages:** the application (a real-feeling job application until Item 03), the night (three one-person assignments), Departure.
+- **One question carried from the first form:** the player's emergency contact becomes the person whose seat depends on what they sign.
+- **A second engine:** answers the Service cannot apply, each working once, each costing the player's person.
+- **The truth decided:** the precedent count (5,000), the Singularity as the applicants' word, Coordinator 0347 is Mara Ellery.
+- **A real clock** that can leave without the player.
+- **Kept:** the portal, the shell (header, presence, sound, signature, departure board), the posting, Item 03's receipt, Haddad, Okonkwo, Ellery, the bees, the voicemail, 0347's voice note.
+- The previous game is tagged **`v0.28-classic`**.
+
 ## The pivot (decided after prototype 16)
+
+*Superseded in part by the overhaul above; kept for the reasoning.*
 
 An honest review of prototypes 14–16 found three problems:
 
@@ -59,7 +75,18 @@ So, for v1:
 | 14c | **The ending.** Actual departure on screen, boarding face by face, Ellery live one last time, the morning signature, and the final vacancy posting; no application/morning loop. Four decisions and their rules unchanged. | Prototype 26 |
 | 14b | **People who feel alive (no API, nothing random).** Senders notice silence (one follow-up after 40 s) and hesitate before hard lines; they remember what the player did (Item 03's response time, who wrote first) and mention each other; Ellery reads the shape of a typed reply, never its meaning; small off-stage consequences (Haddad's transport list, *Last seen*); a few lines follow the real clock; K. Mbeki writes once; Okonkwo's next-morning message quotes the player's reply; and two recorded voice notes, M. Haddad and J. Okonkwo. Wording: [`stage-2.md`](stage-2.md#phase-14b-planned-people-who-feel-alive), [`stage-3.md`](stage-3.md#phase-14b-planned-ellery-reads-the-shape-of-a-reply-the-clock-in-their-first-line), [`stage-4.md`](stage-4.md#phase-14-and-14b-planned), [`sound.md`](sound.md#phase-14b-planned-haddad-and-okonkwo-get-a-voice), [`ui.md`](ui.md#phase-14b-planned-chat-that-waits-hesitates-and-speaks). Recordings: [`asset-prompts.md`](asset-prompts.md#8-haddads-and-okonkwos-voice-notes-planned-phase-14b), expected on branch `voice-notes-raw`; if missing, build the rest and list them as waiting. | Prototype 27 · voice recordings waiting |
 
-### Next
+| 14d | Fix pass on the allocation stage (prototype 28) | PR #33 |
+
+### Next: the overhaul
+
+| # | Phase | Done when |
+|---|---|---|
+| 16 | **Overhaul wording and rules.** The bible, `opening-sequence.md`, `stage-2.md`, `stage-3.md`, `CLAUDE.md`, `ui.md` and `sound.md` rewritten for the three-stage game; `stage-4.md` and the overhaul plan folded in; the prototype moved to `docs/prototype/`. Docs only: no player-facing change. | Merged |
+| 17 | **Build the overhaul.** Rebuild Stages 1–3 and the epilogue to the docs on the existing shell; bump `saveVersion` and `storageKey`; remove the previous game's stage code and tests; Playwright journeys for every ending, the clock running out (`page.clock`), keyboard use, reload recovery and the phone layout; screenshots at 1280 and 390; `package.json` 0.29.0. One PR, merged when build and the full suite pass. | Prototype 29 merged |
+| 18 | **Polish after the owner's phone test of prototype 29.** Layout, sound timing, wording, axe checks; the departure timings tuned. | Owner happy |
+| 19 | **Release.** As the previous phase 16 below. Worth 4–5 human playtests on phones first (the checklist in [`playtest.md`](playtest.md#the-overhaul-december-2026)). | Release merged |
+
+### Previously next (superseded by the overhaul)
 
 Decided after prototype 23.1 (design session, [`playtest.md`](playtest.md#design-session-after-prototype-231-the-encounter-prototype)): before the release, test the direction in the bible's [Direction under test](story-bible.md#direction-under-test-after-prototype-231) with **one encounter**, then decide.
 
