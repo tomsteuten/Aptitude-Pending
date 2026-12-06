@@ -2,7 +2,7 @@
 
 Contains every spoiler. This is the single source of truth for the world, the characters, the secret and the structure. Player-facing wording lives in [`opening-sequence.md`](opening-sequence.md) (Stage 1, the application), [`stage-2.md`](stage-2.md) (the night) and [`stage-3.md`](stage-3.md) (Departure and the next morning). If a stage file and this bible disagree, update the bible first.
 
-**Rewritten for the overhaul (December 2026).** Prototypes 1–28 built a four-stage game; human players found it intriguing for a few minutes, then plain and disjointed. A design session and a fresh-eyes review (recorded in [`playtest.md`](playtest.md#the-overhaul-december-2026)) kept the world, the Service and most of Stage 1, and rebuilt the rest around one question the player carries from the first form. The previous bible is in git history (tag `v0.28-classic`). A throwaway prototype of the new middle and ending is kept for reference in [`docs/prototype/`](prototype/); the wording below supersedes it where they differ.
+**Rewritten for the overhaul (December 2026).** Prototypes 1–28 built a four-stage game; human players found it intriguing for a few minutes, then plain and disjointed. A design session and a fresh-eyes review (recorded in [`playtest.md`](playtest.md#the-overhaul-december-2026)) kept the world, the Service and most of Stage 1, and rebuilt the rest around one question the player carries from the first form. The previous bible is in git history (commit `91c4860`, prototype 28). A throwaway prototype of the new middle and ending is kept for reference in [`docs/prototype/`](prototype/); the wording below supersedes it where they differ.
 
 ## Logline
 
@@ -127,7 +127,7 @@ The player's name is used once in the whole game: in their person's line the nex
 
 ## Cut
 
-Designed or built before the overhaul; do not rebuild unless the owner asks. Code and wording are in git history (`v0.28-classic`).
+Designed or built before the overhaul; do not rebuild unless the owner asks. Code and wording are in git history (commit `91c4860`, prototype 28).
 
 - The allocation board of 30 cards, Auto-allocate, *Return to the board*, initials beside each face.
 - The matrix items (old Items 06, 08, 09) and Item 08's second override; the shift rota item.

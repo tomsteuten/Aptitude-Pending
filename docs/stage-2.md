@@ -1,6 +1,6 @@
 # Stage 2 — The night
 
-Player-facing wording for Stage 2 after the overhaul (December 2026). The story is in [`story-bible.md`](story-bible.md). The previous Stage 2 (the allocation board) and Stage 3 (the night shift) are in git history at tag `v0.28-classic`. The prototype in [`docs/prototype/`](prototype/) plays this stage; this file supersedes it where they differ.
+Player-facing wording for Stage 2 after the overhaul (December 2026). The story is in [`story-bible.md`](story-bible.md). The previous Stage 2 (the allocation board) and Stage 3 (the night shift) are in git history at commit `91c4860` (prototype 28). The prototype in [`docs/prototype/`](prototype/) plays this stage; this file supersedes it where they differ.
 
 Three assignments and one conversation, in a fixed order. Each assignment is one person, one signature request, and one answer the Service cannot apply. Messages arrive one at a time with a typing indicator (instant under reduced motion and on reload); the task appears when the messages have arrived.
 

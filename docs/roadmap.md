@@ -30,7 +30,7 @@ So, replacing the pivot below where they differ:
 - **The truth decided:** the precedent count (5,000), the Singularity as the applicants' word, Coordinator 0347 is Mara Ellery.
 - **A real clock** that can leave without the player.
 - **Kept:** the portal, the shell (header, presence, sound, signature, departure board), the posting, Item 03's receipt, Haddad, Okonkwo, Ellery, the bees, the voicemail, 0347's voice note.
-- The previous game is tagged **`v0.28-classic`**.
+- The previous game is commit **`91c4860`** (prototype 28, the merge of PR #33). Browse or download it at https://github.com/tomsteuten/Aptitude-Pending/tree/91c4860 (Code → Download ZIP); to restore or play it locally, check out that commit. It is not tagged: the cloud session cannot create tags and the Android app cannot either.
 
 ## The pivot (decided after prototype 16)
 

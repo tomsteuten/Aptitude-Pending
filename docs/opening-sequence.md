@@ -1,6 +1,6 @@
 # Stage 1 — The application
 
-Player-facing wording for Stage 1 after the overhaul (December 2026). The story and the reasons are in [`story-bible.md`](story-bible.md). The previous Stage 1 (prototypes 1–28: nine items, three matrix items, Item 08's override, Withdraw) is in git history at tag `v0.28-classic`; reuse its working parts (the signature pad, the receipt, the posting layout), not its wording, where the two differ.
+Player-facing wording for Stage 1 after the overhaul (December 2026). The story and the reasons are in [`story-bible.md`](story-bible.md). The previous Stage 1 (prototypes 1–28: nine items, three matrix items, Item 08's override, Withdraw) is in git history at commit `91c4860` (prototype 28); reuse its working parts (the signature pad, the receipt, the posting layout), not its wording, where the two differ.
 
 **The rule for this stage:** it reads as a real online job application until Item 03. Every ordinary answer is stored and comes back later, in the place listed under *Comes back*.
 
