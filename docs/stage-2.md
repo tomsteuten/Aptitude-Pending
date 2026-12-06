@@ -29,6 +29,15 @@ Eyebrow *Offer · Ref. AC-15*. Heading **Offer · Allocation coordinator**.
 > **Coordinator 0347** · *sent just now*
 > *It's fine here. You'll see. Accept.*
 
+**Ellery's voicemail** arrives about three seconds later: the phone buzz, *Missed call · R. Ellery (Candidate 0291) · from the example item*, Ellery's face, and the voicemail player (the existing `voicemail-mix` recording; *Plays at your device's volume, even with game sound off.*), with its transcript always visible:
+
+> **Operator:** You have one new message.
+> **R. Ellery:** It's Ellery. Zero-two-nine-one. If you're hearing this, they've moved it again. Don't confirm anything tonight. The answer they can't use — draw it yourself. It doesn't have to be right. It just can't be theirs. …I have to go.
+> **Operator:** End of message.
+> **Background announcement (faint):** Intake fifteen, please proceed to boarding. Intake fifteen, to boarding, please.
+
+The missed call goes in the bell. The response card below does not wait for either message: the clock is running.
+
 Then the Service, once, in its own line: ***We do not choose. You choose. We apply.***
 
 ### Your response
@@ -116,6 +125,13 @@ Under the truth, on the same page, with a heading by ending: **You stayed** · *
 - J. Okonkwo: *"They said I had no place. My mother and I are still here. Nobody who left on Intake 14 is answering."*
 - M. Haddad, after *Neither*: *"You didn't choose me. You didn't choose anyone. Sami and Leila are asleep. Nobody who left on Intake 14 is answering."*
 
+**A message from R. Ellery**, with their face:
+
+- You stayed: *"You confirmed. I'll try the next one."*
+- Nobody went tonight: *"Thirty people. Thank you. I'm sorry about who it cost."*
+- You declined: *"You said no. So did I. My sister took her place on 13."*
+- The coach left: *"They didn't need you to say yes. Only someone."*
+
 **The last line**, by ending:
 
 - **You stayed:** *06:12 · Candidate 0419 started the assessment. Item 04 · awaiting approval: Coordinator 0418*, with the player's signature, faint, as if waiting to be applied.
@@ -128,7 +144,7 @@ Then **Start a new application**, which confirms on the page before clearing the
 ## Sound
 
 - The coach idle runs under the offer, and the station announcement plays once, faintly, as the offer opens.
-- The message chime plays for 0347's message, the stamp on *Approve with your signature*, and the phone buzz for the *By phone* missed call.
+- The message chime plays for 0347's message, the phone buzz and Ellery's voicemail at the offer (the voicemail at device volume, by its player), the stamp on *Approve with your signature*, and the phone buzz again for the *By phone* missed call.
 - The idle and the hum stop on the coach screen. The truth and the end are silent.
 
 See `sound.md`.

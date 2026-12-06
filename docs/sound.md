@@ -13,10 +13,11 @@
 | 0347's message at the offer | `notice` (quieter) | the message |
 | The offer | `coach-idle-loop`, and `station-announcement` once, faint | the coach attachment, *waiting at the departure point* |
 | The coach screen | the idle and the hum stop | *Intake 15 departed…* / *did not depart* |
+| Ellery's missed call at the offer | `phone-buzz`, then `voicemail-mix` (player, device volume) | *Missed call · R. Ellery (Candidate 0291)*, the transcript, always visible |
 | *By phone*: the missed call | `phone-buzz` | *Missed call · {contact}* |
 | The truth and the end | silence | — |
 
-Unused: `voicemail-mix`, `voice-0347` (the contact can be anyone, so they have no recorded voice). They may stay in `public/sound/` or be removed; nothing loads them.
+Unused: `voice-0347` (the contact can be anyone, so they have no recorded voice). They may stay in `public/sound/` or be removed; nothing loads them.
 
 ## The overhaul (December 2026)
 

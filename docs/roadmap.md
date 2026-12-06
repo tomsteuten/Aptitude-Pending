@@ -25,7 +25,7 @@ Prototype 29 (the three-stage overhaul) was still too dense for its length: the 
 - **Stage 1:** a real-feeling application with two pattern items. The figures item strikes one figure and removes a place. The lie is Item 04, recorded by Coordinator 0347.
 - **Stage 2:** the offer and one response by hand (accept with your signature, sign with a mark of your own, or decline) against the real clock. Then the truth.
 - **The truth:** the coach is how the Interruption takes people, and Coordinator 0347 is the player's emergency contact, who rigged the application so the player would come last and be safe. It is told in the medium the player chose in Item 02, and closes with a line that depends on the relationship.
-- **Cut:** the night, the precedent count, Ellery, 0402, the Intake 15 people, the status row, voice notes.
+- **Cut:** the night, the precedent count, 0402, the Intake 15 people, the status row, 0347's voice note. **R. Ellery stays** (owner's call): the example item's comment and the voicemail at the offer, the counter-voice to 0347, and a line at the end.
 - Prototype 29 is commit **`782b917`**.
 
 ## The overhaul (decided December 2026)

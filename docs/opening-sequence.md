@@ -54,8 +54,9 @@ Log: *Application started · Candidate 0418.* · ***Declaration signed.***
 Heading **Example item**. *This example shows the item format. It is not scored.*
 
 - Prompt: *A meeting room seats 8. Nine people arrive. What is the most reasonable first step?* Options: *Find another chair* · *Ask who is not needed* · *Start without the last to arrive* · *Postpone the meeting*.
-- Below, *How a previous candidate answered:* **Candidate 0347** · *Find another chair* · comment: *"Is this one real?"*
-- **While the comment is out of view** (scrolled away, or the tab hidden), it changes to *"Please accept."*, marked *edited {time}*. It never changes while the player is looking at it. If the player never looks away, it changes when they press **Continue**, and the next screen's log line says *Candidate 0347 edited a comment.*
+- Below, *How a previous candidate answered:* **R. Ellery, Candidate 0291** (with their face) · *Find another chair* · comment: *"Is this one real? My sister was offered a place on Intake 13. We have not heard from her since."*
+- **While the comment is out of view** (scrolled away, or the tab hidden), it changes to *"Don't accept."*, marked *edited {time}*. It never changes while the player is looking at it.
+- *Offered a place*, and never heard from again, is the first clue to the truth. Nothing points at it.
 
 This is the one thing on the ordinary pages that is slightly off. Nothing explains it.
 
