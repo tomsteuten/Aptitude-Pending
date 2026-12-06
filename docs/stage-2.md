@@ -128,3 +128,12 @@ Button: **Continue** → Stage 3.
 ## Sound
 
 Message chime per message; stamp on each applied response; the phone-buzz and the voicemail in Assignment 3. See `sound.md`.
+
+## Build notes (phase 17)
+
+- **Messages** type for about a second each (longer lines a little longer); under reduced motion, and on a reload, they appear at once.
+- **A message that arrives while its thread is off screen** also shows as a toast (not kept in the bell). The bell keeps the Service notice, each departure move, the missed call and 0347's voice note.
+- **A third response that cannot be applied** shows the second time's cost line again (the seat is already released) and still brings the departure forward 3 minutes.
+- **Assignment 1, once closed**, shows its two choices as radio buttons (disabled), under the *Updated* badge: the form now enforces *Select one*.
+- **0402's notes** have no photograph file: the dialog shows them as pencil on paper, drawn with type, with the same words as text.
+- **Contact** on Ellery's record counts the messages Ellery has sent the player by then.

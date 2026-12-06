@@ -155,3 +155,16 @@ Hum under everything from *Start application*. Print on each receipt; stamp on t
 ## Accessibility
 
 Native radios and checkboxes; the signature pad has a typed alternative; every portrait has alt text (outlined ones say so); the strike is also announced (*"{choice}, struck through"*); the comment change is not announced (it happens out of view) but is visible and marked *edited*.
+
+## Build notes (phase 17)
+
+Choices made while building prototype 29, where the text above is silent. Change them here first if they are wrong.
+
+- **Buttons.** The example item continues with **Continue**; each item submits with **Submit response**; Item 05's receipt continues with **Continue** (not *Next item*); the assessment continues to the offer with **Continue**.
+- **Errors on About you**, each beside its field: *Enter your first name.* · *Enter your emergency contact's first name.* · *Choose how they are related to you.* · *Choose an answer.* (relocation, health) · *Tick the declaration.* · *Sign the declaration, or sign by typing your name.* The relationship select starts on *Choose…*.
+- **Relationship, as shown later**, in lower case after the name (*Sam, brother or sister*); *Other* shows the name alone.
+- **Item 02's method** reads *in person*, *in writing*, *by phone*, or *by Coordinator 0347*, followed by *(your preference, Item 02)* on the page. The log uses the short form (*M. Haddad notified: no place · in writing.*).
+- **The header on a phone** before the assessment: *Applications close 23:59*.
+- **Accepting when the closing time is near.** The departure becomes 25 minutes from now (rounded up to 5 minutes) only if that is earlier. If the closing time is already less than 10 minutes away (a player who left the application open for a long time), the departure is set to 25 minutes from now without a struck old time, so the night cannot end before it starts. This is the one case where the time does not move earlier.
+- **Initials.** Taken from a typed signature (the first letter of each word, *T.S.*); from a drawn signature, the first letter of the player's first name (*T.*).
+- **The tab title** no longer changes while the player is away (that belonged to the cut time-away rule).

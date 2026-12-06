@@ -107,3 +107,13 @@ Every ending: **Start a new application**, which confirms on the page before cle
 ## Sound
 
 Coach idle under the decision; the boarding announcement once; silence after the coach leaves. See `sound.md`.
+
+## Build notes (phase 17)
+
+- **When the player confirms**, the coach leaves straight away: the next screen and the morning say *departed at {the time they confirmed}*, which is never later than the departure time. No timed wait.
+- **After Revoke** the same screen reads *Intake 15 did not depart.*, then **Continue** to the next morning.
+- **The status row** goes at the next morning.
+- **The give list** at Departure is a native select, *Give seat C-29 to*, listing everyone the player excluded (once each) and R. Ellery.
+- **Errors at Departure:** *Choose what to do.*
+- **Hum and coach** stop on the coach-leaves screen; the next morning is silent.
+- **Playtest switches:** `?t=stage3` fills Stage 2 as: Assignment 1 applied (D. Okafor seated), Assignment 2 refused with 0347, Assignment 3 initials adopted; it opens the voice note. `&fast` sets the departure 3 minutes away (rounded up to the minute) on any accepted game, and also works alone (`?fast`).
