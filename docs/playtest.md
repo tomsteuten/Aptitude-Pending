@@ -310,3 +310,9 @@ Give it to 4–5 people who have not played, on their phones, sound on. Explain 
 5. Whether they ask *"what if I'd…"*.
 6. **The riskiest assumption:** whether finding answers the Service cannot apply feels like a desperate human act or like a logic puzzle with people as tokens.
 7. Whether the clock felt like pressure or punishment, and whether anyone was left behind.
+
+## The 5-minute version (December 2026)
+
+After prototype 29, the owner (doing AI playtests only) found the game made no sense to an average human: AI personas understood things the owner didn't, and Muse confused the two Ellerys. The design conversation concluded the game was too dense for its length, and that the ending was "a nothing burger". Decided: cut to about five minutes, keep the real-employment-test opening with two pattern items (including the figures item, with one figure struck), and end on one explanation in plain words that recasts everything: the coach is how the Interruption takes people, and Coordinator 0347 is the player's own emergency contact. Wording in [`opening-sequence.md`](opening-sequence.md) and [`stage-2.md`](stage-2.md).
+
+**Better feedback from now on.** Human playtests first: three friends on a video call, watched silently, then three questions (*what happened? who was 0347? when did it first feel wrong?*). For AI testers, a comprehension test rather than a review: play at about five seconds a screen, reading only headings, buttons and bold text; after each screen write *"I think this is… / I'd click…"*; at the end, summarise the story in two sentences and list the names remembered. No feature suggestions.

@@ -1,6 +1,26 @@
 # Sound (prototype 13; the voicemail in prototype 16, now in Stage 3)
 
-## The overhaul (December 2026) — read this first
+## The 5-minute version (prototype 30) — read this first
+
+**This table wins over everything below.**
+
+| Moment | Sound | On-screen equivalent |
+|---|---|---|
+| *Start application* onwards | `hum-loop`, quiet | — (ambience only) |
+| Each receipt (Items 01–05) | `print` | the receipt |
+| Declaration signed; *Approve with your signature* | `stamp` | *Approved by* |
+| The Service notice; the departure move | `notice` | the toast and the notice on the page |
+| 0347's message at the offer | `notice` (quieter) | the message |
+| The offer | `coach-idle-loop`, and `station-announcement` once, faint | the coach attachment, *waiting at the departure point* |
+| The coach screen | the idle and the hum stop | *Intake 15 departed…* / *did not depart* |
+| *By phone*: the missed call | `phone-buzz` | *Missed call · {contact}* |
+| The truth and the end | silence | — |
+
+Unused: `voicemail-mix`, `voice-0347` (the contact can be anyone, so they have no recorded voice). They may stay in `public/sound/` or be removed; nothing loads them.
+
+## The overhaul (December 2026)
+
+*Superseded by the section above.*
 
 The overhauled game (see [`story-bible.md`](story-bible.md)) uses only existing files in `public/sound/`. **Where this section and the older sections below disagree, this section wins.**
 

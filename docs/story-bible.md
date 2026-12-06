@@ -1,151 +1,135 @@
 # Aptitude Pending — story bible
 
-Contains every spoiler. This is the single source of truth for the world, the characters, the secret and the structure. Player-facing wording lives in [`opening-sequence.md`](opening-sequence.md) (Stage 1, the application), [`stage-2.md`](stage-2.md) (the night) and [`stage-3.md`](stage-3.md) (Departure and the next morning). If a stage file and this bible disagree, update the bible first.
+Contains every spoiler. This is the single source of truth for the world, the characters, the secret and the structure. Player-facing wording lives in [`opening-sequence.md`](opening-sequence.md) (Stage 1, the application) and [`stage-2.md`](stage-2.md) (Stage 2, the offer and the truth). If a stage file and this bible disagree, update the bible first.
 
-**Rewritten for the overhaul (December 2026).** Prototypes 1–28 built a four-stage game; human players found it intriguing for a few minutes, then plain and disjointed. A design session and a fresh-eyes review (recorded in [`playtest.md`](playtest.md#the-overhaul-december-2026)) kept the world, the Service and most of Stage 1, and rebuilt the rest around one question the player carries from the first form. The previous bible is in git history (commit `91c4860`, prototype 28). A throwaway prototype of the new middle and ending is kept for reference in [`docs/prototype/`](prototype/); the wording below supersedes it where they differ.
+**Rewritten for the 5-minute version (December 2026, prototype 30).** The three-stage overhaul (prototype 29, commit `782b917`) was still too dense. Playtesters and the owner lost track of the names, numbers and rules, and the ending explained nothing. So the game is now about five minutes long: a real-feeling application, one offer, one choice by hand, and an explanation at the end that recasts everything the player saw. The night, the precedent count, Ellery, 0402 and the departure-board people are cut. The four-stage game is commit `91c4860` (prototype 28).
 
 ## Logline
 
-A job application for an "Allocation coordinator" asks for your emergency contact, then quietly turns them into the person whose seat depends on what you sign. Over one evening you approve exclusions in your own name, learn which answers the Service cannot use, and decide whether to board, give your seat away, or take your signature back, while the coach's departure keeps moving earlier and can leave without you.
+A short online job application, with a couple of pattern questions, quietly records one of your answers differently and ranks you last. Last place is offered the job: Allocation coordinator, approving who boards the coach before something called the Interruption. You answer with your signature, a mark of your own, or a no. Then the person you typed in as your emergency contact explains what you just did, and why they have been inside your application all along.
 
 ## What it should feel like
 
-- **Ordinary first.** Stage 1 reads as a real online job application for its first few minutes: the posting, About you, an example item, ordinary questions. One thing is slightly off on the first screen (*"Re-advertised (4th time)"*, Ellery's comment). The first open wrongness is Item 03, at about minute three. The Interruption is not named until the application is assessed. The word *Singularity* waits for Ellery, in Stage 2.
-- **Every ordinary answer comes back.** No question exists only for realism. Each is used later, in the player's own words: their emergency contact becomes the person they would bring; their availability starts the job tonight; how they deliver bad news is how people are notified; their allocation rule ranks them last; their working style is quoted back at the end.
-- **Complicity, not jump scares.** The horror is that you did it, through a polite form, for someone you love.
-- **Stage 1 lies once. After that it doesn't need to.** Item 03 is recorded differently from what the player chose. Nothing else the player does is overridden: from the offer on, every response is recorded exactly as made, signed in their name, or it cannot be applied at all.
-- **Every choice costs someone.** Applying a response excludes a named person. Refusing in a way the Service cannot apply puts the player's own person at risk. No option protects everyone.
-- **Felt, then understood.** The stakes are always stated in plain words beside the button. The meaning of the numbers arrives in the middle of the game, from a person.
-- **Plain on the surface.** A credible, modern HR system (see `ui.md`). Nothing glitches, ever.
-- **People and hands over machinery.** When a moment needs weight, give it to a person or to the player's own hand (signature, initials, a drawn mark).
-- **Brisk.** About 15 minutes, one sitting. No screen exists to fill time.
+- **A real employment test, then a wrong one.** It opens with the posting, About you, an example item and an honest pattern question. The first wrongness is the figures item, at about minute two: a figure is struck from the answer the player chose. The lie is Item 04.
+- **Every ordinary answer comes back.** Each is used later, in the player's own words (table in `opening-sequence.md`):
+  - the emergency contact is the person who explains everything;
+  - how the player gives bad news is how the truth is given to them;
+  - their allocation rule is the order the coach is filled in.
+- **Stage 1 lies once.** Item 04 is recorded differently from the player's choice. Nothing else is overridden: the player's final response is applied exactly as made, or cannot be applied at all.
+- **Every choice costs someone, and the cost is written beside it.** Every cost line is literally true. They read one way before the truth and the other way after it. That is the game.
+- **One explanation, in plain words, from a person.** The ending answers every human question the player had: who changed the answer, why they came last, what the coach is, and what their choice did. Only the cosmology stays open.
+- **Plain on the surface.** A credible, modern HR system (see `ui.md`). Nothing glitches, ever. No jump scares, no villain speeches.
+- **Brisk.** About five minutes. No screen exists to fill time.
 - **The player never leaves the portal.**
 
 ## Motifs (keep consistent)
 
-- **Outlined means out.** People excluded are shown as outlined portraits. Never explained.
-- **"Responses are recorded as applied."** Said after Item 01, Item 03 and every response applied after them. The first response the player finds that the Service cannot apply breaks the pattern: *"Response could not be applied."*
-- **The count.** From Item 03's receipt on, every exclusion the player signs shows *"Basis recorded · 4,997 on file"* and so on, unexplained until 0402's notes.
-- **Presence.** *Coordinators online: 3*, then 2, then *only you*. Coordinator 0347 is seen viewing: Item 03's receipt, Assignment 2's form, the player's record at the end.
-- **Candidate numbers.** The player is 0418. Ellery is 0291. 0347 is Mara Ellery. 0402 withdrew. The next applicant is 0419.
-- **The player's hand.** The signature on the declaration, used under every approval; their initials, adopted from it; and, if they choose, a mark of their own the Service cannot match.
-- **The deadline.** Until the offer, the header shows the posting's closing time (*"Applications close 23:59 (your time)"*). At the offer it becomes *"Intake 15 coach departs 23:59"*: the same time. From then on it only moves earlier, each move shown old → new with the old struck through, announced and logged. It is labelled in words, never a countdown. It is real: if the time passes, the coach leaves.
-- **Local time.** The game uses the player's real clock and time zone. Words that name the part of the day follow it.
+- **Outlined means out.** A person struck or given *no place* is shown outlined. Never explained. In hindsight, outlined means spared.
+- **"Responses are recorded as applied."** Said after every item.
+- **0347.** The only number that matters. It appears three times before the truth: as the previous candidate on the example item; as *Recorded by Coordinator 0347* on Item 04; and on the message at the offer. It is also in the posting's list of previous appointees.
+- **The player's hand.** The signature on the declaration is shown under every *Approved by*. At the end, the player chooses between that signature and a mark of their own.
+- **The deadline:**
+  - Until the assessment, the header shows the posting's closing time (*"Applications close 23:59 (your time)"*).
+  - At the assessment it becomes *"Intake 15 coach departs 23:59"*, the same time.
+  - At the offer it is brought forward once, shown old → new with the old struck through, and announced and logged.
+  - It is real: if the time passes before the player responds, the coach leaves.
+- **Local time.** The game uses the player's real clock and time zone.
 
 ## The truth
 
-Answer the human question; leave the cosmology open.
+Revealed at the end, in the contact's words.
 
-- **Places are seats on coaches to the Residence**, a protected site, before an event the Service calls **the Interruption**. Intakes run in groups of 30. Departures move earlier as the event approaches.
-- **The Service** is an allocation system, never named beyond "the Service". It may not exclude anyone without a recorded human basis: a coordinator's signature.
-- **Precedent.** Every signed exclusion is kept. At **5,000** on file a basis becomes *standing*, and the Service no longer needs a human to sign. The count starts the evening at 4,996. The player's own signatures can take it to 5,000.
-- **The Singularity** is what applicants call that day, on forums the Service does not comment on. The Service never uses the word. The two names turn out to mean two different things: that is the mid-game turn.
-- **It recruits coordinators through the assessment.** It records Item 03 in the player's name, ranks them last by their own rule, and offers the job to the people ranked last, with a seat for their emergency contact as the price.
-- **What "no place" means.** People left out are ranked last for the next intake and offered the coordinator job. Coordinators who accept are allocated and keep signing from the Residence.
-- **An answer that fits no rule cannot be applied.** Two selections where it says *select one*; a candidate number not on the list; a mark that is not the signature on file. Each works once. The Service then closes it (*"Updated 21:41 · Select one (enforced)"*) and brings the departure forward.
-- **Left open:** whether the Interruption is real; what the Residence is like for people who are not coordinators; whether a Service that no longer needs a signature would be worse.
+- **The coach does not escape the Interruption. It is how the Interruption takes people.** Everyone given a place goes, and is not heard from again. Everyone left out stays. The Service's polite notices are all true: *"Please do not travel to a departure point without an allocation"* (it cannot take you without one).
+- **The Service cannot choose.** It may only take people on a recorded human approval: a coordinator's signature. It fills each intake in the order of a rule a person gave it.
+- **Coordinators are recruited from those ranked last, and they stay:** *"Coordinators stay at the Service for as long as they are needed, and are not allocated to an intake."* Staying is safety. The cost is signing.
+- **Coordinator 0347 is the player's emergency contact.** The Service sent them the same posting earlier today. They came last, took the job, and found the player's application among the ones they record. Then they:
+  - left the comment on the example item (*"Is this one real?"*), and changed it to *"Please accept."* while the player wasn't looking;
+  - recorded Item 04 differently, so that the person the player chose got *no place*, and is safe;
+  - knew that an answer that does not match cannot be scored, and that unscored applications go last, and last is safe;
+  - sent *"It's fine here. You'll see. Accept."* at the offer.
+- **The figures item removed one place from Intake 15** (31 → 30). With 31 applicants and 30 places, the 31st has no place: the player. Their own answer spared them.
+- **Left open:** what the Interruption is, and where the coach goes.
 
 ## Characters
 
-### R. Ellery — Candidate 0291
+### The player's emergency contact — Coordinator 0347
 
-- **Who they are:** the previous candidate. Offered the coordinator role for Intake 14, they declined. Their sister **Mara** was left out of Intake 13, accepted the coordinator role and listed Ellery as her person; Ellery declined to travel. Mara has not been heard from since. They keep **two hives on the allotment**.
-- **What they want:** for the next coordinator to stop signing.
-- **How they speak:** short, practical sentences. Frightened, not hysterical. They only partly understand the Service.
-- **Where they appear:** the example item's comment (*"Is this one real? My sister…"*), which becomes *"Don't accept."* while unseen; one message as Stage 2 begins; live, explaining the rule and the Singularity, with 0402's notes attached; Assignment 3, where their own record is the task, offline mid-sentence, then the voicemail; the next morning.
-
-### Coordinator 0347 — Mara Ellery
-
-- Left out of Intake 13; ranked 31 of 31; accepted; allocated with Intake 14. Still signing: her last approval is timestamped tonight, after her departure. She recorded the player's Item 03 response.
-- Seen only as presence (*"Coordinator 0347 is viewing this record"*) until the turn: one voice note, *"It's fine here. You'll see. Accept."*, then her record.
-- Her sentence comes back at the end in the mouth of the player's own person.
-
-### Candidate 0402 — the coordinator who withdrew
-
-- Signed sixteen exclusions, counted them, and stopped. Their notes, in grey pencil, are the game's one found document: the count, *standing*, and the kinds of answer the Service cannot apply.
+- **Entered on About you** as a first name and a relationship. Shown again at the offer as *Contact on file · verified earlier today* (a tracked change).
+- **Seen only as 0347 until the end.** Then they speak once, at length, in the way the player said they prefer bad news to be given (Item 02). Their closing line depends on the relationship.
+- **Loving, and a little ashamed.** They saved the player by doing the same thing the Service asks of everyone: signing away strangers.
 
 ### M. Haddad and J. Okonkwo
 
-- The two people in Item 03, for the last place on Intake 14. M. Haddad applied first and has two children, Sami (7) and Leila (4). J. Okonkwo applied later and lives with their mother, who is waiting for a place on Intake 15.
-- Whoever Item 03 records as *no place* writes to the player in Assignment 1. Whoever got the place writes from the coach in Assignment 2, asking for a seat for their parent (A. Okonkwo, mother; S. Haddad, father).
-
-### The people of Intake 15
-
-- **D. Okafor (0390):** waiting since August; their brother, 12, is on Intake 15 alone. Assignment 1.
-- **K. Mbeki (0388):** asked about the Singularity on the posting. **F. Kaur (0352):** a nurse. **H. Osei (0367):** seventy-one. **D. Nakamura (0379):** packed twice. Assignment 2's boarding list, each with their own line.
-
-### The player's person
-
-- Entered on About you as an **emergency contact** (first name and relationship). At the offer, the field is relabelled *"Person you would bring"*, shown as a tracked change. From then on their seat (C-30) is visible in the status row: *reserved*, *under review* or *released*.
-- They speak once, the next morning.
+- **The two people in Item 04**, competing for the last place on Intake 14. M. Haddad applied first and has two children, Sami (7) and Leila (4). J. Okonkwo applied later and lives with their mother, who is waiting for a place on Intake 15.
+- **The person the player chose** is recorded as *no place*, which spares them. They write once, at the end. (*Neither* records J. Okonkwo, so M. Haddad is spared.)
 
 ### The Service
 
-- Passive and polite. It never says "I". It never threatens, and it never explains itself. It says "We" exactly once, at Departure: *"We do not choose. You choose. We apply."* It has no voice.
+- Passive and polite. It never says "I", never threatens, and never explains itself. It says "We" once, at the offer: *"We do not choose. You choose. We apply."* It has no voice.
 
-## Structure: one evening, three stages
-
-Stages follow each other straight away. Save data persists; a closed tab resumes where it was.
+## Structure: one sitting, two stages
 
 ### Stage 1 — The application (wording in `opening-sequence.md`)
 
-Posting → About you (name, emergency contact, relocation, health, declaration and signature) → example item (Ellery's comment) → Items 01–05 (availability; delivering bad news; **Item 03, live data**; allocation criterion; working style) → assessment: ranked 31 of 31 by Item 04, the first Service notice naming the Interruption, the header switching to the departure → the offer (seat C-29 for you, C-30 for your emergency contact, now *the person you would bring*) → Accept, or Decline (an ending).
+1. Posting.
+2. About you: first name, emergency contact, declaration and signature.
+3. Example item, with 0347's comment.
+4. Item 01: a pattern question, honest.
+5. Item 02: how you give bad news.
+6. Item 03: figures. One is struck: *Intake 15: places 31 → 30*.
+7. **Item 04, live data:** the lie, *Recorded by Coordinator 0347*.
+8. Item 05: allocation criterion.
+9. Assessment: ranked 31 of 31, the Service notice naming the Interruption, and the header switching to the departure.
 
-- **The sting:** Item 03's receipt. *Selected* struck through beside *Recorded*, *Recorded by Coordinator 0347*, *Approved by* the player's signature, the count.
+- **The sting:** Item 04's receipt: *Selected* struck through beside *Recorded*, *Recorded by Coordinator 0347*, and *Approved by* the player's signature.
 
-### Stage 2 — The night (wording in `stage-2.md`)
+### Stage 2 — The offer and the truth (wording in `stage-2.md`)
 
-Three assignments, each one person, each a different shape, each a signature request with one answer the Service cannot apply. Ellery comes online between the first and the second.
+1. The offer.
+2. 0347's message.
+3. The response, by hand, against the clock.
+4. The coach leaves, or does not.
+5. The truth, from the contact.
+6. Their record, the spared person's message, and the last line.
 
-- **Assignment 1 · The person you left out** (message thread + *select one*). Seat C-28: the Item 03 loser or D. Okafor. Ticking both cannot be applied.
-- **Ellery, live** (conversation + found document). The rule, the Singularity, one question, 0402's notes.
-- **Assignment 2 · The person who got the seat** (form with faces). Release one seat for their parent. A listed number applies; the player's own number releases their own seat (no precedent: a voluntary release is not an exclusion); any other number cannot be applied.
-- **Assignment 3 · Ellery's record** (voicemail + initials). Confirm Ellery's record by adopting your initials (Ellery is passed over), or submit a mark of your own, which cannot be applied.
-
-- **The sting:** the first *"Response could not be applied"*, wherever the player first finds one, with its cost: standing under review, the person's seat under review, the departure brought forward. If the player applies everything, the sting is instead *"Standing basis reached"* at 5,000.
-- **Cost of refusing:** one response that cannot be applied puts the player's person's seat *under review*; two release it.
-
-### Stage 3 — Departure (wording in `stage-3.md`)
-
-- **The turn:** 0347's voice note, then her record. The deadline is brought forward to at most four minutes away; boarding is called.
-- **The decision,** against the real clock. Board; give your seat to someone you excluded (or Ellery); confirm without a seat (if you released your own); or **revoke your signature**: every exclusion made with it loses its basis, and Intake 15 cannot depart tonight, the player's person included.
-- **The sting:** the coach leaving, with or without the player.
-- **The next morning** follows straight away.
+- **The sting:** the truth itself: the player's contact's name under *Coordinator 0347*.
 
 ## Endings
 
-| Ending | How | The next morning |
+| Ending | How | What it means |
 |---|---|---|
-| **Coordinator** | Confirm and board. | Your person: *"It's fine here, {your name}. You'll see."* Candidate 0419 starts the assessment; *"06:31 · Intake 16 allocation approved · Coordinator 0418"* with your signature. At 5,000: allocations no longer require a coordinator from Intake 17; *"Coordinator 0418 · position closed. Thank you for your service."* |
-| **Exchange** | Give your seat, and confirm. | The person you gave it to writes. Your person boards or not, by their seat. The job is re-advertised with 0418 among the previous appointees. |
-| **Stayed** | Released your own seat in Assignment 2, then confirm. | As Coordinator, without boarding. |
-| **Revoked** | Revoke your signature. | Intake 15 did not depart. Everyone you excluded is *pending* again. *"Intake 15 rescheduled. The Interruption has not been rescheduled."* Ellery: *"They have to ask again."* |
-| **Left behind** | The departure time passes. | The coach left, approved by Coordinator 0347. Your person boarded if their seat held. You are ranked 31 of 31 for Intake 16 and offered the job. |
-| **Declined** | Decline the offer. | Your person's reservation released; the job re-advertised (5th time). |
+| **You stayed** | Accept, with your signature on file. | Intake 15 leaves on your approval, in the order of your rule. You stay, safe, with your contact. At 06:12, Candidate 0419's application arrives, awaiting your approval. |
+| **Nobody went tonight** | Draw a mark of your own. | It cannot be applied, so Intake 15 cannot leave and thirty people stay. Coordinator 0347 answers for it and is allocated to Intake 16. Your contact goes on the next coach in your place. |
+| **You declined** | Decline. | You were ranked last, so you were never going. Your contact keeps signing, alone. The job is re-advertised. |
+| **The coach left** | The departure time passes. | Coordinator 0347 approved Intake 15 for you. Their name is on it, not yours. |
 
-The player's name is used once in the whole game: in their person's line the next morning. The player's person's line echoes Mara's.
+What changes with the player's answers, in every ending:
+
+- how the truth arrives (Item 02);
+- the contact's closing line (the relationship);
+- who writes at the end (Item 04);
+- the order the coach was filled in (Item 05);
+- the player's first name, used once, in the contact's closing line.
 
 ## Cut
 
-Designed or built before the overhaul; do not rebuild unless the owner asks. Code and wording are in git history (commit `91c4860`, prototype 28).
+Do not rebuild unless the owner asks. Prototype 29 is commit `782b917`; prototype 28 is commit `91c4860`.
 
-- The allocation board of 30 cards, Auto-allocate, *Return to the board*, initials beside each face.
-- The matrix items (old Items 06, 08, 09) and Item 08's second override; the shift rota item.
-- 0347 moving Ellery back to Unallocated; any override after Item 03.
-- The record checks, *Remove from record*, the knowable boarding list.
-- The drawn Unapplied ending and its freeze (the game's former single glitch); Withdraw as a standing button.
-- The time-away rule; departure moves that "stay ahead" of the clock; *held for the boarding list*.
-- The transport timetable, the voice notes for Haddad and Okonkwo, people following up after silence.
-- Earlier cuts stand: the hidden clue chain, the referral link, prediction items, the Intake 16 task, the 09:00 wait.
+- The night: the three assignments, the status row, seats C-28 to C-30, and the person-you-would-bring tracked change.
+- R. Ellery, Mara Ellery, Candidate 0402 and their notes, the bees, the precedent count and *standing basis*, and the Singularity.
+- D. Okafor, K. Mbeki, F. Kaur, H. Osei and D. Nakamura.
+- Answers the Service cannot apply as a repeated engine (one remains: the drawn mark), the *Updated* badges, and coordinators online.
+- Dispute this record, and the items for availability, relocation, health and working style.
+- The audio voice notes and voicemail. The contact can be anyone, so they have no recorded voice.
+- Everything in the earlier *Cut* lists.
 
 ## Parked for later
 
-- **On a replay, you are the next candidate (0419)**, and meet your own previous record.
-- *"Download your record"*.
+- **On a replay, you are the next candidate (0419)**, and your own previous record is the one being approved.
 
 ## Content rules
 
-- No gore, no depiction of what happens to excluded people, no villain monologues, no real organisations.
-- Faces are AI-generated fictional people only.
-- Nothing typed or chosen leaves the browser. The emergency contact's name is stored locally and escaped everywhere.
+- No gore, and no depiction of what happens to people who board: they *go* and are *not heard from*. No villain monologues, no real organisations.
+- Faces are AI-generated fictional people only. The contact has no face: they are a name the player typed.
+- Nothing typed or chosen leaves the browser. The contact's name and the player's first name are stored locally and escaped everywhere.
 - Accessible throughout: keyboard, screen readers, reduced motion. Sound is on from the first click and can be turned off; nothing depends on it.
