@@ -306,7 +306,8 @@ mark{background:var(--amber-soft);padding:0 4px;border-radius:var(--r-1);font-we
   .card{padding:var(--s-3) var(--s-4)}
 }
 @media (max-width:640px){
-  header{padding:var(--s-2) var(--s-3);gap:var(--s-2);flex-wrap:nowrap;min-height:60px}
+  header{padding:var(--s-2) var(--s-3);gap:var(--s-2);flex-wrap:nowrap;min-height:60px;position:relative}
+  html{scroll-padding-top:16px}
   .brand-name,.sound-text{display:none}
   .sound-toggle{padding:0}
   .dep{padding:var(--s-1) 10px}

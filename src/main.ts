@@ -166,6 +166,8 @@ function refreshChrome() {
 
 // ---- Threads: messages arrive one at a time, with a typing indicator (instant under reduced motion and on a reload) -----------
 const delivered = new Set<string>();
+/** On a reload, threads on a screen entered before this page loaded appear at once. */
+const bootAt = Date.now();
 let instantThreads = true;
 const msgHtml = (m: Msg) => m.offline ? `<p class="offline">${m.text}</p>`
   : `<div class="msg${m.me ? ' me' : ''}"><span class="from">${m.from}</span><p>${m.text}</p></div>`;
@@ -181,7 +183,7 @@ function runThreads() {
   document.querySelectorAll<HTMLElement>('[data-thread]').forEach(el => {
     const key = el.dataset.thread!, msgs = all[key] ?? [];
     el.setAttribute('aria-label', 'Messages');
-    if (delivered.has(key) || instantThreads || reducedMotion() || !msgs.length) { el.innerHTML = msgs.map(msgHtml).join(''); done(key); return; }
+    if (delivered.has(key) || (instantThreads && state.enteredAt < bootAt - 500) || reducedMotion() || !msgs.length) { el.innerHTML = msgs.map(msgHtml).join(''); done(key); return; }
     let i = 0;
     const step = () => {
       if (gen !== generation) return;
@@ -414,11 +416,12 @@ function loadApplication() {
   booting = false;
   tick();
 }
-async function claim(takeover = false) {
+async function claim(takeover = false, attempt = 0) {
   if (navigator.locks) {
     try {
       await navigator.locks.request('aptitude-pending:application', takeover ? { steal: true } : { ifAvailable: true }, async lock => {
-        if (!lock) { showLocked(); return; }
+        // On a reload the page before may not have let go yet: ask again for a moment before calling this a second window.
+        if (!lock) { if (attempt < 8) window.setTimeout(() => void claim(false, attempt + 1), 150); else showLocked(); return; }
         loadApplication();
         await new Promise<void>(resolve => addEventListener('pagehide', () => resolve(), { once: true }));
       });
