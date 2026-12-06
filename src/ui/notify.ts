@@ -1,9 +1,8 @@
-// Notifications: the bell and its list, and toasts. Derived from the event log; only stings and direct messages notify.
-// Stings toast when they happen; messages that arrive while the player is looking at them are listed already read.
-import { ui, cliffhanger, epilogue, senderNames, watcherMessage, voicemail, reviewNote, applicants, notifiedLine } from '../content';
-import { offerOutcome, notPlaced, type State } from '../state';
-import { ellerysLine, okonkwoNote } from '../stages/epilogue';
-import { hhmm, escape } from '../ui';
+// Notifications: the bell and its list, and toasts. Derived from the event log (docs/ui.md): the Service notice and each
+// departure move toast when they happen; the missed call and 0347's voice note are shown on the page and listed read.
+import { ui } from '../content';
+import { type State } from '../state';
+import { hhmm, escape, clock } from '../ui';
 import { reducedMotion } from './motion';
 import { cue } from '../sound';
 
@@ -11,21 +10,12 @@ export interface Note { id: string; at: number; title: string; line: string; toa
 
 export function notifications(s: State): Note[] {
   const out: Note[] = [];
-  let beds: (number | null)[] = [];
   for (const e of s.events) {
     const note = (kind: string, n: Omit<Note, 'id' | 'at'>) => out.push({ id: `${kind}-${e.at}`, at: e.at, ...n });
-    if (e.type === 'submitted') beds = e.beds;
-    if (e.type === 'applied' && e.item === 'choice') note('r03', { ...ui.notes.r03, toast: true });
-    else if (e.type === 'applied' && e.item === 'm2') note('r08', { ...ui.notes.r08, toast: true });
-    else if (e.type === 'next-candidate' && !out.some(n => n.id.startsWith('e1-'))) note('e1', { title: cliffhanger.from, line: offerOutcome(s) === false ? cliffhanger.elleryDeclined : cliffhanger.ellery, toast: false });
-    else if (e.type === 'delivered') note(`m${e.from}`, { title: ui.notes.message(senderNames[e.from]), line: ui.notes.applicant, toast: false });
-    else if (e.type === 'approved') note('ok', { title: ui.notes.approved, line: notifiedLine(notPlaced(beds).map(i => applicants[i])), toast: true });
-    // 0347's message is shown on the page once the Stage 3 departure card is passed (listed read).
-    else if (e.type === 'departure-noted' && e.stage === 3 && !out.some(n => n.id.startsWith('c47-'))) note('c47', { title: watcherMessage.from, line: watcherMessage.text, toast: false });
-    else if (e.type === 'voicemail' && !out.some(n => n.id.startsWith('vm-'))) note('vm', { title: voicemail.missed, line: voicemail.length, toast: false });
-    else if (e.type === 'review') note('rv', { ...reviewNote(offerOutcome(s) === false), toast: true });
-    else if (e.type === 'epilogue') note('ep', { title: epilogue.from, line: ellerysLine(s), toast: false });
-    else if(e.type === 'closing' && e.phase === 'morning' && okonkwoNote(s)) note('oko',{title:'Message from J. Okonkwo',line:okonkwoNote(s)!,toast:false});
+    if (e.type === 'assessed') note('sn', { ...ui.notes.notice, toast: true });
+    else if (e.type === 'departure' && e.from !== null) note(`d${out.filter(n => n.id.startsWith('d')).length % 10}`, { title: ui.notes.departure, line: `${clock(e.from, e.at)} → ${clock(e.to, e.at)}`, toast: true });
+    else if (e.type === 'voicemail') note('vm', { title: ui.notes.missed, line: ui.notes.voicemail, toast: false });
+    else if (e.type === 'turn') note('vn', { title: ui.notes.voice, line: ui.notes.voiceLine, toast: false });
   }
   return out.reverse();
 }
@@ -90,7 +80,7 @@ export function clearToasts() { toasts().forEach(t => t.remove()); }
 
 /** Show a toast, with the notice chime when sound is on. `onClose` runs when the player closes it (not when it times out).
  * An optional `action` adds one button that does something and closes the toast. */
-export function toast(n: Note, onClose: () => void, action?: { label: string; run: () => void }) {
+export function toast(n: Pick<Note, 'id' | 'title' | 'line'>, onClose: () => void = () => undefined, quiet = false, action?: { label: string; run: () => void }) {
   const t = document.createElement('div');
   t.className = 'toast';
   t.dataset.note = n.id;
@@ -116,5 +106,5 @@ export function toast(n: Note, onClose: () => void, action?: { label: string; ru
   h.append(t);
   while (h.children.length > 3) h.firstElementChild!.remove();
   run();
-  cue('notice');
+  cue(quiet ? 'chime' : 'notice');
 }
