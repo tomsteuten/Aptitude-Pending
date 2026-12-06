@@ -142,3 +142,15 @@ See `sound.md`.
   - `&rel=partner|parent|child|sibling|friend|other`
   - `&chose=haddad|okonkwo|neither`
 - `&fast` (with `?t=offer`, or alone on a game at the offer) sets the departure 1 minute away, to reach *The coach left* quickly.
+
+## Build notes (phase 21)
+
+Small fixes made while building prototype 30, where the wording above left a gap or would have repeated itself.
+
+- **The door is opened once.** On the *In person* path, the coach screen's button is **Open the door** (as above). The truth page then shows the thread from `{contact}` (*I'm outside.* · *Don't go to the departure point.*) as already received, and their words under *{contact} says:*, without a second **Open the door**.
+- **The truth page's heading**, by Item 02 (the eyebrow stays *From {contact}*): *A letter · delivered by hand* · *Voicemail · {contact} · transcribed* · *At the door* · *Message from Coordinator 0347 · on behalf of {contact}*.
+- **The coach screen** shows the coach photo under its line (the coach pulls away when it has departed; still under reduced motion and when it did not depart).
+- **You declined:** the header says *Intake 15 coach departs {dep}* until that time passes, then *Intake 15 coach departed {dep}*, so it never names a departure in the future as past.
+- **The bell** lists 0347's message as *Message from Coordinator 0347* · *It's fine here. You'll see. Accept.*, and the *By phone* missed call as *Missed call · {contact}*.
+- **Log lines** not given above: the coach leaving without a response logs *Intake 15 departed at {dep}. Approved by Coordinator 0347, for Candidate 0418.*; the comment change on the example item always logs *Candidate 0347 edited a comment.*
+- **The sidebar** in Stage 2 is headed *Offer*, with the steps *The offer* · *Departure point* · *Message*.

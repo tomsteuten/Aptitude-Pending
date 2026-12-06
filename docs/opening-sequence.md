@@ -155,3 +155,9 @@ The hum plays under everything from *Start application*. The print sound plays o
 - Every portrait and every pattern tile has a text equivalent (outlined portraits say so; struck figures say so).
 - Both strikes are also announced.
 - The comment change is not announced, because it happens out of view, but it is visible and marked *edited*.
+
+## Build notes (phase 21)
+
+- **Candidate 0347 has no face** on the example item: they are shown with the same small *47* avatar as the presence chip on Item 04.
+- **Item 01's answer tiles**, in order: *Square, dot top right* · *Square, dot bottom left* · *Square, dot top left* (correct) · *Square, dot bottom right*. Item 03's: *3 figures* · *4 figures* (correct) · *5 figures* · *6 figures*. Each is read as *Option A: …* and so on.
+- **Item 03's recorded tile** is read as *{n} figures, one struck through*; the visible caption under it is *{n} figures*.
