@@ -17,7 +17,7 @@ Numbers in the docs (minutes, counts, durations) are examples or current values 
 
 Aptitude Pending is a short, browser-only narrative game: a job application that turns on the player. It is played in one sitting, about 15 minutes: Stage 1 (the application), Stage 2 (the night: three one-person assignments) and Stage 3 (Departure, the endings and the next morning), played straight on. The player's emergency contact becomes the person whose seat depends on what they sign. Intake 15's departure, a real local clock time that only moves earlier, carries the pressure, and it can leave without the player. It is built with TypeScript and Vite, with no framework and no backend, and progress is saved in localStorage. It deploys to GitHub Pages at https://tomsteuten.github.io/Aptitude-Pending/.
 
-**The overhaul (decided December 2026).** The bible, the stage docs and these rules describe the overhauled three-stage game. Until the roadmap's phase 17 is merged, the code still builds the previous four-stage game (tag `v0.28-classic`); phase 17 replaces it. A throwaway prototype of the new middle and ending is in `docs/prototype/` for reference.
+**The overhaul (decided December 2026).** The bible, the stage docs and these rules describe the overhauled three-stage game. Phase 17 (prototype 29) built it; the previous four-stage game is in git history (tag `v0.28-classic`). A throwaway prototype of the new middle and ending is in `docs/prototype/` for reference.
 
 ## How the owner works with you
 
@@ -40,13 +40,12 @@ Playwright uses `CHROMIUM_PATH`, `/usr/bin/chromium` or `/opt/pw-browsers/chromi
 
 - `src/content.ts`: all player-facing wording, people, matrix specifications. No logic beyond small pure helpers.
 - `src/state.ts`: progression rules, the event log (the single factual history), the save format and `restore()` validation.
-- `src/matrix.ts`: SVG tiles drawn from rules, with text descriptions.
-- `src/stages/stageN.ts`: each stage's screens behind the shared `Stage` interface in `src/stages/types.ts`. `stage1.ts` is the application, `stage2.ts` the night, `stage3.ts` Departure; `epilogue.ts` is the next-morning page.
-- `src/main.ts`: rendering and input, the header (departure, bell), and the sidebar (steps, online count, log; on a phone, the status row and Details). It re-renders the page on navigation and updates regions in place otherwise.
-- `src/ui/`: the portal's shared interface components (wording in `docs/ui.md`): `notify.ts` (bell and toasts), `presence.ts` (coordinators online, 0347's chip and pointer), `tracker.ts` (approval tracker, Sign here tags), `departure.ts` (header departure board), `changes.ts` (tracked changes, version history), `strike.ts` (the sting strikethrough), `dialog.ts` (attachments).
+- `src/stages/stageN.ts`: each stage's screens (`shared.ts`: phrases that depend on the player's answers) behind the shared `Stage` interface in `src/stages/types.ts`. `stage1.ts` is the application, `stage2.ts` the night, `stage3.ts` Departure; `epilogue.ts` is the next-morning page.
+- `src/main.ts`: rendering and input, the header (closing time or departure, bell, sound, and from the offer the status row), the sidebar (steps and *Your record*; on a phone, below the page behind a toggle), the message threads and the departure clock. It re-renders the page on navigation and updates regions in place otherwise.
+- `src/ui/`: the portal's shared interface components (wording in `docs/ui.md`): `notify.ts` (bell and toasts), `departure.ts` (header closing time and departure), `changes.ts` (tracked changes), `strike.ts` (the sting strikethrough), `dialog.ts` (attachments).
 - `src/sound.ts`: the sound files (`public/sound/`), loaded only once sound is playing; the player's on/off choice.
 - `src/style.css`: a credible, modern HR system, built on design tokens (CSS custom properties) at the top of the file.
-- `tests/assessment.spec.ts`, `tests/stage2.spec.ts`, `tests/stage3.spec.ts`: player journeys by stage (after phase 17; `stage4.spec.ts` belongs to the previous game). `tests/ui.spec.ts`: the interface components, and axe checks. `tests/sound.spec.ts`: sound.
+- `tests/assessment.spec.ts`, `tests/stage2.spec.ts`, `tests/stage3.spec.ts`: player journeys by stage, every ending and the clock; `tests/helpers.ts`: shared steps. `tests/ui.spec.ts`: the interface components, and axe checks. `tests/sound.spec.ts`: sound.
 - `docs/`: the story bible, the roadmap, per-stage wording (`opening-sequence.md` for Stage 1, `stage-2.md`, `stage-3.md`), the shared interface (`ui.md`), sound (`sound.md`), asset prompts, and `prototype/` (reference only, never shipped).
 
 Each stage has its own `src/stages/stageN.ts` and `docs/stage-N.md`. Keep `content.ts` and `state.ts` as the shared core.
