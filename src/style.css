@@ -94,11 +94,6 @@ header{min-height:68px;padding:var(--s-3) max(16px,4%);display:flex;flex-wrap:wr
 .toast-text span{color:var(--ink-2)}
 .toast-close{flex-shrink:0;width:var(--tap);height:var(--tap);border:0;border-radius:50%;background:none;color:var(--muted);font-size:20px}
 
-/* Status row: from the offer on, under the header on every width */
-.status-row{flex:1 0 100%;order:3;margin:0 calc(-1 * max(16px,4%)) calc(-1 * var(--s-3));background:var(--surface-3);border-top:1px solid var(--line);padding:var(--s-2) max(16px,4%);font-size:13px;color:var(--ink-2)}
-.status-row ul{list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-5);max-width:1240px}
-.status-row li{white-space:nowrap}
-.alert-text{color:var(--alert);font-weight:600}
 
 /* ---- Layout ---- */
 .layout{max-width:1240px;margin:var(--s-6) auto 48px;padding:0 var(--s-6);display:grid;grid-template-columns:248px minmax(0,1fr);gap:40px}
@@ -189,8 +184,6 @@ svg.signature.initials{width:110px;height:33px}
 .portrait.md{width:48px;height:48px}
 .portrait svg,.portrait img{width:100%;height:100%;display:block;object-fit:cover}
 .portrait.out{opacity:.6;background:var(--surface);box-shadow:inset 0 0 0 1px #aab3ac}
-.portrait.no-photo{background:repeating-linear-gradient(45deg,var(--surface-3),var(--surface-3) 6px,var(--surface-2) 6px,var(--surface-2) 12px);box-shadow:inset 0 0 0 1px var(--line-strong)}
-.you-mark{display:inline-grid;place-items:center;line-height:1;font-size:12px;font-weight:700;color:var(--brand-ink);background:var(--brand-soft)}
 .faces{display:grid;gap:var(--s-2);margin:var(--s-4) 0}
 .person-row{display:flex;gap:var(--s-3);align-items:flex-start;padding:var(--s-2) 0}
 .person-text{display:flex;flex-direction:column;line-height:1.4;min-width:0}
@@ -249,24 +242,10 @@ svg.signature.initials{width:110px;height:33px}
 .task{background:var(--surface)}
 .task h2{margin-top:0;display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center}
 .cost{font-size:14px;color:var(--alert);font-weight:500}
-.updated-badge{display:inline-block;font-size:12px;font-weight:600;color:var(--amber-ink);background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:var(--r-pill);padding:1px 10px}
-.alert-card{border:1px solid var(--alert-line);border-left:4px solid var(--alert);background:var(--alert-soft);border-radius:var(--r-2);padding:var(--s-4);margin:var(--s-4) 0}
-.alert-card .notice{background:var(--surface)}
 .attachment{display:flex;align-items:center;gap:var(--s-3);width:100%;max-width:560px;margin:var(--s-4) 0;padding:var(--s-2) var(--s-3) var(--s-2) var(--s-2);min-height:64px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--surface);text-align:left;box-shadow:var(--shadow-1)}
 .attachment .thumb{width:72px;height:48px;object-fit:cover;border-radius:var(--r-2);flex-shrink:0;background:var(--surface-3)}
-.notes-thumb{display:block;background:#f4efe2 repeating-linear-gradient(#f4efe2 0 7px,#d8d2c2 7px 8px)!important}
 .attachment-text{display:flex;flex:1;flex-direction:column;line-height:1.35;min-width:0}
 .attachment-label{font-size:14px;font-weight:600}
-.notes-paper{background:#f6f1e3;background-image:repeating-linear-gradient(transparent 0 31px,#d9d2bf 31px 32px);padding:var(--s-4) var(--s-5);border-radius:var(--r-1);color:#5d5d5d;font-family:'Bradley Hand','Segoe Print','Comic Sans MS',var(--font-words);font-size:17px;line-height:32px;transform:rotate(-.4deg);box-shadow:var(--shadow-1)}
-.notes-paper p{margin:0 0 0}
-.tally s{text-decoration-thickness:2px}
-.missed{border-left:4px solid var(--brand)}
-.missed h2{margin-top:var(--s-2)}
-.transcript p{font-size:14px}
-audio{width:100%;max-width:420px;margin:var(--s-2) 0}
-.adopt{display:flex;align-items:center;gap:var(--s-4);flex-wrap:wrap;margin-bottom:var(--s-4)}
-.words{font-family:var(--font-words)}
-mark{background:var(--amber-soft);padding:0 4px;border-radius:var(--r-1);font-weight:600}
 .photo{margin:var(--s-4) 0}
 .photo img{width:100%;height:auto;border-radius:var(--r-3);display:block}
 .photo figcaption{font-size:14px;color:var(--ink-2);margin-top:var(--s-2)}
@@ -274,13 +253,56 @@ mark{background:var(--amber-soft);padding:0 4px;border-radius:var(--r-1);font-we
 .coach.leaving img{animation:pull-away 2.4s ease-in 400ms both}
 @keyframes pull-away{to{opacity:.25;transform:translateX(6%)}}
 .we{margin:var(--s-3) 0 0}
-.summary .receipt{background:var(--surface)}
-.morning{list-style:none;padding:0;margin:0;display:grid;gap:var(--s-3)}
-.morning li{padding:var(--s-3) var(--s-4);border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface-2)}
 .approved-line{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap}
 .restart{margin-top:var(--s-5)}
 .reset-confirm{display:block}
 .reset-question{display:block;font-weight:600}
+
+/* Pattern items (restored from prototype 28): the grid, the answer tiles, and the struck figure */
+svg.tile{display:block;width:100%;height:auto;color:var(--ink)}
+.item-tag{display:inline-block;font-size:12px;font-weight:600;color:var(--brand-ink);background:var(--brand-soft);border-radius:var(--r-pill);padding:2px 12px}
+.matrix{display:grid;grid-template-columns:repeat(3,minmax(0,96px));gap:6px;margin:var(--s-4) 0 var(--s-2);padding:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-2);width:max-content;max-width:100%}
+.matrix .cell{position:relative;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-1);aspect-ratio:1;padding:8px;display:grid;place-items:center}
+.matrix .cell.missing{border:2px dashed var(--subtle);color:var(--subtle);font:28px var(--font-words)}
+.options.tiles{grid-template-columns:repeat(4,minmax(0,120px));gap:10px}
+.tile-option{flex-direction:column;align-items:stretch;gap:6px;min-height:0;padding:10px;position:relative}
+.tile-option input{position:absolute;top:10px;left:10px}
+.tile-option .option-letter{position:absolute;top:8px;right:10px;font-size:13px;font-weight:600;color:var(--muted)}
+.tile-option svg.tile{width:78%;margin:18px auto 0}
+.with-tile{display:inline-flex;align-items:center;gap:var(--s-2)}
+svg.tile.mini{width:44px;flex-shrink:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-1)}
+svg.tile.mini.large{width:96px;padding:4px}
+.fig-strike{stroke:var(--alert)}
+.fig-was{opacity:0}
+.strike:not(.striking) .fig-was{opacity:1}
+.strike:not(.striking) .fig-strike{stroke-dasharray:1;stroke-dashoffset:1}
+.strike .fig-strike{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset var(--dur-strike) linear}
+.strike .fig-was{transition:opacity 300ms ease-out}
+.avatar-47{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--peer);color:#fff;font-size:13px;font-weight:700;flex-shrink:0}
+
+/* The offer */
+.response-option{align-items:flex-start}
+.response-option input{margin-top:3px}
+.option-signature{display:block;margin:2px 0}
+.cost-line{display:block;margin-top:2px}
+.mark-field{margin-top:var(--s-4)}
+.we{font-size:17px}
+
+/* The truth: the same words, framed by Item 02 (real text, never an image) */
+.letter{background:#f8f4e8;border:1px solid #e6dfcc;padding:var(--s-5) var(--s-6);border-radius:var(--r-1);color:#2f3b36;font-family:'Bradley Hand','Segoe Print','Snell Roundhand',var(--font-words);font-size:18px;line-height:1.7;box-shadow:var(--shadow-2);transform:rotate(-.3deg);margin:var(--s-4) 0}
+.letter p{margin:0 0 var(--s-4)}
+.letter p:last-child{margin-bottom:0}
+.transcript-card,.relayed{background:var(--surface)}
+.transcript-card p,.relayed p{font-family:var(--font-words);font-size:16px}
+.speech p{font-family:var(--font-words);font-size:17px;padding-left:var(--s-4);border-left:3px solid var(--line-strong)}
+.says{font-weight:600;margin-top:var(--s-4)}
+.end{margin-top:var(--s-6);padding-top:var(--s-4);border-top:1px solid var(--line)}
+.end h2{font-size:24px;margin-top:0}
+.record-card h3,.message-card h3{margin:0 0 var(--s-2)}
+.coordinator{border-left:4px solid var(--peer)}
+.message-card .person-row{padding:0}
+.last-line{font-size:14px;color:var(--ink-2);border:1px solid var(--line);border-radius:var(--r-2);padding:var(--s-3) var(--s-4);background:var(--surface-2)}
+.faint{opacity:.35}
 
 /* Dialog */
 .dialog{width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 48px);padding:0;border:0;border-radius:var(--r-3);box-shadow:var(--shadow-3);background:var(--surface);color:var(--ink)}
@@ -302,6 +324,11 @@ mark{background:var(--amber-soft);padding:0 4px;border-radius:var(--r-1);font-we
   aside.open .record-log{display:block}
   h1{font-size:25px}
   .receipt{grid-template-columns:1fr;gap:2px;padding:var(--s-3) var(--s-4)}
+  .matrix{grid-template-columns:repeat(3,minmax(0,78px));padding:6px;gap:4px}
+  .matrix .cell{padding:5px}
+  .options.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2)}
+  .tile-option svg.tile{width:56%}
+  .letter{padding:var(--s-3) var(--s-4);font-size:17px}
   .receipt dd{margin-bottom:var(--s-2)}
   .card{padding:var(--s-3) var(--s-4)}
 }
@@ -313,10 +340,8 @@ mark{background:var(--amber-soft);padding:0 4px;border-radius:var(--r-1);font-we
   .dep{padding:var(--s-1) 10px}
   .dep-long{display:none}
   .dep-short{display:inline}
-  .status-row{margin:0 calc(-1 * var(--s-3)) calc(-1 * var(--s-2));padding:6px var(--s-3);font-size:12.5px}
-  .status-row ul{gap:2px var(--s-4)}
   .toasts{margin:calc(-1 * var(--s-1)) calc(-1 * var(--s-3)) calc(-1 * var(--s-2))}
-  header:has(.toasts:not(:empty)),header:has(.status-row){flex-wrap:wrap}
+  header:has(.toasts:not(:empty)){flex-wrap:wrap}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}

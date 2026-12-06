@@ -1,7 +1,7 @@
 // Notifications: the bell and its list, and toasts. Derived from the event log (docs/ui.md): the Service notice and each
-// departure move toast when they happen; the missed call and 0347's voice note are shown on the page and listed read.
-import { ui } from '../content';
-import { type State } from '../state';
+// departure move toast when they happen; 0347's message and the missed call are shown on the page and listed read.
+import { ui, offer } from '../content';
+import { methodIndex, type State } from '../state';
 import { hhmm, escape, clock } from '../ui';
 import { reducedMotion } from './motion';
 import { cue } from '../sound';
@@ -14,8 +14,8 @@ export function notifications(s: State): Note[] {
     const note = (kind: string, n: Omit<Note, 'id' | 'at'>) => out.push({ id: `${kind}-${e.at}`, at: e.at, ...n });
     if (e.type === 'assessed') note('sn', { ...ui.notes.notice, toast: true });
     else if (e.type === 'departure' && e.from !== null) note(`d${out.filter(n => n.id.startsWith('d')).length % 10}`, { title: ui.notes.departure, line: `${clock(e.from, e.at)} → ${clock(e.to, e.at)}`, toast: true });
-    else if (e.type === 'voicemail') note('vm', { title: ui.notes.missed, line: ui.notes.voicemail, toast: false });
-    else if (e.type === 'turn') note('vn', { title: ui.notes.voice, line: ui.notes.voiceLine, toast: false });
+    else if (e.type === 'offered') note('m', { title: ui.notes.message('Coordinator 0347'), line: offer.message, toast: false });
+    else if ((e.type === 'response' || e.type === 'left') && methodIndex(s) === 2) note('mc', { title: ui.notes.missed(s.contactName), line: '', toast: false });
   }
   return out.reverse();
 }

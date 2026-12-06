@@ -24,7 +24,7 @@ export interface Stage {
   /** Log lines for an event this stage owns, or null if it is not this stage's. */
   activity(e: Event, s: State): string[] | null;
   /** The sidebar: which stage's steps, and the current step. */
-  step(s: State): { stage: 1 | 2 | 3; current: number };
+  step(s: State): { stage: 1 | 2; current: number };
   /** Handle a `data-action` click. Returns true if handled. */
   click?(action: string, el: HTMLElement, ctx: Context): boolean;
 }

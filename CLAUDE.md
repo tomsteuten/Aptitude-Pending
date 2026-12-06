@@ -40,8 +40,9 @@ Playwright uses `CHROMIUM_PATH`, `/usr/bin/chromium` or `/opt/pw-browsers/chromi
 
 - `src/content.ts`: all player-facing wording, people, matrix specifications. No logic beyond small pure helpers.
 - `src/state.ts`: progression rules, the event log (the single factual history), the save format and `restore()` validation.
-- `src/stages/stageN.ts`: each stage's screens (`shared.ts`: phrases that depend on the player's answers) behind the shared `Stage` interface in `src/stages/types.ts`. `stage1.ts` is the application, `stage2.ts` the offer, the coach, the truth and the end. (Until phase 21 is built, the code still has the overhaul's `stage2.ts` night, `stage3.ts` and `epilogue.ts`.)
-- `src/main.ts`: rendering and input, the header (closing time or departure, bell, sound, and from the offer the status row), the sidebar (steps and *Your record*; on a phone, below the page behind a toggle), the message threads and the departure clock. It re-renders the page on navigation and updates regions in place otherwise.
+- `src/stages/stageN.ts`: each stage's screens (`shared.ts`: phrases that depend on the player's answers) behind the shared `Stage` interface in `src/stages/types.ts`. `stage1.ts` is the application, `stage2.ts` the offer, the coach, the truth and the end.
+- `src/main.ts`: rendering and input, the header (closing time or departure, bell from the assessment, sound), the sidebar (steps and *Your record*; on a phone, below the page behind a toggle), the message threads, the truth's paragraph-by-paragraph reveal, the mark pad and the departure clock. It re-renders the page on navigation and updates regions in place otherwise.
+- `src/matrix.ts`: the pattern tiles for Items 01 and 03 (inline SVG, each with a text description), restored from prototype 28.
 - `src/ui/`: the portal's shared interface components (wording in `docs/ui.md`): `notify.ts` (bell and toasts), `departure.ts` (header closing time and departure), `changes.ts` (tracked changes), `strike.ts` (the sting strikethrough), `dialog.ts` (attachments).
 - `src/sound.ts`: the sound files (`public/sound/`), loaded only once sound is playing; the player's on/off choice.
 - `src/style.css`: a credible, modern HR system, built on design tokens (CSS custom properties) at the top of the file.
