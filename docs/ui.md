@@ -1,6 +1,17 @@
 # The portal's interface (prototype 11)
 
-## The overhaul (December 2026) — read this first
+## The 5-minute version (prototype 30) — read this first
+
+**Where this section and anything below disagree, this section wins.** The game is now two stages (see [`story-bible.md`](story-bible.md)).
+
+- **Header:** brand · *Applications close 23:59 (your time)* → at the assessment *Intake 15 coach departs 23:59* → at the offer one move, old → new (old struck through), announced and logged. Alert outline under 5 minutes. After the coach screen: *Intake 15 coach departed {time}* / *Intake 15 · did not depart*. Phone label as before.
+- **Removed:** the status row, coordinators online, the *Updated* badge, the alert card's repeated use, the voicemail and voice-note players, *Dispute this record*.
+- **Kept:** the bell (from the assessment: the Service notice, the departure move, 0347's message, the missed call), toasts, *Your record* (the log), presence (0347's chip on Item 04 only), tracked changes (the offer: ~~Emergency contact~~ → **Contact on file**), the strike (Item 03's figure and Item 04's choice), the dialog (the coach photo), signing (the declaration, the offer's signature and the mark pad), chat (0347's message at the offer; the *In person* thread at the end).
+- **New, small:** the pattern tiles (inline SVG, each with a text equivalent); the letter frame and the transcript card for the truth (real text, never an image); the record card for Coordinator 0347.
+
+## The overhaul (December 2026)
+
+*Superseded by the section above where they differ.*
 
 The overhauled game (see [`story-bible.md`](story-bible.md)) keeps the portal's look and most components. **Where this section and the older sections below disagree, this section wins.** Older sections describing the allocation board, the approval tracker, the record checks, Withdraw, *held for the boarding list*, departure moves that stay ahead, time away or the glitch describe the previous game (commit `91c4860`, prototype 28).
 

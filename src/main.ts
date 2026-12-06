@@ -1,23 +1,20 @@
 import './style.css';
 import '@fontsource-variable/inter';
-import { titles, secondWindow, nextCandidateId, consoleLine, prototypeLabel, header, soundLine as soundLineText, status, sidebars, ui, about, a3 as a3Text, departure, photos } from './content';
+import { titles, secondWindow, nextCandidateId, consoleLine, prototypeLabel, header, soundLine as soundLineText, sidebars, ui, about, offer, photos, relationships, type Ending } from './content';
 import { strokePath, pointCount, maxStrokes, maxPoints, padWidth, padHeight } from './signature';
 import { setSound, isOn, preference, unlock, isUnlocked, setLoops, setHidden, cue, vibrate, rememberOn, soundState } from './sound';
 import {
-  initial, restore, reduce, storageKey, oldStorageKeys, screens, stage1Screens, stage2Screens, has, find, ending, accepted, clockLive, departureAt, departedAt, lastMove,
-  freshMs, urgentMs, onlineCount, seatState, mySeat, notesOpened, count, aboutErrors, playtestStage1, playtestStage2, playtestEnding, a1Result, a2Result,
-  type Action, type State, type Event,
+  initial, restore, reduce, storageKey, oldStorageKeys, screens, stage1Screens, has, ending, clockLive, departureAt, departedAt, lastMove, methodIndex,
+  freshMs, urgentMs, playtestOffer, playtestEnd, type Action, type State, type Event, type PlaytestAnswers,
 } from './state';
-import { hhmmss, clock, num, button, photoView, restartButton, restartConfirm } from './ui';
+import { hhmmss, clock, button, photoView, restartButton, restartConfirm } from './ui';
 import { bell, refreshBell, toggleBell, bellOpen, notifications, toast, clearToasts, keepToasts } from './ui/notify';
 import { departurePill, syncDeparture, departureKey, type DepartureText } from './ui/departure';
 import { playStrikes, resetStrikes } from './ui/strike';
 import { openDialog } from './ui/dialog';
 import { reducedMotion } from './ui/motion';
-import { stage1, signatureRegion, setTypingSignature, tryAbout } from './stages/stage1';
-import { stage2 } from './stages/stage2';
-import { stage3 } from './stages/stage3';
-import { contact } from './stages/shared';
+import { stage1, signatureRegion, setTypingSignature, tryAbout, aboutProblems } from './stages/stage1';
+import { stage2, responseChanged } from './stages/stage2';
 import type { Context, Msg, Stage } from './stages/types';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -26,7 +23,7 @@ let state: State = initial(Date.now());
 let secondary = true;
 let booting = true;
 
-const stages: Stage[] = [stage1, stage2, stage3];
+const stages: Stage[] = [stage1, stage2];
 const stageOf = (s: State): Stage => stages.find(d => d.screens.includes(s.screen)) ?? stage1;
 const at = (screen: string) => (screens as readonly string[]).indexOf(screen);
 
@@ -38,7 +35,6 @@ function send(action: Action, focus: string | null | undefined = undefined) {
   if (secondary) return;
   const before = state.events.length, screenBefore = state.screen;
   const notesBefore = new Set(notifications(state).map(n => n.id));
-  const onlineBefore = onlineCount(state);
   state = reduce(state, action);
   save();
   const added = state.events.slice(before);
@@ -47,20 +43,16 @@ function send(action: Action, focus: string | null | undefined = undefined) {
   for (const n of notifications(state).reverse()) if (!notesBefore.has(n.id) && n.toast && !state.read.includes(n.id)) { toast(n); markRead([n.id]); }
   const lines = added.flatMap(activity).map(l => l.replace(/<[^>]+>/g, ''));
   if (added.some(e => e.type === 'assessed')) lines.push(header.switched);
-  if (onlineCount(state) !== onlineBefore) lines.push(`${status.online(onlineCount(state))}.`);
   if (lines.length) announce(lines.join(' '));
   sounds(added);
 }
 function sounds(added: Event[]) {
   for (const e of added) {
     if (e.type === 'answered') cue('print');
-    else if (e.type === 'about' || (e.type === 'offer' && e.accepted)) cue('stamp');
-    else if (e.type === 'a1' && a1Result(state)?.applied) cue('stamp');
-    else if (e.type === 'a2' && ['listed', 'self'].includes(a2Result(state)!.kind)) cue('stamp');
-    else if (e.type === 'a3' && e.adopt) cue('stamp');
-    else if (e.type === 'final' && e.choice !== 'revoke') cue('stamp');
-    else if (e.type === 'voicemail') { cue('buzz'); vibrate(); }
-    else if (e.type === 'boarding') cue('announce', 2000);
+    else if (e.type === 'about' || (e.type === 'response' && e.choice === 'accept')) cue('stamp');
+    else if (e.type === 'offered') cue('announce', 1500);
+    // By phone: the missed call buzzes as the coach screen opens.
+    if ((e.type === 'response' || e.type === 'left') && methodIndex(state) === 2) { cue('buzz', e.type === 'response' && e.choice === 'accept' ? 900 : 300); vibrate(); }
   }
 }
 function markRead(ids: string[]) {
@@ -86,8 +78,10 @@ function logHtml() {
 // ---- Header, status row, sidebar --------------------------------------------------------------------------
 function pillText(now: number): DepartureText {
   const k = ending(state);
-  if (k === 'revoked') return { kind: 'did-not' };
-  if (k && (state.screen === 'departed' || state.screen === 'morning')) return { kind: 'departed', time: clock(departedAt(state), now) };
+  if (k === 'mark') return { kind: 'did-not' };
+  const gone = departedAt(state);
+  if (k && gone !== null && gone <= now) return { kind: 'departed', time: clock(gone, now) };
+  if (k) return { kind: 'departs', time: clock(departureAt(state), now), from: null, urgent: false };
   if (!has(state, 'assessed')) return { kind: 'closing', time: clock(state.closing, now) };
   const m = lastMove(state), dep = departureAt(state);
   const fresh = m && m.from !== null && now - m.at < freshMs ? clock(m.from, now) : null;
@@ -97,22 +91,11 @@ const speaker = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="tr
 const soundToggle = () => `<button type="button" class="sound-toggle" data-action="sound" aria-label="${isOn() ? ui.soundOn : ui.soundOff}">${speaker}${isOn()
   ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
   : '<path d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'}</svg><span class="sound-text">${isOn() ? ui.soundOn : ui.soundOff}</span></button>`;
-const showBell = () => at(state.screen) >= at('offer');
+const showBell = () => at(state.screen) >= at('assessed');
 function headerHtml() {
   return `<header><span class="brand"><span class="brand-mark" aria-hidden="true">a<span>p</span></span><span class="brand-name">${header.brand}</span></span>
   <span class="header-middle">${departurePill(pillText(Date.now()))}</span>
-  <span class="header-tools">${showBell() ? bell(state) : ''}${soundToggle()}</span>${statusRow()}</header>`;
-}
-function statusRow() {
-  if (!accepted(state) || state.screen === 'morning') return '';
-  const seat = seatState(state);
-  const items = [
-    `${status.seat(contact(state))} · <span class="${seat ? 'alert-text' : ''}">${status.seatStates[seat]}</span>`,
-    mySeat(state) ? status.you : `<span class="alert-text">${status.youNone}</span>`,
-    status.online(onlineCount(state)),
-    notesOpened(state) ? status.precedents(num(count(state))) : '',
-  ].filter(Boolean);
-  return `<section class="status-row" id="status-row" aria-label="${status.label}"><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul></section>`;
+  <span class="header-tools">${showBell() ? bell(state) : ''}${soundToggle()}</span></header>`;
 }
 let recordOpen = false;
 function sidebar() {
@@ -148,6 +131,7 @@ function render(focus: string | null = 'h1') {
   keepToasts();
   syncDeparture();
   runThreads();
+  runReveal();
   playStrikes(document, state.played, id => { state = reduce(state, { type: 'played', id }); save(); });
   watchComment();
   syncSound();
@@ -210,7 +194,28 @@ function runThreads() {
   instantThreads = false;
 }
 
-// ---- The example item: Ellery's comment changes while it is out of view --------------------------------------------
+// ---- The truth: each paragraph appears in turn, about a second apart (at once under reduced motion and on a reload) ----------
+const revealMs = 1000;
+const revealed = new Set<string>();
+function runReveal() {
+  const box = document.querySelector<HTMLElement>('[data-reveal]');
+  if (!box) return;
+  const steps = [...box.querySelectorAll<HTMLElement>('[data-step]')];
+  const key = state.screen, gen = generation;
+  const done = () => { revealed.add(key); document.querySelectorAll<HTMLElement>('[data-after="reveal"]').forEach(el => { el.hidden = false; }); };
+  if (revealed.has(key) || state.enteredAt < bootAt - 500 || reducedMotion()) { done(); return; }
+  steps.forEach((el, i) => { if (i) el.hidden = true; });
+  let i = 1;
+  const step = () => {
+    if (gen !== generation) return;
+    if (i >= steps.length) { done(); return; }
+    steps[i++].hidden = false;
+    window.setTimeout(step, revealMs);
+  };
+  window.setTimeout(step, revealMs);
+}
+
+// ---- The example item: 0347's comment changes while it is out of view --------------------------------------------
 let commentObserver: IntersectionObserver | null = null;
 let commentSeen = false;
 function changeComment() {
@@ -230,8 +235,8 @@ function watchComment() {
 
 // ---- Sound ---------------------------------------------------------------------------------------------------
 function syncSound() {
-  const playingScreen = !['posting', 'departed', 'morning'].includes(state.screen) && !(state.screen === 'offer' && find(state, 'offer'));
-  setLoops({ hum: !secondary && has(state, 'started') && playingScreen, coach: !secondary && state.screen === 'departure' && clockLive(state) });
+  const playingScreen = !['posting', 'coach', 'truth'].includes(state.screen);
+  setLoops({ hum: !secondary && has(state, 'started') && playingScreen, coach: !secondary && state.screen === 'offer' && clockLive(state) });
 }
 function startSound() {
   const first = preference() === null;
@@ -252,13 +257,11 @@ function resumeSound() {
 addEventListener('pointerdown', resumeSound);
 addEventListener('keydown', resumeSound);
 
-// ---- Pads: the signature (About you) and the player's own mark (Assignment 3) ---------------------------------------
+// ---- Pads: the signature (About you) and the player's own mark (the offer) ---------------------------------------
 let markStrokes: number[][] = [];
 function markMark(strokes: number[][]) {
   markStrokes = strokes;
-  const b = document.querySelector<HTMLButtonElement>('[data-action="mark"]');
-  const typed = document.querySelector<HTMLInputElement>('#typed-mark')?.value.trim();
-  if (b) b.disabled = !markStrokes.length && !typed;
+  if (strokes.length) { const er = document.querySelector<HTMLElement>('#response-error'); if (er) er.hidden = true; }
 }
 let drawing: { stroke: number[]; path: SVGPathElement; kind: 'signature' | 'mark' } | null = null;
 function padPoint(pad: SVGSVGElement, e: PointerEvent): [number, number] {
@@ -313,21 +316,15 @@ app.addEventListener('input', e => {
     state = reduce(state, { type: 'sign', signature: text ? { kind: 'typed', text: el.value.slice(0, 40) } : null }); save();
     const tag = document.querySelector('#signature-region .sign-tag'); if (tag) tag.classList.toggle('filled', !!text), tag.querySelector('.sign-tag-label')!.textContent = text ? about.signed : about.signHere;
   }
-  if (el.id === 'typed-mark') markMark(markStrokes);
+  if (el.id === 'typed-mark') { const er = document.querySelector<HTMLElement>('#response-error'); if (er) er.hidden = true; }
 });
 app.addEventListener('change', e => {
   const el = e.target as HTMLInputElement;
   if (el.id === 'rel') { state = reduce(state, { type: 'select', field: 'rel', value: Number(el.value) }); save(); }
   if (el.id === 'declare') { state = reduce(state, { type: 'declare', value: el.checked }); save(); }
-  if (el.type === 'radio' && (el.name === 'relocate' || el.name === 'health')) { state = reduce(state, { type: 'select', field: el.name, value: Number(el.value) }); save(); }
   if (el.type === 'radio' && el.name === 'example') { state = reduce(state, { type: 'select', field: 'exampleAnswer', value: Number(el.value) }); save(); const er = document.querySelector<HTMLElement>('#example-error'); if (er) er.hidden = true; }
   if (el.type === 'radio' && el.name === 'answer') { const er = document.querySelector<HTMLElement>('#answer-error'); if (er) er.hidden = true; }
-  if (el.type === 'radio' && el.name === 'decision') {
-    const gift = document.querySelector<HTMLElement>('#gift-field'); if (gift) gift.hidden = el.value !== 'give';
-    const b = document.querySelector<HTMLElement>('#submit-final');
-    if (b) { b.textContent = el.value === 'revoke' ? departure.revokeButton : departure.submit; b.classList.toggle('danger', el.value === 'revoke'); }
-    const er = document.querySelector<HTMLElement>('#decision-error'); if (er) er.hidden = true;
-  }
+  if (el.type === 'radio' && el.name === 'response') responseChanged(el.value);
 });
 app.addEventListener('click', e => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-action]'); if (!el) return;
@@ -339,16 +336,16 @@ app.addEventListener('click', e => {
   switch (action) {
     case 'start': startSound(); send({ type: 'start', now, zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone' }); break;
     case 'about': {
-      if (Object.values(aboutErrors(state)).some(Boolean)) {
+      if (Object.values(aboutProblems(state)).some(Boolean)) {
         tryAbout(); render(null);
-        const first = Object.entries(aboutErrors(state)).find(([, v]) => v)![0];
-        const target = { name: '#first-name', contact: '#contact-name', rel: '#rel', relocate: 'input[name="relocate"]', health: 'input[name="health"]', declare: '#declare', sign: '#signature-region button, #typed-signature' }[first]!;
+        const first = Object.entries(aboutProblems(state)).find(([, v]) => v)![0];
+        const target = { name: '#first-name', contact: '#contact-name', rel: '#rel', declare: '#declare', sign: '#signature-region button, #typed-signature' }[first]!;
         document.querySelector<HTMLElement>(target)?.focus();
         break;
       }
       send({ type: 'about', now }); break;
     }
-    case 'next': case 'accept': case 'decline': send({ type: action, now }); break;
+    case 'next': send({ type: action, now }); break;
     case 'sound': setSound(!isOn()); if (has(state, 'started')) unlock(); refreshSound(); document.querySelector<HTMLElement>('header .sound-toggle')?.focus(); break;
     case 'sound-line': setSound(!isOn()); unlock(); refreshSound(); document.querySelector<HTMLElement>('[data-action="sound-line"]')?.focus(); break;
     case 'sign-type': setTypingSignature(true); state = reduce(state, { type: 'sign', signature: null }); save(); refreshSignature('#typed-signature'); break;
@@ -357,10 +354,10 @@ app.addEventListener('click', e => {
     case 'mark-clear': document.querySelectorAll('#mark-pad path').forEach(p => p.remove()); markMark([]); break;
     case 'bell': toggleBell(state, markRead); break;
     case 'record-toggle': recordOpen = !recordOpen; el.setAttribute('aria-expanded', String(recordOpen)); document.querySelector('#details')?.classList.toggle('open', recordOpen); break;
-    case 'photo': { const key = el.dataset.photo as keyof typeof photos; openDialog(key === 'hives' ? a3Text.hivesLabel : departure.coach, photoView(key, key === 'hives' ? a3Text.hivesCaption : departure.coach), el); break; }
+    case 'photo': { const key = el.dataset.photo as keyof typeof photos; openDialog(offer.coachLabel, photoView(key, offer.coach), el); break; }
     case 'reset': { const p = el.closest<HTMLElement>('[data-restart]'); if (p) { p.innerHTML = restartConfirm(); p.querySelector<HTMLElement>('#reset-question')?.focus(); } break; }
     case 'reset-cancel': closeReset(); break;
-    case 'reset-confirm': try { localStorage.removeItem(storageKey); } catch { /* storage unavailable */ } state = initial(now); delivered.clear(); save(); render(); break;
+    case 'reset-confirm': try { localStorage.removeItem(storageKey); } catch { /* storage unavailable */ } state = initial(now); delivered.clear(); revealed.clear(); save(); render(); break;
   }
 });
 function closeReset() {
@@ -434,20 +431,28 @@ async function claim(takeover = false, attempt = 0) {
   loadApplication();
 }
 
-// ---- Playtest switches: ?t=stage2, ?t=stage3, ?t=epilogue, and &fast --------------------------------------------------
+// ---- Playtest switches: ?t=offer (&fast), ?t=end (&ending= &via= &rel= &chose=), and &fast alone at the offer ---------------
+const pick = <T extends string>(v: string | null, list: readonly T[]) => (list as readonly string[]).indexOf(v ?? '');
 function startApplication() {
   const params = new URLSearchParams(location.search);
   const t = params.get('t'), fast = params.has('fast');
   const now = Date.now(), zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown zone';
-  const live = clockLive(state);
-  if (t === 'stage2' && !(live && stage2Screens.includes(state.screen))) state = playtestStage1(now, zone);
-  if (t === 'stage3' && !(live && ['turn', 'departure'].includes(state.screen))) state = playtestStage2(now, zone);
-  if (t === 'epilogue') state = ending(state) ? { ...state, screen: 'morning' } : reduce(playtestEnding(now, zone), { type: 'next', now });
+  const answers = (): PlaytestAnswers => {
+    const rel = pick(params.get('rel'), ['partner', 'parent', 'child', 'sibling', 'friend', 'other'] as const);
+    const via = pick(params.get('via'), ['person', 'writing', 'phone', 'someone'] as const);
+    const chose = pick(params.get('chose'), ['haddad', 'okonkwo', 'neither'] as const);
+    return { rel: rel >= 0 ? rel : relationships.indexOf('Friend'), via: via >= 0 ? via : 1, chose: chose >= 0 ? chose : 0 };
+  };
+  if (t === 'offer') state = playtestOffer(now, zone, answers());
+  if (t === 'end') {
+    const k = (['stayed', 'mark', 'declined', 'left'] as const)[pick(params.get('ending'), ['stayed', 'mark', 'declined', 'left'] as const)] ?? 'stayed';
+    state = playtestEnd(now, zone, k as Ending, answers());
+  }
   if (fast) state = reduce(state, { type: 'fast', now });
   if (t || fast) {
     state = reduce(state, { type: 'read', ids: notifications(state).map(n => n.id) });
     save();
-    params.delete('t'); params.delete('fast');
+    for (const k of ['t', 'fast', 'ending', 'via', 'rel', 'chose']) params.delete(k);
     history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`);
   }
   if (stage1Screens.includes(state.screen) && state.screen !== 'posting' && !has(state, 'started')) state = { ...state, screen: 'posting' };

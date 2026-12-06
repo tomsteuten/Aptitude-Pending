@@ -42,11 +42,9 @@ export const attachment = (key: keyof typeof photos, label: string, caption: str
   <span class="attachment-text"><span class="attachment-label">${label}</span><span class="caption">${caption}</span></span></button>`;
 export const photoView = (key: keyof typeof photos, caption: string, cls = '') => {
   const p = photos[key];
-  return `<figure class="photo${cls ? ` ${cls}` : ''}"><img src="${import.meta.env.BASE_URL}${p.src}" alt="${escape(p.alt)}" width="${p.width}" height="${p.height}" decoding="async"/><figcaption>${caption}</figcaption></figure>`;
+  return `<figure class="photo${cls ? ` ${cls}` : ''}"><img src="${import.meta.env.BASE_URL}${p.src}" alt="${escape(p.alt)}" width="${p.width}" height="${p.height}" decoding="async"/>${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`;
 };
 
-/** The "Updated" badge: the Service closed a loophole. */
-export const updatedBadge = (text: string) => `<span class="updated-badge">${text}</span>`;
 /** Coordinator 0347's chip. */
 export const viewingChip = (text = ui.viewing) => `<span class="viewing"><span class="avatar" aria-hidden="true">47</span><span>${text}</span></span>`;
 

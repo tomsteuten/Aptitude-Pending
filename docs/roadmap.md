@@ -18,7 +18,19 @@ Claude reads this file, the story bible and `CLAUDE.md`, then:
 
 Questions come all at once, at the start, and only when a decision really belongs to the owner.
 
+## The 5-minute version (decided December 2026)
+
+Prototype 29 (the three-stage overhaul) was still too dense for its length: the owner and the AI playtesters lost track of names, numbers and rules, and the ending explained nothing. So the game is cut to about five minutes, with an explanation at the end:
+
+- **Stage 1:** a real-feeling application with two pattern items. The figures item strikes one figure and removes a place. The lie is Item 04, recorded by Coordinator 0347.
+- **Stage 2:** the offer and one response by hand (accept with your signature, sign with a mark of your own, or decline) against the real clock. Then the truth.
+- **The truth:** the coach is how the Interruption takes people, and Coordinator 0347 is the player's emergency contact, who rigged the application so the player would come last and be safe. It is told in the medium the player chose in Item 02, and closes with a line that depends on the relationship.
+- **Cut:** the night, the precedent count, Ellery, 0402, the Intake 15 people, the status row, voice notes.
+- Prototype 29 is commit **`782b917`**.
+
 ## The overhaul (decided December 2026)
+
+*Superseded by the 5-minute version above; kept for the reasoning.*
 
 Human players kept finding the game intriguing for a few minutes, then plain and disjointed. A design session with the owner and a fresh-eyes review by an agent that played the live build agreed why: the best reveal (Item 03) came at minute four and the rest repeated it; later choices were blind (strangers, rule chains, endings that converged); the game kept overriding the player; nothing escalated; and the player changed role three times with no question carried through. Recorded in [`playtest.md`](playtest.md#the-overhaul-december-2026).
 
@@ -77,7 +89,15 @@ So, for v1:
 
 | 14d | Fix pass on the allocation stage (prototype 28) | PR #33 |
 
-### Next: the overhaul
+### Next: the 5-minute version
+
+| # | Phase | Done when |
+|---|---|---|
+| 20 | **Wording for the 5-minute version.** The bible, `opening-sequence.md` and `stage-2.md` rewritten; `stage-3.md` removed; `CLAUDE.md`, `ui.md`, `sound.md` updated. Docs only. | Committed |
+| 21 | **Build the 5-minute version.** Rebuild Stage 1 (with the pattern items, from `src/matrix.ts` at commit `91c4860`) and Stage 2 (the offer, the response, the coach, the truth, the end) on the existing shell; remove the night, Departure, the epilogue and their tests; bump `saveVersion` and `storageKey`; Playwright journeys for every ending, every Item 02 medium, the clock running out (`page.clock`), keyboard use, reload recovery and the phone layout; screenshots at 1280 and 390; `package.json` 0.30.0. One PR, merged when build and the full suite pass. | Prototype 30 merged |
+| 22 | **Polish after the owner's phone test**, then human playtests (three friends, watched silently, then asked to explain the ending in two sentences). | Owner happy |
+
+### The overhaul (done; superseded)
 
 | # | Phase | Done when |
 |---|---|---|
