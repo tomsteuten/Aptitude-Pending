@@ -1,16 +1,16 @@
 // Stage 1 (Day 1) — the application. Wording in docs/opening-sequence.md.
 import {
-  candidateId, nextCandidateId, posting, details, example, items, choiceOutcome, criterionNames, rankReason, applicants, ellery, offer,
+  candidateId, nextCandidateId, posting, details, emergency, contactMax, example, items, choiceOutcome, criterionNames, rankReason, applicants, ellery, offer,
   rotationItem, countItem, recordedCountTile, countApplied, cardItem, cardApplied, changedComment, recordedAsApplied, postingDetails, nextStage, deadline,
-  takenIntoAccount, declaration, cliffhanger, elleryAnnotation, ui, itemCount, recordedLine, availabilityShared, type Item, type Behaviour,
+  declaration, cliffhanger, elleryAnnotation, ui, itemCount, recordedLine, availabilityShared, type Item,
   departure, departureLog, applicantName,
 } from '../content';
 import { portrait, person } from '../portrait';
 import { strokePath, padWidth, padHeight } from '../signature';
 import { matrixFigure, tileOptions, tileSvg, describe, type Tile } from '../matrix';
 import { passedLine, recordsLine } from './stage4';
-import { stage1Screens, startedAt, criterion, confirmed, applied, canSubmitAbout, dayOneEndedAt, onStage2, epilogueSeen, stageMove, departureNoted, withdrewAtDeparture, nextApplicant, type Event, type State } from '../state';
-import { escape, hhmm, duration, nameOf, thanks, you, itemNumber, optionName, button, radios, approvedBy, restartLink, noticeSlot, departureChange, departureCard, pad } from '../ui';
+import { stage1Screens, criterion, confirmed, applied, canSubmitAbout, dayOneEndedAt, onStage2, epilogueSeen, stageMove, departureNoted, withdrewAtDeparture, nextApplicant, type Event, type State } from '../state';
+import { escape, hhmm, duration, nameOf, thanks, you, itemNumber, button, radios, approvedBy, restartLink, noticeSlot, departureChange, departureCard, pad } from '../ui';
 import type { Stage } from './types';
 import { viewing } from '../ui/presence';
 import { strikeAttrs } from '../ui/strike';
@@ -21,7 +21,7 @@ import { signTag } from '../ui/tracker';
 function activity(e: Event, s: State): string[] | null {
   switch (e.type) {
     case 'started': return [`Started · ${hhmm(e.at)} local time (${escape(e.zone)}).`];
-    case 'about': return [...(e.alsoEntered ? [`Name: ${s.name ? nameOf(s) : 'none'} (also entered: ${escape(e.alsoEntered)}).`] : []), e.relocate === 2 ? 'Relocation: none. Shared with Intake 15.' : 'Relocation shared with Intake 15.', 'Declaration signed.'];
+    case 'about': return [...(e.alsoEntered ? [`Name: ${s.name ? nameOf(s) : 'none'} (also entered: ${escape(e.alsoEntered)}).`] : []), emergency.logged(escape(e.contact)), e.relocate === 2 ? 'Relocation: none. Shared with Intake 15.' : 'Relocation shared with Intake 15.', 'Declaration signed.'];
     case 'example': return ['R. Ellery (0291): coordinator application withdrawn.'];
     case 'applied':
       if (e.item === 'choice') return ['Item 03 applied to Intake 14.', ...choiceOutcome[e.value]];
@@ -77,6 +77,11 @@ function aboutPage(s: State) {
   <label class="field-label" for="first-name">First name <span class="caption">(optional)</span></label>
   <input id="first-name" class="text" type="text" autocomplete="given-name" maxlength="40" value="${nameOf(s)}" aria-describedby="name-hint"/>
   <p class="caption" id="name-hint">Used only in this browser.</p>
+  <fieldset class="emergency"><legend>${emergency.legend}</legend><p class="caption" id="contact-hint">${emergency.hint}</p>
+    <label class="field-label" for="contact-name">${emergency.name}</label>
+    <input id="contact-name" class="text" type="text" autocomplete="off" maxlength="${contactMax}" required value="${escape(s.contact)}" aria-describedby="contact-hint"/>
+    <p class="field-error" id="contact-error" hidden>${emergency.empty}</p>
+    <fieldset class="nested"><legend>${emergency.relationship.prompt}</legend>${radios(emergency.relationship.id, emergency.relationship.options, s.about[emergency.relationship.id], false)}</fieldset></fieldset>
   ${details.map(d => `<fieldset><legend>${d.prompt}</legend>${radios(d.id, d.options, s.about[d.id], false)}</fieldset>`).join('')}
   <fieldset class="declaration"><legend>${declaration.legend}</legend><p>${declaration.text}</p><div id="signature-region">${signatureRegion(s)}</div></fieldset>
   <div class="actions">${button('Continue →', 'next', true, !canSubmitAbout(s))}</div>`;
@@ -152,37 +157,17 @@ export function rankingTable(rows: Row[], caption: string) {
   <tbody>${rows.map(([rank, who, place, mark]) => rank === '…' ? '<tr class="gap"><td colspan="3">…</td></tr>' : `<tr class="${mark ? 'mark' : ''}"><td>${rank}</td><td>${who}</td><td>${place}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
-/** The first thing the player actually did, in priority order. The fastest item is always available. */
-function behaviour(s: State): Behaviour {
-  const ev = s.events;
-  const last = <T extends Event['type']>(t: T) => [...ev].reverse().find(e => e.type === t) as Extract<Event, { type: T }> | undefined;
-  const considered = last('considered');
-  if (considered) return { kind: 'considered', item: itemNumber(considered.item), option: optionName(considered.item, considered.option) };
-  const changed = last('changed');
-  if (changed) return { kind: 'changed', item: itemNumber(changed.item) };
-  const done = ev.filter((e): e is Extract<Event, { type: 'applied' }> => e.type === 'applied');
-  const slowest = [...done].sort((a, b) => b.duration - a.duration)[0];
-  if (slowest && slowest.duration >= 20_000) return { kind: 'slow', item: itemNumber(slowest.item), seconds: Math.round(slowest.duration / 1000) };
-  const away = last('away');
-  if (away) return { kind: 'away', duration: duration(away.duration) };
-  const about = ev.find(e => e.type === 'about') as Extract<Event, { type: 'about' }> | undefined;
-  if (about?.alsoEntered) return { kind: 'name', name: s.name ? nameOf(s) : null };
-  const fastest = [...done].sort((a, b) => a.duration - b.duration)[0];
-  return { kind: 'fast', item: itemNumber(fastest.item), seconds: Math.round(fastest.duration / 1000) };
-}
-
 const ownRow = (s: State): Row => { const t = recordedTile(s, 'm3'); return ['31', `<span class="with-tile">${t ? tileSvg(t, 'tile mini') : ''}Candidate ${candidateId} · ${you(s)}</span>`, 'Not offered', true]; };
 
 function statusPage(s: State, notice: string) {
   const c = criterion(s)!;
-  const reason = `${rankReason(c, hhmm(startedAt(s)!), s.about.health)} ${takenIntoAccount(behaviour(s))}`;
   const rows: Row[] = [
     ...applicants.slice(0, 3).map((n, i): Row => [String(i + 1), person(n), 'Offered']),
     ['…', '', ''], ['29', person(applicants[28]), 'Offered'], ['30', person(ellery), 'Offered'], ownRow(s)];
   return `${notice}<div class="eyebrow">Candidate ${candidateId} <span>/</span> Status</div><h1 tabindex="-1">Application status</h1>
   <dl class="fields"><dt>Candidate</dt><dd>${candidateId}${s.name ? ` · ${nameOf(s)}` : ''}</dd><dt>Eligibility</dt><dd><strong>Under review</strong></dd></dl>
   <p>Intake 15 uses the criterion selected in Item 05: <strong>${criterionNames[c]}</strong>.</p>
-  <p class="lead">Under this criterion, your application ranks <strong>31 of 31</strong>. ${reason}</p>
+  <p class="lead">Under this criterion, your application ranks <strong>31 of 31</strong>. ${rankReason}</p>
   ${rankingTable(rows, 'Intake 15 · 30 places · 31 applicants')}
   <h2>Recorded responses</h2><dl class="fields">${items.map(i => {
     const e = applied(s, i.id); if (!e) return '';

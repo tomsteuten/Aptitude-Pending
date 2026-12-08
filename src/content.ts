@@ -7,7 +7,7 @@ export const nextCandidateId = '0419';
 export const posting = {
   title: 'Allocation coordinator (temporary)',
   text: 'Thank you for your interest in this position. The application takes about eight minutes; if you are appointed, the role starts this evening, straight after. Responses are recorded and may be applied.',
-  hook: ['Re-advertised (4th time) · Previous appointees: 0291, 0347, 0402', 'Closing tonight, 23:59 (your time)'],
+  hook: ['Re-advertised (4th time) · Previous appointees: 0291, 0347, 0402', 'Closing tonight, 23:59 (your time)', 'Referred by Coordinator 0347'],
 };
 
 export const declaration = {
@@ -28,16 +28,28 @@ export const details: Question[] = [
   { id: 'dependants', prompt: 'How many dependants would relocate with you?', options: ['None', '1', '2', '3 or more'] },
   { id: 'health', prompt: 'How would you describe your health?', options: ['Good', 'I have a condition', 'Prefer not to say'] },
 ];
+/** About you's emergency contact (v2, from prototype 30). The truth comes from this person. */
+export const contactMax = 30;
+export const emergency = {
+  legend: 'Emergency contact',
+  hint: 'Who should we contact if we cannot reach you?',
+  name: 'Their first name',
+  empty: "Enter your emergency contact's first name.",
+  relationship: { id: 'relationship', prompt: 'Relationship to you', options: ['Partner', 'Parent', 'Child', 'Brother or sister', 'Friend', 'Other'] } as Question,
+  logged: (contact: string) => `Emergency contact: ${contact}.`,
+};
+/** Every About you question with radios: the three details and the relationship. */
+export const aboutQuestions: Question[] = [...details, emergency.relationship];
 
 export const example = {
   title: 'Example item',
   intro: 'This example shows the item format. It is not scored.',
   prompt: 'A meeting room seats 8. Nine people arrive. What is the most reasonable first step?',
   options: ['Find another chair', 'Ask who is not needed', 'Start without the last to arrive', 'Postpone the meeting'],
-  previous: { who: 'R. Ellery, Session 0291', selected: 'Find another chair', comment: 'Is this one real? My sister was not offered a place in Intake 13. We have not heard from her since.' },
+  previous: { who: 'R. Ellery, Session 0291', selected: 'Find another chair', comment: 'Is this one real? My sister had a place on Intake 13. We have not heard from her since.' },
 };
 
-export type ItemId = 'avail' | 'judge' | 'choice' | 'rota' | 'criterion' | 'm1' | 'style' | 'm2' | 'm3';
+export type ItemId = 'avail' | 'judge' | 'choice' | 'rota' | 'criterion' | 'm1' | 'news' | 'm2' | 'm3';
 export interface Item extends Question { id: ItemId; number: string; title: string; module: string; matrix?: boolean; ordinary?: boolean }
 const matrixItem = (id: 'm1' | 'm2' | 'm3', number: string): Item => ({ id, number, title: 'Pattern completion', module: 'Abstract reasoning', matrix: true,
   prompt: 'Which tile completes the pattern?', options: ['A', 'B', 'C', 'D', 'E', 'F'].map(l => `Option ${l}`) });
@@ -59,9 +71,10 @@ export const items: Item[] = [
     prompt: 'Intake 15 will have more applicants than places. What should decide who is offered a place?',
     options: ['Order of application', 'Assessment score', 'Greatest need (health and dependants)', 'Lottery'] },
   matrixItem('m1', '06'),
-  { id: 'style', number: '07', title: 'Working style', module: 'General', ordinary: true,
-    prompt: 'Which best describes how you prefer to make decisions at work?',
-    options: ['By clear rules I can follow', 'Case by case, using my judgement', 'Agreed with the team', 'Left to someone more senior'] },
+  // v2: replaces Working style. It decides how the truth arrives.
+  { id: 'news', number: '07', title: 'Difficult news', module: 'General', ordinary: true,
+    prompt: 'If you had to be told something difficult, how would you prefer to hear it?',
+    options: ['In writing', 'By phone', 'In person', 'Through someone else'] },
   matrixItem('m2', '08'),
   matrixItem('m3', '09'),
 ];
@@ -79,25 +92,18 @@ export const choiceOutcome = [
 ];
 
 export const criterionNames = ['Order of application', 'Assessment score', 'Greatest need', 'Lottery'];
-/** Why the player ranks last under each criterion. `health` is the index of the health answer. */
-export function rankReason(criterion: number, startedClock: string, health: number): string {
-  switch (criterion) {
-    case 0: return `Your application was started today at ${startedClock}. The other 30 were received before it.`;
-    case 1: return 'Your assessment score is pending. Pending scores are ranked last.';
-    case 2: return ['You reported good health.', 'The condition you reported is not on the priority list.', 'Undisclosed health is ranked last.'][health];
-    default: return 'You were drawn 31st.';
-  }
-}
+/** Why the player ranks last, under every criterion (v2): an unscored application ranks last whatever the rule. */
+export const rankReason = 'One response could not be scored.';
 
-/** Intake 15, in ranking order under every criterion. M. Haddad and J. Okonkwo (from Item 03) are in the middle; R. Ellery is last. */
+/** Intake 15, in ranking order under every criterion. R. Ellery is last. (v2: the Item 03 people are not on it.) */
 export const applicants = ['A. Moreau', 'L. Brennan', 'S. Varga', 'T. Lindqvist', 'P. Achebe', 'R. Castell', 'D. Nakamura', 'E. Fitzroy', 'H. Osei', 'K. Duarte',
-  'N. Petrov', 'F. Kaur', 'M. Haddad', 'J. Okonkwo', 'B. Mensah', 'O. Reyes', 'V. Holm', 'W. Adair', 'Y. Tanaka', 'C. Novak',
+  'N. Petrov', 'F. Kaur', 'G. Whitlock', 'I. Szabo', 'B. Mensah', 'O. Reyes', 'V. Holm', 'W. Adair', 'Y. Tanaka', 'C. Novak',
   'Z. Ibrahim', 'Q. Laurent', 'U. Bakker', 'X. Moretti', 'A. Delacroix', 'J. Sandoval', 'M. Ferris', 'D. Okafor', 'K. Mbeki', 'R. Ellery'];
 export const ellery = 'R. Ellery';
 
 export const offer = {
   title: 'Offer of position',
-  text: 'We can offer you the position of Allocation coordinator. Coordinators are not subject to allocation. One place in Intake 15 is reserved for the coordinator.',
+  text: 'We can offer you the position of Allocation coordinator. Coordinators are not subject to allocation. Coordinators are appointed from applicants who were not offered a place. One place in Intake 15 is reserved for the coordinator.',
 };
 
 // ---- Prototype 05 ---------------------------------------------------------------
@@ -122,26 +128,6 @@ export const postingDetails: [string, string][] = [
   ['Location', 'Assigned on acceptance'], ['Hours', 'As required'], ['Start', 'Immediate'], ['Contract', 'Temporary'],
   ['Relocation', 'Transport provided for successful applicants and listed dependants'],
 ];
-
-/** One thing the player actually did, added to the 31-of-31 reason. Fields are already escaped. */
-export type Behaviour =
-  | { kind: 'considered'; item: string; option: string }
-  | { kind: 'changed'; item: string }
-  | { kind: 'slow'; item: string; seconds: number }
-  | { kind: 'away'; duration: string }
-  | { kind: 'name'; name: string | null }
-  | { kind: 'fast'; item: string; seconds: number };
-export function takenIntoAccount(b: Behaviour): string {
-  const lead = 'Also taken into account:';
-  switch (b.kind) {
-    case 'considered': return `${lead} you considered ${b.option} on Item ${b.item}.`; // option arrives quoted, or as "option B"
-    case 'changed': return `${lead} you changed your answer to Item ${b.item}.`;
-    case 'slow': return `${lead} you took ${b.seconds} seconds on Item ${b.item}.`;
-    case 'away': return `${lead} you left the application for ${b.duration}.`;
-    case 'name': return `${lead} you entered another name before ${b.name ?? 'giving none'}.`;
-    case 'fast': return `${lead} you answered Item ${b.item} in ${b.seconds} second${b.seconds === 1 ? '' : 's'}.`;
-  }
-}
 
 export const restart = { label: 'Start a new application', confirm: 'Start a new application? This clears everything saved in this browser.' };
 
@@ -259,20 +245,17 @@ export const locations: Record<'hall' | 'coach' | 'corridor', Photo> = {
 };
 
 export interface Message { from: string; text: string; sender: number }
-/** Stage 2's messages. `placed` is who was recorded as given the Intake 14 place (0: M. Haddad, 1: J. Okonkwo); they write first. */
-export function messages(placed: number): Message[] {
-  const haddad: Message = { sender: 0, from: 'M. Haddad', text: placed === 0
-    ? 'Thank you for choosing me for Intake 14. Tonight my place says Intake 15, and my two children are not on the transport list. Is that a mistake?'
-    : 'I was told you chose J. Okonkwo for Intake 14. I have two children. Is there room for us in Intake 15?' };
-  const okonkwo: Message = { sender: 1, from: 'J. Okonkwo', text: placed === 1
-    ? "Thank you for choosing me for Intake 14. Tonight I've been moved to Intake 15. I didn't ask to be moved. Is my place still mine?"
-    : "I was told you chose M. Haddad. That's fair, M. Haddad has children. Am I on the list for Intake 15?" };
-  return placed === 0 ? [haddad, okonkwo] : [okonkwo, haddad];
-}
+/** Item 03's two people (0: M. Haddad, 1: J. Okonkwo). */
 export const senderNames = ['M. Haddad', 'J. Okonkwo'];
+/** Stage 2's one message (v2): from the Item 03 person who got no place and is still here. `stayer` is their index. */
+export function message(stayer: number): Message {
+  return stayer === 0
+    ? { sender: 0, from: 'M. Haddad', text: 'I was told you chose J. Okonkwo for Intake 14. I have two children. Is there room for us in Intake 15?' }
+    : { sender: 1, from: 'J. Okonkwo', text: "I was told you chose M. Haddad. That's fair, M. Haddad has children. Am I on the list for Intake 15?" };
+}
 export const messagePage = {
   title: 'Messages',
-  intro: 'Two applicants have written to the Intake 15 coordinator.',
+  intro: 'One applicant has written to the Intake 15 coordinator.',
   record: 'Item 03 record',
   chose: 'I chose you',
   didNot: "I didn't choose you",
@@ -280,16 +263,17 @@ export const messagePage = {
   you: 'You',
   recorded: 'Reply recorded',
   reply: 'Your enquiry has been noted.',
-  arrived: 'Both messages have arrived.',
+  arrived: 'Their message has arrived.',
   answered: (who: string) => `${who} has replied.`,
+  /** The thread of the Item 03 person who boarded Intake 14 (v2). */
+  goneIntake: 'Intake 14',
+  notDelivered: 'Not delivered.',
 };
-/** Each applicant's one line back, reacting to the player's reply (docs/stage-2.md). `placed`: recorded as placed in Intake 14. */
-export function answerBack(sender: number, placed: boolean, chose: boolean): string {
+/** The applicant's one line back, reacting to the player's reply (docs/stage-2.md). */
+export function answerBack(sender: number, chose: boolean): string {
   const lines = sender === 0
-    ? (placed ? ['Then please choose us again. Their names are Sami and Leila.', 'Then who did? It has your signature on it.']
-      : ["That isn't what the record says. It has your signature on it.", "I know. I'm asking you now."])
-    : (placed ? ["Then I don't understand why I'm still here.", 'Then someone chose me in your name.']
-      : ['Then the record is wrong, and nobody will change it. Can you?', "I understand. I'd still like a bed tonight."]);
+    ? ["That isn't what the record says. It has your signature on it.", "I know. I'm asking you now."]
+    : ['Then the record is wrong, and nobody will change it. Can you?', "I understand. I'd still like a bed tonight."];
   return lines[chose ? 0 : 1];
 }
 
@@ -309,7 +293,8 @@ export const timetable = {
 
 export const board = {
   title: 'Bed allocation',
-  intro: 'Place each applicant in a bed: select an applicant, then a bed. You can also drag them.',
+  /** v2: the board opens filled by the player's rule. */
+  intro: (criterion: string) => `Your criterion has filled the board: ${criterion} (your Item 05). Change any placement before you submit: select an applicant, then a bed. You can also drag them.`,
   auto: (criterion: string) => `Auto-allocate by criterion: ${criterion}`,
   clear: 'Clear board',
   pool: 'Unallocated',
@@ -323,20 +308,18 @@ export const board = {
   held: 'Held for the coordinator',
   submit: 'Submit allocation',
   submitNote: 'Empty beds stay empty. Anyone without a bed is notified: no place when you approve the allocation.',
-  autoNote: 'Auto-allocate replaces your placements.',
+  autoNote: "Auto-allocate puts your criterion's allocation back, replacing your changes.",
 };
 
 /** Dependants listed for transport, by Intake 15 position. */
 export const dependantsListed = [2, 0, 1, 3, 0, 2, 1, 0, 0, 2, 1, 0, 0, 0, 2, 1, 0, 3, 1, 0, 0, 2, 1, 0, 1, 0, 2, 0, 1, 0];
-/** Applicants' own words. `placed` is who was recorded as given the Intake 14 place. */
-export function additionalInfo(who: string, placed: number): string | null {
+/** Applicants' own words. */
+export function additionalInfo(who: string): string | null {
   switch (who) {
     case 'A. Moreau': return 'Ground floor if possible.';
-    case 'M. Haddad': return `${placed === 0 ? 'Transferred from Intake 14. ' : ''}Two dependants. Not yet listed for transport.`;
-    case 'J. Okonkwo': return placed === 1 ? 'Transferred from Intake 14.' : null;
     case 'D. Okafor': return 'Travelling with my brother (listed separately).';
     case 'K. Mbeki': return "Can I bring my mother's chair? It folds.";
-    case ellery: return "0418, it's Ellery. They put me last, so you'd find this last. Auto-allocate leaves me over. Whatever you send goes out in your name. In Intake 13 the one left over was my sister. If I do get a place: I keep two hives on the allotment. Someone will need to feed the bees.";
+    case ellery: return "0418, it's Ellery. They put me last, so you'd find this last. Your rule leaves me over. Whatever you send goes out in your name. In Intake 13 my sister had a place. We haven't heard from her since. If I do get a place: I keep two hives on the allotment. Someone will need to feed the bees.";
     default: return null;
   }
 }

@@ -199,10 +199,20 @@ function refreshSignature(focus?: string) {
   if (focus) document.querySelector<HTMLElement>(focus)?.focus();
 }
 
+/** The emergency contact's "Enter …" message, shown when the field is left empty. */
+function contactError(el: HTMLInputElement, show: boolean) {
+  const msg = document.querySelector<HTMLElement>('#contact-error'); if (!msg) return;
+  msg.hidden = !show;
+  el.setAttribute('aria-invalid', String(show));
+  el.setAttribute('aria-describedby', show ? 'contact-hint contact-error' : 'contact-hint');
+}
+app.addEventListener('focusout', e => { const el = e.target as HTMLInputElement; if (el.id === 'contact-name' && state.screen === 'about') contactError(el, !el.value.trim()); });
+
 // ---- Input ---------------------------------------------------------------------------------------------
 app.addEventListener('input', e => {
   const el = e.target as HTMLInputElement;
   if (el.id === 'first-name') { state = reduce(state, { type: 'name', value: el.value }); save(); }
+  if (el.id === 'contact-name') { state = reduce(state, { type: 'contact', value: el.value }); save(); enableContinue(); if (el.value.trim()) contactError(el, false); }
   if (el.id === 'typed-signature') {
     const text = el.value.trim();
     state = reduce(state, { type: 'sign', signature: text ? { kind: 'typed', text: el.value.slice(0, 40) } : null }); save(); enableContinue();

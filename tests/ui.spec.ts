@@ -8,7 +8,7 @@ async function pastMessages(page: Page) {
 }
 
 // The portal's interface (prototype 11). Wording in docs/ui.md.
-const key = 'aptitude-pending:v31';
+const key = 'aptitude-pending:v32';
 const feed = (page: Page) => page.locator('#feed');
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 /** Sting toasts (the first-start sound toast is tested in sound.spec.ts). */
@@ -23,6 +23,8 @@ async function toReceipt(page: Page, onAbout?: () => Promise<void>) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await onAbout?.();
+  await page.getByLabel('Their first name').fill('Alex');
+  await page.getByRole('group', { name: 'Relationship to you' }).getByRole('radio', { name: 'Friend' }).check();
   for (const [group, option] of [['Can you relocate at short notice?', 'Yes'], ['How many dependants would relocate with you?', 'None'], ['How would you describe your health?', 'Good']]) {
     await page.getByRole('group', { name: group }).getByRole('radio', { name: option }).check();
   }
@@ -188,10 +190,10 @@ test('only stings and direct messages notify: the empty bell, then messages list
   await page.clock.runFor(3000);
   await bellButton(page).click();
   const panel = page.getByRole('region', { name: 'Notifications' });
-  await expect(panel).toContainText('Message from J. Okonkwo');
   await expect(panel).toContainText('Message from M. Haddad');
+  await expect(panel).not.toContainText('J. Okonkwo'); // gone with Intake 14: their thread is "Not delivered."
   await expect(panel).toContainText("They'll ask you about me next.");
-  for (const who of ['J. Okonkwo', 'M. Haddad']) await expect(panel.getByRole('listitem').filter({ hasText: `Message from ${who}` })).not.toContainText('Unread');
+  await expect(panel.getByRole('listitem').filter({ hasText: 'Message from M. Haddad' })).not.toContainText('Unread');
 });
 
 test('the Stage 2 approval toasts "Your allocation was approved." with who was notified', async ({ page }) => {
@@ -240,7 +242,8 @@ test('Coordinator 0347 is seen viewing records and the board, until it goes', as
   await expect(page.locator('.board-meta .viewing')).toHaveCount(0);
   await card(page, 'R. Ellery').click();
   await expect(page.locator('.record.active .viewing')).toContainText('Coordinator 0347 is viewing this record');
-  await card(page, 'A. Moreau').click();
+  await page.locator('.record').getByRole('button', { name: 'Deselect' }).click();
+  await bed(page, 'C-01').click(); // A. Moreau picked up
   await expect(page.locator('.record.active .viewing')).toHaveCount(0);
   await card(page, 'R. Ellery').click();
   await bed(page, 'C-02').click();
@@ -320,8 +323,8 @@ test('under reduced motion the card simply moves, with the highlight and the log
 test('the approval tracker waits for the player, who approves in their own name; a reload changes nothing', async ({ page }) => {
   await page.clock.install({ time: evening(21, 10) });
   await toBoard(page);
-  await card(page, 'A. Moreau').click();
-  await bed(page, 'C-02').click();
+  await bed(page, 'C-01').click(); // A. Moreau picked up
+  await bed(page, 'C-02').click(); // and moved to C-02, L. Brennan's bed
   await page.getByRole('button', { name: 'Submit allocation' }).click();
   const tracker = page.getByRole('region', { name: 'Approval' });
   await expect(tracker.locator('li.done')).toContainText(['Submitted · 21:10']);
@@ -404,24 +407,23 @@ test('the quoted Item 03 record plays the strikethrough too; the Stage 2 allocat
 
 // ---- Chat -------------------------------------------------------------------------------------------------
 
-test('applicants type before their messages appear, and see them read', async ({ page }) => {
+test('the applicant types before their message appears, and sees it read', async ({ page }) => {
   await page.clock.install({ time: evening(22, 13) });
   await page.goto('/?t=stage2');
   await page.getByRole('button', { name: 'Begin' }).click();
-  await expect(page.getByText('J. Okonkwo is typing…')).toBeVisible();
-  await expect(page.getByText("Thank you for choosing me for Intake 14.")).toHaveCount(0);
-  await expect(page.locator('.mail')).toHaveCount(1);
-  await page.clock.runFor(1700);
-  await expect(page.getByText("Thank you for choosing me for Intake 14.", { exact: false })).toBeVisible();
-  await expect(page.locator('.mail').first().locator('.receipt')).toHaveText('Seen 22:13');
   await expect(page.getByText('M. Haddad is typing…')).toBeVisible();
-  await page.clock.runFor(1300);
+  await expect(page.getByText('I was told you chose J. Okonkwo', { exact: false })).toHaveCount(0);
+  const mail = page.locator('.mail:not(.gone)');
+  await expect(mail).toHaveCount(1);
+  await page.clock.runFor(1700);
   await expect(page.getByText('I was told you chose J. Okonkwo', { exact: false })).toBeVisible();
+  await expect(mail.locator('.receipt')).toHaveText('Seen 22:13');
   await expect(page.locator('.typing-line')).toHaveCount(0);
-  // Typing is for people only.
+  // Typing is for people only, and nobody types in the undelivered thread.
   await expect(page.getByText(/Service is typing|is typing/)).toHaveCount(0);
   await page.reload();
-  await expect(page.locator('.mail')).toHaveCount(2);
+  await expect(mail).toHaveCount(1);
+  await expect(page.locator('.mail.gone')).toHaveCount(1);
   await expect(page.locator('.typing-line')).toHaveCount(0);
 });
 
@@ -501,7 +503,7 @@ test('Stage 1 screens have no serious or critical axe violations', async ({ page
   await page.getByRole('button', { name: 'Submit response' }).click();
   await page.getByRole('radio', { name: /^Option C:/ }).check();
   await page.getByRole('button', { name: 'Submit response' }).click();
-  await page.getByRole('radio', { name: 'Agreed with the team', exact: true }).check();
+  await page.getByRole('radio', { name: 'By phone', exact: true }).check();
   await page.getByRole('button', { name: 'Submit response' }).click();
   await page.getByRole('radio', { name: /^Option C:/ }).check();
   await page.getByRole('button', { name: 'Submit response' }).click();
