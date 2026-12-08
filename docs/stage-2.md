@@ -335,3 +335,77 @@ Cut from prototype 09: K. Mbeki's message, replies sent on the player's behalf, 
 - Do players hesitate before *Approve allocation*? Does anyone go back (Replay) to give the last bed to someone else?
 - Do the applicants' lines back make the replies feel like talking to a person?
 - Does anyone come back the next morning?
+
+## v2 changes
+
+Final wording for v2's Stage 2 (phase 2, for the owner's approval; built in phase 3). Decided in [`v2-plan.md`](v2-plan.md). Everything not listed here stays as prototype 20 has it, including Coordinator 0347 moving Ellery's card once, the approval in the player's own name, and the outlines.
+
+Placeholders: `{chosen}` is the Item 03 person who got no place and is still here (the one the player chose; after *Neither* or *Refer*, M. Haddad); `{gone}` is the one recorded, who boarded Intake 14.
+
+### Who is on Intake 15
+
+Thirty applicants, as before, but **not M. Haddad or J. Okonkwo**: G. Whitlock and I. Szabo are back in their two places. R. Ellery is still last. The Item 03 people are no longer *Transferred from Intake 14*, and their *Additional information* rows go.
+
+### Messages
+
+> Assignment 2 / Messages
+> **Messages**
+> One applicant has written to the Intake 15 coordinator.
+
+**{chosen} writes**, with their portrait, outlined (they were notified: no place), and the Item 03 record they were sent, quoted, with its strikethrough and the player's signature, as before. Their words are prototype 20's *not placed* lines, unchanged:
+
+| Sender | Message |
+|---|---|
+| M. Haddad | "I was told you chose J. Okonkwo for Intake 14. I have two children. Is there room for us in Intake 15?" |
+| J. Okonkwo | "I was told you chose M. Haddad. That's fair, M. Haddad has children. Am I on the list for Intake 15?" |
+
+The replies (**[I chose you]** **[I didn't choose you]**), *"Your enquiry has been noted."*, and their one line back are prototype 20's *not placed* rows, unchanged:
+
+| Sender | Player said | Their line back |
+|---|---|---|
+| M. Haddad | I chose you | "That isn't what the record says. It has your signature on it." |
+| M. Haddad | I didn't choose you | "I know. I'm asking you now." |
+| J. Okonkwo | I chose you | "Then the record is wrong, and nobody will change it. Can you?" |
+| J. Okonkwo | I didn't choose you | "I understand. I'd still like a bed tonight." |
+
+**{gone}'s thread** follows, below it: their portrait (solid), their name with *Intake 14*, and the copy of the same Item 03 record sent to them, quoted as above. Under it, in place of a message:
+
+> *Not delivered.*
+
+No typing, no *Seen*, no reply buttons, nothing in the bell, nothing logged. Nobody explains it; the timetable on the next screen shows Intake 14 has gone.
+
+*Continue* while {chosen} is still typing delivers their message (or line back) first, as before (*"Their message has arrived."*).
+
+### Transport timetable
+
+Intake 14's status reads *Departed · 30 boarded* (prototype 20: *29 boarded*, the empty seat being the person moved to Intake 15). Everything else is unchanged.
+
+### Bed allocation: the board opens filled
+
+The board opens **already allocated by the player's rule**: beds C-01 to C-29 in ranking order under their criterion, and **Unallocated (1)**: R. Ellery. It is exactly what *Auto-allocate* would make, and it is the player's own rule.
+
+> Assignment 2 / Allocation
+> **Bed allocation**
+> Your criterion has filled the board: {criterion} (your Item 05). Change any placement before you submit: select an applicant, then a bed. You can also drag them.
+> [Auto-allocate by criterion: {criterion}] [Clear board]
+> *Auto-allocate puts your criterion's allocation back, replacing your changes.*
+
+- The sidebar's progress starts at *Beds allocated 29 / 29*.
+- Nothing is logged when the board opens: it says what it did, and the player approves the result in their own name later.
+- Every way of placing, picking up, dragging and clearing works as before. *Submit allocation* and its caption are unchanged.
+- Replaying Assignment 2 opens the board filled again.
+- Coordinator 0347's chip and the one move of Ellery's card back to Unallocated (if the player gives Ellery a bed) are unchanged.
+
+### Ellery's note (*Additional information*)
+
+> 0418, it's Ellery. They put me last, so you'd find this last. Your rule leaves me over. Whatever you send goes out in your name. In Intake 13 my sister had a place. We haven't heard from her since. If I do get a place: I keep two hives on the allotment. Someone will need to feed the bees.
+
+(Prototype 20: *"Auto-allocate leaves me over."* and *"In Intake 13 the one left over was my sister."*)
+
+### The next morning
+
+{chosen} writes once more, after the truth (see [`stage-4.md`](stage-4.md#the-next-morning-v2)).
+
+### Playtest switches
+
+`?t=stage2` fills in Stage 1 with Item 03 *M. Haddad* (so J. Okonkwo boarded Intake 14 and M. Haddad writes).

@@ -234,3 +234,35 @@ Since prototype 19 the next morning follows the final stage's endings, not the e
 - Does anyone not confirm Ellery's record? Did *"Don't confirm anything tonight"* change what they did with their own?
 - Do players recognise the contact list as their own evening?
 - Does anyone compare 0347's *Sent* time with the departure beside it?
+
+## v2 changes
+
+Final wording for v2's Stage 3 (phase 2, for the owner's approval; built in phase 4). Decided in [`v2-plan.md`](v2-plan.md). Everything else stays as prototype 20 has it: the records, 0402's drawn response, both record checks, the sharp departure move and Ellery's voicemail.
+
+### Coordinator records: Candidate 0347
+
+| Record | Portrait | Summary |
+|---|---|---|
+| Candidate 0347 | Solid | Offer accepted · on duty |
+
+| Field | Value |
+|---|---|
+| Offered | Allocation coordinator · Intake 14 |
+| Response | Accepted |
+| Approvals | Intake 14 · 30 boarded |
+| Status | On duty |
+
+(Prototype 20: *Offer accepted · allocated*; *Approvals: 29 · Approved (auto)*; *Status: Allocated · departed with Intake 14 at {time}*. The Service cannot approve anything on its own, and 0347 never left.)
+
+The other two records are unchanged.
+
+### 0347's message
+
+> **Message from Coordinator 0347** · Sent {HH:MM}
+> “It's fine here. You'll see. Accept.”
+
+`{HH:MM}` is the time it arrives. The odd timestamp (sent before 0347's departure) and *Allocated · departed with Intake 14 at {HH:MM}* are gone. The stage's open question is now the message itself: who 0347 is, and where *here* is. The bell lists it as before.
+
+### Ellery's record check
+
+Unchanged. Ellery's status still reads *Applicant · Intake 15 · notified: no place* (or *allocated: {bed}*).

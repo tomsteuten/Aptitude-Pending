@@ -54,3 +54,10 @@ The next-morning epilogue is silent: the office is empty and the night is over.
   - **Playable even if game sound is off.** It is the player's own choice to press Play; the game-sound switch governs only the portal's ambient and interface sounds.
   - It is never autoplayed, and nothing in Stage 3 requires listening to it.
   - It uses `preload="metadata"` (since prototype 20; it was `preload="none"`): when the voicemail screen opens, the browser fetches just enough of the game's own file to show the recording's length (0:18) in the player, whether or not game sound is on. With `none`, the player showed no length until Play and looked empty. The recording itself is fetched when the player presses Play. The label beside it reads *Voicemail · 0:18* to match what the player shows (the recording is 18.6 seconds; it said 0:19 until the player showed its own length).
+
+## v2 changes
+
+v2 keeps prototype 20's sound unchanged (on by default from *Start application*, the recorded pack, Ellery's voicemail in its own player). Additions, built in phase 4 (wording in [`stage-4.md`](stage-4.md#sound-v2)):
+
+- The phone buzz plays for the truth's *Missed call · {contact}*, when the player asked to hear difficult news by phone. On screen: the missed call line.
+- The truth is silent, like the next morning. It has no recorded voice: the contact can be anyone.

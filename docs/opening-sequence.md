@@ -571,3 +571,78 @@ From the AI playtest reviews (see [`playtest.md`](playtest.md)).
   > Thank you for your interest in this position. The application takes about eight minutes; if you are appointed, the role starts this evening, straight after. Responses are recorded and may be applied.
   It stays true on the declined path: a declined applicant is still asked to assist straight after.
 - **The first-start toast** (*"Sound is on."*) no longer sits over the About you form on a phone: phone toasts take the header bar's place (see [`ui.md`](ui.md#toasts)).
+
+## v2 changes
+
+Final wording for v2's Stage 1 (phase 2, for the owner's approval; built in phase 3). Decided in [`v2-plan.md`](v2-plan.md). Everything not listed here stays as prototype 20 has it.
+
+Placeholders: `{contact}` is the emergency contact's first name; `{chosen}` is the person the player chose on Item 03 (*Neither* and *Refer*: nobody); `{recorded}` is the person recorded; `{criterion}` is the Item 05 answer.
+
+### Posting
+
+A third line under the hook, in the same small type:
+
+> Re-advertised (4th time) · Previous appointees: 0291, 0347, 0402
+> Closing tonight, 23:59 (your time)
+> **Referred by Coordinator 0347**
+
+It is never explained before the truth, and nothing is logged for it.
+
+### About you
+
+After *First name*, before the relocation question, a group headed **Emergency contact**, with the hint *"Who should we contact if we cannot reach you?"* (the wording from prototype 30):
+
+- **Their first name** (a text field, required; up to 30 characters). Empty: *"Enter your emergency contact's first name."*
+- **Relationship to you** (radios, required): Partner · Parent · Child · Brother or sister · Friend · Other.
+
+*Continue* now needs these two as well as the three questions and the signature. Log, once About you is submitted: *"Emergency contact: {contact}."* The contact's name is the player's own text: it stays in the browser and is escaped everywhere.
+
+### Ellery's comment (example item)
+
+> *"Is this one real? My sister had a place on Intake 13. We have not heard from her since."*
+
+It still changes to *"Don't accept."* when it is unseen, and stays changed. (Prototype 20: *"…My sister was not offered a place in Intake 13…"*. In v2 having a place is what took her.)
+
+### Item 03 · Choice of applicant
+
+Unchanged, receipt and all: *Selected* ~~{selected}~~ · *Recorded* **{recorded}**, the chip *"Coordinator 0347 is viewing this record"*, *Approved by* the player's signature. It is the one lie, and it is 0347's (the truth says so).
+
+What changes is what the recording means later: **{recorded} boarded Intake 14; {chosen} got no place and is still here.** Neither of them is on Intake 15's list any more: G. Whitlock and I. Szabo, who were never shown in Stage 1, take their two places in the ranking again (as before prototype 18).
+
+### Item 07 · Difficult news (replaces *Working style*)
+
+The new ordinary item, from prototype 30. **Placement:** it takes Item 07's place, replacing *Working style*, so no item is renumbered (Items 03 and 08 are named throughout) and the ordinary item between the matrices stays. *Working style* was used for nothing after its log line. *For the owner:* if you'd rather keep *Working style*, the alternative is a tenth item after Item 09, with the posting's *about eight minutes* unchanged.
+
+> **Difficult news** · General
+> If you had to be told something difficult, how would you prefer to hear it?
+> In writing · By phone · In person · Through someone else
+
+Log: *"Item 07 recorded."* Like every ordinary item it is recorded exactly as chosen. It decides how the truth arrives (see [`stage-4.md`](stage-4.md#v2-changes)).
+
+### Recorded before submitted, and the feed rewriting itself
+
+The v2 plan cuts both. Prototype 20 has neither (both were cut in prototype 06), so nothing changes.
+
+### Application status: 31 of 31
+
+> Intake 15 uses the criterion selected in Item 05: {criterion}.
+> Under this criterion, your application ranks **31 of 31**. One response could not be scored.
+
+The same sentence under every criterion. It replaces the per-criterion reasons (*"You were drawn 31st."*, *"Pending scores are ranked last."*…) and the *"Also taken into account: …"* line, which named something the player did: an unscored application ranks last whatever the rule, and the truth says why. The form still notices (one noticing note per stage, the log, time away); only the status line stops quoting it.
+
+### Offer
+
+> **Offer of position**
+> We can offer you the position of Allocation coordinator. Coordinators are not subject to allocation. Coordinators are appointed from applicants who were not offered a place. One place in Intake 15 is reserved for the coordinator.
+> [Accept] [Decline]
+
+The new sentence answers *"why me, if I came last?"* in one line.
+
+### Sidebar and log
+
+- *Items submitted {n} / 9* is unchanged.
+- The Item 07 log line is the same as before; only the question changed.
+
+### Playtest switches
+
+`?t=stage2` and the other fill-ins answer the new fields as: contact *Alex*, *Friend*; Item 07 *In writing*. Phase 4 adds a truth switch with every variant (see [`stage-4.md`](stage-4.md#playtest-switches-phase-4)).

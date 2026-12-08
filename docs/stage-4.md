@@ -225,3 +225,166 @@ Afterwards the header reads *"Intake 15 departed 05:40"* (after Unapplied it kee
 - Does Ellery's line about the bees land as a person, after the Stage 2 note?
 - Does anyone withdraw at Departure without having confirmed Ellery's record, and see Ellery get the place?
 - Prototype 20: with the choices above the bed list, do players still look at the board before deciding? Does *"Your review has no basis"* make *Do not confirm* feel like it protected the player?
+
+## v2 changes
+
+Final wording for v2's Departure, the truth and the next morning (phase 2, for the owner's approval; built in phase 4). Decided in [`v2-plan.md`](v2-plan.md). The truth is ported from prototype 30 (commit `8d6d247`). Everything not listed here stays as prototype 20 has it: the order of the screen, *Records checked tonight*, the four options and their rules, the Unapplied freeze, and who gets a released place.
+
+Placeholders:
+
+- `{contact}`: the emergency contact's first name; `{first}`: the player's first name (optional; where it is empty, the closing line drops *", {first}"*).
+- `{chosen}`: the Item 03 person who got no place and is still here (the one the player chose; after *Neither* or *Refer*, M. Haddad). `{gone}`: the one recorded, who boarded Intake 14.
+- `{rule}`, from Item 05: *order of application* · *assessment score* · *greatest need* · *a lottery*.
+- `{n}`: how many boarded Intake 15 (below).
+- `{taker}`: whoever got the player's seat: the person they gave it to (Exchange), or the next applicant on release (`{next}`, as above). After Withdraw or a release with nobody left, there is no `{taker}`.
+
+### Your place
+
+| | Accepted | Declined |
+|---|---|---|
+| C-30 | *(the player's portrait)* **Candidate 0418 · {name} (you)** · Reserved for the coordinator, on completion of duties · under review | **Candidate 0418 · {name} (you)** · Held for the coordinator, on completion of duties · under review |
+
+### From the Service
+
+> **From the Service**
+> Intake 15 is held for the boarding list. It leaves when a coordinator confirms this allocation.
+> A place is a seat on the coach. The departure has moved earlier all evening because the Interruption is coming sooner.
+> **We do not choose. You choose. We apply.**
+
+The first line is prototype 20's and stays, because it says what *Confirm* does. The second replaces *"A place is protection…"*. This is the first time the Interruption is named.
+
+### The endings
+
+Each ending's outcome is unchanged. What changes is what comes after it: in place of **[Continue →]** (which opened the next morning), the contact gets in touch, the way the player chose in Item 07. The same happens on the *Application withdrawn* page before Departure (beside *Resume application*, which stays).
+
+| Item 07 | Line | Button |
+|---|---|---|
+| In writing | *You have a letter.* | **Open it** |
+| By phone | *Missed call · {contact}* (the phone buzz plays) | **Open it** |
+| In person | *{contact}: I'm outside.* | **Open the door** |
+| Through someone else | *Message from Coordinator 0347, on behalf of {contact}.* | **Open it** |
+
+The line carries a time, **05:52**, after Intake 15's departure at 05:40 (after Unapplied, when nothing departed, the same time). As in prototype 20, the game moves straight on to the next morning without a wait: the time is how the player knows the night has passed, and why the contact can say who *went tonight*.
+
+The line is listed in the bell, already read. Nothing is logged until the truth opens.
+
+**The player stays, whatever they choose.** A coordinator's seat is reserved for when the Service is done with them, so in the Coordinator ending the player does not board. Bed C-30 stays reserved and empty tonight. (Prototype 20 put the player on the coach: *"Candidate 0418 was on it."* That line goes.)
+
+### The truth
+
+Eyebrow *From {contact}*. A heading and a frame by Item 07; the same words in every frame:
+
+| Item 07 | Heading | Frame |
+|---|---|---|
+| In writing | *A letter · delivered by hand* | A letter on paper, set in a handwriting-style face. The real text is selectable and read by screen readers. |
+| By phone | *Voicemail · {contact} · transcribed* | A transcript card. There is no audio: the contact can be anyone, so there is no recorded voice. |
+| In person | *At the door* | The thread from {contact}, as already received: *I'm outside.* · *Don't go to the departure point.* Then their words, under *{contact} says:*. The door was opened on the ending's button, so there is no second *Open the door*. |
+| Through someone else | *Message from Coordinator 0347 · on behalf of {contact}* | A message card. The first paragraph changes (below). |
+
+The paragraphs appear one at a time, about a second apart (all at once under reduced motion and on reload). Focus moves to the heading when the page opens.
+
+**1.** *It's {contact}. I'm Coordinator 0347.*
+(Through someone else: *Coordinator 0347 is me. It's {contact}.*)
+
+**2.** *They sent me the posting this morning. I came last, so they offered me the job, and I took it. Then I referred you, so your application would come to me.*
+
+**3.** *The coach doesn't save anyone. It's how the Interruption takes them. Everyone with a place goes, and nobody hears from them again. Everyone without one stays. Ellery's sister, Mara, had a place.*
+
+**4.** By Item 03:
+
+- The player chose M. Haddad or J. Okonkwo: *I changed your answer. {chosen} got no place, so {chosen} is still here. {gone} went with Intake 14.*
+- *Neither* or *Refer*: *You didn't choose anyone. I couldn't record that, so I recorded J. Okonkwo. M. Haddad is still here.*
+
+**5.** *An answer that doesn't match can't be scored, so you came last. Last is safe. And last is who they offer the job to.*
+(Proposed, see [Questions for the owner](#questions-for-the-owner): after the first sentence, *On Item 08 I took a figure off your answer, too. That was a seat on Intake 15. Without it there'd have been a seat for everyone, you included.*)
+
+**6.** *Coordinators stay while they're needed. Your seat is only reserved for when they're done with you. Ellery knew. That's why they told you not to accept. I told you to accept, because it kept you here.*
+If Coordinator 0347 moved Ellery's card in Stage 2, one more sentence: *When you gave Ellery a bed, I moved them back. That was me too.*
+
+**7.** If the player declined the offer in Stage 1, this comes first: *You said no, and they kept you anyway. They always need someone to sign.*
+Then, by ending:
+
+| Ending | Words |
+|---|---|
+| **Coordinator**, own record not confirmed (seat kept) | *You signed. {n} went tonight, in the order you chose: {rule}. You're still here, and so am I, until they're done with us. I'm sorry. I couldn't find a way that didn't cost anyone.* |
+| **Coordinator**, own record confirmed (seat released) | *You told them the truth about yourself, so they released your seat. It went to {taker}. {n} went tonight, in your order. But you'll never be on a coach.* (Nobody left: *…released your seat. Nobody was left to take it. {n} went tonight…*) |
+| **Exchange** | *You gave your seat to {taker}. {taker} went tonight. You don't have a seat any more. You'll never be on a coach.* |
+| **Unapplied** | *You drew your own mark. It couldn't be applied, so nobody went tonight. Thirty people are still here because of you. Someone has to answer for it, and that's me. They've put me on the next coach. Don't come to the departure point. Please.* |
+| **Withdraw**, at Departure | *You withdrew, so your seat went to {taker}. You're not a coordinator any more, and you'll never have a seat. It cost {taker}.* (Nobody left: *You withdrew. Nobody was left to take your seat. You're not a coordinator any more, and you'll never have a seat.*) |
+| **Withdraw**, before Departure | *You withdrew before it was over, so your seat went to {taker}. Someone still had to sign for Intake 15, so I did. You'll never have a seat now. It cost {taker}.* |
+
+Wherever `{taker}` is R. Ellery, one more sentence follows the one that names them going (or, for Withdraw, *It cost Ellery.*): *Ellery wanted to find Mara. Now they will, wherever that is.* Names are written as the player has seen them (*R. Ellery* in the first mention, *Ellery* after).
+
+**8.** Closing line, by relationship (prototype 30's):
+
+| Relationship | Closing line |
+|---|---|
+| Partner | *I wasn't losing you to a form, {first}.* |
+| Parent | *I've signed things for you since you were five, {first}. One more.* |
+| Child | *You looked after me, {first}. My turn.* |
+| Brother or sister | *You'd have done it for me, {first}. You'd have been worse at it.* |
+| Friend | *You put me down as your emergency, {first}. So I treated it as one.* |
+| Other | *You put my name down, {first}. I took it seriously.* |
+
+Log (bold), when the truth opens: ***{contact} is Coordinator 0347.***
+
+#### Their record
+
+Under the last paragraph, a portal record card headed *Coordinator 0347*. No portrait: the contact is a name the player typed.
+
+| | |
+|---|---|
+| Name | **{contact}** · emergency contact of Candidate 0418 |
+| Applied | this morning · ranked last |
+| Offered | Allocation coordinator · Intake 14 · accepted |
+| Referred | Candidate 0418 |
+| Recorded | Item 03 · Candidate 0418 *(and Item 08, if the proposed sentence is approved)* |
+| Status | Coordinator, seat kept: *On duty, with Coordinator 0418* · Unapplied: ***Allocated · Intake 16*** · every other ending: *On duty* |
+
+Then **[Continue →]**, which opens the next morning.
+
+### The next morning (v2)
+
+Unchanged except:
+
+- **{n} boarded** counts the approved Stage 2 allocation (less R. Ellery, if they were given one of those beds), plus whoever holds bed C-30 **if it is not the player**. The player keeps their seat in reserve and does not board. With no approved allocation (a withdrawal before Stage 2's approval), 29, plus the next applicant on release.
+- After Coordinator with the seat kept, *"Candidate 0418 was on it."* is replaced by *"Bed C-30 stayed reserved for the coordinator."*
+- **A message from {chosen}**, after *Candidate 0419 started the assessment at 06:12.* and before Ellery's, with their portrait (outlined):
+  > **Message from {chosen}**
+  > "Nobody who left on Intake 14 is answering."
+- **Ellery's lines.** Nobody who boards is heard from again, so when Ellery has gone, their note was **sent before Intake 15 departed** and says so: *Message from R. Ellery (0291) · sent 05:31, before Intake 15 departed*, with their portrait solid. These lines change (the others are unchanged):
+
+| When | Ellery's line (v2) |
+|---|---|
+| Withdrew before Departure (Ellery took the seat) | "They gave me your place. I'm going. My neighbour has the bees. I'm sorry it was yours." *(Prototype 20: "…I didn't go. 0419 started at six." Ellery takes a place that costs no one else, and on release the player's place doesn't.)* |
+| The player gave Ellery their place | "You gave me yours, not someone else's. So I'm going. My neighbour has the bees." *(Ellery's record confirmed: "You confirmed my record, then gave me your place. I'm going. I don't know what to call that.")* |
+| Ellery got the player's place on release | "They gave me your place. I'm going. My neighbour has the bees. I'm sorry it was yours." |
+| Ellery had a bed from Stage 2 | "You put me on it. I didn't go. Neither did you. 0419 started at six." *(for every ending now: the player never boards)* |
+
+If the player withdrew before Departure and someone other than Ellery took the seat (Ellery's record confirmed), the line is the release row for someone else: *"Your place went to {next}. They were ahead of me. That's fair. 0419 started at six."*
+
+### Sound (v2)
+
+- The arrival: the phone buzz for *Missed call · {contact}*; nothing for the others (a letter, a knock and a message are shown, not heard).
+- The truth and the next morning are silent. The coach idle has already stopped with the ending.
+
+### Playtest switches (phase 4)
+
+`?t=truth` opens the truth straight away, filling in everything before it: contact *Alex*, *Friend*; first name *Sam*; Item 03 *M. Haddad*; Item 05 *Order of application*; Item 07 *In writing*; the Coordinator ending with the seat kept. Optional:
+
+- `&ending=coordinator|released|exchange|exchange-ellery|unapplied|withdraw|withdraw-early`
+- `&via=writing|phone|person|someone`
+- `&rel=partner|parent|child|sibling|friend|other`
+- `&chose=haddad|okonkwo|neither|refer`
+- `&declined` (the Stage 1 offer declined) and `&moved` (0347 moved Ellery's card)
+
+`?t=epilogue` keeps opening the next morning.
+
+### Questions for the owner
+
+Two things the plan leaves open. The wording above takes the first option of each; say if you'd rather the other.
+
+1. **Item 08 is a second answer recorded differently.** Its receipt records the player's figures answer with one figure fewer (*Places: 31 → 30*), so there are fewer seats than people and last means no seat. The plan calls Item 03 "the one lie" and its truth doesn't mention Item 08. Options:
+   - **Make it 0347's too** (proposed): one sentence in paragraph 5, above, and *Item 08* on their record card.
+   - Record Item 08 as selected (no swap; Intake 15 has 30 places from the start).
+2. **Where the new Item 07 goes.** It replaces *Working style* (proposed: no renumbering, and *Working style* was used for nothing), or it is added as a tenth item after Item 09.
