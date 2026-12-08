@@ -112,7 +112,7 @@ Only stings and direct messages. Everything else stays in the log.
 | Item 03 applied | Response recorded | Item 03 was applied to Intake 14. | Yes |
 | Item 08 applied | Response recorded | Item 08 was applied to Intake 15. | Yes |
 | Stage 1 ends | Message from R. Ellery (0291) | They'll ask you about me next. | No (shown on the page; listed read) |
-| Stage 2 message delivered | Message from {M. Haddad / J. Okonkwo} | Intake 15 applicant | No (delivered while open; listed read) |
+| Stage 2 message delivered | Message from {chosen} *(v2: only the Item 03 person still here writes; the other's thread is "Not delivered." and notifies nothing)* | Intake 15 applicant | No (delivered while open; listed read) |
 | Stage 2 approved (by the player) | Your allocation was approved. | {names} notified: no place. | Yes |
 | Stage 3 voicemail arrives | Missed call · R. Ellery (0291) | Voicemail · 0:18 | No (shown on the page; listed read) |
 | Stage 3 review (the player's own record) | Your record was updated. | Coordinator reservation: under review. *(declined: "Application: under review.")* | Yes |
@@ -196,7 +196,7 @@ It plays once per sting; a reload or a return shows the finished state. Under re
 
 ## Chat
 
-- Before an applicant's message appears, the conversation shows *"{name} is typing…"* for 1–2 seconds (Haddad 1.6 s, then Okonkwo 1.2 s after the first appears). The dots are still under reduced motion.
+- Before an applicant's message appears, the conversation shows *"{name} is typing…"* for 1–2 seconds (v2: one applicant writes, after 1.6 s; prototype 20 had Haddad 1.6 s, then Okonkwo 1.2 s after the first appears). The dots are still under reduced motion.
 - When a message appears on screen it is read, and the applicant sees that: *"Seen {HH:MM}"* under it.
 - The player's reply shows *"Seen {HH:MM}"* timed from when they first pointed at or focused a reply button: seen before they had finished. Then, as before, *"Reply recorded · {HH:MM}: “Your enquiry has been noted.”"*
 - After the Service's *"Your enquiry has been noted."*, the applicant types for 1.2 seconds and sends one line back (see [`stage-2.md`](stage-2.md#2-messages)).
