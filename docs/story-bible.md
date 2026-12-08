@@ -31,8 +31,8 @@ A job application for an "Allocation coordinator" quietly records one of your an
 - **Presence.** Other coordinators are online at first (*Coordinators online: 3*), then fewer, until it is only the player. Coordinator 0347 is seen viewing records and once moves R. Ellery's card back to Unallocated.
 - **Candidate numbers.** The player is 0418. Ellery is 0291. The previous appointees are 0291 (declined), 0347 (the player's emergency contact, on duty) and 0402 (withdrew). The next person is 0419.
 - **0347.** The only number that matters. Before the truth it appears on the posting (*Referred by Coordinator 0347*, and in the previous appointees), on Item 03's receipt (*viewing this record*), on the board, in the night shift's records, and on one message.
-- **Local time.** The game uses the player's real clock and time zone: the posting closes *tonight, 23:59*, and Intake 15's departure is a real clock time.
-- **The deadline.** Intake 15's departure is always visible in the header, labelled in words (*"Intake 15 coach departs 22:55"*), and only ever moves earlier. Each move is shown as old → new, the old time struck through, and announced in the click path. It is never a countdown and nothing fails on it: if the time passes, the departure is *"held for the boarding list"*, because the Service cannot send a coach without a human approval.
+- **Local time.** The game uses the player's real clock and time zone: the posting closes *tonight, 23:59*, and Intake 15's departure is a real clock time. It starts at that same 23:59.
+- **The deadline.** Until Item 03 the header shows only the posting's closing time (*"Applications close 23:59 (your time)"*): a real job ad doesn't mention a coach. When Item 03 opens it becomes the departure, shown as a change (the old wording struck through), announced and logged. From then on Intake 15's departure is always visible in the header, labelled in words (*"Intake 15 coach departs 22:55"*), and only ever moves earlier. Each move is shown as old → new, the old time struck through, and announced in the click path. It is never a countdown and nothing fails on it: if the time passes, the departure is *"held for the boarding list"*, because the Service cannot send a coach without a human approval.
 - **The feed.** "Your application", later "Coordinator log", records consequences in a passive voice: *"notified: no place."* Short, so the key lines (in bold) stand out.
 - **The sting.** Each stage has one moment, in the main column and in the click path, that the player must act on. Its shape changes from stage to stage.
 - **The player's hand.** The signature on the declaration is shown under every *Approved by*. At Departure the player can draw a response of their own instead.
@@ -53,7 +53,7 @@ Revealed after every ending, in the emergency contact's words, before the next m
 5. **Ellery** declined the job. Their sister **Mara had a place on Intake 13** and hasn't been heard from since. Ellery wants the coaches stopped ("Don't accept", the voicemail, *draw it yourself*). If they're given a place without it costing anyone else, they'll take it, to follow Mara.
 6. **0402** withdrew after drawing an answer by hand that *could not be applied*. That's how Ellery knows the Unapplied ending is possible.
 7. **Outlined means no place**, so in hindsight, outlined means spared.
-8. **Left open:** what the Interruption is, and where the coach goes. The Interruption has one name; it is named first at Departure.
+8. **Left open:** what the Interruption is, and where the coach goes. The Interruption has one name; it is named first at Item 03 (*"One place remains in Intake 14, which departs shortly, before the Interruption."*), as if everyone already knew the word, and explained once, plainly, at Departure.
 
 **Item 08 (decided by the owner after phase 2).** 0347 also recorded the player's figures answer with one figure fewer (*Places: 31 → 30*). With a seat for everyone, last would have gone too; with one fewer, last means no seat. The truth says so.
 
@@ -97,7 +97,7 @@ The next applicant. A second window on the same device is registered as 0419. In
 ### The Service
 
 - **Voice:** passive and polite. It never says "I". It never threatens, and it never explains itself, until Departure.
-- **Departure:** its one plain block: *"A place is a seat on the coach. The departure has moved earlier all evening because the Interruption is coming sooner. We do not choose. You choose. We apply."*
+- **Departure:** its one plain block (the Interruption was first named at Item 03, and again on the Stage 2 timetable): *"A place is a seat on the coach. The departure has moved earlier all evening because the Interruption is coming sooner. We do not choose. You choose. We apply."*
 
 ## One evening, four stages, then the truth
 
@@ -111,7 +111,7 @@ Stage 1 is the application. Stages 2–4 are assignments, played straight on: ea
 
 ### Stage 1 — The application (wording in `opening-sequence.md`)
 
-- **What happens:** the posting (*Referred by Coordinator 0347*), About you with an emergency contact and a signed declaration, the example (Ellery's comment), ordinary items mixed with items that allocate people, Item 03 (*Choice of applicant*) with its receipt, the criterion, three matrix items, an ordinary item asking how the player would prefer to hear something difficult (Item 07, in place of *Working style*), 31 of 31 (*"One response could not be scored."*), the offer (*"Coordinators are appointed from applicants who were not offered a place."*), accept or decline.
+- **What happens:** the posting (*Referred by Coordinator 0347*), About you with an emergency contact and a signed declaration, the example (Ellery's comment), ordinary items mixed with items that allocate people, Item 03 (*Choice of applicant*, where the player first meets the word *Interruption*, and where the header changes from the closing time to the coach) with its receipt, the criterion, three matrix items, an ordinary item asking how the player would prefer to hear something difficult (Item 07, in place of *Working style*), 31 of 31 (*"Two responses could not be scored (Items 03 and 08): the recorded responses do not match your selections. Unscored applications rank last."*), the offer (*"Applicants who are not offered a place may be appointed as coordinators. Coordinators approve allocations, and stay at the Service for as long as they are needed."*), accept or decline.
 - **The sting:** Item 03's receipt, *Selected* struck through beside *Recorded*. 0347's doing, as is Item 08's missing figure.
 - **Ends on:** *"Assignment 2 begins now."* and Ellery: *"They'll ask you about me next."* If the player declined, Stage 2 starts them as a carried-forward applicant who is also asked to assist.
 

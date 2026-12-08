@@ -39,8 +39,9 @@ Three friends play it on their phones and tap *Send this to Tom*. You fix only w
 - One new ordinary item, from prototype 30: *"If you had to be told something difficult, how would you prefer to hear it?"* (In writing · By phone · In person · Through someone else). It decides how the truth arrives.
 - *Choice of applicant* keeps its receipt (Selected ~~X~~ · Recorded Y). This is the one lie, and it's 0347's.
 - **Cut:** the criterion "recorded before submitted" and the feed rewriting *place offered* → *no place*. The ending can't explain them, and they muddy the one lie.
-- The 31 of 31 reason becomes *"One response could not be scored."*
-- The offer adds: *"Coordinators are appointed from applicants who were not offered a place."* That answers "why me, if I came last?" in a single line.
+- The 31 of 31 reason becomes *"Two responses could not be scored (Items 03 and 08): the recorded responses do not match your selections. Unscored applications rank last."* (Decided in phase 3b; phase 2 had *"One response could not be scored."*)
+- The offer adds: *"Applicants who are not offered a place may be appointed as coordinators. Coordinators approve allocations, and stay at the Service for as long as they are needed."* That answers "why me, if I came last?" and says what a coordinator does. (Phase 3b; phase 2 had *"Coordinators are appointed from applicants who were not offered a place."*)
+- **The Interruption is first named at Item 03**, whose first sentence reads *"One place remains in Intake 14, which departs shortly, before the Interruption."* (Phase 3b.) The posting and About you stay an ordinary job application, and the header shows the posting's closing time until Item 03 opens; see *Decided in phase 3b* below.
 - Ellery's comment: *"Is this one real? My sister had a place on Intake 13. We have not heard from her since."* It still changes to *"Don't accept."* while the player isn't looking.
 
 **Stage 2, the board**
@@ -53,7 +54,7 @@ Three friends play it on their phones and tap *Send this to Tom*. You fix only w
 
 **Stage 4, the departure**
 - The player's card: *C-30 · reserved for the coordinator, on completion of duties*.
-- The Service's one plain block: *"A place is a seat on the coach. The departure has moved earlier all evening because the Interruption is coming sooner. We do not choose. You choose. We apply."*
+- The Service's one plain block: *"A place is a seat on the coach. The departure has moved earlier all evening because the Interruption is coming sooner. We do not choose. You choose. We apply."* (The Interruption was first named at Item 03; here the Service explains what the coach is for.)
 - Keep all four endings (Coordinator, Exchange, Unapplied, Withdraw) and their rules.
 
 **The truth, new, after every ending and before the next morning**
@@ -68,7 +69,7 @@ Three friends play it on their phones and tap *Send this to Tom*. You fix only w
 2. *They sent me the posting this morning. I came last, so they offered me the job, and I took it. Then I referred you, so your application would come to me.*
 3. *The coach doesn't save anyone. It's how the Interruption takes them. Everyone with a place goes, and nobody hears from them again. Everyone without one stays. Mara Ellery had a place.*
 4. *I changed your answer. {chosen} got no place, so {chosen} is still here. {other} went with Intake 14.* (Neither or Refer: *You didn't choose anyone. I couldn't record that, so I recorded {recorded}. {other} is still here.*)
-5. *An answer that doesn't match can't be scored, so you came last. Last is safe. And last is who they offer the job to.*
+5. *Answers that don't match can't be scored, so you came last. Last is safe. And last is who they offer the job to.*
 6. *Coordinators stay while they're needed. Your seat is only reserved for when they're done with you. Ellery knew. That's why they told you not to accept. I told you to accept, because it kept you here.*
 7. By ending:
    - **Coordinator:** *You signed. {n} went tonight, in the order you chose: {rule}. You're still here, and so am I, until they're done with us. I'm sorry. I couldn't find a way that didn't cost anyone.*
@@ -85,11 +86,22 @@ Three friends play it on their phones and tap *Send this to Tom*. You fix only w
 - **The new ordinary item replaces Item 07, *Working style*.** No item is renumbered.
 - The phase 2 wording in the stage docs is approved for phase 3.
 
+## Decided in phase 3b (owner, 8 December 2026)
+
+A polish pass before phase 4. Every line the Service shows must stay literally true.
+
+- **The Interruption is first named at Item 03** (*"One place remains in Intake 14, which departs shortly, before the Interruption."*), not at Departure. Item 03 does not say *"this afternoon"*: the game runs on the player's real clock. The posting and About you are left as they are, so the game opens as an ordinary job application.
+- **The Stage 2 timetable** says *"Places are seats. Each applicant offered a place travels with their intake, before the Interruption."*
+- **The header shows the posting's closing time until Item 03** (*"Applications close 23:59 (your time)"*, on a phone *"Closes 23:59"*), not the coach: a real job ad doesn't mention a coach. When Item 03 opens it becomes *"Intake 15 coach departs 23:59"*, shown as a change (the old wording struck through), announced and logged. Until then a long absence does not move a departure the player has not been told about.
+- **The 31 of 31 reason, and the offer's coordinator sentences**, as above under *Changes to prototype 20*; the truth's paragraph 5 now opens *"Answers that don't match can't be scored, so you came last."*
+- **Clarity and interface fixes**, in [`ui.md`](ui.md#v2-phase-3b-polish-before-phase-4), [`stage-2.md`](stage-2.md#v2-phase-3b-polish-before-phase-4) and [`opening-sequence.md`](opening-sequence.md#v2-phase-3b-polish-before-phase-4): on a phone *Withdraw application* lives in Details; the submitted allocation puts *Not placed* and *Approve allocation* above the 29-row bed table; Item 03's receipt reads *Version history: 2 versions* and *Recorded in your name*; the quoted Item 03 record puts *Selected* and *Recorded* on separate lines; the footer reads *v2 · {commit}*.
+
 ## Phases
 
 1. **Restore prototype 20 as `main`, and bring the docs in line.** Take the game code and docs from `db88f73`. Keep `public/versions/`, `public/p*/`, `public/dev-skip.js` and `scripts/`. Bump the save version. Update CLAUDE.md, the bible and the stage docs to match this plan. Add Skip (`?dev`) to the live game. No player-facing changes beyond prototype 20.
 2. **Wording.** Write the final text for every change above into the stage docs, including the full truth text with all its variants. The owner reads it on a phone and approves it before phase 3.
 3. **Build Stage 1 and the board changes.**
+3b. **Polish before phase 4** (above). Save format unchanged (`v32`), `package.json` 0.33.0.
 4. **Build the Stage 3 and 4 changes and the truth.**
 5. **Send this to Tom:** after the next morning, a button that opens the phone's share sheet with a short run summary (time on each screen, the choices made, the ending, never typed text such as names), falling back to copying it. Nothing is sent automatically.
 6. **Three friends play it**, then fix only what tripped them up, and it's 1.0.

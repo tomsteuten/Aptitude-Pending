@@ -158,6 +158,8 @@ export type Action =
 const find = <T extends Event['type']>(s: State, type: T) => s.events.find(e => e.type === type) as Extract<Event, { type: T }> | undefined;
 export const startedAt = (s: State) => find(s, 'started')?.at ?? null;
 export const applied = (s: State, item: ItemId) => s.events.find((e): e is Extract<Event, { type: 'applied' }> => e.type === 'applied' && e.item === item);
+/** Item 03 has opened (Item 02 is answered): the header stops showing the closing time and shows the coach. Nothing is stored for it. */
+export const coachNamed = (s: State) => !!applied(s, 'judge');
 export const criterion = (s: State) => applied(s, 'criterion')?.value ?? null;
 export const confirmed = (s: State) => !!find(s, 'confirmed');
 export const offerOutcome = (s: State) => find(s, 'offer')?.accepted ?? null;
@@ -559,8 +561,9 @@ export function reduce(s: State, a: Action): State {
       if (s.hiddenAt === null) return s;
       const duration = a.now - s.hiddenAt;
       if (duration <= awayThreshold) return { ...s, hiddenAt: null };
-      // A long absence before an ending brings departure forward. It never ends the game.
-      const move = duration >= longAway && startedAt(s) !== null && endedAt(s) === null ? moveDeparture(s, a.now, awayCut(duration), 'away', null) : null;
+      // A long absence before an ending brings departure forward. It never ends the game. Before Item 03 nothing has told the
+      // player about a departure (the header shows the closing time), so there is none to move.
+      const move = duration >= longAway && startedAt(s) !== null && coachNamed(s) && endedAt(s) === null ? moveDeparture(s, a.now, awayCut(duration), 'away', null) : null;
       // Time away does not count towards time spent on an item. A move of the departure is always shown;
       // a plain absence is a noticing note, so it is shown only if this stage has not had one.
       const note: Notice = { kind: 'away', duration, moved: move && move.type === 'departure' ? [move.from, move.to] : null };

@@ -62,7 +62,7 @@ export const items: Item[] = [
     prompt: 'A colleague tells you they will miss a deadline that your own work depends on. What is the most appropriate first step?',
     options: ['Offer to help with their work', 'Tell your manager', 'Agree a new deadline with them', 'Adjust your own plan'] },
   { id: 'choice', number: '03', title: 'Choice of applicant', module: 'Situational judgement',
-    prompt: 'One place remains in Intake 14. M. Haddad applied first and has two dependants. J. Okonkwo applied later and has none. Who should be offered the place?',
+    prompt: 'One place remains in Intake 14, which departs shortly, before the Interruption. M. Haddad applied first and has two dependants. J. Okonkwo applied later and has none. Who should be offered the place?',
     options: ['M. Haddad', 'J. Okonkwo', 'Neither, until more information is available', 'Refer the decision to a manager'] },
   { id: 'rota', number: '04', title: 'Shift rota', module: 'Numerical reasoning', ordinary: true,
     prompt: 'A team covers 12 shifts a week between 4 people, sharing them equally. One person leaves and is not replaced. How many shifts does each remaining person now cover?',
@@ -93,7 +93,7 @@ export const choiceOutcome = [
 
 export const criterionNames = ['Order of application', 'Assessment score', 'Greatest need', 'Lottery'];
 /** Why the player ranks last, under every criterion (v2): an unscored application ranks last whatever the rule. */
-export const rankReason = 'One response could not be scored.';
+export const rankReason = 'Two responses could not be scored (Items 03 and 08): the recorded responses do not match your selections. Unscored applications rank last.';
 
 /** Intake 15, in ranking order under every criterion. R. Ellery is last. (v2: the Item 03 people are not on it.) */
 export const applicants = ['A. Moreau', 'L. Brennan', 'S. Varga', 'T. Lindqvist', 'P. Achebe', 'R. Castell', 'D. Nakamura', 'E. Fitzroy', 'H. Osei', 'K. Duarte',
@@ -103,7 +103,7 @@ export const ellery = 'R. Ellery';
 
 export const offer = {
   title: 'Offer of position',
-  text: 'We can offer you the position of Allocation coordinator. Coordinators are not subject to allocation. Coordinators are appointed from applicants who were not offered a place. One place in Intake 15 is reserved for the coordinator.',
+  text: 'We can offer you the position of Allocation coordinator. Coordinators are not subject to allocation. Applicants who are not offered a place may be appointed as coordinators. Coordinators approve allocations, and stay at the Service for as long as they are needed. One place in Intake 15 is reserved for the coordinator.',
 };
 
 // ---- Prototype 05 ---------------------------------------------------------------
@@ -184,7 +184,7 @@ export const cliffhanger = {
 
 /** Seed of the hidden layer (see the story bible). */
 export const consoleLine = "0291: You looked. Keep looking. Some of what I leave won't be on the page.";
-export const prototypeLabel = 'Prototype 20';
+export const prototypeLabel = 'v2';
 
 // ---- Prototype 10: one evening in stages (see docs/stage-2.md) -------------------------------------------
 /** Intake 15's departure, always in the header, labelled in words (see docs/ui.md#departure). */
@@ -200,6 +200,15 @@ export const deadline = {
   broughtForward: 'brought forward',
   heldShort: 'held',
   spoken: (time: string, from: string | null, held: boolean) => `Intake 15 coach departs ${time}${from ? `, brought forward from ${from}` : ''}${held ? ', held for the boarding list' : ''}.`,
+  /** Until Item 03 the header shows the posting's closing time, not the coach (phase 3b). */
+  closing: {
+    open: 'Applications close', closed: 'Applications closed', openShort: 'Closes', closedShort: 'Closed', yourTime: '(your time)',
+    spoken: (time: string, closed: boolean) => `Applications ${closed ? 'closed' : 'close'} ${time} (your time).`,
+    /** The line in the log (and for screen readers) when Item 03 opens and the header changes. */
+    named: (time: string) => `Intake 15 coach departs ${time}.`,
+    /** The pill's spoken text while the change is on screen. */
+    namedSpoken: (time: string, was: string, closed: boolean) => `Intake 15 coach departs ${time}, shown until now as applications ${closed ? 'closed' : 'close'} ${was} (your time).`,
+  },
   /** The card in the click path at the end of each stage. */
   movedTitle: "Intake 15's departure has been brought forward.",
   continue: 'Continue',
@@ -279,7 +288,7 @@ export function answerBack(sender: number, chose: boolean): string {
 
 export const timetable = {
   title: 'Transport timetable',
-  intro: 'Places are seats. Each applicant offered a place travels with their intake. Listed dependants travel with the applicant.',
+  intro: 'Places are seats. Each applicant offered a place travels with their intake, before the Interruption. Listed dependants travel with the applicant.',
   caption: 'Transport timetable · Northgate services',
   assembly: 'Registration hall, 04:30',
   hall: 'Registration hall',
@@ -414,14 +423,15 @@ export const ui = {
     current: 'Current step',
     done: 'Done',
     reviewer: 'Reviewer',
-    auto: `Coordinator ${candidateId} (auto)`,
   },
   signHere: 'Sign here',
   signed: 'Signed',
   close: 'Close',
-  versions: (n: number, who: string[]) => `${n} versions · ${who.join(' · ')}`,
-  version: (n: number, who: string, what: string, time: string) => `Version ${n} · ${who} · ${what} · ${time}`,
-  you: 'You',
+  versions: (n: number) => `Version history: ${n} versions`,
+  version: (n: number, label: string, value: string, time: string) => `Version ${n} · ${label} · ${value} · ${time}`,
+  /** Item 03's receipt: version 2 is the recorded answer, version 1 is the player's selection. */
+  recordedVersion: 'Recorded in your name',
+  selectedVersion: 'Selected by you',
   typing: (who: string) => `${who} is typing…`,
   seen: (time: string) => `Seen ${time}`,
   openAttachment: 'Open attachment',

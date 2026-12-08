@@ -5,7 +5,7 @@ import { strokePath, pointCount, maxStrokes, maxPoints, padWidth, padHeight } fr
 import { setSound, isOn, preference, unlock, isUnlocked, setLoops, setHidden, cue, rememberOn, soundState } from './sound';
 import {
   initial, restore, reduce, storageKey, startedAt, isItem, canWithdraw, canSubmitAbout, dayOneEndedAt, onStage2, playtestDay1, playtestStage2, playtestStage3, playtestEnding,
-  departureAt, departedAt, endedAt, epilogueSeen, onlineCount, freshMove, approved, currentStage, finalChoice, notApplied, ending, type Action, type State, type Event,
+  departureAt, coachNamed, departedAt, endedAt, epilogueSeen, onlineCount, freshMove, approved, currentStage, finalChoice, notApplied, ending, type Action, type State, type Event,
 } from './state';
 import { pad, feedTime, noticeText, clock, hhmm, attachmentView } from './ui';
 import { bell, refreshBell, toggleBell, bellOpen, notifications, toast, clearToasts } from './ui/notify';
@@ -109,13 +109,12 @@ function sidebar() {
   <div class="details-sound">${soundToggle(true)}</div>
   ${canWithdraw(state) ? `<div class="withdraw">${button('Withdraw application', 'withdraw')}</div>` : ''}</aside>`;
 }
-/** On a phone: one status row above the page, with Details, and Withdraw kept visible under it. */
+/** On a phone: one status row above the page, with Details (which holds Withdraw application, as the desktop sidebar does). */
 function statusRow() {
   const sb = stageOf(state).sidebar(state);
   const parts = [sb.title, sb.steps[sb.current], sb.progress ? `<span id="status-progress">${sb.progress.done} / ${sb.progress.total}</span>` : ''].filter(Boolean);
   return `<div class="status-row" id="status-row"><p class="status-text">${parts.join(' · ')}</p>
-  <button type="button" class="details-toggle" data-action="details" aria-expanded="${detailsOpen}" aria-controls="details">${ui.details}</button></div>
-  ${canWithdraw(state) ? `<p class="status-withdraw"><button type="button" class="link" data-action="withdraw">Withdraw application</button></p>` : ''}`;
+  <button type="button" class="details-toggle" data-action="details" aria-expanded="${detailsOpen}" aria-controls="details">${ui.details}</button></div>`;
 }
 
 const speaker = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/>';
@@ -161,8 +160,12 @@ function pillText(): DepartureText {
   if (ending(state) === 'unapplied' && notApplied(state)) return { departed: false, time: '—', from: null, held: false };
   if (end !== null && epilogueSeen(state)) return { departed: true, time: hhmm(departedAt(end)), from: null, held: false };
   const at = departureAt(state, now);
+  // Until Item 03 the header is the posting's closing time: a real job ad doesn't mention a coach.
+  if (!coachNamed(state)) return { departed: false, time: clock(at, now), from: null, held: false, closing: now >= at ? 'closed' : 'open' };
   const move = freshMove(state);
-  return { departed: false, time: clock(at, now), from: move ? clock(move.from, now) : null, held: now >= at };
+  // Item 03 on screen: the closing wording, struck through, beside the coach.
+  const renamed = state.screen === 'choice' && !move ? (now >= at ? 'closed' : 'open') : undefined;
+  return { departed: false, time: clock(at, now), from: move ? clock(move.from, now) : null, held: now >= at, renamed };
 }
 function refreshChrome() {
   const f = document.querySelector('#feed'); if (f) f.innerHTML = feed();

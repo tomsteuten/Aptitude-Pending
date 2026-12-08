@@ -9,8 +9,8 @@ import { portrait, person } from '../portrait';
 import { strokePath, padWidth, padHeight } from '../signature';
 import { matrixFigure, tileOptions, tileSvg, describe, type Tile } from '../matrix';
 import { passedLine, recordsLine } from './stage4';
-import { stage1Screens, criterion, confirmed, applied, canSubmitAbout, dayOneEndedAt, onStage2, epilogueSeen, stageMove, departureNoted, withdrewAtDeparture, nextApplicant, type Event, type State } from '../state';
-import { escape, hhmm, duration, nameOf, thanks, you, itemNumber, button, radios, approvedBy, restartLink, noticeSlot, departureChange, departureCard, pad } from '../ui';
+import { stage1Screens, closingAt, startedAt, criterion, confirmed, applied, canSubmitAbout, dayOneEndedAt, onStage2, epilogueSeen, stageMove, departureNoted, withdrewAtDeparture, nextApplicant, type Event, type State } from '../state';
+import { escape, hhmm, clock, duration, nameOf, thanks, you, itemNumber, button, radios, approvedBy, restartLink, noticeSlot, departureChange, departureCard, pad } from '../ui';
 import type { Stage } from './types';
 import { viewing } from '../ui/presence';
 import { strikeAttrs } from '../ui/strike';
@@ -26,6 +26,8 @@ function activity(e: Event, s: State): string[] | null {
     case 'applied':
       if (e.item === 'choice') return ['Item 03 applied to Intake 14.', ...choiceOutcome[e.value]];
       if (e.item === 'criterion') return [`Intake 15 criterion: ${criterionNames[e.value]}. Basis: Item 05.`, availabilityShared];
+      // Item 02 is the last item before Item 03: answering it is what changes the header from the closing time to the coach.
+      if (e.item === 'judge') return [recordedLine(itemNumber(e.item)), `<strong>${deadline.closing.named(clock(closingAt(startedAt(s) ?? e.at), e.at))}</strong>`];
       if (e.item === 'm1' || items.find(i => i.id === e.item)?.ordinary) return [recordedLine(itemNumber(e.item))];
       if (e.item === 'm2') return countApplied;
       return [cardApplied];
@@ -109,7 +111,7 @@ function receiptPage(s: State) {
     <dt>Selected</dt><dd>${same ? item.options[e.selected] : `<del>${item.options[e.selected]}</del><span class="visually-hidden"> (not recorded)</span>`}</dd>
     <dt>Recorded</dt><dd class="recorded-value"><strong>${item.options[e.value]}</strong></dd>
   </dl>
-  ${versionHistory([{ who: ui.you, what: `Selected: ${item.options[e.selected]}`, at: e.at }, { who: ui.tracker.auto, what: `Recorded: ${item.options[e.value]}`, at: e.at }], [ui.you, 'auto'])}
+  ${versionHistory([{ label: ui.selectedVersion, value: item.options[e.selected], at: e.at }, { label: ui.recordedVersion, value: item.options[e.value], at: e.at }])}
   <p>${recordedAsApplied}</p>${approvedBy(s)}
   <section class="applied" aria-labelledby="applied-title"><h2 id="applied-title">Applied to Intake 14</h2>
   <ul class="people">${(['M. Haddad', 'J. Okonkwo'] as const).map((n, i) => { const placed = e.value === i; return `<li>${portrait(n, { size: 'md', out: !placed })}<span>${n} notified: ${placed ? 'place offered' : 'no place'}.</span></li>`; }).join('')}</ul>

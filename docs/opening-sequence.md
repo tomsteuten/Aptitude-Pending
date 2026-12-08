@@ -630,17 +630,17 @@ The v2 plan cuts both. Prototype 20 has neither (both were cut in prototype 06),
 ### Application status: 31 of 31
 
 > Intake 15 uses the criterion selected in Item 05: {criterion}.
-> Under this criterion, your application ranks **31 of 31**. One response could not be scored.
+> Under this criterion, your application ranks **31 of 31**. Two responses could not be scored (Items 03 and 08): the recorded responses do not match your selections. Unscored applications rank last.
 
-The same sentence under every criterion. It replaces the per-criterion reasons (*"You were drawn 31st."*, *"Pending scores are ranked last."*…) and the *"Also taken into account: …"* line, which named something the player did: an unscored application ranks last whatever the rule, and the truth says why. The form still notices (one noticing note per stage, the log, time away); only the status line stops quoting it.
+(Phase 2 had *"One response could not be scored."*; phase 3b replaced it, see [below](#v2-phase-3b-polish-before-phase-4).) The same sentence under every criterion. It replaces the per-criterion reasons (*"You were drawn 31st."*, *"Pending scores are ranked last."*…) and the *"Also taken into account: …"* line, which named something the player did: an unscored application ranks last whatever the rule, and the truth says why. The form still notices (one noticing note per stage, the log, time away); only the status line stops quoting it.
 
 ### Offer
 
 > **Offer of position**
-> We can offer you the position of Allocation coordinator. Coordinators are not subject to allocation. Coordinators are appointed from applicants who were not offered a place. One place in Intake 15 is reserved for the coordinator.
+> We can offer you the position of Allocation coordinator. Coordinators are not subject to allocation. Applicants who are not offered a place may be appointed as coordinators. Coordinators approve allocations, and stay at the Service for as long as they are needed. One place in Intake 15 is reserved for the coordinator.
 > [Accept] [Decline]
 
-The new sentence answers *"why me, if I came last?"* in one line.
+The two new sentences answer *"why me, if I came last?"* and say what a coordinator does. (Phase 2 had *"Coordinators are appointed from applicants who were not offered a place."*; phase 3b replaced it.)
 
 ### Sidebar and log
 
@@ -650,3 +650,60 @@ The new sentence answers *"why me, if I came last?"* in one line.
 ### Playtest switches
 
 `?t=stage2` and the other fill-ins answer the new fields as: contact *Alex*, *Friend*; Item 07 *In writing*. Phase 4 adds a truth switch with every variant (see [`stage-4.md`](stage-4.md#playtest-switches-phase-4)).
+
+## v2 phase 3b: polish before phase 4
+
+Wording for the polish pass (owner, 8 December 2026; decided in [`v2-plan.md`](v2-plan.md#decided-in-phase-3b-owner-8-december-2026)). Everything not listed here stays as above. **Every line the Service shows must stay literally true.**
+
+### Item 03 · Choice of applicant: where the Interruption is first named
+
+> One place remains in Intake 14, which departs shortly, before the Interruption. M. Haddad applied first and has two dependants. J. Okonkwo applied later and has none. Who should be offered the place?
+> M. Haddad · J. Okonkwo · Neither, until more information is available · Refer the decision to a manager
+
+The first sentence is the only change. This is where the player first meets the word *Interruption*, used as if it were already known; nothing explains it until Departure (and even then it is only said to be coming). The posting and About you stay as they are, so the game opens as an ordinary job application.
+
+Not *"this afternoon"*: the game runs on the player's real clock, so no time of day is claimed. *"Shortly"* is true: Intake 14 leaves a few minutes after Item 03 is applied to it (or when Assignment 2 begins, if that is sooner).
+
+### The header: the closing time, then the coach
+
+A real job ad doesn't mention a coach, so the header does not either until Item 03.
+
+| When | Desktop | Phone |
+|---|---|---|
+| The posting through Item 02 | Applications close **23:59** (your time) | Closes **23:59** |
+| Item 03 opens | ~~Applications close 23:59 (your time)~~ Intake 15 coach departs **23:59** | ~~Closes~~ Departs **23:59** |
+| After Item 03 is answered | Intake 15 coach departs **23:59** | Departs **23:59** |
+
+- The 23:59 is the posting's *"Closing tonight, 23:59 (your time)"*: the first 23:59 after the application starts. Intake 15's departure starts at that same time, so both lines are true.
+- If the closing time has passed before Item 03 (the player left the page open), the header reads *Applications closed 23:59 (your time)* (phone: *Closed 23:59*), because *close* would no longer be true.
+- The change is shown like a departure move (see [`ui.md`](ui.md#v2-phase-3b-polish-before-phase-4)): the old wording struck through and the new fading in, played once if the player is watching, finished on a reload. The struck wording stays while Item 03 is on screen.
+- **Announced** to screen readers (*"Intake 15 coach departs 23:59."*) and **logged**, in bold, when Item 03 opens, as one more line of the Item 02 entry: *"Intake 15 coach departs 23:59."*
+- **Time away before Item 03 does not move a departure.** The player has not been told of one, and the header would not show it. The page notes the absence as usual (*"You left this page for 2 minutes. Your place in the queue was held."*), and the log reads *"Away 3 hours. Place held."*. From Item 03 on, a long absence brings the departure forward as before.
+
+### Item 03's receipt: the version history
+
+> **Version history: 2 versions**
+> Version 2 · Recorded in your name · {recorded} · {HH:MM}
+> Version 1 · Selected by you · {selected} · {HH:MM}
+
+(Prototype 20 and phase 3: *2 versions · You · auto* with *Version 2 · Coordinator 0418 (auto) · Recorded: {recorded}* and *Version 1 · You · Selected: {selected}*.) The disclosure still lists the newest first. The receipt above it is unchanged. The truth says 0347 changed it.
+
+### Application status
+
+> Under this criterion, your application ranks **31 of 31**. Two responses could not be scored (Items 03 and 08): the recorded responses do not match your selections. Unscored applications rank last.
+
+True for every player: Item 03 is always recorded as a different response from the one selected, and Item 08 is always recorded with one figure fewer than the tile selected.
+
+### Offer
+
+> We can offer you the position of Allocation coordinator. Coordinators are not subject to allocation. Applicants who are not offered a place may be appointed as coordinators. Coordinators approve allocations, and stay at the Service for as long as they are needed. One place in Intake 15 is reserved for the coordinator.
+
+### Footer
+
+> v2 · {commit}
+
+(Prototype 20 and phase 3: *Prototype 20 · {commit}*.)
+
+### Phone: Withdraw application
+
+On a phone, *Withdraw application* is no longer under the status row of every screen; it is at the foot of **Details**. The desktop sidebar keeps it. See [`ui.md`](ui.md#v2-phase-3b-polish-before-phase-4).

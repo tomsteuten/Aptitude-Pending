@@ -346,17 +346,19 @@ test('the approval tracker waits for the player, who approves in their own name;
   await expect(page.locator('.banner, details.versions')).toHaveCount(0); // nothing was changed for them
 });
 
-test('Item 03\'s receipt shows its two versions: the player\'s and the auto one in their number', async ({ page }) => {
+test('Item 03\'s receipt shows its version history in plain words: selected by the player, recorded in their name', async ({ page }) => {
   await page.clock.install({ time: evening(20, 5) });
   await toReceipt(page);
   const versions = page.locator('details.versions');
-  await expect(versions.locator('summary')).toHaveText('2 versions · You · auto');
+  await expect(versions.locator('summary')).toHaveText('Version history: 2 versions');
   await versions.locator('summary').focus();
   await page.keyboard.press('Enter');
   await expect(versions.getByRole('listitem')).toHaveText([
-    'Version 2 · Coordinator 0418 (auto) · Recorded: J. Okonkwo · 20:05',
-    'Version 1 · You · Selected: M. Haddad · 20:05',
+    'Version 2 · Recorded in your name · J. Okonkwo · 20:05',
+    'Version 1 · Selected by you · M. Haddad · 20:05',
   ]);
+  await expect(versions).not.toContainText('auto');
+  await expect(versions).not.toContainText('Coordinator 0418');
 });
 
 // ---- Strikethrough ---------------------------------------------------------------------------------------

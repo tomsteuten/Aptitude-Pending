@@ -87,13 +87,13 @@ test('accept path: answers are applied to people, the rule ranks the player last
   await expect(feed(page)).toContainText('Availability (Item 01) shared with Transport.');
   await matrices(page);
   await expect(page.getByText('your application ranks 31 of 31', { exact: false })).toBeVisible();
-  await expect(page.locator('p.lead')).toHaveText('Under this criterion, your application ranks 31 of 31. One response could not be scored.');
+  await expect(page.locator('p.lead')).toHaveText('Under this criterion, your application ranks 31 of 31. Two responses could not be scored (Items 03 and 08): the recorded responses do not match your selections. Unscored applications rank last.');
   await expect(page.getByText('Also taken into account', { exact: false })).toHaveCount(0);
   await expect(page.getByRole('row', { name: /31 Candidate 0418 · Sam \(you\) Not offered/ })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Application status' })).toBeVisible();
   await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.getByText('Coordinators are not subject to allocation. Coordinators are appointed from applicants who were not offered a place. One place in Intake 15 is reserved for the coordinator.', { exact: false })).toBeVisible();
+  await expect(page.getByText('Coordinators are not subject to allocation. Applicants who are not offered a place may be appointed as coordinators. Coordinators approve allocations, and stay at the Service for as long as they are needed. One place in Intake 15 is reserved for the coordinator.', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Accept' }).click();
   await expect(page.getByRole('row', { name: /30 R\. Ellery Not offered/ })).toBeVisible();
   await page.reload();
@@ -120,7 +120,7 @@ test('accept path: answers are applied to people, the rule ranks the player last
 
 test('decline path saves R. Ellery and leaves the player last', async ({ page }) => {
   await toStatus(page, 'Lottery');
-  await expect(page.getByText('One response could not be scored.')).toBeVisible();
+  await expect(page.getByText('Two responses could not be scored (Items 03 and 08): the recorded responses do not match your selections. Unscored applications rank last.')).toBeVisible();
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Decline' }).click();
   await expect(page.getByText('R. Ellery ranks 30 of 31 and has been offered a place.', { exact: false })).toBeVisible();
@@ -137,7 +137,7 @@ for (const [criterion, health] of [
 ]) {
   test(`every criterion ranks the player last for the same reason: ${criterion} / ${health}`, async ({ page }) => {
     await toStatus(page, criterion, { health });
-    await expect(page.locator('p.lead')).toHaveText('Under this criterion, your application ranks 31 of 31. One response could not be scored.');
+    await expect(page.locator('p.lead')).toHaveText('Under this criterion, your application ranks 31 of 31. Two responses could not be scored (Items 03 and 08): the recorded responses do not match your selections. Unscored applications rank last.');
   });
 }
 
@@ -300,13 +300,15 @@ test('keyboard completes the application', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Application status' })).toBeFocused();
 });
 
-test('on a phone a status row replaces the sidebar; Details opens it and Withdraw stays visible', async ({ page }) => {
+test('on a phone a status row replaces the sidebar; Details opens it, and Withdraw application is inside it', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await toStatus(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(page.locator('#status-row')).toHaveText(/Application · Outcome · 9 \/ 9\s*Details/);
   await expect(feed(page)).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Withdraw application' })).toBeVisible();
+  // Withdraw is no longer on every screen: it is inside Details, as the desktop sidebar has it.
+  await expect(page.getByRole('button', { name: 'Withdraw application' })).toBeHidden();
+  await expect(page.locator('.status-withdraw')).toHaveCount(0);
   const details = page.getByRole('button', { name: 'Details' });
   await expect(details).toHaveAttribute('aria-expanded', 'false');
   await details.focus();
@@ -315,6 +317,7 @@ test('on a phone a status row replaces the sidebar; Details opens it and Withdra
   await expect(feed(page).locator('li').first()).toBeVisible();
   await expect(page.locator('#details .online')).toHaveText('Coordinators online: 3');
   await expect(page.locator('#details').getByRole('button', { name: 'Sound on' })).toBeVisible();
+  await expect(page.locator('#details').getByRole('button', { name: 'Withdraw application' })).toBeVisible();
   await expect(page.locator('header .sound-toggle')).toBeHidden();
   await expect(page.locator('#dep-board .dep-short').first()).toBeVisible();
   await expect(page.locator('#dep-board .dep-long').first()).toBeHidden();
@@ -379,7 +382,7 @@ test('considered options are noticed', async ({ page }) => {
   await answer(page, 'Lottery');
   await matrices(page);
   // v2: the status line no longer quotes what the form noticed.
-  await expect(page.getByText('One response could not be scored.')).toBeVisible();
+  await expect(page.getByText('Two responses could not be scored (Items 03 and 08): the recorded responses do not match your selections. Unscored applications rank last.')).toBeVisible();
   await expect(page.getByText('Also taken into account', { exact: false })).toHaveCount(0);
 });
 
@@ -445,7 +448,7 @@ test('a slow item is noticed on the next screen, but 31 of 31 does not quote it'
   await page.getByRole('button', { name: 'Submit response' }).click();
   await expect(page.locator('#notice')).toHaveText('You took 33 seconds on Item 05. Most candidates take 9.');
   await matrices(page);
-  await expect(page.getByText('One response could not be scored.')).toBeVisible();
+  await expect(page.getByText('Two responses could not be scored (Items 03 and 08): the recorded responses do not match your selections. Unscored applications rank last.')).toBeVisible();
   await expect(page.getByText('33 seconds', { exact: false })).toHaveCount(0);
 });
 
@@ -679,7 +682,7 @@ test('no footer, only a build stamp; the source carries a comment and the consol
   await page.goto('/');
   await expect(page.locator('footer')).toHaveCount(0);
   await expect(page.getByText('nothing is sent anywhere', { exact: false })).toHaveCount(0);
-  await expect(page.locator('.build')).toHaveText(/^Prototype 20 · ([0-9a-f]{7}|dev)$/);
+  await expect(page.locator('.build')).toHaveText(/^v2 · ([0-9a-f]{7}|dev)$/);
   expect(await page.content()).toContain('<!-- 0291: they read the console too -->');
   await expect.poll(() => lines.some(l => l.startsWith('0291: You looked. Keep looking.'))).toBe(true);
 });

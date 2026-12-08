@@ -415,7 +415,7 @@ test('Stage 3 screens fit on a phone, with the status row', async ({ page }) => 
   await page.getByRole('button', { name: 'Begin' }).click();
   for (const n of ['0291', '0347', '0402']) await record(page, n).getByRole('button', { name: 'Open record' }).click();
   await expect(page.locator('#status-row')).toContainText('Assignment 3 · Records · 3 / 3');
-  await expect(page.getByRole('button', { name: 'Withdraw application' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Withdraw application' })).toBeHidden();
   expect(await fits(page)).toBe(true);
   await page.getByRole('button', { name: 'Continue to record check' }).click();
   await expect(page.locator('#status-row')).toContainText('Assignment 3 · Record check');
@@ -427,7 +427,9 @@ test('Stage 3 screens fit on a phone, with the status row', async ({ page }) => 
   expect(await fits(page)).toBe(true);
   await next(page).click();
   await expect(page.locator('#status-row')).toContainText('Assignment 3 · Review');
-  await expect(page.getByRole('button', { name: 'Withdraw application' })).toBeVisible();
+  await page.getByRole('button', { name: 'Details' }).click();
+  await expect(page.locator('#details').getByRole('button', { name: 'Withdraw application' })).toBeVisible();
+  await page.getByRole('button', { name: 'Details' }).click();
   expect(await fits(page)).toBe(true);
   await page.getByRole('button', { name: 'Confirm accuracy' }).click();
   await cont(page).click();
