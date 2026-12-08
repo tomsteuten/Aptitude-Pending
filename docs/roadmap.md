@@ -25,7 +25,7 @@ v2 is **prototype 20** (commit `db88f73`) with **the 5-minute version's truth** 
 | # | Phase | Result |
 |---|---|---|
 | 1 | **Restore prototype 20 as `main`**, bring the docs in line, Skip (`?dev`) in the live game. No player-facing change beyond prototype 20. Save `v31`, `package.json` 0.31.0. | Done |
-| 2 | **Wording.** The final text for every v2 change, in a *v2 changes* section at the end of each stage doc, the truth with all its variants in `stage-4.md`. The owner reads it on a phone and approves it before phase 3. | Written; awaiting the owner's approval |
+| 2 | **Wording.** The final text for every v2 change, in a *v2 changes* section at the end of each stage doc, the truth with all its variants in `stage-4.md`. The owner reads it on a phone and approves it before phase 3. | Approved, with Item 08 made 0347's and Item 07 replacing *Working style* |
 | 3 | **Build Stage 1 and the board changes.** | |
 | 4 | **Build the Stage 3 and 4 changes and the truth.** | |
 | 5 | **Send this to Tom:** after the next morning, a button that opens the phone's share sheet with a short run summary (never typed text), falling back to copying it. Nothing is sent automatically. | |

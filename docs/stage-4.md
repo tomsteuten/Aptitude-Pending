@@ -295,8 +295,7 @@ The paragraphs appear one at a time, about a second apart (all at once under red
 - The player chose M. Haddad or J. Okonkwo: *I changed your answer. {chosen} got no place, so {chosen} is still here. {gone} went with Intake 14.*
 - *Neither* or *Refer*: *You didn't choose anyone. I couldn't record that, so I recorded J. Okonkwo. M. Haddad is still here.*
 
-**5.** *An answer that doesn't match can't be scored, so you came last. Last is safe. And last is who they offer the job to.*
-(Proposed, see [Questions for the owner](#questions-for-the-owner): after the first sentence, *On Item 08 I took a figure off your answer, too. That was a seat on Intake 15. Without it there'd have been a seat for everyone, you included.*)
+**5.** *An answer that doesn't match can't be scored, so you came last. On Item 08 I took a figure off your answer, too. That was a seat on Intake 15. Without it there'd have been a seat for everyone, you included. Last is safe. And last is who they offer the job to.*
 
 **6.** *Coordinators stay while they're needed. Your seat is only reserved for when they're done with you. Ellery knew. That's why they told you not to accept. I told you to accept, because it kept you here.*
 If Coordinator 0347 moved Ellery's card in Stage 2, one more sentence: *When you gave Ellery a bed, I moved them back. That was me too.*
@@ -338,7 +337,7 @@ Under the last paragraph, a portal record card headed *Coordinator 0347*. No por
 | Applied | this morning · ranked last |
 | Offered | Allocation coordinator · Intake 14 · accepted |
 | Referred | Candidate 0418 |
-| Recorded | Item 03 · Candidate 0418 *(and Item 08, if the proposed sentence is approved)* |
+| Recorded | Item 03 · Item 08 · Candidate 0418 |
 | Status | Coordinator, seat kept: *On duty, with Coordinator 0418* · Unapplied: ***Allocated · Intake 16*** · every other ending: *On duty* |
 
 Then **[Continue →]**, which opens the next morning.
@@ -380,11 +379,7 @@ If the player withdrew before Departure and someone other than Ellery took the s
 
 `?t=epilogue` keeps opening the next morning.
 
-### Questions for the owner
+### Decided by the owner (after phase 2)
 
-Two things the plan leaves open. The wording above takes the first option of each; say if you'd rather the other.
-
-1. **Item 08 is a second answer recorded differently.** Its receipt records the player's figures answer with one figure fewer (*Places: 31 → 30*), so there are fewer seats than people and last means no seat. The plan calls Item 03 "the one lie" and its truth doesn't mention Item 08. Options:
-   - **Make it 0347's too** (proposed): one sentence in paragraph 5, above, and *Item 08* on their record card.
-   - Record Item 08 as selected (no swap; Intake 15 has 30 places from the start).
-2. **Where the new Item 07 goes.** It replaces *Working style* (proposed: no renumbering, and *Working style* was used for nothing), or it is added as a tenth item after Item 09.
+1. **Item 08 is 0347's too.** Its receipt records the player's figures answer with one figure fewer (*Places: 31 → 30*), so there are fewer seats than people and last means no seat. The truth says so in paragraph 5, and 0347's record card lists Item 08.
+2. **The new Item 07 replaces *Working style*.** No item is renumbered.
