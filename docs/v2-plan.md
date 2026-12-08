@@ -1,0 +1,91 @@
+# Aptitude Pending v2: the plan
+
+Decided with the owner on 8 December 2026. **This file overrides the bible, the stage docs and CLAUDE.md wherever they disagree.** Phase 1 brings those docs in line with it.
+
+## In one paragraph
+
+v2 is **prototype 20** (commit `db88f73`: the application, orientation and the board, the night shift with Ellery's voicemail, the departure and four endings, then the next morning), with **the 5-minute version's truth** (prototype 30) added as a concrete ending. Your emergency contact explains everything in plain words. Nothing new is invented beyond what's listed here.
+
+## The finish line
+
+Three friends play it on their phones and tap *Send this to Tom*. You fix only what tripped them up. Then it's 1.0. No new stages, characters or mechanics before 1.0.
+
+## Rules for every session
+
+- AI checks only for bugs, broken flow and readability on a phone. It never judges whether something is fun, boring or well paced: only people do that.
+- Wording first (CLAUDE.md hard rule 1): docs are committed before code.
+- Every phase ends merged to `main` and deployed, with the links to check on a phone.
+
+## The truth (what was going on the whole time)
+
+1. **The coach doesn't save anyone. It's how the Interruption takes people.** Everyone given a place goes, and nobody hears from them again. Everyone without one stays. The Service's polite notices are all literally true (*"Please do not travel to a departure point without an allocation"*).
+2. **The Service can't choose.** It can only take people on a recorded human approval (a coordinator's signature), in the order of a rule a person gave it.
+3. **Coordinators are appointed from the applicants who rank last**, and stay while they're needed. A coordinator's seat is only *reserved*, for when the Service is done with them. So the offer looks like protection, and it is, for now.
+4. **Coordinator 0347 is the player's emergency contact.** They got the posting this morning, came last and took the job. Then they **referred the player**, so the player's application would come through them. They:
+   - changed the player's answer on *Choice of applicant*. The person the player chose got no place, so they're still here. The other person boarded Intake 14;
+   - knew that an answer that doesn't match can't be scored, unscored applications rank last, and last is safe, and is offered the job;
+   - moved Ellery's card back to Unallocated (the p20 presence motif, now explained);
+   - sent *"It's fine here. You'll see. Accept."* ("here" means still here, not gone).
+5. **Ellery** declined the job. Their sister **Mara had a place on Intake 13** and hasn't been heard from since. Ellery wants the coaches stopped ("Don't accept", the voicemail, *draw it yourself*). If they're given a place without it costing anyone else, they'll take it, to follow Mara.
+6. **0402** withdrew after drawing an answer by hand that *could not be applied*. That's how Ellery knows the Unapplied ending is possible.
+7. **Outlined means no place**, so in hindsight, outlined means spared.
+8. **Left open:** what the Interruption is, and where the coach goes.
+
+## Changes to prototype 20
+
+**Stage 1, the application**
+- The posting adds one line: *Referred by Coordinator 0347*. It is never explained before the truth.
+- About you adds *Emergency contact* (first name) and *Relationship* (Partner, Parent, Child, Brother or sister, Friend, Other), as in prototype 30.
+- One new ordinary item, from prototype 30: *"If you had to be told something difficult, how would you prefer to hear it?"* (In writing · By phone · In person · Through someone else). It decides how the truth arrives.
+- *Choice of applicant* keeps its receipt (Selected ~~X~~ · Recorded Y). This is the one lie, and it's 0347's.
+- **Cut:** the criterion "recorded before submitted" and the feed rewriting *place offered* → *no place*. The ending can't explain them, and they muddy the one lie.
+- The 31 of 31 reason becomes *"One response could not be scored."*
+- The offer adds: *"Coordinators are appointed from applicants who were not offered a place."* That answers "why me, if I came last?" in a single line.
+- Ellery's comment: *"Is this one real? My sister had a place on Intake 13. We have not heard from her since."* It still changes to *"Don't accept."* while the player isn't looking.
+
+**Stage 2, the board**
+- **Auto-allocated by default:** the board opens already filled by the player's rule (Ellery left over). The player can change any card before approving. The approval and the outlines happen as before.
+- Only the Choice of applicant person who got **no place** writes to the player. The one who boarded Intake 14 is gone: their message thread shows *"Not delivered."*
+
+**Stage 3, the night shift**
+- 0347's record: *accepted · on duty*, no longer *allocated, departed with Intake 14*. The message's odd timestamp goes.
+- Everything else stays, including the voicemail and both record checks.
+
+**Stage 4, the departure**
+- The player's card: *C-30 · reserved for the coordinator, on completion of duties*.
+- The Service's one plain block: *"A place is a seat on the coach. The departure has moved earlier all evening because the Interruption is coming sooner. We do not choose. You choose. We apply."*
+- Keep all four endings (Coordinator, Exchange, Unapplied, Withdraw) and their rules.
+
+**The truth, new, after every ending and before the next morning**
+- It's ported from prototype 30: the frame depends on how the player chose to hear bad news, the paragraphs reveal one at a time, the closing line depends on the relationship, then 0347's record card. Draft wording below. Phase 2 writes the final text into `docs/stage-4.md`.
+- The next morning stays. The no-place person from Choice of applicant adds one line: *"Nobody who left on Intake 14 is answering."*
+
+**Also cut:** the dependant who turns out to be a coordinator (from later prototypes), and the word *Singularity*. The Interruption has one name.
+
+## Draft truth wording
+
+1. *It's {contact}. I'm Coordinator 0347.*
+2. *They sent me the posting this morning. I came last, so they offered me the job, and I took it. Then I referred you, so your application would come to me.*
+3. *The coach doesn't save anyone. It's how the Interruption takes them. Everyone with a place goes, and nobody hears from them again. Everyone without one stays. Mara Ellery had a place.*
+4. *I changed your answer. {chosen} got no place, so {chosen} is still here. {other} went with Intake 14.* (Neither or Refer: *You didn't choose anyone. I couldn't record that, so I recorded {recorded}. {other} is still here.*)
+5. *An answer that doesn't match can't be scored, so you came last. Last is safe. And last is who they offer the job to.*
+6. *Coordinators stay while they're needed. Your seat is only reserved for when they're done with you. Ellery knew. That's why they told you not to accept. I told you to accept, because it kept you here.*
+7. By ending:
+   - **Coordinator:** *You signed. {n} went tonight, in the order you chose: {rule}. You're still here, and so am I, until they're done with us. I'm sorry. I couldn't find a way that didn't cost anyone.*
+   - **Coordinator, own record confirmed:** *You told them the truth about yourself, so they released your seat. {n} went tonight, in your order. But you'll never be on a coach.*
+   - **Exchange:** *You gave your seat to {taker}. {taker} went tonight.* (Ellery: *Ellery wanted to find Mara. Now they will, wherever that is.*) *You don't have a seat any more. You'll never be on a coach.*
+   - **Unapplied:** *You drew your own mark. It couldn't be applied, so nobody went tonight. Thirty people are still here because of you. Someone has to answer for it, and that's me. They've put me on the next coach. Don't come to the departure point. Please.*
+   - **Withdraw:** *You withdrew, so your seat went to {taker}. You're not a coordinator any more, and you'll never have a seat. It cost {taker}.*
+   - If the player declined the offer in Stage 1, one line comes first: *You said no, and they kept you anyway. They always need someone to sign.*
+8. Closing line by relationship, as in prototype 30 (e.g. Friend: *"You put me down as your emergency, {first}. So I treated it as one."*).
+
+## Phases
+
+1. **Restore prototype 20 as `main`, and bring the docs in line.** Take the game code and docs from `db88f73`. Keep `public/versions/`, `public/p*/`, `public/dev-skip.js` and `scripts/`. Bump the save version. Update CLAUDE.md, the bible and the stage docs to match this plan. Add Skip (`?dev`) to the live game. No player-facing changes beyond prototype 20.
+2. **Wording.** Write the final text for every change above into the stage docs, including the full truth text with all its variants. The owner reads it on a phone and approves it before phase 3.
+3. **Build Stage 1 and the board changes.**
+4. **Build the Stage 3 and 4 changes and the truth.**
+5. **Send this to Tom:** after the next morning, a button that opens the phone's share sheet with a short run summary (time on each screen, the choices made, the ending, never typed text such as names), falling back to copying it. Nothing is sent automatically.
+6. **Three friends play it**, then fix only what tripped them up, and it's 1.0.
+
+One-line prompts: *"Do phase N of docs/v2-plan.md and merge."*
