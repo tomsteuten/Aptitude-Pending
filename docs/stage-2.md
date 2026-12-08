@@ -409,3 +409,30 @@ The board opens **already allocated by the player's rule**: beds C-01 to C-29 in
 ### Playtest switches
 
 `?t=stage2` fills in Stage 1 with Item 03 *M. Haddad* (so J. Okonkwo boarded Intake 14 and M. Haddad writes).
+
+## v2 phase 3b: polish before phase 4
+
+Wording and layout for the polish pass (owner, 8 December 2026; decided in [`v2-plan.md`](v2-plan.md#decided-in-phase-3b-owner-8-december-2026)). Everything not listed here stays as above. **Every line the Service shows must stay literally true.**
+
+### The timetable's introduction
+
+> Places are seats. Each applicant offered a place travels with their intake, before the Interruption. Listed dependants travel with the applicant.
+
+(Prototype 20: *"Places are seats. Each applicant offered a place travels with their intake. Listed dependants travel with the applicant."*) The second sentence is the only change; the Interruption was first named at Item 03.
+
+### The quoted Item 03 record
+
+*Selected* and *Recorded* are on separate lines, as on Item 03's receipt, in {chosen}'s message and in {gone}'s *Not delivered* thread:
+
+> **Item 03 record**
+> Selected: ~~{selected}~~
+> Recorded: **{recorded}**
+> *(the player's signature, on its own line below)*
+
+(Prototype 20 and phase 3: *Selected: ~~X~~ · Recorded: **Y*** on one line, with the signature beside it, which wrapped badly on a 390-wide phone: *"Selected: M. Haddad ·"*, then the signature.) The strikethrough plays as before: *Selected* is struck through, then *Recorded* fades in. Reading order and screen-reader text are unchanged.
+
+### Allocation submitted: the approval comes first
+
+The page's order, top to bottom: the summary fields (*Intake · Submitted · Approval*), the approval tracker, *Recorded as submitted.*, **Not placed ({n})** with its faces, *Responses are recorded as applied.*, **[Approve allocation]** with its note, and only then the **Recorded allocation** table of 29 beds. A phone player reaches the approval without scrolling through 29 rows; the table is below, whole, so nothing about the allocation is hidden before the player signs for it.
+
+After approval the same space holds *"Approved · {HH:MM} · Coordinator 0418"*, the departure card and *"Assignment 3 begins now"* exactly as before, above the table.
