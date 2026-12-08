@@ -671,7 +671,7 @@ A real job ad doesn't mention a coach, so the header does not either until Item 
 | When | Desktop | Phone |
 |---|---|---|
 | The posting through Item 02 | Applications close **23:59** (your time) | Closes **23:59** |
-| Item 03 opens | ~~Applications close 23:59 (your time)~~ Intake 15 coach departs **23:59** | ~~Closes 23:59~~ Departs **23:59** |
+| Item 03 opens | ~~Applications close 23:59 (your time)~~ Intake 15 coach departs **23:59** | ~~Closes~~ Departs **23:59** |
 | After Item 03 is answered | Intake 15 coach departs **23:59** | Departs **23:59** |
 
 - The 23:59 is the posting's *"Closing tonight, 23:59 (your time)"*: the first 23:59 after the application starts. Intake 15's departure starts at that same time, so both lines are true.

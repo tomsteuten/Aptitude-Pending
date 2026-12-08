@@ -250,9 +250,10 @@ The departure pill is the same component, with a plainer face until Item 03. A r
 |---|---|---|
 | The posting through Item 02 | Applications close **23:59** (your time) | Closes **23:59** |
 | The closing time has passed, before Item 03 | Applications closed **23:59** (your time) | Closed **23:59** |
-| Item 03 on screen (just named) | ~~Applications close 23:59 (your time)~~ Intake 15 coach departs **23:59** | ~~Closes 23:59~~ Departs **23:59** |
+| Item 03 on screen (just named) | ~~Applications close 23:59 (your time)~~ Intake 15 coach departs **23:59** | ~~Closes~~ Departs **23:59** |
 | After Item 03 is answered | Intake 15 coach departs **23:59** | Departs **23:59** |
 
+- On a phone only the word is struck (*~~Closes~~ Departs 23:59*): the time is the same either side, and the whole struck wording pushed the bell off a 390-wide screen.
 - Until Item 03 the pill carries no coach icon (a small clock instead), because the coach has not been mentioned.
 - **The change is shown like a move.** The old wording is struck through and the new one fades in, played once if the player is watching, finished on a reload; instant under reduced motion. The struck wording stays while Item 03 is on screen, then goes, so a later glance sees the plain departure.
 - **Announced:** screen readers hear *"Intake 15 coach departs 23:59, shown until now as applications close 23:59 (your time)."* (the pill), and the live region announces the log line below when Item 03 opens.
