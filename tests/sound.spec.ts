@@ -203,3 +203,30 @@ test('the coach is never fetched before Departure', async ({ page }) => {
   await page.waitForTimeout(300);
   expect(urls).not.toContain('coach-idle-loop.mp3');
 });
+
+test('the printer plays only for the Item 03 receipt in the opening items; ordinary answers tick', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start application' }).click();
+  await page.getByRole('group', { name: 'Can you relocate at short notice?' }).getByRole('radio', { name: 'Yes' }).check();
+  await page.getByRole('group', { name: 'How many dependants would relocate with you?' }).getByRole('radio', { name: 'None' }).check();
+  await page.getByRole('group', { name: 'How would you describe your health?' }).getByRole('radio', { name: 'Good' }).check();
+  await page.getByRole('button', { name: 'Sign by typing your name' }).click();
+  await page.getByLabel('Type your name to sign').fill('Test Signer');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('radio', { name: 'Find another chair' }).check();
+  await page.getByRole('button', { name: 'Begin items' }).click();
+  const answer = async (option: string) => {
+    await page.getByRole('radio', { name: option, exact: true }).check();
+    await page.getByRole('button', { name: 'Submit response' }).click();
+  };
+  // Two ordinary items (availability, workplace judgement): a soft tick each, never the printer.
+  await answer('Immediately');
+  await answer('Agree a new deadline with them');
+  await heading(page, 'Choice of applicant');
+  await expect.poll(async () => (await sound(page)).played.filter(n => n === 'tick').length).toBeGreaterThanOrEqual(2);
+  expect((await sound(page)).played).not.toContain('print');
+  // Item 03 is applied to people, with its receipt: the printer.
+  await answer('M. Haddad');
+  await heading(page, 'Response recorded');
+  await expect.poll(async () => (await sound(page)).played).toContain('print');
+});

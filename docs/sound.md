@@ -20,7 +20,7 @@ Contains spoilers. This document fixes what the game sounds like, when each soun
 | File | When | Level |
 |---|---|---|
 | `hum-loop` | Empty office ventilation, looping, from **Start application** onwards. | Very quiet: below every one-off sound. |
-| `print` | A response is applied (the Stage 1 receipts), the Stage 2 allocation is submitted, and each Stage 3 record check is answered. | One-off |
+| `print` | A response is applied to people (the Stage 1 receipts: Items 03 and 08; other items get the `tick`), the Stage 2 allocation is submitted, and each Stage 3 record check is answered. | One-off |
 | `tick` | Any other new log entry. | One-off, soft |
 | `notice` | A toast appears (stings, and the first-start toast). | One-off |
 | `joined` | Coordinator 0347's *"viewing"* chip appears. | One-off, soft |
@@ -61,3 +61,5 @@ v2 keeps prototype 20's sound unchanged (on by default from *Start application*,
 
 - The phone buzz plays for the truth's *Missed call · {contact}*, when the player asked to hear difficult news by phone. On screen: the missed call line.
 - The truth is silent, like the next morning. It has no recorded voice: the contact can be anyone.
+
+**Fixed in v2 (owner's phone report, 8 December 2026):** the printer played after every Stage 1 item, not only the two receipts, so on a phone it sounded as if it ran nonstop. It now plays as this table says.

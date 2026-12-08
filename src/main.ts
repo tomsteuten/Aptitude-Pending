@@ -53,11 +53,15 @@ function send(action: Action, redraw = true) {
     else if (added.some(e => e.type === 'final' && e.ending !== 'unapplied')) cue('stamp');
     else if (added.some(e => e.type === 'final' || e.type === 'unapplied')) { /* silence */ }
     else if (added.some(e => e.type === 'voicemail')) cue('buzz');
-    else if (added.some(e => e.type === 'applied' || e.type === 'submitted' || e.type === 'checked')) cue('print');
+    // The printer is for responses applied to people (the Item 03 and Item 08 receipts), the submitted allocation and the
+    // record checks. Every other answer is an ordinary log line: the soft tick. (It printed after every item until v2.)
+    else if (added.some(e => (e.type === 'applied' && printed.includes(e.item)) || e.type === 'submitted' || e.type === 'checked')) cue('print');
     else if (added.some(e => activity(e).length)) cue('tick');
   }
 }
 const stampAfterMs = 700;
+/** The Stage 1 items with a receipt: the printer plays when they are applied. */
+const printed: string[] = ['choice', 'm2'];
 const announce = (text: string) => { const el = document.querySelector('#announce'); if (el) el.textContent = text; };
 function markRead(ids: string[]) {
   const was = state.read.length;
