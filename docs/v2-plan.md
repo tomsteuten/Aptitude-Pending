@@ -79,6 +79,12 @@ Three friends play it on their phones and tap *Send this to Tom*. You fix only w
    - If the player declined the offer in Stage 1, one line comes first: *You said no, and they kept you anyway. They always need someone to sign.*
 8. Closing line by relationship, as in prototype 30 (e.g. Friend: *"You put me down as your emergency, {first}. So I treated it as one."*).
 
+## Decided after phase 2 (owner, 8 December 2026)
+
+- **Item 08 is 0347's too.** Its receipt (one figure fewer, *Places: 31 → 30*) stays, and the truth explains it in one sentence: *"On Item 08 I took a figure off your answer, too. That was a seat on Intake 15. Without it there'd have been a seat for everyone, you included."* So Stage 1 records two answers differently, both 0347's; "the one lie" above now means 0347's one hand in the application.
+- **The new ordinary item replaces Item 07, *Working style*.** No item is renumbered.
+- The phase 2 wording in the stage docs is approved for phase 3.
+
 ## Phases
 
 1. **Restore prototype 20 as `main`, and bring the docs in line.** Take the game code and docs from `db88f73`. Keep `public/versions/`, `public/p*/`, `public/dev-skip.js` and `scripts/`. Bump the save version. Update CLAUDE.md, the bible and the stage docs to match this plan. Add Skip (`?dev`) to the live game. No player-facing changes beyond prototype 20.

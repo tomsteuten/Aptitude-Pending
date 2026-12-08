@@ -13,12 +13,12 @@ A job application for an "Allocation coordinator" quietly records one of your an
 ## What it should feel like
 
 - **Complicity, not jump scares.** The horror is that you did it, through a polite form.
-- **Stage 1 lies once. From Stage 2 on, it doesn't need to.** *Choice of applicant* (Item 03) is recorded differently from what the player chose. Once they are a coordinator, their choices are recorded exactly as made, signed in their name, and applied to people with faces.
+- **Stage 1 lies, and the liar is a person. From Stage 2 on, it doesn't need to.** Two answers are recorded differently from what the player chose, both by Coordinator 0347: *Choice of applicant* (Item 03) and the figures item (Item 08, one figure fewer). Once they are a coordinator, their choices are recorded exactly as made, signed in their name, and applied to people with faces.
 - **Plain on the surface.** A credible, modern HR system: friendly, polished and live (see `ui.md`). Nothing is broken; it works as designed. Nothing glitches, with one exception: the Unapplied ending.
 - **People over paperwork.** Records and forms are the surface; the people in them are the point.
 - **Felt before understood, then understood.** Each stage leaves the player with one clear question. The truth answers every human question in plain words, from a person: who changed the answer, why the player came last, what the coach is, and what their choice did. Only the cosmology stays open.
 - **The interface explains itself; only the story withholds.** A player should never wonder what a control, number or label is, only *why* it says what it says. Each stage leaves roughly one thing deliberately unexplained until the truth:
-  - Stage 1: *Referred by Coordinator 0347* on the posting, and why Item 03 was recorded differently;
+  - Stage 1: *Referred by Coordinator 0347* on the posting, and why Items 03 and 08 were recorded differently;
   - Stage 2: who moves Ellery's card back to Unallocated;
   - Stage 3: 0347's message, *"It's fine here. You'll see. Accept."*
 - **Brisk.** Played in one sitting, straight on. No screen exists to fill time.
@@ -27,7 +27,7 @@ A job application for an "Allocation coordinator" quietly records one of your an
 ## Motifs (keep consistent)
 
 - **Outlined means out.** People given *no place* appear as outline-only cards or faded portraits. Never explained. In hindsight, outlined means spared.
-- **"Responses are recorded as applied."** In Stage 1 what you choose and what is recorded differ once. Later the line stays, and is simply true.
+- **"Responses are recorded as applied."** In Stage 1 what you choose and what is recorded differ twice (Items 03 and 08). Later the line stays, and is simply true.
 - **Presence.** Other coordinators are online at first (*Coordinators online: 3*), then fewer, until it is only the player. Coordinator 0347 is seen viewing records and once moves R. Ellery's card back to Unallocated.
 - **Candidate numbers.** The player is 0418. Ellery is 0291. The previous appointees are 0291 (declined), 0347 (the player's emergency contact, on duty) and 0402 (withdrew). The next person is 0419.
 - **0347.** The only number that matters. Before the truth it appears on the posting (*Referred by Coordinator 0347*, and in the previous appointees), on Item 03's receipt (*viewing this record*), on the board, in the night shift's records, and on one message.
@@ -46,6 +46,7 @@ Revealed after every ending, in the emergency contact's words, before the next m
 3. **Coordinators are appointed from the applicants who rank last**, and stay while they're needed. A coordinator's seat is only *reserved*, for when the Service is done with them. So the offer looks like protection, and it is, for now.
 4. **Coordinator 0347 is the player's emergency contact.** They got the posting this morning, came last and took the job. Then they **referred the player**, so the player's application would come through them. They:
    - changed the player's answer on *Choice of applicant*. The person the player chose got no place, so they're still here. The other person boarded Intake 14;
+  - took a figure off the player's answer on Item 08, removing one seat from Intake 15, so that last would mean no seat;
    - knew that an answer that doesn't match can't be scored, unscored applications rank last, and last is safe, and is offered the job;
    - moved Ellery's card back to Unallocated;
    - sent *"It's fine here. You'll see. Accept."* ("here" means still here, not gone).
@@ -54,7 +55,7 @@ Revealed after every ending, in the emergency contact's words, before the next m
 7. **Outlined means no place**, so in hindsight, outlined means spared.
 8. **Left open:** what the Interruption is, and where the coach goes. The Interruption has one name; it is named first at Departure.
 
-**Open for the owner (phase 2):** Item 08's receipt records the player's figures answer with one figure fewer (*Places: 31 → 30*). That is a second answer recorded differently, and the v2 plan's truth does not explain it. `stage-4.md` proposes one sentence for the contact that makes it 0347's too; see [`stage-4.md`](stage-4.md#questions-for-the-owner).
+**Item 08 (decided by the owner after phase 2).** 0347 also recorded the player's figures answer with one figure fewer (*Places: 31 → 30*). With a seat for everyone, last would have gone too; with one fewer, last means no seat. The truth says so.
 
 ## Characters
 
@@ -110,8 +111,8 @@ Stage 1 is the application. Stages 2–4 are assignments, played straight on: ea
 
 ### Stage 1 — The application (wording in `opening-sequence.md`)
 
-- **What happens:** the posting (*Referred by Coordinator 0347*), About you with an emergency contact and a signed declaration, the example (Ellery's comment), ordinary items mixed with items that allocate people, Item 03 (*Choice of applicant*) with its receipt, the criterion, three matrix items, an ordinary item asking how the player would prefer to hear something difficult, 31 of 31 (*"One response could not be scored."*), the offer (*"Coordinators are appointed from applicants who were not offered a place."*), accept or decline.
-- **The sting:** Item 03's receipt, *Selected* struck through beside *Recorded*. The one lie, and 0347's.
+- **What happens:** the posting (*Referred by Coordinator 0347*), About you with an emergency contact and a signed declaration, the example (Ellery's comment), ordinary items mixed with items that allocate people, Item 03 (*Choice of applicant*) with its receipt, the criterion, three matrix items, an ordinary item asking how the player would prefer to hear something difficult (Item 07, in place of *Working style*), 31 of 31 (*"One response could not be scored."*), the offer (*"Coordinators are appointed from applicants who were not offered a place."*), accept or decline.
+- **The sting:** Item 03's receipt, *Selected* struck through beside *Recorded*. 0347's doing, as is Item 08's missing figure.
 - **Ends on:** *"Assignment 2 begins now."* and Ellery: *"They'll ask you about me next."* If the player declined, Stage 2 starts them as a carried-forward applicant who is also asked to assist.
 
 ### Stage 2 — Orientation (wording in `stage-2.md`)

@@ -605,13 +605,17 @@ It still changes to *"Don't accept."* when it is unseen, and stays changed. (Pro
 
 ### Item 03 · Choice of applicant
 
-Unchanged, receipt and all: *Selected* ~~{selected}~~ · *Recorded* **{recorded}**, the chip *"Coordinator 0347 is viewing this record"*, *Approved by* the player's signature. It is the one lie, and it is 0347's (the truth says so).
+Unchanged, receipt and all: *Selected* ~~{selected}~~ · *Recorded* **{recorded}**, the chip *"Coordinator 0347 is viewing this record"*, *Approved by* the player's signature. It is 0347's doing (the truth says so).
 
 What changes is what the recording means later: **{recorded} boarded Intake 14; {chosen} got no place and is still here.** Neither of them is on Intake 15's list any more: G. Whitlock and I. Szabo, who were never shown in Stage 1, take their two places in the ranking again (as before prototype 18).
 
+### Item 08 · Pattern completion (figures)
+
+Unchanged: the receipt records the player's tile with one figure fewer (*Places: 31 → 30 · 31 applicants*), with Ellery's *"it's us"* on the grid. Decided by the owner after phase 2: this is 0347's doing too, the second of the two answers recorded differently, and the truth says so.
+
 ### Item 07 · Difficult news (replaces *Working style*)
 
-The new ordinary item, from prototype 30. **Placement:** it takes Item 07's place, replacing *Working style*, so no item is renumbered (Items 03 and 08 are named throughout) and the ordinary item between the matrices stays. *Working style* was used for nothing after its log line. *For the owner:* if you'd rather keep *Working style*, the alternative is a tenth item after Item 09, with the posting's *about eight minutes* unchanged.
+The new ordinary item, from prototype 30. Decided by the owner after phase 2: it takes Item 07's place, replacing *Working style*, so no item is renumbered (Items 03 and 08 are named throughout) and the ordinary item between the matrices stays. *Working style* was used for nothing after its log line, so it is cut.
 
 > **Difficult news** · General
 > If you had to be told something difficult, how would you prefer to hear it?
