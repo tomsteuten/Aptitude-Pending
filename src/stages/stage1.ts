@@ -9,7 +9,8 @@ import { portrait, person } from '../portrait';
 import { strokePath, padWidth, padHeight } from '../signature';
 import { matrixFigure, tileOptions, tileSvg, describe, type Tile } from '../matrix';
 import { passedLine, recordsLine } from './stage4';
-import { stage1Screens, closingAt, startedAt, criterion, confirmed, applied, canSubmitAbout, dayOneEndedAt, onStage2, epilogueSeen, stageMove, departureNoted, withdrewAtDeparture, nextApplicant, type Event, type State } from '../state';
+import { stage1Screens, closingAt, startedAt, criterion, confirmed, applied, canSubmitAbout, dayOneEndedAt, onStage2, epilogueSeen, stageMove, departureNoted, withdrewAtDeparture, nextApplicant, truthAvailable, truthSeen, type Event, type State } from '../state';
+import { arrivalBlock } from './truth';
 import { escape, hhmm, clock, duration, nameOf, thanks, you, itemNumber, button, radios, approvedBy, restartLink, noticeSlot, departureChange, departureCard, pad } from '../ui';
 import type { Stage } from './types';
 import { viewing } from '../ui/presence';
@@ -229,7 +230,8 @@ function withdrawnPage(s: State) {
   const named = final ? `<p>${next.to === null ? departure.outcome.noOne : departure.withdrawnTo(applicantName(next.to))}${passed ? ` ${passed}` : ''}</p><p class="records-line">${recordsLine(s)}</p>` : '';
   return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Withdrawn</div><h1 tabindex="-1">Application withdrawn</h1>
   <p class="lead">Your place in Intake 15 has been released to the next applicant.</p>${named}
-  ${epilogueSeen(s) ? '' : `<div class="actions">${button('Continue →', 'morning', true)}${final ? '' : button('Resume application', 'resume')}</div>`}${restartLink()}`;
+  ${truthAvailable(s) ? arrivalBlock(s, final || truthSeen(s) ? '' : button('Resume application', 'resume'))
+    : epilogueSeen(s) ? '' : `<div class="actions">${button('Continue →', 'morning', true)}${final ? '' : button('Resume application', 'resume')}</div>`}${restartLink()}`;
 }
 
 export const stage1: Stage = {

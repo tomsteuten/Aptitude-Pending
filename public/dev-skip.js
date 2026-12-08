@@ -12,7 +12,7 @@
 
   const chrome = /^(bell|details|sound|record-toggle|menu|withdraw|reset|restart|new-application|toggle|close-toast|dismiss|notifications|attachment|photo|play|listen|replay)/i;
   const avoid = /withdraw|undo|return to|start a new|new application|restart|reset|sound|notification|details|your record|skip to|cancel|back\b|◂|close|replay|undo|remove|clear|delete|log out|attachment|listen|play/i;
-  const prefer = /submit|continue|next|confirm|accept|sign|send|begin|proceed|done|acknowledge|approve|board|finish|open the|→|▸/i;
+  const prefer = /submit|continue|next|confirm|accept|sign|send|begin|proceed|done|acknowledge|approve|board|finish|open (the|it)\b|→|▸/i;
   const weak = /start|save|agree|apply|reply|answer|go\b|ok\b/i;
 
   const visible = el => !!(el.offsetParent || el.getClientRects().length) && getComputedStyle(el).visibility !== 'hidden';

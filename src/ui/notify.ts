@@ -1,8 +1,8 @@
 // Notifications: the bell and its list, and toasts. Derived from the event log; only stings and direct messages notify.
 // Stings toast when they happen; messages that arrive while the player is looking at them are listed already read.
-import { ui, cliffhanger, epilogue, senderNames, watcherMessage, voicemail, reviewNote, applicants, notifiedLine } from '../content';
-import { offerOutcome, notPlaced, type State } from '../state';
-import { ellerysLine } from '../stages/epilogue';
+import { ui, cliffhanger, epilogue, senderNames, watcherMessage, voicemail, reviewNote, applicants, notifiedLine, arrival, truth } from '../content';
+import { offerOutcome, notPlaced, endedAt, truthAvailable, newsMethod, arrivalAt, emergencyContact, type State } from '../state';
+import { ellerysLine, chosenName } from '../stages/epilogue';
 import { hhmm, escape } from '../ui';
 import { reducedMotion } from './motion';
 import { cue } from '../sound';
@@ -11,6 +11,7 @@ export interface Note { id: string; at: number; title: string; line: string; toa
 
 export function notifications(s: State): Note[] {
   const out: Note[] = [];
+  const end = endedAt(s);
   let beds: (number | null)[] = [];
   for (const e of s.events) {
     const note = (kind: string, n: Omit<Note, 'id' | 'at'>) => out.push({ id: `${kind}-${e.at}`, at: e.at, ...n });
@@ -24,7 +25,16 @@ export function notifications(s: State): Note[] {
     else if (e.type === 'departure-noted' && e.stage === 3 && !out.some(n => n.id.startsWith('c47-'))) note('c47', { title: watcherMessage.from, line: watcherMessage.text, toast: false });
     else if (e.type === 'voicemail' && !out.some(n => n.id.startsWith('vm-'))) note('vm', { title: voicemail.missed, line: voicemail.length, toast: false });
     else if (e.type === 'review') note('rv', { ...reviewNote(offerOutcome(s) === false), toast: true });
-    else if (e.type === 'epilogue') note('ep', { title: epilogue.from, line: ellerysLine(s), toast: false });
+    // v2: the contact gets in touch after the ending, at 05:52 (listed already read). The bell escapes its text itself.
+    else if ((e.type === 'final' || e.type === 'withdrawn') && e.at === end && truthAvailable(s)) {
+      const c = emergencyContact(s)!.name, at = arrivalAt(end);
+      out.push({ id: `ar-${at}`, at, title: arrival.lines[newsMethod(s)](c), line: truth.eyebrow(c), toast: false });
+    }
+    else if (e.type === 'epilogue') {
+      const chosen = chosenName(s);
+      if (chosen) note('ch', { title: epilogue.chosenFrom(chosen), line: epilogue.chosenLine, toast: false });
+      note('ep', { title: epilogue.from, line: ellerysLine(s), toast: false });
+    }
   }
   return out.reverse();
 }

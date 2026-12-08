@@ -6,7 +6,7 @@ import {
 } from '../content';
 import { portrait } from '../portrait';
 import {
-  stage3Screens, offerOutcome, stageStartedAt, departureAtStageStart, departureAt, audited, auditedCount, intake14DepartedAt, watcherSentAt,
+  stage3Screens, offerOutcome, stageStartedAt, departureAtStageStart, departureAt, audited, auditedCount, watcherArrivedAt,
   recordChecked, selfChecked, voicemailAt, listened, reviewAt, sharpThisAttempt, sharpMove, stageMove, departureNoted, elleryViewed, releasedSeen,
   recordCount, releasedRecord, elleryBed, currentStage, type Event, type State,
 } from '../state';
@@ -59,7 +59,7 @@ const drawnTile = `<svg class="tile drawn" viewBox="0 0 100 100" aria-hidden="tr
   <path d="M24 78c10-3 21-1 30 4"/><path d="M66 70c6 2 10 7 11 13"/><path d="M78 40c-3 4-4 8-2 12"/></g></svg>`;
 function recordBody(s: State, i: number, now: number) {
   if (i === 0) return `${fields(recordsPage.ellery)}<dl class="fields"><dt>Reason given</dt><dd class="additional">“${recordsPage.elleryReason}”</dd><dt>Status</dt><dd>${recordsPage.elleryStatus(ellerysBed(s))}</dd></dl>`;
-  if (i === 1) return fields([...recordsPage.watcher, ['Status', recordsPage.watcherStatus(clock(intake14DepartedAt(s, now), now))]]);
+  if (i === 1) return fields(recordsPage.watcher);
   return `${fields(recordsPage.released)}<dl class="fields"><dt>Last recorded response</dt><dd>${recordsPage.lastResponse}
     <figure class="drawn-response">${drawnTile}<figcaption>${recordsPage.drawing}</figcaption></figure>
     <span class="tag amber">${recordsPage.notApplied}</span></dd><dt>Status</dt><dd>${recordsPage.releasedStatus}</dd></dl>
@@ -122,7 +122,7 @@ function contactLines(s: State) {
 }
 function watcherNote(s: State, now: number) {
   return `<figure class="message">${portrait('Coordinator 0347', { size: 'md' })}<figcaption><strong>${watcherMessage.from}</strong>
-  <span class="caption">${watcherMessage.meta(clock(watcherSentAt(s, now), now), clock(intake14DepartedAt(s, now), now))}</span><q>${watcherMessage.text}</q></figcaption></figure>`;
+  <span class="caption">${watcherMessage.meta(clock(watcherArrivedAt(s) ?? now, now))}</span><q>${watcherMessage.text}</q></figcaption></figure>`;
 }
 function finalBlock(s: State, now: number) {
   const dep = departureAt(s, now);
