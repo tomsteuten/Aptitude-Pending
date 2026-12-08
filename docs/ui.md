@@ -237,3 +237,52 @@ Only the **Unapplied** ending (the final stage, *Departure*: the player submits 
 - under reduced motion, a static frozen bar and a still spinner.
 
 No other glitch, flicker, jitter or distortion anywhere.
+
+## v2 phase 3b: polish before phase 4
+
+The interface changes from the polish pass (owner, 8 December 2026; decided in [`v2-plan.md`](v2-plan.md#decided-in-phase-3b-owner-8-december-2026)). Where they disagree with the sections above, these win.
+
+### The header before the coach is named
+
+The departure pill is the same component, with a plainer face until Item 03. A real job ad doesn't mention a coach.
+
+| State | Desktop | Phone |
+|---|---|---|
+| The posting through Item 02 | Applications close **23:59** (your time) | Closes **23:59** |
+| The closing time has passed, before Item 03 | Applications closed **23:59** (your time) | Closed **23:59** |
+| Item 03 on screen (just named) | ~~Applications close 23:59 (your time)~~ Intake 15 coach departs **23:59** | ~~Closes 23:59~~ Departs **23:59** |
+| After Item 03 is answered | Intake 15 coach departs **23:59** | Departs **23:59** |
+
+- Until Item 03 the pill carries no coach icon (a small clock instead), because the coach has not been mentioned.
+- **The change is shown like a move.** The old wording is struck through and the new one fades in, played once if the player is watching, finished on a reload; instant under reduced motion. The struck wording stays while Item 03 is on screen, then goes, so a later glance sees the plain departure.
+- **Announced:** screen readers hear *"Intake 15 coach departs 23:59, shown until now as applications close 23:59 (your time)."* (the pill), and the live region announces the log line below when Item 03 opens.
+- **Logged**, in bold, as part of the Item 02 entry when Item 03 opens: *"Intake 15 coach departs 23:59."*
+- The times are the same 23:59, so every line is true. The departure also starts at the posting's closing time, so *close* and *departs* never disagree.
+
+### Phone: Withdraw application is in Details
+
+On a phone the small *Withdraw application* link no longer sits under the status row of every screen. It is the last item inside **Details**, below the sound button. The desktop sidebar keeps its button at the foot. It is still never hidden from someone who looks (Details is one tap), and at Departure it is still one of the four choices on the page itself.
+
+This replaces *"Withdraw application stays visible as a small link under the status row"* above.
+
+### Version history
+
+> Version history: 2 versions
+
+A disclosure that lists the versions, newest first: *"Version {n} · {label} · {value} · {HH:MM}"*. The player's own number on a version they did not make is no longer shown; the label says what it is.
+
+| Record | Versions |
+|---|---|
+| Item 03's receipt | **Version history: 2 versions**: *Version 2 · Recorded in your name · {recorded} · {HH:MM}* / *Version 1 · Selected by you · {selected} · {HH:MM}* |
+
+(Before: *2 versions · You · auto*, *Version 2 · Coordinator 0418 (auto) · Recorded: {recorded}*.) The truth says 0347 changed it; until then *Recorded in your name* is the Service's plain description.
+
+### Footer
+
+> v2 · {commit}
+
+(Before: *Prototype 20 · {commit}*.)
+
+### The quoted Item 03 record
+
+*Selected* and *Recorded* sit on separate lines, with the signature on its own line below, in every message that quotes the record. Detail in [`stage-2.md`](stage-2.md#v2-phase-3b-polish-before-phase-4).
