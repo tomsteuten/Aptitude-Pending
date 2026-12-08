@@ -58,6 +58,8 @@ All playable questions here are original, simple numerical/verbal items. The nar
 
 ## Playtest switches
 
+- **Old prototypes side by side:** https://tomsteuten.github.io/Aptitude-Pending/versions/ lists prototypes 05–30, each at `/pNN/` with its own save, built unchanged by `scripts/build-prototypes.sh`. Add `?dev` to any of them for a *Skip ▸* button that answers the current screen and moves on (`?nodev` turns it off for the tab).
+
 Each ending has *Start a new application*.
 
 - `?t=stage2` opens Stage 2 at once (accepted path), filling in a plain Stage 1 first if this browser has none. `?t=stage2-declined` does the same for the declined path.
