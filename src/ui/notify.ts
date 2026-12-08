@@ -1,8 +1,9 @@
-// Notifications: the bell and its list, and toasts. Derived from the event log (docs/ui.md): the Service notice and each
-// departure move toast when they happen; 0347's message and the missed call are shown on the page and listed read.
-import { ui, offer } from '../content';
-import { methodIndex, type State } from '../state';
-import { hhmm, escape, clock } from '../ui';
+// Notifications: the bell and its list, and toasts. Derived from the event log; only stings and direct messages notify.
+// Stings toast when they happen; messages that arrive while the player is looking at them are listed already read.
+import { ui, cliffhanger, epilogue, senderNames, watcherMessage, voicemail, reviewNote, applicants, notifiedLine } from '../content';
+import { offerOutcome, notPlaced, type State } from '../state';
+import { ellerysLine } from '../stages/epilogue';
+import { hhmm, escape } from '../ui';
 import { reducedMotion } from './motion';
 import { cue } from '../sound';
 
@@ -10,12 +11,20 @@ export interface Note { id: string; at: number; title: string; line: string; toa
 
 export function notifications(s: State): Note[] {
   const out: Note[] = [];
+  let beds: (number | null)[] = [];
   for (const e of s.events) {
     const note = (kind: string, n: Omit<Note, 'id' | 'at'>) => out.push({ id: `${kind}-${e.at}`, at: e.at, ...n });
-    if (e.type === 'assessed') note('sn', { ...ui.notes.notice, toast: true });
-    else if (e.type === 'departure' && e.from !== null) note(`d${out.filter(n => n.id.startsWith('d')).length % 10}`, { title: ui.notes.departure, line: `${clock(e.from, e.at)} → ${clock(e.to, e.at)}`, toast: true });
-    else if (e.type === 'offered') note('m', { title: ui.notes.message('Coordinator 0347'), line: offer.message, toast: false });
-    else if ((e.type === 'response' || e.type === 'left') && methodIndex(s) === 2) note('mc', { title: ui.notes.missed(s.contactName), line: '', toast: false });
+    if (e.type === 'submitted') beds = e.beds;
+    if (e.type === 'applied' && e.item === 'choice') note('r03', { ...ui.notes.r03, toast: true });
+    else if (e.type === 'applied' && e.item === 'm2') note('r08', { ...ui.notes.r08, toast: true });
+    else if (e.type === 'next-candidate' && !out.some(n => n.id.startsWith('e1-'))) note('e1', { title: cliffhanger.from, line: cliffhanger.ellery, toast: false });
+    else if (e.type === 'delivered') note(`m${e.from}`, { title: ui.notes.message(senderNames[e.from]), line: ui.notes.applicant, toast: false });
+    else if (e.type === 'approved') note('ok', { title: ui.notes.approved, line: notifiedLine(notPlaced(beds).map(i => applicants[i])), toast: true });
+    // 0347's message is shown on the page once the Stage 3 departure card is passed (listed read).
+    else if (e.type === 'departure-noted' && e.stage === 3 && !out.some(n => n.id.startsWith('c47-'))) note('c47', { title: watcherMessage.from, line: watcherMessage.text, toast: false });
+    else if (e.type === 'voicemail' && !out.some(n => n.id.startsWith('vm-'))) note('vm', { title: voicemail.missed, line: voicemail.length, toast: false });
+    else if (e.type === 'review') note('rv', { ...reviewNote(offerOutcome(s) === false), toast: true });
+    else if (e.type === 'epilogue') note('ep', { title: epilogue.from, line: ellerysLine(s), toast: false });
   }
   return out.reverse();
 }
@@ -59,28 +68,23 @@ export function toggleBell(s: State, markRead: (ids: string[]) => void, force?: 
 
 // ---- Toasts ----------------------------------------------------------------------------------------
 export const toastMs = 6000;
-/** Toasts live in a second row of the header (phase 14), under the departure, the bell and the sound button, so they never hide
- * the departure and never sit over the page. The header is redrawn with the page, so the row is carried over (`keepToasts`). */
-let hostEl: HTMLElement | null = null;
 const host = () => {
-  if (!hostEl) {
-    hostEl = document.createElement('div');
-    hostEl.id = 'toasts'; hostEl.className = 'toasts';
-    hostEl.setAttribute('aria-live', 'polite'); hostEl.setAttribute('aria-relevant', 'additions');
+  let h = document.querySelector<HTMLElement>('#toasts');
+  if (!h) {
+    h = document.createElement('div');
+    h.id = 'toasts'; h.className = 'toasts';
+    h.setAttribute('aria-live', 'polite'); h.setAttribute('aria-relevant', 'additions');
+    document.body.append(h);
   }
-  const header = document.querySelector('header');
-  if (hostEl.parentElement !== (header ?? document.body)) (header ?? document.body).append(hostEl);
-  return hostEl;
+  return h;
 };
-/** After the page (and its header) is redrawn: the toasts still showing stay, in the new header. */
-export function keepToasts() { if (hostEl?.children.length) host(); }
 const toasts = () => [...document.querySelectorAll<HTMLElement>('#toasts .toast')];
 /** A toast belongs to the page it arrived on: when the page changes, any still showing go (the bell keeps them). */
 export function clearToasts() { toasts().forEach(t => t.remove()); }
 
 /** Show a toast, with the notice chime when sound is on. `onClose` runs when the player closes it (not when it times out).
  * An optional `action` adds one button that does something and closes the toast. */
-export function toast(n: Pick<Note, 'id' | 'title' | 'line'>, onClose: () => void = () => undefined, quiet = false, action?: { label: string; run: () => void }) {
+export function toast(n: Note, onClose: () => void, action?: { label: string; run: () => void }) {
   const t = document.createElement('div');
   t.className = 'toast';
   t.dataset.note = n.id;
@@ -106,5 +110,5 @@ export function toast(n: Pick<Note, 'id' | 'title' | 'line'>, onClose: () => voi
   h.append(t);
   while (h.children.length > 3) h.firstElementChild!.remove();
   run();
-  cue(quiet ? 'chime' : 'notice');
+  cue('notice');
 }

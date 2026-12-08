@@ -1,33 +1,34 @@
-// The pattern items' tiles, drawn as inline SVG from simple rules (restored from prototype 28, commit 91c4860).
-// Every tile has a text description, so the items can be solved without seeing them.
+// Abstract-reasoning tiles drawn as inline SVG from simple rules. Every tile has a text description,
+// so the items can be solved without seeing them.
 
+export type Shade = 'solid' | 'mid' | 'hollow';
 export type Tile =
-  /** A square with a dot in one corner: 0 top left, 1 top right, 2 bottom right, 3 bottom left (clockwise). */
-  | { kind: 'square'; corner: number }
-  /** Head-and-shoulders figures. `struck`: the last one is outlined, with a line drawn through it. */
-  | { kind: 'people'; count: number; struck?: boolean };
+  | { kind: 'square'; rot: number; reflect?: boolean; hollow?: boolean }
+  | { kind: 'people'; count: number; outlined?: number }
+  | { kind: 'card'; shade: Shade; dots: number; letter: string };
 export type Grid = (Tile | null)[][];
 
-const corners = ['top left', 'top right', 'bottom right', 'bottom left'];
+const shadeName: Record<Shade, string> = { solid: 'filled', mid: 'half-filled', hollow: 'outline only' };
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export function describe(t: Tile): string {
   switch (t.kind) {
-    case 'square': return `Square, dot ${corners[t.corner % 4]}`;
-    case 'people': return `${plural(t.count, 'figure')}${t.struck ? ', one struck through' : ''}`;
+    case 'square': return `Square rotated ${t.rot}°${t.reflect ? ', reflected' : ''}${t.hollow ? ', hollow marker' : ''}`;
+    case 'people': return `${plural(t.count, 'figure')}${t.outlined ? `, ${t.outlined} outlined` : ''}`;
+    case 'card': return `Card ${t.letter}, ${shadeName[t.shade]}, ${plural(t.dots, 'dot')}`;
   }
 }
 
 const escapeText = (v: string) => v.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
-const figure = (cx: number, cy: number, s: number, filled: boolean, cls = '') =>
-  `<g ${cls ? `class="${cls}" ` : ''}${filled ? 'fill="currentColor"' : 'fill="none"'} stroke="${filled ? 'none' : 'currentColor'}" stroke-width="2"><circle cx="${cx}" cy="${cy - 7 * s}" r="${5 * s}"/><path d="M${cx - 10 * s} ${cy + 12 * s}Q${cx} ${cy - 4 * s} ${cx + 10 * s} ${cy + 12 * s}Z"/></g>`;
+const figure = (cx: number, cy: number, s: number, filled: boolean, fill = 'currentColor') =>
+  `<g ${filled ? `fill="${fill}"` : 'fill="none"'} stroke="${filled ? 'none' : 'currentColor'}" stroke-width="2"><circle cx="${cx}" cy="${cy - 7 * s}" r="${5 * s}"/><path d="M${cx - 10 * s} ${cy + 12 * s}Q${cx} ${cy - 4 * s} ${cx + 10 * s} ${cy + 12 * s}Z"/></g>`;
 
 function body(t: Tile): string {
   switch (t.kind) {
     case 'square': {
-      // The dot sits in the top-left corner; the square turns a quarter clockwise for each corner after it.
-      return `<g transform="rotate(${(t.corner % 4) * 90} 50 50)"><rect x="27" y="27" width="46" height="46" fill="none" stroke="currentColor" stroke-width="4"/>
-        <circle cx="36" cy="36" r="6" fill="currentColor"/></g>`;
+      const transform = `rotate(${t.rot} 50 50)${t.reflect ? ' translate(100 0) scale(-1 1)' : ''}`;
+      return `<g transform="${transform}"><rect x="27" y="27" width="46" height="46" fill="none" stroke="currentColor" stroke-width="4"/>
+        <circle cx="64" cy="36" r="6" ${t.hollow ? 'fill="none" stroke="currentColor" stroke-width="2.5"' : 'fill="currentColor"'}/></g>`;
     }
     case 'people': {
       const rows = t.count <= 3 ? 1 : 2;
@@ -37,36 +38,53 @@ function body(t: Tile): string {
       for (let i = 0; i < t.count; i++) {
         const row = Math.floor(i / perRow), col = i % perRow, inRow = Math.min(perRow, t.count - row * perRow);
         const cx = 50 + (col - (inRow - 1) / 2) * 26, cy = rows === 1 ? 52 : 34 + row * 34;
-        const last = i === t.count - 1;
-        if (!(t.struck && last)) { out.push(figure(cx, cy, s, true)); continue; }
-        // The strike: the figure becomes outlined and a ruler-straight line is drawn through it, by CSS (static under reduced motion).
-        out.push(figure(cx, cy, s, true, 'fig-was'), figure(cx, cy, s, false, 'fig-out'));
-        out.push(`<line class="fig-strike" x1="${cx - 13 * s}" y1="${cy + 9 * s}" x2="${cx + 13 * s}" y2="${cy - 13 * s}" pathLength="1" stroke-width="2.5" stroke-linecap="round"/>`);
+        out.push(figure(cx, cy, s, i < t.count - (t.outlined ?? 0)));
       }
       return out.join('');
+    }
+    case 'card': {
+      const fillOpacity = { solid: 0.85, mid: 0.3, hollow: 0 }[t.shade];
+      const wide = t.letter.length > 1; // a two-digit candidate label, such as 47
+      const dots = Array.from({ length: t.dots }, (_, i) => `<circle cx="${50 + (i - (t.dots - 1) / 2) * 12}" cy="80" r="3.6" fill="currentColor"/>`).join('');
+      return `<rect x="14" y="8" width="72" height="84" rx="8" fill="currentColor" fill-opacity="${fillOpacity}" stroke="currentColor" stroke-width="3"/>
+        ${figure(50, 46, 1.25, true, t.shade === 'solid' ? '#fff' : 'currentColor')}
+        <rect x="20" y="13" width="${wide ? 24 : 17}" height="17" rx="3" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+        <text x="${wide ? 32 : 28.5}" y="26" font-size="${wide ? 11 : 13}" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" fill="currentColor">${escapeText(t.letter)}</text>
+        <rect x="24" y="72" width="52" height="16" rx="8" fill="#fff" fill-opacity="${t.shade === 'solid' ? 0.9 : 0}"/>${dots}`;
     }
   }
 }
 
-/** A tile as SVG. Decorative: its label is given beside it. */
+/** A tile as SVG. Decorative tiles are hidden from assistive technology (their label is given elsewhere). */
 export function tileSvg(t: Tile, cls = 'tile'): string {
   return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true" focusable="false">${body(t)}</svg>`;
 }
 
 export function gridDescription(grid: Grid): string {
-  return grid.map((row, r) => `Row ${r + 1}: ${row.map(c => c ? describe(c) : 'blank').join('; ')}`).join('. ') + '.';
+  return grid.map((row, r) => `Row ${r + 1}: ${row.map(c => c ? describe(c) : 'missing').join('; ')}`).join('. ') + '.';
 }
 
-export function matrixFigure(grid: Grid): string {
-  return `<figure class="matrix" role="img" aria-label="${escapeText(gridDescription(grid))}">${grid.flatMap(row => row.map(c =>
-    c ? `<div class="cell">${tileSvg(c)}</div>` : '<div class="cell missing" aria-hidden="true">?</div>')).join('')}</figure>`;
+/** A hand-drawn mark left on one cell: a pen circle around a figure, with a note beneath. */
+export interface Annotation { row: number; col: number; note: string; description: string }
+function annotationSvg(note: string): string {
+  // A slightly uneven loop around the lower-right figure of a four-figure cell, and handwriting beneath it.
+  return `<svg class="annotation" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+    <path d="M63 55 C75 54 79 63 78 71 C77 81 69 86 61 85 C51 84 47 76 48 68 C49 60 55 55 66 56.5" fill="none" stroke="#8a2f2a" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="50" y="97" text-anchor="middle" font-size="10" font-family="'Segoe Print','Bradley Hand','Comic Sans MS',cursive" fill="#8a2f2a" transform="rotate(-4 50 95)">${escapeText(note)}</text></svg>`;
 }
 
-export const optionLetter = (i: number) => String.fromCharCode(65 + i);
+export function matrixFigure(grid: Grid, annotation?: Annotation): string {
+  const label = gridDescription(grid) + (annotation ? ` ${annotation.description}` : '');
+  return `<figure class="matrix" role="img" aria-label="${escapeText(label)}">${grid.flatMap((row, r) => row.map((c, k) => {
+    const mark = annotation && annotation.row === r && annotation.col === k ? annotationSvg(annotation.note) : '';
+    return c ? `<div class="cell">${tileSvg(c)}${mark}</div>` : '<div class="cell missing" aria-hidden="true">?</div>';
+  })).join('')}</figure>`;
+}
+
 /** Answer tiles as radio buttons named "Option A: description". */
-export function tileOptions(legend: string, options: Tile[]): string {
-  return `<fieldset class="field" id="answer-field"><legend>${legend}</legend><div class="options tiles">${options.map((t, i) => {
-    const letter = optionLetter(i);
-    return `<label class="option tile-option"><input type="radio" name="answer" value="${i}"/><span class="option-letter" aria-hidden="true">${letter}</span>${tileSvg(t)}<span class="visually-hidden">Option ${letter}: ${escapeText(describe(t))}</span></label>`;
-  }).join('')}</div></fieldset>`;
+export function tileOptions(options: Tile[], selected: number | undefined): string {
+  return `<div class="options tiles">${options.map((t, i) => {
+    const letter = String.fromCharCode(65 + i);
+    return `<label class="option tile-option"><input type="radio" name="answer" value="${i}" ${selected === i ? 'checked' : ''}/><span class="option-letter" aria-hidden="true">${letter}</span>${tileSvg(t)}<span class="visually-hidden">Option ${letter}: ${escapeText(describe(t))}</span></label>`;
+  }).join('')}</div>`;
 }

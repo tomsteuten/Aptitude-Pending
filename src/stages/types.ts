@@ -1,30 +1,36 @@
 // The shared interface every stage implements. main.ts picks the stage that owns the current screen.
 import type { Action, Event, Screen, State } from '../state';
 
-/** One chat message. `text` is trusted markup (already escaped). */
-export interface Msg { from: string; text: string; me?: boolean; offline?: boolean }
+export interface Sidebar {
+  /** The section heading above the steps. */
+  title: string;
+  steps: string[];
+  current: number;
+  progress: { label: string; done: number; total: number } | null;
+  /** The feed's heading. */
+  feedTitle: string;
+}
 
-/** What a stage needs from the page. */
+/** What a stage needs from the page: the current state, dispatch, and a live-region announcement. */
 export interface Context {
   state(): State;
-  /** Dispatch an action and redraw; `focus` names what to focus afterwards (default: the heading if the screen changed). */
-  send(action: Action, focus?: string | null): void;
+  /** Dispatch an action. `redraw` re-renders the whole page; otherwise only the sidebar feed and notice update. */
+  send(action: Action, redraw?: boolean): void;
   announce(text: string): void;
   now(): number;
+  /** Start any sting strikethroughs under `root` that have not played. */
+  strikes(root?: ParentNode): void;
 }
 
 export interface Stage {
   screens: readonly Screen[];
   /** The main column for one of this stage's screens. */
   page(s: State, now: number): string;
-  /** Message threads on the current screen, by key (`<div data-thread="key">`). Elements marked `data-after="key"` show once it has arrived. */
-  threads?(s: State): Record<string, Msg[]>;
-  /** A thread has arrived (also on a reload, at once). */
-  arrived?(key: string, ctx: Context): void;
-  /** Log lines for an event this stage owns, or null if it is not this stage's. */
+  /** Feed lines for an event this stage owns, or null if it is not this stage's. */
   activity(e: Event, s: State): string[] | null;
-  /** The sidebar: which stage's steps, and the current step. */
-  step(s: State): { stage: 1 | 2; current: number };
+  sidebar(s: State): Sidebar;
   /** Handle a `data-action` click. Returns true if handled. */
   click?(action: string, el: HTMLElement, ctx: Context): boolean;
+  /** Wire up timers and observers after the page is rendered. */
+  afterRender?(ctx: Context): void;
 }

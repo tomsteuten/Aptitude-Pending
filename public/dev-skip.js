@@ -63,7 +63,7 @@
   function skip() {
     const root = scope();
     // A typed signature, where the page offers one.
-    const typeSig = [...root.querySelectorAll('button, [role=tab], input[type=radio]')].find(b => usable(b) && /type (it|your|instead)|^type$/i.test((b.innerText || b.closest('label')?.innerText || '').trim()));
+    const typeSig = [...root.querySelectorAll('button, [role=tab], input[type=radio]')].find(b => usable(b) && /typ(e|ing) (it|your|instead)|^type$/i.test((b.innerText || b.closest('label')?.innerText || '').trim()));
     if (typeSig && !typeSig.checked && !typeSig.getAttribute('aria-selected')?.match('true')) typeSig.click();
     fill(root);
     // Initial every face where the page asks for initials.
