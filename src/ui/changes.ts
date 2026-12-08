@@ -10,9 +10,9 @@ export const updated = (at: number, now: number) => `<span class="updated">${ui.
 export const tracked = (before: string, after: string, at: number, now: number) =>
   `<span class="tracked${now - at < freshMs ? ' fresh' : ''}"><del>${before}<span class="visually-hidden">${ui.removed}</span></del> <ins>${after}</ins></span>`;
 
-export interface Version { who: string; what: string; at: number }
-/** "3 versions · You · 0347 · auto", opening the list (newest first). `short` names each version's author briefly. */
-export function versionHistory(versions: Version[], short: string[]) {
-  return `<details class="versions"><summary>${ui.versions(versions.length, short)}</summary><ol reversed>${[...versions].map((v, i) => ({ v, n: i + 1 })).reverse()
-    .map(({ v, n }) => `<li>${ui.version(n, v.who, v.what, hhmm(v.at))}</li>`).join('')}</ol></details>`;
+export interface Version { label: string; value: string; at: number }
+/** "Version history: 2 versions", opening the list (newest first): what each version is, and its value. */
+export function versionHistory(versions: Version[]) {
+  return `<details class="versions"><summary>${ui.versions(versions.length)}</summary><ol reversed>${[...versions].map((v, i) => ({ v, n: i + 1 })).reverse()
+    .map(({ v, n }) => `<li>${ui.version(n, v.label, v.value, hhmm(v.at))}</li>`).join('')}</ol></details>`;
 }

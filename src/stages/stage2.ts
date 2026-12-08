@@ -61,7 +61,8 @@ function quotedRecord(s: State, sender: number) {
   const e = applied(s, 'choice');
   if (!e) return '';
   return `<blockquote class="quoted-record"><span class="quoted-label">${messagePage.record}</span>
-  <span ${strikeAttrs(`quote-${sender}`, s.played)}>Selected: <del>${choiceItem.options[e.selected]}</del><span class="visually-hidden"> (not recorded)</span> · <ins class="recorded-value">Recorded: <strong>${choiceItem.options[e.value]}</strong></ins></span>${s.signature ? signatureSvg(s.signature, 'signature small') : ''}</blockquote>`;
+  <span ${strikeAttrs(`quote-${sender}`, s.played)}><span class="quoted-line">Selected: <del>${choiceItem.options[e.selected]}</del><span class="visually-hidden"> (not recorded)</span></span>
+  <span class="quoted-line"><ins class="recorded-value">Recorded: <strong>${choiceItem.options[e.value]}</strong></ins></span></span>${s.signature ? signatureSvg(s.signature, 'signature small') : ''}</blockquote>`;
 }
 function replySlot(s: State, sender: number) {
   const r = replies(s).find(x => x.from === sender);
@@ -287,8 +288,12 @@ function afterApproval(s: State) {
 </section>
   ${currentStage(s) === 2 ? `<section class="shift" id="shift" aria-labelledby="shift-title"><h2 id="shift-title">${nextStage3.title}</h2>
   <p><strong>${nextStage3.what}</strong></p>
-  <div class="actions">${button(nextStage3.begin, 'begin', true)}</div></section>` : ''}
-  <p class="restart"><button type="button" class="link" data-action="replay">${submittedPage.replay}</button></p>${restartLink()}` : ''}`;
+  <div class="actions">${button(nextStage3.begin, 'begin', true)}</div></section>` : ''}` : ''}`;
+}
+/** The links at the foot of the page once the approval has been passed: replay, and a new application. They stay below the bed table. */
+function afterLinks(s: State) {
+  const move = stageMove(s, 2);
+  return !move || departureNoted(s, 2) ? `<p class="restart"><button type="button" class="link" data-action="replay">${submittedPage.replay}</button></p>${restartLink()}` : '';
 }
 function endPage(s: State) {
   const sub = submitted(s)!, ok = stageEventsApproved(s);
@@ -296,10 +301,11 @@ function endPage(s: State) {
   <dl class="fields"><dt>Intake</dt><dd>15</dd><dt>Submitted</dt><dd>${hhmm(sub.at)} · Coordinator ${candidateId}</dd><dt>Approval</dt><dd id="approval">${ok ? `<strong>${submittedPage.approved(hhmm(ok.at))}</strong>` : submittedPage.awaiting}</dd></dl>
   ${tracker(sub.at, !!ok, submittedPage.reviewer(you(s)), s.signature)}
   <p class="lead"><strong>${submittedPage.recordedAs}</strong></p>
-  ${recordedTable(sub.beds)}
   ${notPlacedList(s)}
   <p class="caption">${recordedAsApplied}</p>
-  ${ok ? afterApproval(s) : `<div class="actions">${button(submittedPage.approve, 'approve', true, false, 'aria-describedby="approve-note"')}</div><p class="caption" id="approve-note">${submittedPage.approveNote}</p>`}`;
+  ${ok ? afterApproval(s) : `<div class="actions">${button(submittedPage.approve, 'approve', true, false, 'aria-describedby="approve-note"')}</div><p class="caption" id="approve-note">${submittedPage.approveNote}</p>`}
+  ${recordedTable(sub.beds)}
+  ${ok ? afterLinks(s) : ''}`;
 }
 
 // ---- Stage -----------------------------------------------------------------------------------------------

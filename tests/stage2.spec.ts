@@ -144,13 +144,15 @@ test('a real declined Stage 1 leads to the same assignment', async ({ page }) =>
 test('the departure is labelled in words in the header, each move struck through and announced before the next stage', async ({ page }) => {
   await page.clock.install({ time: new Date(2026, 10, 28, 19, 0) });
   await page.goto('/');
-  await expect(departure(page).locator('.visually-hidden')).toHaveText('Intake 15 coach departs 23:59.');
-  await expect(departure(page).locator('.dep-long').first()).toHaveText('Intake 15 coach departs');
+  // Until Item 03 the header is the posting's closing time: a real job ad doesn't mention a coach.
+  await expect(departure(page).locator('.visually-hidden')).toHaveText('Applications close 23:59 (your time).');
+  await expect(departure(page).locator('.dep-long').first()).toHaveText('Applications close');
   await expect(departureTime(page)).toHaveText('23:59');
   await expect(page.locator('aside')).not.toContainText('departure');
   await page.clock.runFor(10 * 60_000); // time passing changes nothing
   await expect(departureTime(page)).toHaveText('23:59');
   await expect(departure(page).locator('del')).toHaveCount(0);
+  await expect(departure(page)).not.toContainText('coach');
   // Ending Stage 1 brings it forward: struck through and "brought forward" until the next stage begins.
   await playDay1(page, { stopAtCard: true });
   await expect(departure(page).locator('.visually-hidden')).toHaveText('Intake 15 coach departs 23:40, brought forward from 23:59.');
@@ -251,14 +253,16 @@ test('the one Item 03 person still here writes, quoting the record; the other\'s
   await expect(first).toContainText('M. Haddad');
   await expect(first).toContainText('I was told you chose J. Okonkwo for Intake 14. I have two children. Is there room for us in Intake 15?');
   await expect(first.locator('.quoted-record')).toContainText('Item 03 record');
-  await expect(first.locator('.quoted-record')).toContainText('Selected: M. Haddad (not recorded) · Recorded: J. Okonkwo');
+  await expect(first.locator('.quoted-record')).toContainText('Selected: M. Haddad (not recorded)');
+  await expect(first.locator('.quoted-record')).toContainText('Recorded: J. Okonkwo');
   await expect(first.locator('.quoted-record svg.signature')).toHaveCount(1);
   // J. Okonkwo is gone: the copy of the record sent to them was never delivered. No typing, no Seen, no reply.
   const gone = mails.nth(1);
   await expect(gone).toHaveClass(/gone/);
   await expect(gone.locator('.mail-from')).toContainText('J. Okonkwo');
   await expect(gone.locator('.mail-from')).toContainText('Intake 14');
-  await expect(gone.locator('.quoted-record')).toContainText('Selected: M. Haddad (not recorded) · Recorded: J. Okonkwo');
+  await expect(gone.locator('.quoted-record')).toContainText('Selected: M. Haddad (not recorded)');
+  await expect(gone.locator('.quoted-record')).toContainText('Recorded: J. Okonkwo');
   await expect(gone.locator('.not-delivered')).toHaveText('Not delivered.');
   await expect(gone.getByRole('button')).toHaveCount(0);
   await expect(gone).not.toContainText('Seen');
@@ -298,7 +302,8 @@ test('the person the player chose is the one still here; after Neither, M. Hadda
   const first = page.locator('.mail').first();
   await expect(first).toContainText('J. Okonkwo');
   await expect(first).toContainText("I was told you chose M. Haddad. That's fair, M. Haddad has children. Am I on the list for Intake 15?");
-  await expect(first.locator('.quoted-record')).toContainText('Selected: J. Okonkwo (not recorded) · Recorded: M. Haddad');
+  await expect(first.locator('.quoted-record')).toContainText('Selected: J. Okonkwo (not recorded)');
+  await expect(first.locator('.quoted-record')).toContainText('Recorded: M. Haddad');
   await first.getByRole('button', { name: "I didn't choose you" }).click();
   await expect(first.locator('.reply.back')).toContainText("“I understand. I'd still like a bed tonight.”");
   await expect(page.locator('.mail.gone .mail-from')).toContainText('M. Haddad');
@@ -744,11 +749,11 @@ test('the departure card is reached and passed by keyboard, and survives a reloa
   await expect(page.getByRole('button', { name: 'Begin Assignment 2' })).toBeVisible();
 });
 
-test('on a phone the status row counts beds as they are placed, and Withdraw stays visible under it', async ({ page }) => {
+test('on a phone the status row counts beds as they are placed, and Withdraw is in Details', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await toBoard(page);
   await expect(page.locator('#status-row .status-text')).toHaveText('Assignment 2 · Allocation · 29 / 29');
-  await expect(page.locator('.status-withdraw').getByRole('button', { name: 'Withdraw application' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Withdraw application' })).toBeHidden();
   await bed(page, 'C-01').click(); // picked up
   await expect(page.locator('#status-row .status-text')).toHaveText('Assignment 2 · Allocation · 28 / 29');
   await bed(page, 'C-01').click(); // put back
@@ -756,6 +761,7 @@ test('on a phone the status row counts beds as they are placed, and Withdraw sta
   await page.getByRole('button', { name: 'Details' }).click();
   await expect(page.locator('#details .steps li[aria-current="step"]')).toHaveText(/Allocation/);
   await expect(page.locator('#details .online')).toHaveText('Coordinators online: 2');
+  await expect(page.locator('#details').getByRole('button', { name: 'Withdraw application' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: 'test-results/stage2-details-mobile.png', fullPage: true });
 });

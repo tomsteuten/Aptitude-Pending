@@ -333,7 +333,13 @@ test('Departure, its endings and the next morning fit on a phone, with the statu
   await page.goto('/?t=stage4');
   expect(await fits(page)).toBe(true);
   await expect(page.locator('#status-row .status-text')).toHaveText('Departure · Final allocation');
-  await expect(page.locator('.status-withdraw').getByRole('button', { name: 'Withdraw application' })).toBeVisible();
+  // Withdraw is in Details on a phone; at Departure it is also one of the four choices on the page itself.
+  await expect(page.locator('#details').getByRole('button', { name: 'Withdraw application' })).toBeHidden();
+  await expect(page.locator('.status-withdraw')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Details' }).click();
+  await expect(page.locator('#details').getByRole('button', { name: 'Withdraw application' })).toBeVisible();
+  await page.getByRole('button', { name: 'Details' }).click();
+  await expect(choice(page, 'Withdraw your application').getByRole('button', { name: 'Withdraw application' })).toBeVisible();
   // The decision is reached before the bed list, well within the first few screens (it was after all 29 beds).
   const decisionTop = (await page.locator('#decision').boundingBox())!.y;
   expect(decisionTop).toBeLessThan((await page.locator('.final-board').boundingBox())!.y);
