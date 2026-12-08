@@ -592,10 +592,10 @@ It is never explained before the truth, and nothing is logged for it.
 
 After *First name*, before the relocation question, a group headed **Emergency contact**, with the hint *"Who should we contact if we cannot reach you?"* (the wording from prototype 30):
 
-- **Their first name** (a text field, required; up to 30 characters). Empty: *"Enter your emergency contact's first name."*
+- **Their first name** (a text field, required; up to 30 characters). Empty: *"Enter your emergency contact's first name."* The message appears under the field when the player leaves it empty.
 - **Relationship to you** (radios, required): Partner · Parent · Child · Brother or sister · Friend · Other.
 
-*Continue* now needs these two as well as the three questions and the signature. Log, once About you is submitted: *"Emergency contact: {contact}."* The contact's name is the player's own text: it stays in the browser and is escaped everywhere.
+*Continue* now needs these two as well as the three questions and the signature. Log, once About you is submitted, after the name line: *"Emergency contact: {contact}."* The contact's name is the player's own text: it stays in the browser and is escaped everywhere.
 
 ### Ellery's comment (example item)
 

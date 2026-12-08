@@ -1,13 +1,13 @@
 // Stage 2 — Orientation: messages, the transport timetable, the allocation board and its sting. Wording in docs/stage-2.md.
 import {
-  applicants, ellery, elleryIndex, criterionNames, bedCount, bedName, briefing, locations, messages, messagePage, senderNames, timetable, board as boardText,
+  applicants, ellery, elleryIndex, criterionNames, bedCount, bedName, briefing, locations, message, messagePage, senderNames, timetable, board as boardText,
   dependantsListed, additionalInfo, submittedPage, stage2Log, coordinatorLog, recordedAsApplied, candidateId, items, ui, recap, nextStage3,
   answerBack, notifiedLine,
 } from '../content';
 import { portrait } from '../portrait';
 import { signatureSvg } from '../signature';
 import {
-  stage2Screens, criterion, offerOutcome, dayOneEndedAt, stageStartedAt, replies, intake14Placed, submitted, approved, notPlaced,
+  stage2Screens, criterion, offerOutcome, dayOneEndedAt, stageStartedAt, replies, intake14Placed, stayer, submitted, approved, notPlaced,
   applied, departureAt, delivered, answered, moved, moveDueAt, departureAtStageStart, stageMove, departureNoted, intake14DepartedAt, currentStage, type Event, type State,
 } from '../state';
 import { button, greeting, attachment, shortDate, hhmm, localDay, restartLink, noticeSlot, you, plural, departureCard, clock } from '../ui';
@@ -74,17 +74,23 @@ function replySlot(s: State, sender: number) {
 /** The applicant's line back, or "{name} is typing…" until it arrives. */
 function backLine(s: State, sender: number) {
   const r = replies(s).find(x => x.from === sender)!, back = answered(s, sender), who = senderNames[sender];
-  return back ? `<p class="reply back" id="back-${sender}" tabindex="-1"><span class="reply-label">${who} · ${hhmm(back.at)}:</span> <q>“${answerBack(sender, intake14Placed(s) === sender, r.chose)}”</q></p>`
+  return back ? `<p class="reply back" id="back-${sender}" tabindex="-1"><span class="reply-label">${who} · ${hhmm(back.at)}:</span> <q>“${answerBack(sender, r.chose)}”</q></p>`
     : `<p class="typing-line" id="typing-back-${sender}"><span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>${ui.typing(who)}</p>`;
 }
 /** Swap the typing line for the line back, leaving focus where it is. */
 const showBack = (s: State, sender: number) => { const el = document.querySelector(`#typing-back-${sender}`); if (el) el.outerHTML = backLine(s, sender); };
 /** Senders who have a reply from the player and are still typing their line back. */
 const answering = (s: State) => replies(s).filter(r => !answered(s, r.from)).map(r => r.from);
-/** Senders in the order they write (whoever was recorded as placed in Intake 14 first). */
-const order = (s: State) => messages(intake14Placed(s));
-/** The next sender still to write, who is typing; null when both have written. */
+/** Who writes (v2: only the Item 03 person still here). */
+const order = (s: State) => [message(stayer(s))];
+/** The next sender still to write, who is typing; null once they have written. */
 const typingSender = (s: State) => order(s).find(m => !delivered(s, m.sender))?.sender ?? null;
+/** The Item 03 person who boarded Intake 14: their copy of the record was never delivered. Nothing types, nothing notifies. */
+function goneThread(s: State) {
+  const gone = intake14Placed(s), who = senderNames[gone];
+  return `<article class="mail gone" aria-labelledby="mail-${gone}"><div class="mail-head">${portrait(who, { size: 'md' })}<span class="mail-from"><strong id="mail-${gone}">${who}</strong><span class="caption">${messagePage.goneIntake}</span></span></div>
+    <div class="mail-body">${quotedRecord(s, gone)}<p class="not-delivered">${messagePage.notDelivered}</p></div></article>`;
+}
 function mailSlot(s: State, sender: number) {
   const m = order(s).find(x => x.sender === sender)!;
   const d = delivered(s, sender);
@@ -96,11 +102,12 @@ function mailSlot(s: State, sender: number) {
 function messagesPage(s: State) {
   return `${noticeSlot(s)}${eyebrow('Messages')}<h1 tabindex="-1">${messagePage.title}</h1>
   <p class="intro">${messagePage.intro}</p>
-  <div class="inbox" aria-live="polite">${order(s).map(m => `<div class="mail-slot" id="slot-${m.sender}">${mailSlot(s, m.sender)}</div>`).join('')}</div>
+  <div class="inbox" aria-live="polite">${order(s).map(m => `<div class="mail-slot" id="slot-${m.sender}">${mailSlot(s, m.sender)}</div>`).join('')}
+  <div class="mail-slot">${goneThread(s)}</div></div>
   <div class="actions">${button('Continue →', 'next', true)}</div>`;
 }
-/** Typing first: 1.6 s for the first sender, 1.2 s for the second, and 1.2 s for a line back. People type; the Service never does. */
-const typingMs = [1600, 1200], answerMs = 1200;
+/** Typing first: 1.6 s for the message, and 1.2 s for a line back. People type; the Service never does. */
+const typingMs = [1600], answerMs = 1200;
 let chatTimer = 0, answerTimer = 0;
 /** Redraw each conversation that does not hold focus. */
 function redrawInbox(s: State) {
@@ -119,7 +126,7 @@ function watchChat(ctx: Context) {
     redrawInbox(now);
     ctx.strikes(document.querySelector('.inbox') ?? undefined);
     watchChat(ctx);
-  }, typingMs[i] ?? typingMs[1]);
+  }, typingMs[i] ?? typingMs[0]);
 }
 /** A line back arrives 1.2 s after the player's reply (at once after a reload that missed it). */
 function watchAnswers(ctx: Context) {
@@ -147,7 +154,7 @@ function timetablePage(s: State, now: number) {
   const intake13 = `${shortDate(at0540(dayOneEndedAt(s) ?? start, -7))}, 05:40`;
   const rows: [string, string, string, string, string, string][] = [
     ['13', timetable.assembly, intake13, '30', 'Departed', timetable.fragment],
-    ['14', timetable.hall, day(intake14DepartedAt(s, now)), '30', 'Departed · 29 boarded', ''],
+    ['14', timetable.hall, day(intake14DepartedAt(s, now)), '30', 'Departed · 30 boarded', ''],
     ['15', timetable.hall, `<strong>${day(departureAt(s, now))}</strong>`, '30', 'Boarding list pending allocation', ''],
     ['16', timetable.tbc, timetable.tbc, '30', 'Applications open', ''],
   ];
@@ -170,7 +177,7 @@ const placedCount = (s: State) => s.board.filter(x => x !== null).length;
 function record(s: State) {
   if (selected === null) return `<p class="caption">${boardText.noRecord}</p>`;
   const who = applicants[selected];
-  const info = additionalInfo(who, intake14Placed(s));
+  const info = additionalInfo(who);
   return `${selected === elleryIndex ? `<div class="record-meta">${viewing(s, 'record')}</div>` : ''}<div class="record-head"><span class="person">${portrait(who)}<strong>${who}${selected === elleryIndex ? ' · Candidate 0291' : ''}</strong></span>
     <span class="record-actions">${button(boardText.toBeds, 'to-beds')}<button type="button" class="link" data-action="deselect">${boardText.deselect}</button></span></div>
     <dl class="fields record-fields"><dt>Rank under your criterion</dt><dd>${selected + 1} of ${applicants.length}</dd>
@@ -181,11 +188,10 @@ function record(s: State) {
 function boardRegion(s: State, now = Date.now()) {
   const onBoard = new Set(s.board);
   const pool = applicants.map((_, i) => i).filter(i => !onBoard.has(i));
-  const placed = intake14Placed(s);
   const move = moved(s);
   // After 0347's move: the bed shows the change, and Ellery's card says who moved it.
   const movedCard = (i: number) => move && i === elleryIndex ? `<span class="moved-by">${ui.movedBy}</span>` : '';
-  const card = (i: number) => `<li><button type="button" class="card${move && i === elleryIndex && now - move.at < 3000 ? ' fresh' : ''}" data-action="card" data-card="${i}" draggable="true" aria-pressed="${selected === i}">${portrait(applicants[i])}<span class="card-text"><span class="card-name">${applicants[i]}</span>${additionalInfo(applicants[i], placed) ? `<span class="tag">${boardText.note}</span>` : ''}${movedCard(i)}</span></button></li>`;
+  const card = (i: number) => `<li><button type="button" class="card${move && i === elleryIndex && now - move.at < 3000 ? ' fresh' : ''}" data-action="card" data-card="${i}" draggable="true" aria-pressed="${selected === i}">${portrait(applicants[i])}<span class="card-text"><span class="card-name">${applicants[i]}</span>${additionalInfo(applicants[i]) ? `<span class="tag">${boardText.note}</span>` : ''}${movedCard(i)}</span></button></li>`;
   const empty = (b: number) => move && move.bed === b
     ? `${tracked(ellery, boardText.empty, move.at, now)}${updated(move.at, now)}` : `<span class="bed-empty">${boardText.empty}</span>`;
   const bed = (occ: number | null, b: number) => `<li><button type="button" class="bed${occ === null ? ' empty' : ''}" data-action="bed" data-bed="${b}" ${occ === null ? '' : `draggable="true" data-card="${occ}"`}>
@@ -202,7 +208,7 @@ function boardRegion(s: State, now = Date.now()) {
 function boardPage(s: State) {
   return `${noticeSlot(s)}${eyebrow('Allocation')}<h1 tabindex="-1">${boardText.title}</h1>
   ${attachment('corridor')}
-  <p class="intro">${boardText.intro}</p>
+  <p class="intro">${boardText.intro(criterionName(s))}</p>
   <div class="board-meta" id="board-meta">${boardViewing(s)}</div>
   <div class="actions wrap board-tools">${button(boardText.auto(criterionName(s)), 'auto', false, false, 'aria-describedby="auto-note"')}${button(boardText.clear, 'clear-board')}<span class="caption" id="auto-note">${boardText.autoNote}</span></div>
   <div id="board-region">${boardRegion(s)}</div>

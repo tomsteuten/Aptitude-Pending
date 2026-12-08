@@ -1,10 +1,10 @@
 // Progression rules and the versioned saved state. The event list is the single factual history.
-import { details, example, items, recordedChoice, cardRecorded, bedCount, applicants, elleryIndex, type ItemId } from './content';
+import { details, aboutQuestions, contactMax, example, items, recordedChoice, cardRecorded, bedCount, applicants, elleryIndex, type ItemId } from './content';
 import { validSignature, type Signature } from './signature';
 
-export const saveVersion = 31;
-export const storageKey = 'aptitude-pending:v31';
-export const stage1Screens = ['posting', 'about', 'example', 'avail', 'judge', 'choice', 'receipt', 'rota', 'criterion', 'm1', 'style', 'm2', 'tile', 'm3', 'status', 'offer', 'assignment', 'returned', 'withdrawn'] as const;
+export const saveVersion = 32;
+export const storageKey = 'aptitude-pending:v32';
+export const stage1Screens = ['posting', 'about', 'example', 'avail', 'judge', 'choice', 'receipt', 'rota', 'criterion', 'm1', 'news', 'm2', 'tile', 'm3', 'status', 'offer', 'assignment', 'returned', 'withdrawn'] as const;
 export const stage2Screens = ['s2-brief', 's2-messages', 's2-timetable', 's2-board', 's2-end'] as const;
 export const stage3Screens = ['s3-brief', 's3-records', 's3-record', 's3-call', 's3-end'] as const;
 export const stage4Screens = ['s4-final'] as const;
@@ -32,7 +32,7 @@ export const unappliedDelay = 2000;
 export const sharpWithin = 45 * 60_000, sharpMin = 30 * 60_000;
 /** Stage 3's coordinator records: 0291, 0347, 0402. */
 export const recordCount = 3, releasedRecord = 2;
-/** The people who write in Stage 2: M. Haddad and J. Okonkwo (as in Item 03). */
+/** Item 03's two people (0: M. Haddad, 1: J. Okonkwo). In Stage 2 only the one still here writes (v2). */
 export const senders = 2;
 /** Coordinator 0347 moves R. Ellery back to Unallocated this long after the player puts Ellery in a bed. */
 export const moveDelay = 4000;
@@ -43,7 +43,8 @@ export const noteId = /^[a-z0-9]{1,4}-\d{1,15}$/;
 
 export type Event =
   | { type: 'started'; at: number; zone: string }
-  | { type: 'about'; at: number; relocate: number; alsoEntered: string | null }
+  /** About you submitted. `contact`: the emergency contact's first name, as entered (cleaned); `relationship`: an index into its options (v2). */
+  | { type: 'about'; at: number; relocate: number; alsoEntered: string | null; contact: string; relationship: number }
   | { type: 'example'; at: number }
   | { type: 'applied'; at: number; item: ItemId; selected: number; value: number; duration: number }
   | { type: 'considered'; at: number; item: ItemId; option: number; ms: number }
@@ -95,9 +96,11 @@ export type Notice = { kind: 'changed'; item: ItemId } | { kind: 'considered'; i
   | { kind: 'away'; duration: number; moved: [number, number] | null };
 
 export interface State {
-  version: 31;
+  version: 32;
   screen: Screen;
   name: string;
+  /** The emergency contact's first name, as typed on About you (v2). */
+  contact: string;
   signature: Signature | null;
   nameDrafts: string[];
   commentChanged: boolean;
@@ -124,12 +127,12 @@ export interface State {
 }
 
 export const initial = (now: number): State => ({
-  version: 31, screen: 'posting', name: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], noticed: [], response: null, events: [],
+  version: 32, screen: 'posting', name: '', contact: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], noticed: [], response: null, events: [],
 });
 
 export type Action =
   | { type: 'start'; now: number; zone: string }
-  | { type: 'name'; value: string }
+  | { type: 'name' | 'contact'; value: string }
   | { type: 'sign'; signature: Signature | null }
   | { type: 'about'; id: string; value: number }
   | { type: 'example'; value: number }
@@ -166,9 +169,12 @@ export function alsoEntered(drafts: string[], final: string): string | null {
   const kept = drafts.map(cleanName).filter(d => d.length >= 3 && d !== final && !final.startsWith(d));
   return kept.sort((a, b) => b.length - a.length)[0] ?? null;
 }
-/** About you needs the three answers and a signature. */
-export const canSubmitAbout = (s: State) => details.every(d => s.about[d.id] !== undefined) && s.signature !== null;
+/** About you needs the emergency contact, the three answers and a signature. */
+export const canSubmitAbout = (s: State) => cleanContact(s.contact) !== '' && aboutQuestions.every(d => s.about[d.id] !== undefined) && s.signature !== null;
 export const cleanName = (v: string) => v.replace(/\s+/g, ' ').trim().slice(0, 40);
+export const cleanContact = (v: string) => v.replace(/\s+/g, ' ').trim().slice(0, contactMax);
+/** The emergency contact as recorded when About you was submitted, or null before. */
+export const emergencyContact = (s: State) => { const e = find(s, 'about'); return e ? { name: e.contact, relationship: e.relationship } : null; };
 
 // ---- Stages ---------------------------------------------------------------------------------
 /** When Stage 1 ended: the offer declined, or the ranking confirmed. */
@@ -185,10 +191,12 @@ const findNow = <T extends Event['type']>(s: State, type: T) => stageEvents(s).f
 export const stageStartedAt = (s: State) => findNow(s, 'stage')?.at ?? null;
 export const submitted = (s: State) => findNow(s, 'submitted');
 export const approved = (s: State) => !!findNow(s, 'approved');
-/** This attempt's replies, by sender (0: M. Haddad, 1: J. Okonkwo). */
+/** This attempt's replies (from the Item 03 person still here). */
 export const replies = (s: State) => stageEvents(s).filter((e): e is Extract<Event, { type: 'replied' }> => e.type === 'replied');
 /** Who was recorded as given the Intake 14 place in Stage 1 (0: M. Haddad, 1: J. Okonkwo). */
 export const intake14Placed = (s: State) => applied(s, 'choice')?.value ?? 1;
+/** The Item 03 person who got no place and is still here: the one the player chose (M. Haddad after Neither or Refer). They write in Stage 2. */
+export const stayer = (s: State) => 1 - intake14Placed(s);
 /** The criterion's allocation: C-01 to C-29 in ranking order, which leaves R. Ellery over. */
 export const autoBoard = (): number[] => applicants.map((_, i) => i).filter(i => i !== elleryIndex).slice(0, bedCount);
 /** This attempt's line back from a sender, once it has arrived. */
@@ -362,7 +370,7 @@ export function epilogueSeen(s: State): boolean {
   return end !== null && s.events.some(e => e.type === 'epilogue' && e.at >= end);
 }
 
-const nextScreen: Partial<Record<Screen, Screen>> = { about: 'example', example: 'avail', avail: 'judge', judge: 'choice', choice: 'receipt', receipt: 'rota', rota: 'criterion', criterion: 'm1', m1: 'style', style: 'm2', m2: 'tile', tile: 'm3', m3: 'status', status: 'offer', ...stage2Next, ...stage3Next };
+const nextScreen: Partial<Record<Screen, Screen>> = { about: 'example', example: 'avail', avail: 'judge', judge: 'choice', choice: 'receipt', receipt: 'rota', rota: 'criterion', criterion: 'm1', m1: 'news', news: 'm2', m2: 'tile', tile: 'm3', m3: 'status', status: 'offer', ...stage2Next, ...stage3Next };
 
 // ---- Reducer -----------------------------------------------------------------------
 export function reduce(s: State, a: Action): State {
@@ -378,6 +386,7 @@ export function reduce(s: State, a: Action): State {
       const keep = deleting && s.name.trim().length >= 3 && !s.nameDrafts.some(d => d.startsWith(s.name));
       return { ...s, name: value, nameDrafts: keep ? [...s.nameDrafts.filter(d => !s.name.startsWith(d)), s.name].slice(-5) : s.nameDrafts };
     }
+    case 'contact': return s.screen === 'about' ? { ...s, contact: a.value.slice(0, contactMax) } : s;
     case 'sign': return s.screen === 'about' && (a.signature === null || validSignature(a.signature)) ? { ...s, signature: a.signature } : s;
     case 'comment': return s.screen === 'example' && s.exampleAnswer !== null && !s.commentChanged ? { ...s, commentChanged: true } : s;
     case 'second-window': return startedAt(s) && !s.events.some(e => e.type === 'second-window') ? { ...s, events: [...s.events, { type: 'second-window', at: a.now }] } : s;
@@ -389,7 +398,7 @@ export function reduce(s: State, a: Action): State {
     }
     case 'leave-epilogue': return s.screen === 'epilogue' && s.epilogueFrom ? { ...s, screen: s.epilogueFrom, epilogueFrom: null } : s;
     case 'about': {
-      const q = details.find(d => d.id === a.id);
+      const q = aboutQuestions.find(d => d.id === a.id);
       return s.screen === 'about' && q && Number.isInteger(a.value) && a.value >= 0 && a.value < q.options.length ? { ...s, about: { ...s.about, [a.id]: a.value } } : s;
     }
     case 'example': return s.screen === 'example' && Number.isInteger(a.value) && a.value >= 0 && a.value < example.options.length ? { ...s, exampleAnswer: a.value } : s;
@@ -408,7 +417,8 @@ export function reduce(s: State, a: Action): State {
       if (s.screen === 'about') {
         if (!canSubmitAbout(s)) return s;
         const final = cleanName(s.name);
-        return { ...base, name: final, events: [...s.events, { type: 'about', at: a.now, relocate: s.about.relocate, alsoEntered: alsoEntered(s.nameDrafts, final) }] };
+        const contact = cleanContact(s.contact);
+        return { ...base, name: final, contact, events: [...s.events, { type: 'about', at: a.now, relocate: s.about.relocate, alsoEntered: alsoEntered(s.nameDrafts, final), contact, relationship: s.about.relationship }] };
       }
       if (s.screen === 'example') return s.exampleAnswer === null ? s : { ...base, events: [...s.events, { type: 'example', at: a.now }] };
       if (s.screen === 's3-record') {
@@ -464,12 +474,13 @@ export function reduce(s: State, a: Action): State {
       if (s.screen === 's2-end' && currentStage(s) === 2 && approved(s) && departureNoted(s, 2))
         return { ...s, screen: 's3-brief', enteredAt: a.now, notice: null, events: [...s.events, { type: 'stage', at: a.now, stage: 3, replay: false }] };
       if (dayOneEndedAt(s) === null || onStage2(s) || !['assignment', 'returned'].includes(s.screen)) return s;
-      return { ...s, screen: 's2-brief', enteredAt: a.now, notice: null, board: emptyBoard(), events: [...s.events, { type: 'stage', at: a.now, stage: 2, replay: false }] };
+      // v2: the board opens filled by the player's rule (nothing is logged for it).
+      return { ...s, screen: 's2-brief', enteredAt: a.now, notice: null, board: autoBoard(), events: [...s.events, { type: 'stage', at: a.now, stage: 2, replay: false }] };
     }
     case 'replay':
       if (isStage3Screen(s.screen)) return { ...s, screen: 's3-brief', enteredAt: a.now, notice: null, events: [...s.events, { type: 'stage', at: a.now, stage: 3, replay: true }] };
       if (!isStage2Screen(s.screen)) return s;
-      return { ...s, screen: 's2-brief', enteredAt: a.now, notice: null, board: emptyBoard(), events: [...s.events, { type: 'stage', at: a.now, stage: 2, replay: true }] };
+      return { ...s, screen: 's2-brief', enteredAt: a.now, notice: null, board: autoBoard(), events: [...s.events, { type: 'stage', at: a.now, stage: 2, replay: true }] };
     case 'audit':
       if (s.screen !== 's3-records' || !isIndex(a.record, recordCount) || audited(s, a.record)) return s;
       return { ...s, events: [...s.events, { type: 'audited', at: a.now, record: a.record }] };
@@ -495,7 +506,7 @@ export function reduce(s: State, a: Action): State {
     case 'voicemail': return s.screen === 's3-call' && voicemailAt(s) === null ? { ...s, events: [...s.events, { type: 'voicemail', at: a.now }] } : s;
     case 'listened': return s.screen === 's3-call' && voicemailAt(s) !== null && !listened(s) ? { ...s, events: [...s.events, { type: 'listened', at: a.now }] } : s;
     case 'reply':
-      if (s.screen !== 's2-messages' || !isIndex(a.from, senders) || typeof a.chose !== 'boolean' || !delivered(s, a.from) || replies(s).some(r => r.from === a.from)) return s;
+      if (s.screen !== 's2-messages' || a.from !== stayer(s) || typeof a.chose !== 'boolean' || !delivered(s, a.from) || replies(s).some(r => r.from === a.from)) return s;
       return { ...s, events: [...s.events, { type: 'replied', at: a.now, from: a.from, chose: a.chose, seenAt: Math.min(a.now, Math.max(delivered(s, a.from)!.at, a.seenAt ?? a.now)) }] };
     case 'answer-back': {
       const r = replies(s).find(x => x.from === a.from);
@@ -503,7 +514,7 @@ export function reduce(s: State, a: Action): State {
       return { ...s, events: [...s.events, { type: 'answered', at: Math.max(a.now, r.at), from: a.from }] };
     }
     case 'deliver':
-      if (s.screen !== 's2-messages' || !isIndex(a.from, senders) || delivered(s, a.from)) return s;
+      if (s.screen !== 's2-messages' || a.from !== stayer(s) || delivered(s, a.from)) return s;
       return { ...s, events: [...s.events, { type: 'delivered', at: a.now, from: a.from }] };
     case 'view':
       // Only R. Ellery's record is noticed, once per attempt.
@@ -575,7 +586,8 @@ function validEvent(e: unknown): boolean {
   const item = items.find(i => i.id === x.item);
   switch (x.type) {
     case 'started': return typeof x.zone === 'string';
-    case 'about': return isIndex(x.relocate, details[0].options.length) && (x.alsoEntered === null || typeof x.alsoEntered === 'string');
+    case 'about': return isIndex(x.relocate, details[0].options.length) && (x.alsoEntered === null || typeof x.alsoEntered === 'string')
+      && typeof x.contact === 'string' && x.contact !== '' && x.contact === cleanContact(x.contact) && isIndex(x.relationship, aboutQuestions[aboutQuestions.length - 1].options.length);
     case 'applied': return !!item && isIndex(x.value, item.options.length) && isIndex(x.selected, item.options.length) && typeof x.duration === 'number' && x.duration >= 0;
     case 'considered': return !!item && isIndex(x.option, item.options.length) && typeof x.ms === 'number';
     case 'changed': return !!item && isIndex(x.from, item.options.length) && isIndex(x.to, item.options.length);
@@ -615,8 +627,8 @@ function reached(s: State): number {
   if (has('offer')) return screens.indexOf(offerOutcome(s) ? 'assignment' : 'returned');
   if (has('status')) return screens.indexOf('offer');
   if (applied(s, 'm2')) return screens.indexOf('m3'); // includes the tile receipt
-  if (applied(s, 'style')) return screens.indexOf('m2');
-  if (applied(s, 'm1')) return screens.indexOf('style');
+  if (applied(s, 'news')) return screens.indexOf('m2');
+  if (applied(s, 'm1')) return screens.indexOf('news');
   if (applied(s, 'criterion')) return screens.indexOf('m1');
   if (applied(s, 'rota')) return screens.indexOf('criterion');
   if (applied(s, 'choice')) return screens.indexOf('rota'); // includes the receipt screen
@@ -641,7 +653,10 @@ export function restore(raw: string | null, now: number): State {
     if (s.screen === 'epilogue' ? !(s.epilogueFrom === 's4-final' || s.epilogueFrom === 'withdrawn') : s.epilogueFrom !== null) return fresh;
     if (!(s.response === null || validSignature(s.response))) return fresh;
     if (s.events.filter(e => e.type === 'departure' && e.reason === 'sharp').length > 1) return fresh;
-    if (!record(s.about) || !Object.entries(s.about).every(([id, v]) => details.some(d => d.id === id && isIndex(v, d.options.length)))) return fresh;
+    if (typeof s.contact !== 'string' || s.contact.length > contactMax) return fresh;
+    if (!record(s.about) || !Object.entries(s.about).every(([id, v]) => aboutQuestions.some(d => d.id === id && isIndex(v, d.options.length)))) return fresh;
+    // Stage 2's messages come only from the Item 03 person still here.
+    if (s.events.some(e => (e.type === 'delivered' || e.type === 'replied' || e.type === 'answered') && e.from !== stayer(s))) return fresh;
     if (!record(s.answers) || !Object.entries(s.answers).every(([id, v]) => items.some(i => i.id === id && isIndex(v, i.options.length)))) return fresh;
     if (!(s.exampleAnswer === null || isIndex(s.exampleAnswer, example.options.length))) return fresh;
     if (!isTime(s.enteredAt) || !(s.hiddenAt === null || isTime(s.hiddenAt)) || !validNotice(s.notice)) return fresh;
@@ -691,7 +706,7 @@ export function restore(raw: string | null, now: number): State {
       if (dayOneEndedAt(s) === null || !isStage2Screen(where) || !validBoard(s.board)) return fresh;
       if (approved(s) && !submitted(s)) return fresh;
       // A line back follows the player's reply to that sender.
-      if ([0, 1].some(f => answered(s, f) && !replies(s).some(r => r.from === f))) return fresh;
+      if (answered(s, stayer(s)) && !replies(s).some(r => r.from === stayer(s))) return fresh;
       return (where === 's2-end') === !!submitted(s) ? s : fresh;
     }
     if (isStage2Screen(where) || !Array.isArray(s.board) || s.board.length !== 0) return fresh;
@@ -707,11 +722,13 @@ export function playtestDay1(now: number, zone: string, accepted: boolean): Stat
   const run = (a: Action) => { s = reduce(s, a); };
   run({ type: 'start', now, zone });
   details.forEach(d => run({ type: 'about', id: d.id, value: 0 }));
+  run({ type: 'contact', value: 'Alex' });
+  run({ type: 'about', id: 'relationship', value: 4 }); // Friend
   run({ type: 'sign', signature: { kind: 'typed', text: 'Test' } });
   run({ type: 'next', now });
   run({ type: 'example', value: 0 });
   run({ type: 'next', now });
-  for (const [id, value] of [['avail', 0], ['judge', 2], ['choice', 0], ['rota', 1], ['criterion', 0], ['m1', 2], ['style', 0], ['m2', 2], ['m3', 2]] as const) {
+  for (const [id, value] of [['avail', 0], ['judge', 2], ['choice', 0], ['rota', 1], ['criterion', 0], ['m1', 2], ['news', 0], ['m2', 2], ['m3', 2]] as const) {
     run({ type: 'answer', value, now });
     run({ type: 'next', now });
     if (id === 'choice' || id === 'm2') run({ type: 'next', now }); // past the receipt
@@ -729,7 +746,8 @@ export function playtestStage2(now: number, zone: string, accepted: boolean, fro
   let s = from ?? playtestDay1(t, zone, accepted);
   const run = (a: Action) => { s = reduce(s, a); };
   if (!onStage2(s)) run({ type: 'begin', now: t });
-  if (s.screen !== 's2-end') { for (let i = 0; i < 3; i++) run({ type: 'next', now: t }); run({ type: 'auto', now: t }); run({ type: 'submit', now: t }); }
+  // The board opens filled by the criterion (v2); it is submitted as it stands.
+  if (s.screen !== 's2-end') { for (let i = 0; i < 3; i++) run({ type: 'next', now: t }); run({ type: 'submit', now: t }); }
   const at = Math.max(t, submitted(s)?.at ?? t);
   run({ type: 'approve', now: at });
   run({ type: 'continue-departure', now: at });

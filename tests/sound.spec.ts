@@ -53,7 +53,7 @@ test('the first-start toast appears once, with the off switch inside it', async 
   await page.reload();
   await page.mouse.click(5, 300);
   await expect(soundToast(page)).toHaveCount(0);
-  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v31')); // a new application; the sound choice stays
+  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v32')); // a new application; the sound choice stays
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await heading(page, 'About you');
@@ -78,6 +78,8 @@ test("the toast's Turn sound off stops sound, focuses the sound button, and noth
   await page.reload();
   await expect(toggle(page)).toHaveAccessibleName('Sound off');
   await page.mouse.click(5, 300);
+  await page.getByLabel('Their first name').fill('Alex');
+  await page.getByRole('group', { name: 'Relationship to you' }).getByRole('radio', { name: 'Friend' }).check();
   await page.getByRole('group', { name: 'Can you relocate at short notice?' }).getByRole('radio', { name: 'Yes' }).check();
   await page.waitForTimeout(300);
   expect(urls.length).toBe(before);
@@ -95,7 +97,7 @@ test("an 'off' choice survives reload and a new application, and turning it back
   await page.reload();
   await page.mouse.click(5, 300);
   await expect(toggle(page)).toHaveAccessibleName('Sound off');
-  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v31')); // a new application; the sound choice stays
+  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v32')); // a new application; the sound choice stays
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await expect(toggle(page)).toHaveAccessibleName('Sound off');
@@ -207,6 +209,8 @@ test('the coach is never fetched before Departure', async ({ page }) => {
 test('the printer plays only for the Item 03 receipt in the opening items; ordinary answers tick', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
+  await page.getByLabel('Their first name').fill('Alex');
+  await page.getByRole('group', { name: 'Relationship to you' }).getByRole('radio', { name: 'Friend' }).check();
   await page.getByRole('group', { name: 'Can you relocate at short notice?' }).getByRole('radio', { name: 'Yes' }).check();
   await page.getByRole('group', { name: 'How many dependants would relocate with you?' }).getByRole('radio', { name: 'None' }).check();
   await page.getByRole('group', { name: 'How would you describe your health?' }).getByRole('radio', { name: 'Good' }).check();

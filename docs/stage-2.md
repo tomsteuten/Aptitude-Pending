@@ -372,7 +372,7 @@ The replies (**[I chose you]** **[I didn't choose you]**), *"Your enquiry has be
 
 > *Not delivered.*
 
-No typing, no *Seen*, no reply buttons, nothing in the bell, nothing logged. Nobody explains it; the timetable on the next screen shows Intake 14 has gone.
+It is there from the moment the page opens, below {chosen}'s conversation. No typing, no *Seen*, no reply buttons, nothing in the bell, nothing logged. Nobody explains it; the timetable on the next screen shows Intake 14 has gone.
 
 *Continue* while {chosen} is still typing delivers their message (or line back) first, as before (*"Their message has arrived."*).
 

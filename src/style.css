@@ -186,6 +186,14 @@ legend{font-size:16px;font-weight:500;padding:0;margin-bottom:var(--s-4);line-he
 .field-label{display:block;font-size:14px;font-weight:600;margin-top:var(--s-2)}
 input.text{width:100%;max-width:360px;margin-top:6px;padding:11px 12px;min-height:var(--tap);border:1px solid var(--line-strong);border-radius:var(--r-2);font-size:15px;background:var(--surface)}
 input.text:focus-visible{outline-offset:1px}
+/* About you's emergency contact (v2): a group with its own hint, the name, and the relationship nested inside. */
+fieldset.emergency > legend{margin-bottom:var(--s-1)}
+fieldset.emergency > .caption{margin:0 0 var(--s-2)}
+fieldset.nested{margin-top:var(--s-4)}
+fieldset.nested > legend{font-size:14px;font-weight:600;margin-bottom:var(--s-2)}
+.field-error{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--alert)}
+.field-error[hidden]{display:none}
+input.text[aria-invalid="true"]{border-color:var(--alert)}
 summary{cursor:pointer}
 
 /* ---- Content ---- */
@@ -369,6 +377,9 @@ table.ranking tr.gap td{color:var(--subtle);padding:2px 12px}
 .mail-from{display:flex;flex:1;flex-direction:column;line-height:1.35;font-size:14px}
 .mail-body{padding:6px var(--s-4) 14px 74px;font-size:15px}
 .mail-body p{margin:0 0 10px}
+/* v2: the Item 03 person who boarded Intake 14. Their copy of the record never arrived. */
+.mail.gone{background:var(--surface-2);box-shadow:none}
+.not-delivered{font-size:13px;font-style:italic;color:var(--muted)}
 .mail-body .said{display:inline-block;padding:10px 14px;background:var(--surface-3);border-radius:4px var(--r-3) var(--r-3) var(--r-3);font-family:var(--font-words);font-size:16px;line-height:1.55;max-width:100%}
 .typing-line{display:flex;align-items:center;gap:var(--s-2);margin:0;padding:var(--s-1) var(--s-4) 14px 74px;font-size:13px;color:var(--muted)}
 .dots{display:inline-flex;gap:3px;padding:8px 10px;background:var(--surface-3);border-radius:var(--r-3)}

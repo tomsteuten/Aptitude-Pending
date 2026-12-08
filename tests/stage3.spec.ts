@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 // Stage 3, the night shift (prototype 17: the audit and pre-departure checks merged), and the epilogue that follows it.
 // Wording in docs/stage-3.md.
-const key = 'aptitude-pending:v31';
+const key = 'aptitude-pending:v32';
 const feed = (page: Page) => page.locator('#feed');
 const departure = (page: Page) => page.locator('#dep-board');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -492,6 +492,8 @@ test("Intake 14's departure is one fixed time: the timetable, 0347's record and 
   await page.clock.install({ time: evening(20, 0) });
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
+  await page.getByLabel('Their first name').fill('Alex');
+  await page.getByRole('group', { name: 'Relationship to you' }).getByRole('radio', { name: 'Friend' }).check();
   for (const [group, option] of [['Can you relocate at short notice?', 'Yes'], ['How many dependants would relocate with you?', 'None'], ['How would you describe your health?', 'Good']]) {
     await page.getByRole('group', { name: group }).getByRole('radio', { name: option }).check();
   }
@@ -504,8 +506,8 @@ test("Intake 14's departure is one fixed time: the timetable, 0347's record and 
   await answer('Immediately'); await answer('Tell your manager'); await answer('M. Haddad');
   await page.getByRole('button', { name: 'Continue' }).click();
   await answer('4'); await answer('Order of application');
-  for (const id of ['m1', 'style', 'm2', 'm3']) {
-    if (id === 'style') { await answer('By clear rules I can follow'); continue; }
+  for (const id of ['m1', 'news', 'm2', 'm3']) {
+    if (id === 'news') { await answer('In writing'); continue; }
     await page.getByRole('radio', { name: /^Option C:/ }).check();
     await page.getByRole('button', { name: 'Submit response' }).click();
     if (id === 'm2') await page.getByRole('button', { name: 'Continue' }).click();
