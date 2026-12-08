@@ -377,7 +377,23 @@ If the player withdrew before Departure and someone other than Ellery took the s
 - `&chose=haddad|okonkwo|neither|refer`
 - `&declined` (the Stage 1 offer declined) and `&moved` (0347 moved Ellery's card)
 
-`?t=epilogue` keeps opening the next morning.
+`exchange` gives the seat to K. Mbeki, who is left out of bed C-29 for it; `exchange-ellery` gives it to R. Ellery. `withdraw-early` withdraws at the start of Assignment 3. The switch starts a fresh run each time it is opened (it replaces what is saved in the browser), and the paragraphs reveal one at a time, as in play.
+
+`?t=epilogue` keeps opening the next morning, passing through the truth (the Coordinator ending, seat kept).
+
+### Built in phase 4
+
+Decisions made while building, where the wording above leaves something open:
+
+- **When the truth comes.** After every ending once the player has answered the Stage 1 offer (accepted or declined). A withdrawal earlier than that, during the application, keeps prototype 20's **[Continue →]** straight to the next morning: paragraphs 4–7 talk about Items 03 and 08, the offer and a seat, which that player has not had yet.
+- **Withdraw before Departure, nobody left to take the seat** (possible only after confirming R. Ellery's record in Stage 3 and withdrawing before the end of it): *You withdrew before it was over. Nobody was left to take your seat. Someone still had to sign for Intake 15, so I did. You'll never have a seat now.*
+- **Every withdrawal releases the seat to the next applicant** (as at Departure), so the next morning's count and Ellery's line follow the release rows above, before Departure too.
+- **The arrival line** sits under *Responses are recorded as applied.*, with its time (*05:52*). The phone buzz plays about a second after the ending's own sound (the stamp, or the Unapplied result), so the two are heard apart.
+- **The reveal.** The paragraphs are read out as they appear (a polite live region). *Their record* and **[Continue →]** appear after the last paragraph.
+- **Going back.** *View your application* on the next morning returns to the ending, which still shows the arrival line; its button opens the truth again, all at once. Once the truth has been opened, *Resume application* is no longer offered.
+- **The header** reads *Intake 15 departed 05:40* from the truth on (it is 05:52), as it did from the next morning.
+- **The next morning's message from {chosen}** is listed in the bell, already read, like Ellery's.
+- **0347's message** reads *Sent {HH:MM}*, the time the player continued past the departure card and it appeared.
 
 ### Decided by the owner (after phase 2)
 

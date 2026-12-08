@@ -41,7 +41,7 @@ Playwright uses `CHROMIUM_PATH`, `/usr/bin/chromium` or `/opt/pw-browsers/chromi
 - `src/content.ts`: all player-facing wording, people, matrix specifications. No logic beyond small pure helpers.
 - `src/state.ts`: progression rules, the event log (the single factual history), the save format and `restore()` validation.
 - `src/matrix.ts`: SVG tiles drawn from rules, with text descriptions.
-- `src/stages/stageN.ts`: each stage's screens behind the shared `Stage` interface in `src/stages/types.ts`. `stage1.ts` is the application, `stage2.ts` orientation and the board, `stage3.ts` the night shift, `stage4.ts` *Departure* and its endings; `epilogue.ts` is the next-morning page.
+- `src/stages/stageN.ts`: each stage's screens behind the shared `Stage` interface in `src/stages/types.ts`. `stage1.ts` is the application, `stage2.ts` orientation and the board, `stage3.ts` the night shift, `stage4.ts` *Departure* and its endings; `truth.ts` is the truth (the contact's words and 0347's record), and `epilogue.ts` is the next-morning page.
 - `src/main.ts`: rendering and input, the header (departure, bell), and the sidebar (steps, online count, log; on a phone, the status row and Details). It re-renders the page on navigation and updates regions in place otherwise.
 - `src/ui/`: the portal's shared interface components (wording in `docs/ui.md`): `notify.ts` (bell and toasts), `presence.ts` (coordinators online, 0347's chip and pointer), `tracker.ts` (approval tracker, Sign here tags), `departure.ts` (header departure board), `changes.ts` (tracked changes, version history), `strike.ts` (the sting strikethrough), `dialog.ts` (attachments).
 - `src/sound.ts`: the sound files (`public/sound/`), loaded only once sound is playing; the player's on/off choice.
@@ -93,7 +93,8 @@ Use judgement with these (see "How to read these instructions"). The bible and `
 ## Playtest switches
 
 - `?t=stage2` / `?t=stage2-declined` open Stage 2 straight away, filling in Stage 1 (accepted or declined) if needed. `?t=stage3` / `?t=stage3-declined` do the same for Stage 3, filling in every earlier stage. `?t=stage4` / `?t=stage4-declined` open the final stage, *Departure*. Keep one such switch per stage.
-- `?t=epilogue` shows the next-morning page straight away, filling in an ending if needed. Phase 4 adds a switch for the truth, with its variants.
+- `?t=truth` opens the truth straight away, with variants (`&ending=`, `&via=`, `&rel=`, `&chose=`, `&declined`, `&moved`; listed in `docs/stage-4.md`). It starts a fresh run each time.
+- `?t=epilogue` shows the next-morning page straight away, filling in an ending (and the truth) if needed.
 - `?dev` adds the *Skip ▸* button (`public/dev-skip.js`), remembered for the tab; `?nodev` turns it off. It answers the current screen with any valid answer and presses its continue button.
 - Endings offer "Start a new application".
 - Anything that waits on the clock gets a switch, so the owner never has to wait.

@@ -4,7 +4,7 @@ Contains every spoiler. This is the single source of truth for the world, the ch
 
 **Rewritten for v2 (8 December 2026).** v2 is prototype 20 (commit `db88f73`) with the 5-minute version's truth (prototype 30, commit `8d6d247`) added as a concrete ending. [`v2-plan.md`](v2-plan.md) decided it and overrides this bible wherever they disagree. Each stage doc ends with a *v2 changes* section that wins over everything above it in that doc.
 
-**Built and planned.** Phase 1 restored prototype 20 unchanged as the live game. Phase 3 built the v2 changes to Stage 1 and Stage 2 (the board, the messages). Phase 4 builds the Stage 3 and 4 changes and the truth; until then those stages play as prototype 20 has them.
+**Built and planned.** Phase 1 restored prototype 20 unchanged as the live game. Phase 3 built the v2 changes to Stage 1 and Stage 2 (the board, the messages). Phase 4 built the Stage 3 and 4 changes and the truth.
 
 ## Logline
 
@@ -142,7 +142,7 @@ One decisive screen.
 
 ### The truth (wording in `stage-4.md`)
 
-After every ending (and a withdrawal before Departure), the contact gets in touch the way the player chose in Item 07: a letter, a missed call with a transcribed voicemail, a knock at the door, or a message from Coordinator 0347 on their behalf. Their words appear one paragraph at a time. Then 0347's record card, and *Continue* to the next morning.
+After every ending (and a withdrawal before Departure, once the offer has been answered), the contact gets in touch the way the player chose in Item 07: a letter, a missed call with a transcribed voicemail, a knock at the door, or a message from Coordinator 0347 on their behalf. Their words appear one paragraph at a time. Then 0347's record card, and *Continue* to the next morning.
 
 ### The next morning
 
