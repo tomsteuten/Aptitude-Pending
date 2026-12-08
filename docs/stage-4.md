@@ -251,7 +251,7 @@ Placeholders:
 > A place is a seat on the coach. The departure has moved earlier all evening because the Interruption is coming sooner.
 > **We do not choose. You choose. We apply.**
 
-The first line is prototype 20's and stays, because it says what *Confirm* does. The second replaces *"A place is protection…"*. This is the first time the Interruption is named.
+The first line is prototype 20's and stays, because it says what *Confirm* does. The second replaces *"A place is protection…"*. The Interruption is not named here for the first time: it was first named at Item 03 (*"…which departs shortly, before the Interruption."*) and again on the Stage 2 timetable. Here the Service says, once and plainly, what the coach is for.
 
 ### The endings
 
@@ -295,7 +295,7 @@ The paragraphs appear one at a time, about a second apart (all at once under red
 - The player chose M. Haddad or J. Okonkwo: *I changed your answer. {chosen} got no place, so {chosen} is still here. {gone} went with Intake 14.*
 - *Neither* or *Refer*: *You didn't choose anyone. I couldn't record that, so I recorded J. Okonkwo. M. Haddad is still here.*
 
-**5.** *An answer that doesn't match can't be scored, so you came last. On Item 08 I took a figure off your answer, too. That was a seat on Intake 15. Without it there'd have been a seat for everyone, you included. Last is safe. And last is who they offer the job to.*
+**5.** *Answers that don't match can't be scored, so you came last. On Item 08 I took a figure off your answer, too. That was a seat on Intake 15. Without it there'd have been a seat for everyone, you included. Last is safe. And last is who they offer the job to.*
 
 **6.** *Coordinators stay while they're needed. Your seat is only reserved for when they're done with you. Ellery knew. That's why they told you not to accept. I told you to accept, because it kept you here.*
 If Coordinator 0347 moved Ellery's card in Stage 2, one more sentence: *When you gave Ellery a bed, I moved them back. That was me too.*
