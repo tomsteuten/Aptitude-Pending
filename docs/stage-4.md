@@ -385,9 +385,9 @@ If the player withdrew before Departure and someone other than Ellery took the s
 
 Decisions made while building, where the wording above leaves something open:
 
-- **When the truth comes.** After every ending once the player has answered the Stage 1 offer (accepted or declined). A withdrawal earlier than that, during the application, keeps prototype 20's **[Continue →]** straight to the next morning: paragraphs 4–7 talk about Items 03 and 08, the offer and a seat, which that player has not had yet.
+- **When the truth comes.** After every ending once the player has answered the Stage 1 offer (accepted or declined). A withdrawal earlier than that, during the application, keeps prototype 20's **[Continue →]** straight to the next morning: paragraphs 4–7 talk about Items 03 and 08, the offer and a seat, which that player has not had yet. *(Replaced in phase 4b, below: the short truth.)*
 - **Withdraw before Departure, nobody left to take the seat** (possible only after confirming R. Ellery's record in Stage 3 and withdrawing before the end of it): *You withdrew before it was over. Nobody was left to take your seat. Someone still had to sign for Intake 15, so I did. You'll never have a seat now.*
-- **Every withdrawal releases the seat to the next applicant** (as at Departure), so the next morning's count and Ellery's line follow the release rows above, before Departure too.
+- **Every withdrawal releases the seat to the next applicant** (as at Departure), so the next morning's count and Ellery's line follow the release rows above, before Departure too. *(Corrected in phase 4b, below: only once the offer has been answered. Before that the player has no seat to release.)*
 - **The arrival line** sits under *Responses are recorded as applied.*, with its time (*05:52*). The phone buzz plays about a second after the ending's own sound (the stamp, or the Unapplied result), so the two are heard apart.
 - **The reveal.** The paragraphs are read out as they appear (a polite live region). *Their record* and **[Continue →]** appear after the last paragraph.
 - **Going back.** *View your application* on the next morning returns to the ending, which still shows the arrival line; its button opens the truth again, all at once. Once the truth has been opened, *Resume application* is no longer offered.
@@ -399,3 +399,52 @@ Decisions made while building, where the wording above leaves something open:
 
 1. **Item 08 is 0347's too.** Its receipt records the player's figures answer with one figure fewer (*Places: 31 → 30*), so there are fewer seats than people and last means no seat. The truth says so in paragraph 5, and 0347's record card lists Item 08.
 2. **The new Item 07 replaces *Working style*.** No item is renumbered.
+
+### Phase 4b: withdrawing during the application (the short truth)
+
+Decided by the owner after phase 4 (option 1 of three: the short truth, rather than a hint or nothing). For the owner's approval on a phone; built in phase 4b.
+
+**Who it is for.** A player who withdraws after submitting About you and before answering the offer (any screen from the example item to the offer itself). A withdrawal on About you, before it is submitted, is unchanged: there is no emergency contact yet, so it goes straight to the next morning.
+
+**The withdrawn page, before the offer.** Nothing is released: the player has no place yet.
+
+> **Application withdrawn**
+> Your application has been withdrawn.
+
+(Prototype 20, still used once the offer has been answered: *"Your place in Intake 15 has been released to the next applicant."*) Log: *"Withdrawn."* (not *"Withdrawn. Place released."*). Then the arrival line and its button, beside *Resume application*, as on every other withdrawn page; once the truth has been opened, *Resume application* goes.
+
+**The arrival.** By Item 07, as everywhere. If the player has not reached Item 07, the contact chooses: **In person** (*{contact}: I'm outside.* · **Open the door**). They have been worried all evening.
+
+**The words.** Only what has happened so far, in the usual order and frames:
+
+| Paragraph | Shown when |
+|---|---|
+| 1. *It's {contact}. I'm Coordinator 0347.* (or the relayed form) | always |
+| 2. *They sent me the posting this morning…* | always |
+| 3. *The coach doesn't save anyone…* | always |
+| 4. Item 03 (*I changed your answer…*, or *You didn't choose anyone…*) | Item 03 was answered |
+| 5. *Answers that don't match can't be scored…* | Item 08 was answered |
+| 6. *Coordinators stay while they're needed…* | never (there was no offer) |
+| 7. The ending, below | always |
+| 8. The closing line, by relationship | always |
+
+The ending paragraph:
+
+> *You walked away before they could offer you anything. You never signed, so nobody went tonight in your name, and you had no place, so you're still here. Someone still had to sign for Intake 15, so I did.*
+
+If 0347 had moved Ellery's card, that sentence belongs to Stage 2, which this player never reached, so it never appears here.
+
+**Their record.** As in phase 4, except *Recorded* lists only what 0347 had done by then: *Candidate 0418* (before Item 03), *Item 03 · Candidate 0418* (after Item 03), *Item 03 · Item 08 · Candidate 0418* (after Item 08). *Status: On duty.*
+
+**The next morning, after a withdrawal before the offer.**
+
+- *"Intake 15 departed at 05:40 · {date}. It was held for the boarding list. 29 boarded."* Nothing was released, so 29: the ranking's places, with R. Ellery left over.
+- The message from {chosen} only if Item 03 was answered (as in phase 4).
+- Ellery's line (portrait outlined; Ellery did not go): *"You left before they could make you choose. 0419 started at six."*
+
+**The header.** Before Item 03 it still shows the posting's closing time (*Applications close 23:59 (your time)*). From the truth on it reads *Intake 15 departed 05:40*, as after every other ending: paragraph 3 has told the player what the coach is.
+
+**The release rule, corrected.** A withdrawal releases the player's seat to the next applicant only once the offer has been answered (accepted: the reserved seat; declined: bed C-30, held for the coordinator). Before that there is nothing to release, so nobody takes it and the count stays 29.
+
+**Playtest switch.** `?t=truth&ending=withdraw-application` withdraws on the offer screen, so every paragraph that can apply does. `&at=avail` withdraws on Item 01 (paragraphs 1–3, no Item 07 yet, so *At the door*); `&at=rota` withdraws on Item 04 (with Item 03, no Item 07 yet). `&via=` applies only when Item 07 was answered.
+

@@ -142,7 +142,7 @@ One decisive screen.
 
 ### The truth (wording in `stage-4.md`)
 
-After every ending (and a withdrawal before Departure, once the offer has been answered), the contact gets in touch the way the player chose in Item 07: a letter, a missed call with a transcribed voicemail, a knock at the door, or a message from Coordinator 0347 on their behalf. Their words appear one paragraph at a time. Then 0347's record card, and *Continue* to the next morning.
+After every ending (including a withdrawal at any point once About you is submitted; before the offer it is a shorter truth, only what has happened so far), the contact gets in touch the way the player chose in Item 07: a letter, a missed call with a transcribed voicemail, a knock at the door, or a message from Coordinator 0347 on their behalf. Their words appear one paragraph at a time. Then 0347's record card, and *Continue* to the next morning.
 
 ### The next morning
 
