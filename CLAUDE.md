@@ -83,7 +83,7 @@ Use judgement with these (see "How to read these instructions"). The bible and `
 - **One new thing per screen, and point at it.** Each piece of information appears in one place. Noticing notes ("You took 31 seconds…") are used sparingly.
 - **Structure and time.**
   - Stages follow each other straight away ("Assignment N begins now"). No timed unlocks, and nothing fails on a timer.
-  - Intake 15's departure is always in the header, labelled in words ("Intake 15 coach departs 22:55"), never a bare clock time or a countdown. When it moves, show old → new (old struck through), announce it in the click path, and log it ("Intake 15 departure: 23:40 → 22:55").
+  - From Item 03 on, Intake 15's departure is always in the header, labelled in words ("Intake 15 coach departs 22:55"), never a bare clock time or a countdown. Before Item 03 the header shows only the posting's closing time ("Applications close 23:59 (your time)"), because a real job ad doesn't mention a coach; Item 03 changes it, shown as a change, announced and logged. When it moves, show old → new (old struck through), announce it in the click path, and log it ("Intake 15 departure: 23:40 → 22:55").
   - Each stage has one sting the player must act on, in the main column and the click path. Vary its shape from stage to stage.
   - Photos are attachments, opened on request. The player never leaves the portal.
 - **Tone.** Plain, deliberate and polite. Nothing that reads as a bug (the Unapplied ending's freeze is the single exception), no villain speeches. The Service never says "I", and explains itself only once, plainly, at Departure. The truth is a person speaking plainly, never the Service. Outlined means out.
