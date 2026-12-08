@@ -15,15 +15,15 @@ Numbers in the docs (minutes, counts, durations) are examples or current values 
 
 ## The project
 
-Aptitude Pending is a short, browser-only narrative game: a job application that turns on the player. It is played in one sitting, about five minutes: Stage 1 (the application, with a short aptitude test) and Stage 2 (the offer, one response by hand, and the truth), played straight on. The ending explains everything in plain words, from the person the player entered as their emergency contact. Intake 15's departure, a real local clock time that only moves earlier, carries the pressure at the offer, and it can leave without the player's response. It is built with TypeScript and Vite, with no framework and no backend, and progress is saved in localStorage. It deploys to GitHub Pages at https://tomsteuten.github.io/Aptitude-Pending/.
+Aptitude Pending is a short, browser-only narrative game: a job application that turns on the player. It is played in one sitting: Stage 1 (the application), then Stages 2–4 (orientation and the board, the night shift, *Departure*), played straight on, then the truth and the next morning. Intake 15's departure, a real local clock time that moves earlier as the evening goes on, carries the pressure. The truth, after every ending, explains everything in plain words, from the person the player entered as their emergency contact. It is built with TypeScript and Vite, with no framework and no backend, and progress is saved in localStorage. It deploys to GitHub Pages at https://tomsteuten.github.io/Aptitude-Pending/.
 
-**The 5-minute version (decided December 2026).** The bible, the stage docs and these rules describe the two-stage, 5-minute game (prototype 30, roadmap phases 20–21). The three-stage overhaul is commit `782b917` (prototype 29); the four-stage game is commit `91c4860` (prototype 28). `docs/prototype/` holds a throwaway prototype of the overhaul, for reference only.
+**v2 (decided 8 December 2026).** v2 is prototype 20 (commit `db88f73`) with the 5-minute version's truth added as a concrete ending. **[`docs/v2-plan.md`](docs/v2-plan.md) overrides the bible, the stage docs and these rules wherever they disagree**, and lists the phases to 1.0. Phase 1 restored prototype 20 as the live game; the stage docs carry the v2 wording in a *v2 changes* section at the end of each, which wins over everything above it. The 5-minute version is commit `8d6d247` (prototype 30); prototype 28 is `91c4860`. Old prototypes are playable side by side at `/versions/`.
 
 ## How the owner works with you
 
 - The owner drives work with one-line prompts such as **"Do phase N and merge."** Treat that as authorisation to build, test, open a PR, and **merge it into `main`** once build and tests pass. That merge is what deploys.
 - Minimise interruptions. If decisions really need the owner, batch them into **one** question set at the start. Otherwise make sensible choices and list them in the final report.
-- The final report: what changed (player-facing, in plain words); anything removed, cut short or left out, and why; validation results; anything to check on the phone; and the next phase's one-line prompt.
+- The final report: what changed (player-facing, in plain words); anything removed, cut short or left out, and why; validation results; anything to check on the phone, with the links to check it; and the next phase's one-line prompt (*"Do phase N of docs/v2-plan.md and merge."*).
 
 ## Commands
 
@@ -40,14 +40,15 @@ Playwright uses `CHROMIUM_PATH`, `/usr/bin/chromium` or `/opt/pw-browsers/chromi
 
 - `src/content.ts`: all player-facing wording, people, matrix specifications. No logic beyond small pure helpers.
 - `src/state.ts`: progression rules, the event log (the single factual history), the save format and `restore()` validation.
-- `src/stages/stageN.ts`: each stage's screens (`shared.ts`: phrases that depend on the player's answers) behind the shared `Stage` interface in `src/stages/types.ts`. `stage1.ts` is the application, `stage2.ts` the offer, the coach, the truth and the end.
-- `src/main.ts`: rendering and input, the header (closing time or departure, bell from the assessment, sound), the sidebar (steps and *Your record*; on a phone, below the page behind a toggle), the message threads, the truth's paragraph-by-paragraph reveal, the mark pad and the departure clock. It re-renders the page on navigation and updates regions in place otherwise.
-- `src/matrix.ts`: the pattern tiles for Items 01 and 03 (inline SVG, each with a text description), restored from prototype 28.
-- `src/ui/`: the portal's shared interface components (wording in `docs/ui.md`): `notify.ts` (bell and toasts), `departure.ts` (header closing time and departure), `changes.ts` (tracked changes), `strike.ts` (the sting strikethrough), `dialog.ts` (attachments).
+- `src/matrix.ts`: SVG tiles drawn from rules, with text descriptions.
+- `src/stages/stageN.ts`: each stage's screens behind the shared `Stage` interface in `src/stages/types.ts`. `stage1.ts` is the application, `stage2.ts` orientation and the board, `stage3.ts` the night shift, `stage4.ts` *Departure* and its endings; `epilogue.ts` is the next-morning page.
+- `src/main.ts`: rendering and input, the header (departure, bell), and the sidebar (steps, online count, log; on a phone, the status row and Details). It re-renders the page on navigation and updates regions in place otherwise.
+- `src/ui/`: the portal's shared interface components (wording in `docs/ui.md`): `notify.ts` (bell and toasts), `presence.ts` (coordinators online, 0347's chip and pointer), `tracker.ts` (approval tracker, Sign here tags), `departure.ts` (header departure board), `changes.ts` (tracked changes, version history), `strike.ts` (the sting strikethrough), `dialog.ts` (attachments).
 - `src/sound.ts`: the sound files (`public/sound/`), loaded only once sound is playing; the player's on/off choice.
 - `src/style.css`: a credible, modern HR system, built on design tokens (CSS custom properties) at the top of the file.
-- `tests/assessment.spec.ts`, `tests/stage2.spec.ts`: player journeys by stage, every ending and the clock; `tests/helpers.ts`: shared steps. `tests/ui.spec.ts`: the interface components, and axe checks. `tests/sound.spec.ts`: sound.
-- `docs/`: the story bible, the roadmap, per-stage wording (`opening-sequence.md` for Stage 1, `stage-2.md` for Stage 2), the shared interface (`ui.md`), sound (`sound.md`), asset prompts, and `prototype/` (reference only, never shipped).
+- `tests/assessment.spec.ts`, `tests/stage2.spec.ts`, `tests/stage3.spec.ts`, `tests/stage4.spec.ts`: player journeys by stage. `tests/ui.spec.ts`: the interface components, and axe checks. `tests/sound.spec.ts`: sound. `tests/dev-skip.spec.ts`: the playtest Skip button.
+- `public/dev-skip.js`: the playtest *Skip ▸* button, only with `?dev` (shared by the live game and the old prototypes). `public/versions/` and `public/pNN/`: old prototypes, built unchanged by `scripts/build-prototypes.sh` and committed; the Pages workflow does not rebuild them.
+- `docs/`: the v2 plan, the story bible, the roadmap, per-stage wording (`opening-sequence.md` for Stage 1, `stage-N.md` for later stages, the truth in `stage-4.md`), the shared interface (`ui.md`), sound (`sound.md`), asset prompts, and playtest notes.
 
 Each stage has its own `src/stages/stageN.ts` and `docs/stage-N.md`. Keep `content.ts` and `state.ts` as the shared core.
 
@@ -76,24 +77,23 @@ Each stage has its own `src/stages/stageN.ts` and `docs/stage-N.md`. Keep `conte
 Use judgement with these (see "How to read these instructions"). The bible and `docs/ui.md` say more.
 
 - **Brisk, not long.** No screen exists to fill time; nothing should feel like a chore. If something feels like padding, flag it in the report rather than quietly cutting it.
-- **Ordinary first, and every ordinary answer comes back.** Stage 1 reads as a real job application, with an aptitude test, until Item 03. Each ordinary question is used later, in the player's own words; a question used for nothing is padding.
-- **Stage 1 lies once; after that, nothing is overridden.** Item 04 is the only response recorded differently from the player's choice (Item 03's figure is struck, but the answer is kept). After it, a response is recorded exactly as made, signed in the player's name, or it cannot be applied at all. Prefer consequences the player caused over things done to them.
-- **Every choice costs someone, and the cost is written beside the button.** No option protects everyone. Uncertainty belongs in the story (what the coach really is), never in what a button does: every cost line must be literally true, and read differently once the truth is known.
-- **People and hands over machinery.** When a moment needs more weight, give it to a person (a message, a reply, a face, something they made) or to the player's own hand (their signature, their initials, their drawing), not to a new interface component. A new interaction earns its place only if a real portal would do it, it is recorded, it comes back later, and it is fully accessible; roughly one per stage.
-- **The interface explains itself; only the story withholds.** Every control, number and label says what it is in words. Leave roughly one thing per stage deliberately unexplained (Stage 1: Coordinator 0347 and the struck figure; Stage 2: *Contact on file · verified earlier today*), all explained by the truth at the end. Outlined portraits are the one standing unexplained motif. The human questions are answered by the end (who 0347 is, what the coach does, what "no place" means); the cosmology is not.
+- **Stage 1 lies once; later stages don't need to.** *Choice of applicant* (Item 03) is the one response recorded differently from the player's choice, and it is Coordinator 0347's doing. After the application, the player's choices are recorded as made, in their own name. Prefer consequences the player caused over overrides done to them.
+- **People over machinery.** When a moment needs more weight, give it to a person (a message, a reply, a face), not a new interface component. The existing interface is enough. No new stages, characters or mechanics before 1.0.
+- **The interface explains itself; only the story withholds.** Every control, number and label says what it is in words. Leave roughly one thing per stage deliberately unexplained (Stage 1: *Referred by Coordinator 0347* and the changed Item 03; Stage 2: 0347 moving Ellery's card; Stage 3: 0347's message). The truth explains each of them in plain words. Outlined portraits are the one standing unexplained motif (in hindsight, outlined means spared). Left open for good: what the Interruption is, and where the coach goes.
 - **One new thing per screen, and point at it.** Each piece of information appears in one place. Noticing notes ("You took 31 seconds…") are used sparingly.
 - **Structure and time.**
-  - Stages follow each other straight away. No timed unlocks.
-  - Until the assessment, the header shows the posting's closing time in words ("Applications close 23:59 (your time)"). From the assessment on it shows Intake 15's departure ("Intake 15 coach departs 22:55"), never a bare clock time or a countdown. It only moves earlier: show old → new (old struck through), announce it in the click path, and log it ("Intake 15 departure: 23:40 → 22:55").
-  - **The departure is real.** If it passes before the player responds to the offer, the coach leaves and the game goes to *The coach left* ending. That is the only thing in the game that happens on a timer. Every playtest switch for Stage 2 also has a way to shorten or skip the clock.
+  - Stages follow each other straight away ("Assignment N begins now"). No timed unlocks, and nothing fails on a timer.
+  - Intake 15's departure is always in the header, labelled in words ("Intake 15 coach departs 22:55"), never a bare clock time or a countdown. When it moves, show old → new (old struck through), announce it in the click path, and log it ("Intake 15 departure: 23:40 → 22:55").
   - Each stage has one sting the player must act on, in the main column and the click path. Vary its shape from stage to stage.
   - Photos are attachments, opened on request. The player never leaves the portal.
-- **Tone.** Plain, deliberate and polite. Nothing that reads as a bug, ever; no glitches, no jump scares, no villain speeches. The Service never says "I", and says "We" once. Outlined means out. Lean on genre where it serves people: things that change while unseen, found notes, isolation that grows, a twist that recasts an earlier answer.
+- **Tone.** Plain, deliberate and polite. Nothing that reads as a bug (the Unapplied ending's freeze is the single exception), no villain speeches. The Service never says "I", and explains itself only once, plainly, at Departure. The truth is a person speaking plainly, never the Service. Outlined means out.
 - **Sound.** On by default from the player's first click (Start application), nothing loaded before it. The sound button turns it off, and an "off" choice is remembered and respected. Every sound has an on-screen equivalent (see `docs/sound.md`).
+- **Only people judge fun.** Automated checks look for bugs, broken flow and readability on a phone. They never judge whether something is fun, boring or well paced.
 
 ## Playtest switches
 
-- `?t=offer` opens the offer straight away, filling in Stage 1. `&fast` sets the departure 1 minute away, to reach *The coach left* quickly.
-- `?t=end` shows the truth and the end straight away, with optional `&ending=`, `&via=`, `&rel=` and `&chose=` (see `docs/stage-2.md`), so every variant can be checked without playing.
+- `?t=stage2` / `?t=stage2-declined` open Stage 2 straight away, filling in Stage 1 (accepted or declined) if needed. `?t=stage3` / `?t=stage3-declined` do the same for Stage 3, filling in every earlier stage. `?t=stage4` / `?t=stage4-declined` open the final stage, *Departure*. Keep one such switch per stage.
+- `?t=epilogue` shows the next-morning page straight away, filling in an ending if needed. Phase 4 adds a switch for the truth, with its variants.
+- `?dev` adds the *Skip ▸* button (`public/dev-skip.js`), remembered for the tab; `?nodev` turns it off. It answers the current screen with any valid answer and presses its continue button.
 - Endings offer "Start a new application".
 - Anything that waits on the clock gets a switch, so the owner never has to wait.

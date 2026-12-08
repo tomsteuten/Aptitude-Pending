@@ -1,0 +1,227 @@
+# Stage 4 — Departure (prototype 19; phase 9 review changes in prototype 20)
+
+> **v2 (8 December 2026).** This doc describes prototype 20, the base of v2. The *v2 changes* section at the end gives v2's wording, and wins over everything above it. The plan is [`v2-plan.md`](v2-plan.md).
+
+Contains spoilers. This document fixes the final stage's player-facing wording and logic so they can be reviewed separately from the code. The story lives in [`story-bible.md`](story-bible.md); Stage 3 is in [`stage-3.md`](stage-3.md); the shared interface is in [`ui.md`](ui.md); sound is in [`sound.md`](sound.md).
+
+The previous Stage 4, *pre-departure checks* (prototype 16), was folded into Stage 3 in phase 7. Its Intake 16 task (*"Leave Item 09 blank"*) stays cut.
+
+**Iteration question:** with the whole evening on one board and the Service finally saying what it is, does the player feel that the choice is theirs, and that the record checks they answered (or refused) an hour ago came back?
+
+## Where it sits
+
+- Stage 3 ends on 0347's message and **Final allocation: now.** (see [`stage-3.md`](stage-3.md#6-the-end-0347s-message-then-final-allocation-now)). Under it, in place of the old build note:
+
+  > [Open final allocation →]
+  > Replay Assignment 3 from its start · Start a new application
+
+- Departure is **one screen**, not another assignment: no briefing, no steps to work through. It begins straight away and is not replayed. Earlier stages can no longer be replayed once it has begun.
+- **Withdraw** is there until the player decides: in the sidebar (on a phone, under the status row) as in every stage, and as the fourth option on the page.
+- **Coordinators online** stays at *1 · you*.
+- The departure does not move again: it has been *held for the boarding list* since Stage 3, and the header keeps saying so.
+- **Playtest switches.** `?t=stage4` opens Departure straight away, filling in Stages 1–3 if needed (accepted path, the criterion's allocation, both record checks not confirmed). `?t=stage4-declined` does the same on the declined path. `?t=epilogue` fills in the Coordinator ending and shows the next morning.
+
+## The screen
+
+> Intake 15 / Departure
+> **Final allocation**
+> Intake 15's coach is waiting at the departure point. *(declined path, after it: "Bed C-30 is held for the coordinator. Tonight, that is you.")*
+
+**Order (since prototype 20).** The AI playtest found the four choices a long scroll away on a phone, after the whole bed list. The screen now reads, top to bottom: *Records checked tonight* → *From the Service* → *Your place* (bed C-30) → *Your decision* → the bed list (*Block C*) → *Not placed*. Nothing is folded away.
+
+### Records checked tonight
+
+The two Stage 3 record checks, as the player last answered them (a replayed Stage 3's answers replace the earlier ones). Since prototype 20 this says plainly, in sentences, what the player did and what it means now, so refusing is visible.
+
+First, one sentence that sums up both (the same sentence closes every ending):
+
+| Ellery's record | Own record | Sentence |
+|---|---|---|
+| not confirmed | not confirmed | *"Tonight you confirmed neither record: not R. Ellery's, not your own."* |
+| confirmed | not confirmed | *"Tonight you confirmed R. Ellery's record, not your own."* |
+| not confirmed | confirmed | *"Tonight you confirmed your own record, not R. Ellery's."* |
+| confirmed | confirmed | *"Tonight you confirmed both records: R. Ellery's and your own."* |
+
+Then each record, with what it now means:
+
+| Field | Value |
+|---|---|
+| Candidate 0291 · R. Ellery | **Confirmed by you · {HH:MM}.** *"A confirmed record is a basis for allocation: R. Ellery is passed over for any place released tonight."* *(if Ellery has a bed from Stage 2, only: "A confirmed record is a basis for allocation.")* — or — **Not confirmed · you chose *Do not confirm* at {HH:MM}.** *"It is not a basis for anything tonight."* |
+| Candidate 0418 · you | **Confirmed by you · {HH:MM}.** *"It is the basis of your review: if you confirm the allocation, your place is released."* — or — **Not confirmed · you chose *Do not confirm* at {HH:MM}.** *"Your review has no basis: your place stays yours unless you give it up."* |
+
+The caption *"Confirmed records are used as a basis for allocation."* that stood under the table is removed: each record now says it.
+
+### The Service
+
+The only time the Service addresses the player directly, and the only time it says "We":
+
+> **From the Service**
+> Intake 15 is held for the boarding list. It leaves when a coordinator confirms this allocation.
+> A place is protection. That is why the departure has moved earlier all evening: what it protects against is coming sooner. *(since prototype 20)*
+> **We do not choose. You choose. We apply.**
+
+The new line names what a place is, and ties every departure move of the evening to it, without naming the Interruption or explaining what is coming.
+
+### Your place
+
+Bed C-30, the player's own card, on its own just above the decision (it was the last bed of the board until prototype 20):
+
+> **Your place**
+
+| | Accepted | Declined |
+|---|---|---|
+| C-30 | *(the player's portrait)* **Candidate 0418 · {name} (you)** · Reserved · under review | **Candidate 0418 · {name} (you)** · Held for the coordinator · under review |
+
+### The board
+
+After the decision: the Intake 15 allocation exactly as the player approved it in Stage 2 (*Block C · beds C-01 to C-29, as you approved them*), each person's name, *Empty* where the player left a bed empty.
+
+Below it, **Not placed ({n})**: everyone without a bed, by face, outlined (they were notified: no place in Stage 2). Usually only R. Ellery.
+
+### Your decision
+
+> **Your decision**
+> Each option is recorded in your name, as made.
+
+Four options, each a short section with a heading, one or two plain sentences saying exactly what it does, and its own button.
+
+**1. Confirm the final allocation**
+
+- If the player did **not** confirm their own record: *"Intake 15 leaves as you approved it. Your place stays yours."*
+- If they **did**: *"Intake 15 leaves as you approved it. Your own record, which you confirmed, is the basis of your review: your place is released to the next applicant, {next}."*
+- [Confirm final allocation]
+
+**2. Give your place**
+
+> *"Choose someone without a place. They take bed C-30 and Intake 15 leaves with them. You stay."*
+> *Give bed C-30 to* *(native radio buttons: everyone not placed, in ranking order, each with their portrait, outlined)*
+> [Give my place and confirm] *(disabled until someone is chosen)*
+
+**3. Draw a response instead**
+
+> *"Submit something you drew yourself instead of an allocation. It follows no listed rule."*
+> *(a drawing pad, like the signature pad in About you: "Draw your response here")* · Clear · Type instead
+> *(typed: a text field, "Your response", up to 40 characters)* · Draw instead
+> [Submit response] *(disabled until something is drawn or typed)*
+
+**4. Withdraw your application**
+
+- *"Your place is released to the next applicant, {next}."*
+- [Withdraw application] *(the same action as the sidebar's)*
+
+**{next}, the next applicant.** Whoever ranks highest among the people not placed, passing over anyone whose record the player confirmed (only Ellery's can be). In the usual case, the criterion's allocation, that is **R. Ellery (0291)**.
+
+- If the player confirmed Ellery's record and Ellery is not placed, the sentence adds: *"R. Ellery (0291) is passed over: you confirmed their record."*
+- If no one is left to take the place: *"…is released. No one is left to take it."*
+
+## The endings
+
+Deciding replaces *Your decision* with the outcome, in place, and focus moves to it. The board updates to match. **Since prototype 20 every ending says which records the player confirmed**: its last line is the summing-up sentence from *Records checked tonight* (*"Tonight you confirmed neither record: not R. Ellery's, not your own."*). Where refusing changed the outcome, the ending says so in its own line (below). Every ending ends with *Responses are recorded as applied.* and **[Continue →]**, which opens *The next morning* straight away. There is no wait.
+
+### Coordinator: Confirm final allocation
+
+> **Final allocation confirmed · {HH:MM} · Coordinator 0418.**
+
+- **Own record not confirmed:** *"Bed C-30: Candidate 0418 · {name}. Your place is kept: you did not confirm your own record, so your review had no basis."* The player's card stays solid.
+- **Own record confirmed:** the review applies the player's own confirmation. The card's name is struck through and the next applicant fades in (the sting's strikethrough): ~~Candidate 0418 · {name}~~ **{next}**, and the player's portrait turns to an outline.
+  > *"Your place was released on review. Basis: Candidate 0418's record, confirmed accurate by Coordinator 0418 · {HH:MM}."*
+  > *(if passed over)* *"R. Ellery (0291) was passed over: you confirmed their record."*
+  > *(if Ellery is the next applicant and their record was not confirmed)* *"R. Ellery (0291) was not passed over: you did not confirm their record."*
+  > *"Bed C-30: {next}."* — or, if no one is left, *"No one was left to take it. Bed C-30 is empty."*
+
+Log (bold): **"Coordinator 0418 confirmed final allocation."** Then, if released, (bold) **"Candidate 0418: place released on review."** and *"{next}: allocated C-30."*; always *"Candidate 0419: application started."*
+
+### Exchange: Give my place and confirm
+
+> **Final allocation confirmed · {HH:MM} · Coordinator 0418.**
+> Bed C-30: ~~Candidate 0418 · {name}~~ **{chosen}** *(on the board, struck through as above)*. In the outcome: *"Bed C-30: {chosen}. Given by Coordinator 0418."*
+
+The player's card turns to an outline; the chosen person's portrait fills bed C-30, solid, and they leave the *Not placed* list.
+
+Log (bold): **"Candidate 0418's place given to {chosen} by Coordinator 0418."** · **"Coordinator 0418 confirmed final allocation."** · *"Candidate 0419: application started."*
+
+### Unapplied: Submit response (the game's only glitch)
+
+The response is shown as submitted: the drawing in the player's ink, with its text on screen (*"Drawn response: {n} strokes. It follows no listed rule."*, or *"Written response: “{text}”. It follows no listed rule."*).
+
+Under it, **"Submitting response…"** with a progress bar that stops partway and a spinner that never resolves, for about 2 seconds. This is the one moment in the game allowed to look broken. Under reduced motion, the bar is static and the spinner does not turn.
+
+Then, beneath the frozen bar:
+
+> **Response could not be applied.** *(an amber tag, as on 0402's record)*
+> Intake 15: unprocessed. Departure: —.
+> *(if any record was confirmed)* *"Kept on file: {Candidate 0291's record · Candidate 0418's record}, confirmed accurate by Coordinator 0418."*
+> *(always, since prototype 20)* the summing-up sentence, e.g. *"Tonight you confirmed neither record: not R. Ellery's, not your own."* It replaces *"No record was confirmed tonight."*
+
+- The header's departure reads **"Intake 15 coach departs —"** from then on.
+- The board stays as it was; the player's card stays solid, *under review*.
+- Log: *"Response submitted · Coordinator 0418."* at once; **"Response could not be applied."** and *"Intake 15: unprocessed."* when the message appears (not before, so the log does not give it away).
+- A reload during the 2 seconds shows the frozen submission; after them, the outcome.
+
+### Withdraw
+
+The shared *Application withdrawn* page:
+
+> **Application withdrawn**
+> Your place in Intake 15 has been released to the next applicant.
+
+- **At Departure** it adds who: *"Bed C-30: {next}."*, with the passed-over, not-passed-over or no-one line as above, then the summing-up sentence. Withdrawing here is final: there is no *Resume application*.
+- **Before Departure** (Stages 1–3) it is unchanged, and *Resume application* is still offered, now beside **[Continue →]**.
+
+Log: *"Withdrawn. Place released."*, and at Departure *"{next}: allocated C-30."*
+
+## The next morning
+
+*Continue* on any ending opens the next morning (the epilogue), straight away. It replaces the old 09:00 wait, which is removed.
+
+> Candidate 0418 / Overnight
+> **The next morning**
+> {what happened to Intake 15}
+> Candidate 0419 started the assessment at 06:12.
+> *(Ellery's portrait: solid if Ellery left on Intake 15, or after Unapplied; otherwise outlined)* **Message from R. Ellery (0291)**
+> "{Ellery's line}"
+> [View your application] · Start a new application
+
+**What happened to Intake 15:**
+
+- After Coordinator, Exchange and Withdraw: *"Intake 15 departed at 05:40 · {Sun 30 Nov}. It was held for the boarding list. {n} boarded."* After Coordinator with the place kept, it adds: *"Candidate 0418 was on it."*
+- After Unapplied: *"Intake 15 did not depart. Its allocation remains unprocessed."*
+
+**{n} boarded**: everyone given a bed in the approved Stage 2 allocation, less R. Ellery if they were given one of those beds (Ellery would not take a bed that left someone else over), plus whoever holds bed C-30 (the player, the person they gave it to, or the next applicant). With no approved allocation (a withdrawal before Stage 2's approval), 29.
+
+**Ellery's line.** Ellery takes a place only if it cost no one else theirs: the player's own place, given or released. The first row that fits:
+
+| When | Ellery's line |
+|---|---|
+| Withdrew before Departure | "They gave me your place. I didn't go. 0419 started at six." |
+| Unapplied | "Nothing went. Not them, not us. I don't know yet if that's good. I'm still here." *(Ellery's record confirmed: "…if that's good. My record's still on file. You confirmed it.")* |
+| The player gave Ellery their place | "You gave me yours, not someone else's. So I went. My neighbour has the bees." *(Ellery's record confirmed: "You confirmed my record, then gave me your place. I went. I don't know what to call that.")* |
+| Ellery got the player's place on release (Withdraw, or the player's own record) | "They gave me your place. I went. My neighbour has the bees. I'm sorry it was yours." |
+| Ellery had a bed from Stage 2 | "You put me on it. I didn't go. Neither did you. 0419 started at six." *(if the player kept their place: "…I didn't go. You did. 0419 started at six.")* |
+| The player kept their place | "You kept your place. I'd have wanted to, too. 0419 started at six." *(Ellery's record confirmed: "You kept your place. You confirmed my record first. 0419 started at six.")* |
+| The player gave their place to someone else | "You gave your place to {chosen}. Good. Someone should have it. 0419 started at six." *(Ellery's record confirmed: "You gave your place to {chosen}. My record stays confirmed, in your name. 0419 started at six.")* |
+| The place went to someone else on release | "Your place went to {next}. They were ahead of me. That's fair. 0419 started at six." *(Ellery passed over: "They passed me over. You'd confirmed my record. 0419 started at six.")* |
+
+Log: **"Intake 15 departed 05:40 · {n} boarded."** (after Unapplied: **"Intake 15: not departed."**) · *"Candidate 0419: assessment started."* The message is listed in the bell, already read.
+
+Afterwards the header reads *"Intake 15 departed 05:40"* (after Unapplied it keeps *"Intake 15 coach departs —"*). *View your application* returns to the ending; *Start a new application* is there too.
+
+## Sound
+
+- `coach-idle-loop`: a diesel coach idling outside. It fades in when Departure opens, under the hum, and rises a little with each thing the player does on the screen (choosing someone, drawing a stroke, typing), never by a timer, reaching the hum's level after a few steps. It stops when the player decides (any ending). On screen, its equivalent is the lead line (*"Intake 15's coach is waiting at the departure point."*) and the header's *held for the boarding list*.
+- Confirming (Coordinator or Exchange): the stamp, as at the Stage 2 approval.
+- Unapplied: no sound at the freeze or at *"Response could not be applied."*: the coach stops, and only the hum is left.
+- The next morning is silent, as before.
+
+## Sidebar in Departure
+
+- Title: *Departure*. One step: *Final allocation*.
+- The *Coordinator log*, and *Withdraw application* until the player decides.
+
+## Playtest notes
+
+- Which option do players choose first time? Does anyone draw?
+- Do players who confirmed their own record notice, before deciding, that it costs them their place?
+- Does Ellery's line about the bees land as a person, after the Stage 2 note?
+- Does anyone withdraw at Departure without having confirmed Ellery's record, and see Ellery get the place?
+- Prototype 20: with the choices above the bed list, do players still look at the board before deciding? Does *"Your review has no basis"* make *Do not confirm* feel like it protected the player?
