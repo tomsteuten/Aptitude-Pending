@@ -28,9 +28,9 @@ The regression suite covers migrated applications and the accept and decline end
 
 The beats, exact wording and logic are in [`docs/opening-sequence.md`](docs/opening-sequence.md). In short: an ordinary application for an "Allocation coordinator" role. An activity feed reports, in passive voice, that the player's answers were applied to named people. The allocation rule the player picks in Item 05 ranks their own application 31 of 31. Four ordinary employment items sit before and between the others. Three abstract-reasoning matrix items follow the same rules while their pieces turn from shapes into people into applicant cards; Item 08 is recorded with one figure fewer, removing the place the player later lacks, and Item 09's missing card is the player. The offer protects them ("Coordinators are not subject to allocation") at the cost of R. Ellery's place; declining spares Ellery and leaves the player last. The form notices hesitation, changed answers, considered options, deleted names, local time and time away. Later prototypes add behaviour that acts on the player: Item 03 is recorded differently from what they chose (shown on its own screen), the reason they rank last names something they actually did, a previous candidate's comment rewrites itself while unseen, the tab title changes while they are away, a second window becomes Candidate 0419, and returning later shows what happened. All of it uses only what the browser already knows; nothing is sent anywhere.
 
-Prototype 28 reduces the assessment to four items, adds a dispute to Item 03, and starts allocation from the Service’s proposed list. Players can preview and undo an exchange or open the full manual board. The departure receipt draws from the final boarding list.
+**v2 (December 2026)** is prototype 20 (the application, orientation and the board, the night shift, Departure and its four endings, the next morning), with an ending that explains everything, from the person the player entered as their emergency contact. The plan, which overrides older docs where they disagree, is [`docs/v2-plan.md`](docs/v2-plan.md). Phase 1 restored prototype 20 unchanged as the live game.
 
-Saves are local to the browser and origin under `aptitude-pending:v23`. Valid `v22` saves migrate and retain their original route. Starting a fresh application opens Prototype 28. A second tab can transfer control or confirm a reset. With storage disabled, the tab remains playable until reload.
+Saves are local to the browser and origin under `aptitude-pending:v31`; older saves start fresh. With storage disabled, the tab remains playable but cannot retain progress after reload.
 
 ## Structure
 
@@ -58,13 +58,13 @@ All playable questions here are original, simple numerical/verbal items. The nar
 
 ## Playtest switches
 
-- **Old prototypes side by side:** https://tomsteuten.github.io/Aptitude-Pending/versions/ lists prototypes 05–30, each at `/pNN/` with its own save, built unchanged by `scripts/build-prototypes.sh`. Add `?dev` to any of them for a *Skip ▸* button that answers the current screen and moves on (`?nodev` turns it off for the tab).
+- **Old prototypes side by side:** https://tomsteuten.github.io/Aptitude-Pending/versions/ lists prototypes 05–30, each at `/pNN/` with its own save, built unchanged by `scripts/build-prototypes.sh`. Add `?dev` to any of them, or to the live game, for a *Skip ▸* button that answers the current screen and moves on (`?nodev` turns it off for the tab).
 
 Each ending has *Start a new application*.
 
-- `?t=stage2` opens Stage 2 at once (accepted path), filling in a plain Stage 1 first if this browser has none. `?t=stage2-declined` does the same for the declined path.
-- `?t=epilogue` shows the next-morning epilogue at once, filling in a finished Stage 2 first if needed.
-- The end of Stage 2 offers *Replay Assignment 2 from its start*, which keeps Stage 1.
+- `?t=stage2`, `?t=stage3` and `?t=stage4` open that stage at once (accepted path), filling in the earlier stages first if this browser has none; add `-declined` (`?t=stage2-declined`) for the declined path.
+- `?t=epilogue` shows the next morning at once, filling in an ending first if needed.
+- The ends of Stages 2 and 3 offer *Replay Assignment N from its start*, which keeps the earlier stages.
 
 ## Playtest checks
 

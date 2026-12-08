@@ -63,7 +63,7 @@
   function skip() {
     const root = scope();
     // A typed signature, where the page offers one.
-    const typeSig = [...root.querySelectorAll('button, [role=tab], input[type=radio]')].find(b => usable(b) && /type (it|your|instead)|^type$/i.test((b.innerText || b.closest('label')?.innerText || '').trim()));
+    const typeSig = [...root.querySelectorAll('button, [role=tab], input[type=radio]')].find(b => usable(b) && /typ(e|ing) (it|your|instead)|^type$/i.test((b.innerText || b.closest('label')?.innerText || '').trim()));
     if (typeSig && !typeSig.checked && !typeSig.getAttribute('aria-selected')?.match('true')) typeSig.click();
     fill(root);
     // Initial every face where the page asks for initials.
@@ -79,12 +79,17 @@
   }
 
   let box;
-  function flash(msg) { if (!box) return; box.dataset.msg = msg; box.querySelector('small').textContent = msg; setTimeout(() => { box.querySelector('small').textContent = ''; }, 1500); }
+  function flash(msg) {
+    if (!box) return;
+    const small = box.querySelector('small');
+    small.textContent = msg; small.hidden = false;
+    setTimeout(() => { small.textContent = ''; small.hidden = true; }, 1500);
+  }
   function mount() {
     box = document.createElement('div');
     box.id = 'dev-skip-box';
     box.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:2147483647;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font:600 14px system-ui,sans-serif';
-    box.innerHTML = '<small style="background:#000c;color:#fff;padding:2px 6px;border-radius:4px;font-weight:400"></small><button id="dev-skip" type="button" style="font:inherit;padding:12px 16px;border-radius:24px;border:0;background:#c2185b;color:#fff;box-shadow:0 2px 8px #0005">Skip ▸</button>';
+    box.innerHTML = '<small hidden style="background:#000c;color:#fff;padding:2px 6px;border-radius:4px;font-weight:400"></small><button id="dev-skip" type="button" style="font:inherit;padding:12px 16px;border-radius:24px;border:0;background:#c2185b;color:#fff;box-shadow:0 2px 8px #0005">Skip ▸</button>';
     box.querySelector('button').addEventListener('click', skip);
     document.body.append(box);
   }

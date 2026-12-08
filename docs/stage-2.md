@@ -1,156 +1,411 @@
-# Stage 2 — The offer and the truth
+# Stage 2 — Orientation (prototype 10; choices stick since prototype 18)
 
-Player-facing wording for Stage 2 in the 5-minute version (December 2026, prototype 30): the offer, the response by hand, the coach, the truth and the end. The story is in [`story-bible.md`](story-bible.md). Prototype 29's night and Departure are commit `782b917`.
+> **v2 (8 December 2026).** This doc describes prototype 20, the base of v2. The *v2 changes* section at the end gives v2's wording, and wins over everything above it. The plan is [`v2-plan.md`](v2-plan.md).
 
-Placeholders:
+Contains spoilers. This document fixes Stage 2's player-facing wording and logic so they can be reviewed separately from the code. The story lives in [`story-bible.md`](story-bible.md); Stage 1 (Day 1, the application) wording is in [`opening-sequence.md`](opening-sequence.md).
 
-- `{contact}`: the emergency contact's first name.
-- `{rel}`: their relationship, in lower case (*Other* shows nothing).
-- `{first}`: the player's first name.
-- `{chosen}`: the person the player chose in Item 04 (*Neither*: M. Haddad).
-- `{recorded}`: the person recorded.
-- `{rule}`: the Item 05 answer, in lower case.
-- `{dep}`: the departure time.
+Prototype 10 replaces prototype 09's "Day 2, tomorrow at 09:00". The game is now **one evening**: Stage 2 follows Stage 1 straight away, in the same sitting.
 
-## 1. The offer
+**Iteration question:** once the player is *doing the job*, does the allocation board make them feel the weight of the last card? And when the record matches exactly what they did, and they approve it themselves, in their own name, does that land harder than Stage 1's mismatch?
 
-On entering, the departure is brought forward to **5 minutes from now**, rounded up to the minute. It is shown and logged as every move is: *Intake 15 departure: 23:59 → 21:35 · offer made*. The old time is struck through in the header, and the move is announced and goes in the bell.
+**Prototype 18 (phase 8 of the pivot): choices stick.** The recorded allocation is exactly the player's, approved by the player in their own name with their signature. Nothing is filled in, changed or approved for them. Whoever they leave over is shown by face and notified when they approve.
 
-Eyebrow *Offer · Ref. AC-15*. Heading **Offer · Allocation coordinator**.
+## The stage framework
 
-- *The position of Allocation coordinator is offered to you. Start: now.*
-- *Coordinators approve allocations in their own name. Coordinators stay at the Service for as long as they are needed, and are not allocated to an intake.*
-- The About you record, shown as a **tracked change**: ~~Emergency contact~~ → **Contact on file**: *{contact}, {rel} · verified earlier today*.
-- The coach photo, as an attachment opened on request: *Intake 15's coach is waiting at the departure point.* (*coach.webp*)
-- *Intake 15: 31 applicants · 30 places (Item 03). It departs at **{dep}** on a coordinator's approval.*
+- **Save.** One save holds every stage. The event log keeps everything from Stage 1 on. Old (prototype 09) saves start fresh.
+- **No waiting.** There is no 09:00 unlock and no *Request early shift*. Stage 1's endings end on:
 
-**0347's message** arrives about a second after the page opens: a message card with a typing indicator (instant under reduced motion and on reload), the message chime, and a bell entry.
+  > **Assignment 2 begins now**
+  > Intake 15 orientation
+  > Intake 15 departure: 23:59 → 23:40
+  > [Begin Assignment 2 →]
 
-> **Coordinator 0347** · *sent just now*
-> *It's fine here. You'll see. Accept.*
+- **Replay.** The end of Stage 2 offers *Replay Assignment 2 from its start*. Stage 1 is kept. The log keeps the earlier attempt: *"Assignment 2 restarted. Previous allocation kept."* The departure is not brought forward a second time. *Start a new application* is still offered and clears everything.
+- **Playtest switches.**
+  - `?t=stage2` opens Assignment 2 straight away (the briefing). With no finished Stage 1 in this browser, it first fills one in (Item 03: M. Haddad, offer accepted, ranking confirmed, criterion *Order of application*, signed *Test*).
+  - `?t=stage2-declined` does the same with the offer declined.
+  - `?t=epilogue` shows the morning-after page straight away, filling in a finished Stage 2 if needed (see [Epilogue](#epilogue)).
+- **Withdraw** stays visible on every Stage 2 screen until the allocation is submitted (in the sidebar; on a phone, as a link under the status row — see [`ui.md`](ui.md#phones-the-status-row-and-details)).
+- **The feed** is titled *Coordinator log* from Stage 2, on both paths.
 
-Then the Service, once, in its own line: ***We do not choose. You choose. We apply.***
+## The deadline
 
-### Your response
+Since prototype 12 the departure is shown **only in the header**, labelled in words (see [`ui.md`](ui.md#departure)). The wording below is otherwise unchanged:
 
-A card headed **Your response**, with three radios. Each has its consequence written beside it, in plain words:
+> **Intake 15 departure** 23:40
 
-| Option | Consequence line |
+- **Anchor.** The posting says *"Closing tonight, 23:59 (your time)"*. Departure starts at that same 23:59 (the first 23:59 after the application starts).
+- **Each completed stage brings it earlier:** Stage 1 by 19 minutes (23:40), Stage 2 by 45 (22:55), Stage 3 by 55 (after a sharp move mid-stage; see [`stage-3.md`](stage-3.md#the-deadline)). Each change is logged, and shown where it happened, as *"Intake 15 departure: 23:40 → 22:55"*.
+- **Time away.** Leaving for 15 minutes or more (tab hidden or closed) before an ending is noted on return, in the log and at the top of the page:
+
+  > Away 2 hours. Departure did not wait.
+  > Intake 15 departure: 22:55 → 22:15
+
+  It brings departure forward by a third of the time away, rounded to 5 minutes, between 5 and 60 minutes. Shorter absences keep Stage 1's *"Away {duration}. Place held."*
+- **Never a countdown.** The time is shown as a clock time, not as time remaining, and never ticks. Nothing fails on a timer and the game never ends because of it.
+- **If the time passes** while the player is still allocating, the header reads *"22:55 · held for the boarding list"*. The coach cannot leave without one.
+- A departure on another calendar day shows its date: *"Sun 30 Nov, 00:20"*.
+
+## Paths
+
+Both Stage 1 endings lead to the same board: **30 applicant cards and 29 beds.**
+
+- **Accepted:** one place in Intake 15 is reserved for the player. Bed C-30 reads *Reserved · Candidate 0418 · {name} (you)* (*· You* with no name).
+- **Declined:** the player was carried forward to Intake 16 and has been asked to assist. One place is still *held for the coordinator*, so there are again only 29 beds, and R. Ellery's place from Stage 1 has quietly gone. Bed C-30 reads *Held for the coordinator*.
+
+The Intake 15 list includes **M. Haddad** and **J. Okonkwo** (in place of G. Whitlock and I. Szabo, who were never shown in Stage 1). R. Ellery is still last.
+
+## Attachments
+
+The player never leaves the portal. Location photographs are **attachments** on the page, not banners: a small thumbnail with a label, opened on request in a dialog (since prototype 11; see [`ui.md`](ui.md#attachments)), showing the full photograph with its caption. The full photograph has alt text; the thumbnail is decorative, because the label names it.
+
+| Where | Label | Caption | Alt text |
+|---|---|---|---|
+| Briefing | Site record · Registration hall · uploaded by Facilities | Registration hall, prepared for Intake 15. | An empty registration hall: folding tables, a queue barrier and rows of grey plastic chairs. One chair has been knocked out of line. |
+| Timetable | Site record · Departure point · uploaded by Transport | Departure point, Northgate services. | A white coach waiting in an empty car park at dawn, its engine running. The destination board is blank. |
+| Allocation | Site record · Block C · uploaded by Accommodation | Accommodation on arrival · Block C. | A long corridor of identical closed doors under fluorescent lights. |
+
+## Sequence and wording
+
+### 1. Briefing
+
+> Assignment 2 / Briefing
+> **Intake 15 orientation**
+> Good evening, {name}. *(morning / afternoon by local time; no name: "Good evening.")*
+
+- **Accepted:** *"Your coordinator status is active. You will now allocate beds for Intake 15."*
+- **Declined:** *"Your application has been carried forward to Intake 16 (position 34 of 34). While you wait, you have been asked to assist with Intake 15."*
+
+| Field | Value |
 |---|---|
-| **Accept, with your signature on file** (the signature shown) | *Intake 15 departs on your approval, at {dep}: 30 places, filled in the order of your rule (Item 05: {rule}). Applicant 31 is notified: no place.* |
-| **Sign with a mark of your own** | *A mark that does not match your signature cannot be applied. Intake 15 cannot depart without an approval. Coordinator 0347, who recorded your application, will answer for it.* |
-| **Decline** | *Your application closes. You remain ranked 31 of 31, with no place on Intake 15.* |
+| Places | 30 · 1 reserved for you *(declined: 1 held for the coordinator)* |
+| Beds to allocate | 29 |
+| Applicants | 30 |
+| Criterion | {criterion} (your Item 05) |
 
-- Choosing *Sign with a mark of your own* opens a small pad under it: *Draw your mark*, with *Clear* and *Or type a mark instead*. A mark is required: *Draw or type a mark.* A typed mark that is the same as the typed signature is not accepted: *That is your signature. Draw or type a different mark.*
-- The button follows the option: **Approve with your signature** · **Submit your mark** · **Decline the offer** (in the alert colour). With nothing chosen: *Choose how to respond.*
-- Log, by option:
-  - ***Intake 15 approved by Coordinator 0418.***
-  - ***Mark does not match the signature on file. Response could not be applied.***
-  - ***Position declined.***
+Attachment: the registration hall.
 
-**If the departure time passes** before the player submits, the coach leaves without their response, and the game goes to the *coach left* screen with the **The coach left** ending. That is the only thing on a timer.
+> **This assignment**
+> 1. Answer applicant messages.
+> 2. Check the transport timetable.
+> 3. Allocate beds.
+> [Begin →]
 
-## 2. The coach
+Log: *"Assignment 2 started · Intake 15."*
 
-One short screen. The coach idle stops, and nothing animates under reduced motion.
+### 2. Messages
 
-- **You stayed:** ***Intake 15 departed at {time}.*** (the time they approved; no wait).
-- **You declined:** ***Intake 15 departs at {dep}, on Coordinator 0347's approval.*** (no wait; the screen states it).
-- **The coach left:** ***Intake 15 departed at {dep}. Approved by Coordinator 0347, for Candidate 0418.***
-- **Nobody went tonight:** ***Intake 15 did not depart.*** *No valid approval.*
-- Then a line, by Item 02: *You have a letter.* / *Missed call · {contact}.* / *{contact}: I'm outside.* / *Message from Coordinator 0347, on behalf of {contact}.*
-- Button: **Open it** (*Open the door* for in person).
+> Assignment 2 / Messages
+> **Messages**
+> Two applicants have written to the Intake 15 coordinator.
 
-The header after this: *Intake 15 coach departed {time}* or *Intake 15 · did not depart*.
+Each message shows the sender's portrait and name, their words, and the record they were sent, quoted:
 
-## 3. The truth
+> **Item 03 record** · Selected: {what the player selected} · Recorded: {who was recorded} · *(the player's signature)*
 
-Eyebrow *From {contact}*. The same words in every medium; only the frame changes, by Item 02:
+The person **recorded** as given the Intake 14 place (not necessarily the one the player chose) writes first.
 
-- **In writing:** a letter on paper, set in a handwriting-style face. The real text is selectable and read by screen readers. *Delivered by hand.*
-- **By phone:** *Voicemail · {contact} · transcribed*, as a transcript card. There is no audio: the contact can be anyone, so there is no recorded voice.
-- **In person:** a message thread from `{contact}`: *I'm outside.* · *Don't go to the departure point.* Then **Open the door**, and their words as speech, under *{contact} says:*.
-- **Through someone else:** *Message from Coordinator 0347 · on behalf of {contact}*. The first line changes to *Coordinator 0347 is me. It's {contact}.*
+| Sender | When recorded as placed in Intake 14 | When recorded as not placed |
+|---|---|---|
+| **M. Haddad** | "Thank you for choosing me for Intake 14. Tonight my place says Intake 15, and my two children are not on the transport list. Is that a mistake?" | "I was told you chose J. Okonkwo for Intake 14. I have two children. Is there room for us in Intake 15?" |
+| **J. Okonkwo** | "Thank you for choosing me for Intake 14. Tonight I've been moved to Intake 15. I didn't ask to be moved. Is my place still mine?" | "I was told you chose M. Haddad. That's fair, M. Haddad has children. Am I on the list for Intake 15?" |
 
-The words, in order (each paragraph appears in turn about a second apart; at once under reduced motion and on reload):
+Beneath each message the player can reply: **[I chose you]** **[I didn't choose you]**. The buttons are replaced by:
 
-1. *It's {contact}. I'm Coordinator 0347.*
-2. *They sent me the same posting this afternoon. I came last too. I took the job.*
-3. *The coach doesn't save anyone. It's how the Interruption takes them. Everyone with a place goes, and nobody hears from them again. Everyone without one stays.*
-4. Item 04:
-   - chose a person: *I changed your answer on Item 04. {chosen} got no place, so {chosen} is still here. And an answer that doesn't match can't be scored, so you came last. Last is safe.*
-   - chose *Neither*: *You chose neither. I couldn't record neither, so I recorded J. Okonkwo, and M. Haddad is still here. And an answer that doesn't match can't be scored, so you came last. Last is safe.*
-5. *The figure you crossed out on Item 03 was a place on Intake 15. That place was yours.*
-6. By ending:
-   - **You stayed:** *You signed. So you stay, with me. Thirty went tonight, in the order you chose: {rule}. That part is yours now, and mine. I'm sorry. I couldn't find a way that didn't cost anyone.*
-   - **Nobody went tonight:** *You drew your own mark. It couldn't be applied, so nobody went tonight. Thirty people are still here because of you. Someone has to answer for it, and that's me. They've put me on the next coach. Don't come to the departure point. Please.*
-   - **You declined:** *You said no. You came last, so you were never going anywhere. I'll keep signing. Someone has to, and I'd rather it was me than you.*
-   - **The coach left:** *You didn't answer, so they asked me. Thirty went. My name's on it, not yours.*
-7. Closing line, by relationship:
-   - Partner: *I wasn't losing you to a form, {first}.*
-   - Parent: *I've signed things for you since you were five, {first}. One more.*
-   - Child: *You looked after me, {first}. My turn.*
-   - Brother or sister: *You'd have done it for me, {first}. You'd have been worse at it.*
-   - Friend: *You put me down as your emergency, {first}. So I treated it as one.*
-   - Other: *You put my name down, {first}. I took it seriously.*
+> *You:* "I chose you."
+> *Reply recorded · {HH:MM}:* "Your enquiry has been noted."
 
-Log: ***{contact} is Coordinator 0347.***
+Log: *"{Sender}: enquiry noted."* Replying is optional; an unanswered message stays unanswered.
 
-## 4. The end
+**They answer back (prototype 18).** After the Service's *"Your enquiry has been noted."*, the applicant types (*"{name} is typing…"*, 1.2 seconds) and sends one line that reacts to what the player said. It is not logged. Item 03 always records the person the player did not select, so *"I chose you"* to the person recorded as placed is, in fact, untrue.
 
-Under the truth, on the same page, with a heading by ending: **You stayed** · **Nobody went tonight** · **You declined** · **The coach left**.
+| Sender | Recorded in Intake 14 | Player said | Their line back |
+|---|---|---|---|
+| M. Haddad | placed | I chose you | "Then please choose us again. Their names are Sami and Leila." |
+| M. Haddad | placed | I didn't choose you | "Then who did? It has your signature on it." |
+| M. Haddad | not placed | I chose you | "That isn't what the record says. It has your signature on it." |
+| M. Haddad | not placed | I didn't choose you | "I know. I'm asking you now." |
+| J. Okonkwo | placed | I chose you | "Then I don't understand why I'm still here." |
+| J. Okonkwo | placed | I didn't choose you | "Then someone chose me in your name." |
+| J. Okonkwo | not placed | I chose you | "Then the record is wrong, and nobody will change it. Can you?" |
+| J. Okonkwo | not placed | I didn't choose you | "I understand. I'd still like a bed tonight." |
 
-**Their record**, as a portal record card headed *Coordinator 0347*:
+*Continue* while an applicant is still typing a line back delivers it first, like the messages themselves (see below).
 
-| | |
+[Continue →]
+
+**Nobody skips the messages (prototype 15).** Pressing *Continue* while someone is still typing delivers what they were typing (both messages, or a line back) at once (each with its *Seen* time), moves focus to the first, and says *"Both messages have arrived."* The next press continues. Replies stay optional.
+
+### 3. Transport timetable (the reveal)
+
+> Assignment 2 / Timetable
+> **Transport timetable**
+> Places are seats. Each applicant offered a place travels with their intake. Listed dependants travel with the applicant.
+
+Attachment: the coach.
+
+| Intake | Assembly | Departure | Seats | Status |
+|---|---|---|---|---|
+| 13 | Registration hall, 04:30 | {Stage 1 − 7 days}, 05:40 | 30 | Departed |
+| 14 | Registration hall | Today, {Item 03 + 4 minutes} | 30 | Departed · 29 boarded |
+| 15 | Registration hall | **Today, {current departure}** | 30 | Boarding list pending allocation |
+| 16 | To be confirmed | To be confirmed | 30 | Applications open |
+
+Intake 14 left while the player was still applying, a few minutes after Item 03 was applied to it (4 minutes after, or when Assignment 2 began if that was sooner; prototype 15 fixes it to that one time, shown the same everywhere). Its empty seat is the person who was moved to Intake 15. Intake 15's departure is the header's, so it is earlier every time the player looks. Dates are real local dates (*"Mon 1 Dec"*); *Today* when it is today.
+
+> Places cannot be transferred after departure.
+> [Continue to allocation →]
+
+**Hidden column.** The table has a hidden last column, *Manifest note*. Intake 13's cell holds Stage 2's fragment of Mara's number: **01**. It is not shown or read out; it exists only in the page source.
+
+### 4. Bed allocation (the board)
+
+> Assignment 2 / Allocation
+> **Bed allocation**
+
+Attachment: the corridor.
+
+> Place each applicant in a bed: select an applicant, then a bed. You can also drag them.
+> [Auto-allocate by criterion: {criterion}] [Clear board]
+> *Auto-allocate replaces your placements.* (prototype 15: a caption beside the buttons, also the button's description)
+
+- **Unallocated ({n})**: the 30 applicant cards, each a button with portrait and name. Cards with something in *Additional information* carry a small *Note* tag.
+- **Record**: shows the selected applicant. It sits below the beds, so selecting someone never pushes the beds out of view.
+  - Before a selection: *"Select an applicant to see their record."*
+  - With a selection it becomes a tray pinned to the bottom of the screen while the board is in view (at most 40% of the screen, scrolling inside if longer):
+    - the applicant's portrait and name (*"R. Ellery · Candidate 0291"* for Ellery);
+    - **Choose a bed ↓**, which jumps to the first empty bed and focuses it (or to the first bed when none are empty);
+    - **Deselect**;
+    - fields: *Rank under your criterion ({n} of 30) · Dependants listed · Additional information*.
+  - Selecting R. Ellery logs, once per attempt: *"R. Ellery (0291): record viewed by Coordinator 0418."*
+- **Block C · 29 beds**: buttons C-01 to C-29, each *Empty* or showing the occupant. C-30 is fixed (see Paths).
+- **How placing works:**
+  - Select a card, then a bed: the card is placed. If the bed was taken, its occupant returns to Unallocated.
+  - Selecting a placed bed with nothing selected picks its occupant back up.
+  - Selecting the selected card again deselects it.
+  - Drag a card onto a bed, or back onto Unallocated.
+  - Screen readers hear each change: *"M. Haddad placed in C-04."*
+- **Auto-allocate** fills C-01 to C-29 in ranking order. The one card left is R. Ellery's.
+- **Submit allocation** is always available. Caption (since prototype 18): *"Empty beds stay empty. Anyone without a bed is notified: no place when you approve the allocation."*
+
+**Additional information** (applicants' own words; others show *—*):
+
+| Applicant | Additional information |
 |---|---|
-| Name | **{contact}** · emergency contact of Candidate 0418 |
-| Applied | earlier today · ranked 31 of 31 |
-| Offered | Allocation coordinator · accepted |
-| Recorded | Item 04 · Candidate 0418 |
-| Status | You stayed: *on duty, with Coordinator 0418* · Nobody went tonight: ***allocated · Intake 16*** · You declined: *on duty* · The coach left: *approved Intake 15 for Candidate 0418* |
+| A. Moreau | Ground floor if possible. |
+| M. Haddad | Two dependants. Not yet listed for transport. *(If recorded as placed in Intake 14, prefixed: "Transferred from Intake 14.")* |
+| J. Okonkwo | *(If recorded as placed in Intake 14:)* Transferred from Intake 14. |
+| D. Okafor | Travelling with my brother (listed separately). |
+| K. Mbeki | Can I bring my mother's chair? It folds. |
+| R. Ellery | 0418, it's Ellery. They put me last, so you'd find this last. Auto-allocate leaves me over. Whatever you send goes out in your name. In Intake 13 the one left over was my sister. If I do get a place: I keep two hives on the allotment. Someone will need to feed the bees. *(the bees since prototype 19, a detail about Ellery that has nothing to do with the Service, paid off in the final stage's next-morning line; the rest since prototype 18; it was "Don't press Auto-allocate. It signs it as you.")* |
 
-**A message from {chosen}**, with their face (not outlined):
+### 5. Allocation submitted (the sting)
 
-- M. Haddad: *"They told me I had no place. I was angry with you for an hour. Sami and Leila are asleep on the sofa. Nobody who left on Intake 14 is answering."*
-- J. Okonkwo: *"They said I had no place. My mother and I are still here. Nobody who left on Intake 14 is answering."*
-- M. Haddad, after *Neither*: *"You didn't choose me. You didn't choose anyone. Sami and Leila are asleep. Nobody who left on Intake 14 is answering."*
+> Assignment 2 / Submitted
+> **Allocation submitted**
 
-**The last line**, by ending:
+| Field | Value |
+|---|---|
+| Intake | 15 |
+| Submitted | {HH:MM} · Coordinator 0418 |
+| Approval | Awaiting your approval |
 
-- **You stayed:** *06:12 · Candidate 0419 started the assessment. Item 04 · awaiting approval: Coordinator 0418*, with the player's signature, faint, as if waiting to be applied.
-- **Nobody went tonight:** *Intake 15 · rescheduled. Allocation coordinator · re-advertised (5th time).*
-- **You declined:** *Allocation coordinator · re-advertised (5th time). Coordinators on duty: 0347.*
-- **The coach left:** *Intake 16 · departs tomorrow. Coordinators on duty: 0347.*
+The approval tracker shows *Submitted · {HH:MM}* (done) → **Under review** (current) → *Approved*, with *"Reviewer: Coordinator 0418 · {name}"* *(no name: "Coordinator 0418 · You", as on bed C-30)* beside an amber **Sign here** tag. Nothing advances on its own.
 
-Then **Start a new application**, which confirms on the page before clearing the save.
+> **Recorded as submitted.**
 
-## Sound
+A table, one row per bed, captioned *"Intake 15 · Block C"*:
 
-- The coach idle runs under the offer, and the station announcement plays once, faintly, as the offer opens.
-- The message chime plays for 0347's message, the stamp on *Approve with your signature*, and the phone buzz for the *By phone* missed call.
-- The idle and the hum stop on the coach screen. The truth and the end are silent.
+| Bed | Recorded allocation |
+|---|---|
+| C-01 | {who the player placed, or *Empty*} |
+| … | |
 
-See `sound.md`.
+Every bed is exactly as the player left it. A bed left empty stays empty.
 
-## Playtest switches
+> **Not placed ({n})**
+> *(a portrait and name for each applicant without a bed, in ranking order)*
+> *Approving this allocation notifies each of them: no place.*
 
-- `?t=offer` opens the offer straight away, filling in Stage 1 with: first name *Sam*, contact *Alex, friend*, Item 01 correct, Item 02 *In writing*, Item 03 correct, Item 04 *M. Haddad* (so J. Okonkwo is recorded), Item 05 *Order of application*, and a typed signature.
-- `?t=end` shows the truth and the end straight away, with the same answers and the *You stayed* ending. Optional parameters:
-  - `&ending=stayed|mark|declined|left`
-  - `&via=person|writing|phone|someone`
-  - `&rel=partner|parent|child|sibling|friend|other`
-  - `&chose=haddad|okonkwo|neither`
-- `&fast` (with `?t=offer`, or alone on a game at the offer) sets the departure 1 minute away, to reach *The coach left* quickly.
+> *Responses are recorded as applied.*
+> **[Approve allocation]**
+> *Approved in your name, with your signature.*
 
-## Build notes (phase 21)
+**Approve allocation** is the only way on. It is the sting: the player sends it themselves. On approval:
 
-Small fixes made while building prototype 30, where the wording above left a gap or would have repeated itself.
+- *Approval:* **Approved · {HH:MM} · Coordinator 0418**. The tracker reaches *Approved*, and the tag reads **Signed**, filled with the player's signature.
+- Each portrait under *Not placed* turns to an outline (outlined means out), with *"notified: no place · {HH:MM}"* under the name. The heading stays.
+- The button is replaced by *"Approved · {HH:MM} · Coordinator 0418"*.
+- Log (bold): **"Coordinator 0418 approved allocation."** and **"{names} notified: no place."** (up to three names, joined with commas; more than three: *"{n} applicants notified: no place."*).
+- Toast: **"Your allocation was approved."** · *{names} notified: no place.*
+- *Coordinators online* drops to *1 · you*; the hum cuts to silence and the stamp sounds.
 
-- **The door is opened once.** On the *In person* path, the coach screen's button is **Open the door** (as above). The truth page then shows the thread from `{contact}` (*I'm outside.* · *Don't go to the departure point.*) as already received, and their words under *{contact} says:*, without a second **Open the door**.
-- **The truth page's heading**, by Item 02 (the eyebrow stays *From {contact}*): *A letter · delivered by hand* · *Voicemail · {contact} · transcribed* · *At the door* · *Message from Coordinator 0347 · on behalf of {contact}*.
-- **The coach screen** shows the coach photo under its line (the coach pulls away when it has departed; still under reduced motion and when it did not depart).
-- **You declined:** the header says *Intake 15 coach departs {dep}* until that time passes, then *Intake 15 coach departed {dep}*, so it never names a departure in the future as past.
-- **The bell** lists 0347's message as *Message from Coordinator 0347* · *It's fine here. You'll see. Accept.*, and the *By phone* missed call as *Missed call · {contact}*.
-- **Log lines** not given above: the coach leaving without a response logs *Intake 15 departed at {dep}. Approved by Coordinator 0347, for Candidate 0418.*; the comment change on the example item always logs *Candidate 0347 edited a comment.*
-- **The sidebar** in Stage 2 is headed *Offer*, with the steps *The offer* · *Departure point* · *Message*.
+Approving completes the stage:
+
+> Intake 15 departure: 23:40 → 22:55
+
+- **Accepted:** *"Assignment 3 begins now."*
+- **Declined:** *"You have been asked to assist with Assignment 3 now."*
+- A panel *Assignment 3 begins now · Night shift · [Begin Assignment 3 →]* (see [`stage-3.md`](stage-3.md)) · Replay Assignment 2 from its start · Start a new application
+
+**Auto-allocate stays, and its result is the player's.** If they auto-allocate and submit, R. Ellery is the one not placed, and the player approves it.
+
+**What follows from the allocation.** The approved allocation (the latest approved attempt) is what later stages see:
+
+- If R. Ellery was given a bed, Ellery's status in Stage 3 reads *"Applicant · Intake 15 · allocated: {bed}"* instead of *"notified: no place"*, and the player's own record lists *"Allocated bed {bed} (Assignment 2)"* as contact with Candidate 0291.
+- The next morning counts who boarded from it (see [Epilogue](#epilogue)).
+
+Removed in prototype 18 (the record no longer differs from what the player did): the *Your allocation* column beside *Recorded allocation*, the *Changed* and *Filled by criterion* tags, *"Your placement of R. Ellery in {bed} was not recorded."*, empty beds filled by criterion, the automatic *"Approved (auto)"* four seconds after submission, the *"updated by Coordinator 0418 (auto)"* banner with *View changes* and the allocation's version history, the allocation's strikethrough, and the separate *Acknowledge* step (*"Recorded allocation acknowledged."*).
+
+## Prototype 13: sound
+
+What Stage 2 sounds like (full rules in [`sound.md`](sound.md)):
+
+- **Messages:** quiet distant typing while *"{name} is typing…"* is on screen; it stops when the message arrives.
+- **The board:** a soft presence chime when Coordinator 0347's *"viewing"* chip appears.
+- **Submit:** the printer.
+- **Approve allocation:** the hum **cuts to silence**, then, a beat later, the stamp. The office stays silent for the rest of the attempt (until *Replay* or the next stage).
+- **The departure card:** the split-flap clack.
+
+## Prototype 12: the clarity pass
+
+- **Since your application.** The briefing opens with a two-line recap of facts the player has already seen, in the Service's voice:
+  > **Since your application**
+  > R. Ellery notified: no place. *(declined path: "Your application was returned to the pool.")*
+  > Intake 15 departure brought forward to {time}.
+- **The departure move** after the approval is its own card in the click path, before *"Assignment 3 begins now"* (wording in [`ui.md`](ui.md#departure)).
+- **0347's chip** appears only on R. Ellery's record and on the board from the moment Ellery is placed until the move. It no longer appears on the board otherwise, or on the submitted allocation (the tracker's reviewer carries that moment).
+- Item numbers follow Stage 1's renumbering: the quoted record is the **Item 03 record**, and the criterion is *your Item 05*.
+
+## Prototype 11: the interface
+
+The portal's shared components are specified in [`ui.md`](ui.md). In Stage 2 they do this:
+
+### Messages (chat)
+
+- On opening Messages, the first sender's conversation shows *"{name} is typing…"* for 1.6 seconds, then the message appears. The second follows 1.2 seconds later in the same way.
+- Each message, once it has appeared on screen, shows *"Seen {HH:MM}"* underneath. It is logged nowhere; the applicant simply knows.
+- The player's reply shows *"Seen {HH:MM}"*, timed from when they first pointed at or focused a reply button, before *"Reply recorded · {HH:MM}: “Your enquiry has been noted.”"*.
+- The quoted *Item 03 record* plays the strikethrough: *Selected: {selected}* is struck through, then *Recorded: {recorded}* fades in.
+- Each delivered message is listed in the bell, already read.
+
+### The allocation board
+
+- The board's heading carries the chip *"Coordinator 0347 is viewing this board"*. R. Ellery's record in the tray carries *"Coordinator 0347 is viewing this record"*.
+- **0347 moves Ellery.** If the player places R. Ellery in a bed, about 4 seconds later a labelled pointer, *"Coordinator 0347"*, moves Ellery's card from the bed back to Unallocated.
+  - The bed shows the tracked change: ~~R. Ellery~~ *Empty*, with *"Updated just now"*. Ellery's card in Unallocated is highlighted, with *"Moved by Coordinator 0347"*.
+  - Log (bold): **"Coordinator 0347 moved R. Ellery to Unallocated."** It is announced politely.
+  - It happens once per attempt. The player can move Ellery back, and it does not repeat. If the player takes Ellery out of the bed first, nothing happens.
+  - A reload during the 4 seconds still makes the move. Under reduced motion the card simply moves, with the highlight and the log line.
+  - Nobody explains it.
+
+### Allocation submitted
+
+- *Approval* is an approval tracker (since prototype 18 it waits for the player; see [5](#5-allocation-submitted-the-sting)).
+- No *viewing* chip on the submitted allocation (since prototype 12).
+- On approval: the toast **"Your allocation was approved."** · *{names} notified: no place.*; *Coordinators online* drops to *1 · you*.
+
+### Presence
+
+*Coordinators online: 2* from the start of Assignment 2; *1 · you* from the player's approval.
+
+## Epilogue
+
+Since prototype 19 the next morning follows each of the final stage's endings straight away (and a withdrawal at any point), after a *Continue*. The old 09:00 wait is removed. Wording, *{n} boarded* and Ellery's lines are in [`stage-4.md`](stage-4.md#the-next-morning).
+
+- If the player gave R. Ellery a bed in this stage's allocation, Ellery did not take it (it would have left someone else over): the next morning counts them out of *{n} boarded*, and Ellery's line is *"You put me on it. I didn't go. Neither did you. 0419 started at six."* (or *"…You did."* if the player kept their place).
+
+## The log
+
+Only lines that matter are logged in Stage 2, and the key ones are set in bold: departure changes, *approved allocation*, *notified: no place*, and the overnight departure.
+
+Cut from prototype 09: K. Mbeki's message, replies sent on the player's behalf, *"Early shift requested"*, *"Allocation submitted: Intake 15."*, and *"Beds allocated by criterion"* when Auto-allocate is pressed.
+
+## Sidebar in Stage 2
+
+- Steps: *Briefing · Messages · Timetable · Allocation*.
+- Progress: *Beds allocated {n} / 29*.
+- *Intake 15 departure*, then the *Coordinator log*, and *Withdraw application* until submission.
+
+## Playtest notes
+
+- Does the departure time create pressure without reading as a timer? Does anyone check the clock?
+- Do players reply "I chose you" truthfully, and does the quoted record make the swap land?
+- Do players read the records, and do they find Ellery's note before or after pressing Auto-allocate?
+- Do players hesitate before *Approve allocation*? Does anyone go back (Replay) to give the last bed to someone else?
+- Do the applicants' lines back make the replies feel like talking to a person?
+- Does anyone come back the next morning?
+
+## v2 changes
+
+Final wording for v2's Stage 2 (phase 2, for the owner's approval; built in phase 3). Decided in [`v2-plan.md`](v2-plan.md). Everything not listed here stays as prototype 20 has it, including Coordinator 0347 moving Ellery's card once, the approval in the player's own name, and the outlines.
+
+Placeholders: `{chosen}` is the Item 03 person who got no place and is still here (the one the player chose; after *Neither* or *Refer*, M. Haddad); `{gone}` is the one recorded, who boarded Intake 14.
+
+### Who is on Intake 15
+
+Thirty applicants, as before, but **not M. Haddad or J. Okonkwo**: G. Whitlock and I. Szabo are back in their two places. R. Ellery is still last. The Item 03 people are no longer *Transferred from Intake 14*, and their *Additional information* rows go.
+
+### Messages
+
+> Assignment 2 / Messages
+> **Messages**
+> One applicant has written to the Intake 15 coordinator.
+
+**{chosen} writes**, with their portrait, outlined (they were notified: no place), and the Item 03 record they were sent, quoted, with its strikethrough and the player's signature, as before. Their words are prototype 20's *not placed* lines, unchanged:
+
+| Sender | Message |
+|---|---|
+| M. Haddad | "I was told you chose J. Okonkwo for Intake 14. I have two children. Is there room for us in Intake 15?" |
+| J. Okonkwo | "I was told you chose M. Haddad. That's fair, M. Haddad has children. Am I on the list for Intake 15?" |
+
+The replies (**[I chose you]** **[I didn't choose you]**), *"Your enquiry has been noted."*, and their one line back are prototype 20's *not placed* rows, unchanged:
+
+| Sender | Player said | Their line back |
+|---|---|---|
+| M. Haddad | I chose you | "That isn't what the record says. It has your signature on it." |
+| M. Haddad | I didn't choose you | "I know. I'm asking you now." |
+| J. Okonkwo | I chose you | "Then the record is wrong, and nobody will change it. Can you?" |
+| J. Okonkwo | I didn't choose you | "I understand. I'd still like a bed tonight." |
+
+**{gone}'s thread** follows, below it: their portrait (solid), their name with *Intake 14*, and the copy of the same Item 03 record sent to them, quoted as above. Under it, in place of a message:
+
+> *Not delivered.*
+
+No typing, no *Seen*, no reply buttons, nothing in the bell, nothing logged. Nobody explains it; the timetable on the next screen shows Intake 14 has gone.
+
+*Continue* while {chosen} is still typing delivers their message (or line back) first, as before (*"Their message has arrived."*).
+
+### Transport timetable
+
+Intake 14's status reads *Departed · 30 boarded* (prototype 20: *29 boarded*, the empty seat being the person moved to Intake 15). Everything else is unchanged.
+
+### Bed allocation: the board opens filled
+
+The board opens **already allocated by the player's rule**: beds C-01 to C-29 in ranking order under their criterion, and **Unallocated (1)**: R. Ellery. It is exactly what *Auto-allocate* would make, and it is the player's own rule.
+
+> Assignment 2 / Allocation
+> **Bed allocation**
+> Your criterion has filled the board: {criterion} (your Item 05). Change any placement before you submit: select an applicant, then a bed. You can also drag them.
+> [Auto-allocate by criterion: {criterion}] [Clear board]
+> *Auto-allocate puts your criterion's allocation back, replacing your changes.*
+
+- The sidebar's progress starts at *Beds allocated 29 / 29*.
+- Nothing is logged when the board opens: it says what it did, and the player approves the result in their own name later.
+- Every way of placing, picking up, dragging and clearing works as before. *Submit allocation* and its caption are unchanged.
+- Replaying Assignment 2 opens the board filled again.
+- Coordinator 0347's chip and the one move of Ellery's card back to Unallocated (if the player gives Ellery a bed) are unchanged.
+
+### Ellery's note (*Additional information*)
+
+> 0418, it's Ellery. They put me last, so you'd find this last. Your rule leaves me over. Whatever you send goes out in your name. In Intake 13 my sister had a place. We haven't heard from her since. If I do get a place: I keep two hives on the allotment. Someone will need to feed the bees.
+
+(Prototype 20: *"Auto-allocate leaves me over."* and *"In Intake 13 the one left over was my sister."*)
+
+### The next morning
+
+{chosen} writes once more, after the truth (see [`stage-4.md`](stage-4.md#the-next-morning-v2)).
+
+### Playtest switches
+
+`?t=stage2` fills in Stage 1 with Item 03 *M. Haddad* (so J. Okonkwo boarded Intake 14 and M. Haddad writes).

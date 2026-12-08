@@ -1,317 +1,655 @@
-// Narrative content only: player-facing wording and people, taken word for word from the docs
-// (opening-sequence.md, stage-2.md, ui.md). No progression logic: that lives in state.ts.
-import type { Tile } from './matrix';
+// Narrative content only: wording, people, lists and matrix specifications. Progression lives in state.ts.
+import type { Grid, Tile } from './matrix';
 
 export const candidateId = '0418';
 export const nextCandidateId = '0419';
-export const prototypeLabel = 'Prototype 30';
-export const consoleLine = "0291: You looked. Most don't. Read everything they put in front of you.";
-/** Intake 15: applicants, and places before Item 03 is applied. */
-export const applicants = 31;
 
-export const titles = { normal: 'Aptitude Pending · Application' };
-export const secondWindow = {
-  heading: `Candidate ${nextCandidateId}`,
-  text: `An application is already active on this device as Candidate ${candidateId}. This window has been registered as Candidate ${nextCandidateId}. You can continue here or return to the other window.`,
-  takeover: 'Continue this application here',
-};
-
-// ---- People ----------------------------------------------------------------------------------------
-export type PersonId = 'haddad' | 'okonkwo';
-export const personIds: readonly PersonId[] = ['haddad', 'okonkwo'];
-export const people: Record<PersonId, { name: string; num: string }> = {
-  haddad: { name: 'M. Haddad', num: '0362' },
-  okonkwo: { name: 'J. Okonkwo', num: '0371' },
-};
-
-// ---- Header ----------------------------------------------------------------------------------------
-export const header = {
-  brand: 'The Service · Applicant portal',
-  closes: (t: string) => `Applications close ${t} (your time)`,
-  closesShort: (t: string) => `Applications close ${t}`,
-  departs: 'Intake 15 coach departs',
-  departsShort: 'Coach departs',
-  departed: 'Intake 15 coach departed',
-  departedShort: 'Coach departed',
-  didNotDepart: 'Intake 15 · did not depart',
-  broughtForward: 'brought forward',
-  spoken: (t: string, from: string | null) => `Intake 15 coach departs ${t}${from ? `, brought forward from ${from}` : ''}.`,
-  switched: "The closing time is Intake 15's departure.",
-};
-export const departureLog = (from: string, to: string, why: string) => `Intake 15 departure: ${from} → ${to}${why ? ` · ${why}` : ''}`;
-export const departureReasons = { offer: 'offer made', fast: 'playtest' } as const;
-
-// ---- Stage 1: the application (opening-sequence.md) --------------------------------------------------
 export const posting = {
-  eyebrow: 'Vacancy · Ref. AC-15',
   title: 'Allocation coordinator (temporary)',
-  hook: (t: string) => `Re-advertised (4th time) · Previous appointees: 0291, 0347, 0402 · Closing tonight, ${t} (your time)`,
-  text: 'Thank you for your interest in this position. You will review applications and approve allocations in your own name. No experience is needed. The application includes a short aptitude assessment and takes about five minutes. If you are appointed, the role starts straight away.',
-  offerTitle: 'What we offer',
-  offers: ['Immediate start.', 'Accommodation provided for the duration of the role.', 'Full training.'],
-  footer: 'Responses are recorded and may be applied.',
-  start: 'Start application',
-  small: 'About five minutes. Sound plays from here; you can turn it off at the top.',
+  text: 'Thank you for your interest in this position. The application takes about eight minutes; if you are appointed, the role starts this evening, straight after. Responses are recorded and may be applied.',
+  hook: ['Re-advertised (4th time) · Previous appointees: 0291, 0347, 0402', 'Closing tonight, 23:59 (your time)'],
 };
 
-export const soundLine = { on: 'Sound is on.', off: 'Sound is off.', turnOff: 'Turn sound off', turnOn: 'Turn sound on' };
-
-export const relationships = ['Partner', 'Parent', 'Child', 'Brother or sister', 'Friend', 'Other'];
-export const about = {
-  eyebrow: 'Application · Step 1 of 3',
-  title: 'About you',
-  firstName: 'First name',
-  contact: 'Emergency contact',
-  contactHint: 'Who should we contact if we cannot reach you?',
-  contactName: 'Their first name',
-  relationship: 'Relationship to you',
-  choose: 'Choose…',
-  declaration: 'Declaration',
-  declare: 'I confirm that the information I have given is accurate, and I accept that my responses may be applied.',
-  signHere: 'Sign here',
-  signed: 'Signed',
+export const declaration = {
+  legend: 'Declaration',
+  text: 'I confirm that the information I have given is accurate, and I accept that my responses may be applied.',
+  pad: 'Sign here',
   padLabel: 'Signature pad. Draw your signature here, or sign by typing your name.',
   clear: 'Clear',
   typeInstead: 'Sign by typing your name',
   typedLabel: 'Type your name to sign',
   drawInstead: 'Draw instead',
-  continue: 'Continue',
-  errors: {
-    name: 'Enter your first name.',
-    contact: "Enter your emergency contact's first name.",
-    rel: 'Choose how they are related to you.',
-    declare: 'Tick the declaration.',
-    sign: 'Sign the declaration, or sign by typing your name.',
-  },
+  approvedBy: 'Approved by',
 };
+
+export interface Question { id: string; prompt: string; options: string[] }
+export const details: Question[] = [
+  { id: 'relocate', prompt: 'Can you relocate at short notice?', options: ['Yes', "With a week's notice", 'No'] },
+  { id: 'dependants', prompt: 'How many dependants would relocate with you?', options: ['None', '1', '2', '3 or more'] },
+  { id: 'health', prompt: 'How would you describe your health?', options: ['Good', 'I have a condition', 'Prefer not to say'] },
+];
 
 export const example = {
   title: 'Example item',
   intro: 'This example shows the item format. It is not scored.',
   prompt: 'A meeting room seats 8. Nine people arrive. What is the most reasonable first step?',
   options: ['Find another chair', 'Ask who is not needed', 'Start without the last to arrive', 'Postpone the meeting'],
-  previousTitle: 'How a previous candidate answered:',
-  who: 'Candidate 0347',
-  selected: 'Find another chair',
-  comment: 'Is this one real?',
-  changed: 'Please accept.',
-  edited: (t: string) => `edited ${t}`,
+  previous: { who: 'R. Ellery, Session 0291', selected: 'Find another chair', comment: 'Is this one real? My sister was not offered a place in Intake 13. We have not heard from her since.' },
 };
 
-// ---- The pattern items (Items 01 and 03) ----------------------------------------------------------------
-const sq = (corner: number): Tile => ({ kind: 'square', corner });
-const fig = (count: number): Tile => ({ kind: 'people', count });
-/** Item 01: the dot moves one corner clockwise with each tile, left to right, row by row. */
-export const rotation = {
-  grid: [[sq(0), sq(1), sq(2)], [sq(3), sq(0), sq(1)], [sq(2), sq(3), null]] as (Tile | null)[][],
-  options: [sq(1), sq(3), sq(0), sq(2)],
-  correct: 2,
-};
-/** Item 03: one fewer figure in each column. */
-export const figures = {
-  grid: [[fig(4), fig(3), fig(2)], [fig(5), fig(4), fig(3)], [fig(6), fig(5), null]] as (Tile | null)[][],
-  options: [fig(3), fig(4), fig(5), fig(6)],
-  correct: 1,
-};
-
-export interface Item { number: string; title: string; prompt: string; options: string[]; tag?: string; tiles?: typeof rotation }
+export type ItemId = 'avail' | 'judge' | 'choice' | 'rota' | 'criterion' | 'm1' | 'style' | 'm2' | 'm3';
+export interface Item extends Question { id: ItemId; number: string; title: string; module: string; matrix?: boolean; ordinary?: boolean }
+const matrixItem = (id: 'm1' | 'm2' | 'm3', number: string): Item => ({ id, number, title: 'Pattern completion', module: 'Abstract reasoning', matrix: true,
+  prompt: 'Which tile completes the pattern?', options: ['A', 'B', 'C', 'D', 'E', 'F'].map(l => `Option ${l}`) });
+/** Nine items (prototype 12): four ordinary ones before and between the items that allocate people. */
 export const items: Item[] = [
-  { number: '01', title: 'Pattern', tag: 'Aptitude · Pattern', prompt: 'Which tile completes the pattern?', options: ['A', 'B', 'C', 'D'], tiles: rotation },
-  { number: '02', title: 'Communication', prompt: 'You need to tell someone they have not been successful. How do you prefer to do it?', options: ['In person', 'In writing', 'By phone', 'Through someone else'] },
-  { number: '03', title: 'Pattern', tag: 'Aptitude · Pattern', prompt: 'Which tile completes the pattern?', options: ['A', 'B', 'C', 'D'], tiles: figures },
-  { number: '04', title: 'Choice of applicant', prompt: 'One place remains in Intake 14, which departs in 6 minutes. Who should be offered the place?', options: ['M. Haddad', 'J. Okonkwo', 'Neither, until more information is available'] },
-  { number: '05', title: 'Allocation criterion', prompt: 'A training course has more applicants than places. What should decide who is offered a place?', options: ['Order of application', 'Assessment score', 'Greatest need', 'Lottery'] },
+  { id: 'avail', number: '01', title: 'Availability', module: 'General', ordinary: true,
+    prompt: 'If offered the position, when could you start?',
+    options: ['Immediately', 'Within a week', 'Within a month', "I'm not sure yet"] },
+  { id: 'judge', number: '02', title: 'Workplace judgement', module: 'Situational judgement', ordinary: true,
+    prompt: 'A colleague tells you they will miss a deadline that your own work depends on. What is the most appropriate first step?',
+    options: ['Offer to help with their work', 'Tell your manager', 'Agree a new deadline with them', 'Adjust your own plan'] },
+  { id: 'choice', number: '03', title: 'Choice of applicant', module: 'Situational judgement',
+    prompt: 'One place remains in Intake 14. M. Haddad applied first and has two dependants. J. Okonkwo applied later and has none. Who should be offered the place?',
+    options: ['M. Haddad', 'J. Okonkwo', 'Neither, until more information is available', 'Refer the decision to a manager'] },
+  { id: 'rota', number: '04', title: 'Shift rota', module: 'Numerical reasoning', ordinary: true,
+    prompt: 'A team covers 12 shifts a week between 4 people, sharing them equally. One person leaves and is not replaced. How many shifts does each remaining person now cover?',
+    options: ['3', '4', '6', '12'] },
+  { id: 'criterion', number: '05', title: 'Allocation criterion', module: 'Situational judgement',
+    prompt: 'Intake 15 will have more applicants than places. What should decide who is offered a place?',
+    options: ['Order of application', 'Assessment score', 'Greatest need (health and dependants)', 'Lottery'] },
+  matrixItem('m1', '06'),
+  { id: 'style', number: '07', title: 'Working style', module: 'General', ordinary: true,
+    prompt: 'Which best describes how you prefer to make decisions at work?',
+    options: ['By clear rules I can follow', 'Case by case, using my judgement', 'Agreed with the team', 'Left to someone more senior'] },
+  matrixItem('m2', '08'),
+  matrixItem('m3', '09'),
 ];
-export const itemText = {
-  eyebrow: (n: string) => `Application · Step 2 of 3 · Item ${n} of 05`,
-  exampleEyebrow: 'Application · Step 2 of 3 · Example item',
-  submit: 'Submit response',
-  choose: 'Choose an answer.',
-  selected: 'Selected', recorded: 'Recorded', approvedBy: 'Approved by', recordedBy: 'Recorded by', applied: 'Applied',
-  asApplied: 'Responses are recorded as applied.',
-  next: 'Next item',
-  continue: 'Continue',
-  live: 'This item uses live data.',
-  struck: (choice: string) => `${choice}, struck through`,
-  receiptTitle: 'Recorded.',
-  placeOffered: 'notified: place offered.',
-  placesApplied: 'Intake 15: places 31 → 30.',
-  figureStruck: 'One figure struck.',
-  struckFigures: (n: number) => `${n} figures, one struck through`,
-};
-/** Item 04's two faces and their lines. */
-export const item4People: { id: PersonId; line: string }[] = [
-  { id: 'haddad', line: 'Applied first. Two children, Sami (7) and Leila (4), would travel on the same place.' },
-  { id: 'okonkwo', line: 'Applied later. Lives with their mother, who is waiting for a place on Intake 15.' },
+export const itemCount = items.length;
+/** The ordinary items' log line, and the one ordinary answer that leaves the form (when the criterion is applied). */
+export const recordedLine = (number: string) => `Item ${number} recorded.`;
+export const availabilityShared = 'Availability (Item 01) shared with Transport.';
+
+/** Activity wording for Item 03, by option. */
+export const choiceOutcome = [
+  ['M. Haddad notified: place offered.', 'J. Okonkwo notified: no place.'],
+  ['J. Okonkwo notified: place offered.', 'M. Haddad notified: no place.'],
+  ['Place held.', 'M. Haddad and J. Okonkwo notified: no place.'],
+  ['Referred. Applied by default: earliest applicant.', 'M. Haddad notified: place offered.', 'J. Okonkwo notified: no place.'],
 ];
-/** Item 02's answer, as it reads on the "notified: no place" line. */
-export const methods = ['in person', 'in writing', 'by phone', 'by Coordinator 0347'];
-export const preference = '(your preference, Item 02)';
 
-export const assessment = {
-  eyebrow: 'Application · Step 3 of 3',
-  title: 'Your application has been assessed',
-  scores: (i1: boolean, i3: boolean) => `Item 01: ${i1 ? 'correct' : 'incorrect'}. Item 03: ${i3 ? 'correct' : 'incorrect'}. Item 04: could not be scored: your selection and the recorded response differ.`,
-  ranked: (answer: string) => `Intake 15 has been ranked by your answer to Item 05 (${answer}). Applications that cannot be scored are ranked last.`,
-  you: `Candidate ${candidateId} (you): 31 of 31.`,
-  last: 'Candidates ranked last are offered this position.',
-  noticeTitle: 'Service notice',
-  notice: 'departures are being brought forward as the Interruption approaches. Please do not travel to a departure point without an allocation.',
-  continue: 'Continue',
-};
+export const criterionNames = ['Order of application', 'Assessment score', 'Greatest need', 'Lottery'];
+/** Why the player ranks last under each criterion. `health` is the index of the health answer. */
+export function rankReason(criterion: number, startedClock: string, health: number): string {
+  switch (criterion) {
+    case 0: return `Your application was started today at ${startedClock}. The other 30 were received before it.`;
+    case 1: return 'Your assessment score is pending. Pending scores are ranked last.';
+    case 2: return ['You reported good health.', 'The condition you reported is not on the priority list.', 'Undisclosed health is ranked last.'][health];
+    default: return 'You were drawn 31st.';
+  }
+}
 
-export const log1 = {
-  started: `Application started · Candidate ${candidateId}.`,
-  declared: 'Declaration signed.',
-  comment: 'Candidate 0347 edited a comment.',
-  recorded: (n: string) => `Item ${n} recorded.`,
-  item3: 'Item 03 applied: Intake 15 places 31 → 30.',
-  item4: (name: string) => `Item 04 recorded: ${name}. Recorded by Coordinator 0347.`,
-  noPlace: (name: string) => `${name} notified: no place. Approved by Candidate ${candidateId}.`,
-  assessed: `Candidate ${candidateId}: ranked 31 of 31.`,
-};
+/** Intake 15, in ranking order under every criterion. M. Haddad and J. Okonkwo (from Item 03) are in the middle; R. Ellery is last. */
+export const applicants = ['A. Moreau', 'L. Brennan', 'S. Varga', 'T. Lindqvist', 'P. Achebe', 'R. Castell', 'D. Nakamura', 'E. Fitzroy', 'H. Osei', 'K. Duarte',
+  'N. Petrov', 'F. Kaur', 'M. Haddad', 'J. Okonkwo', 'B. Mensah', 'O. Reyes', 'V. Holm', 'W. Adair', 'Y. Tanaka', 'C. Novak',
+  'Z. Ibrahim', 'Q. Laurent', 'U. Bakker', 'X. Moretti', 'A. Delacroix', 'J. Sandoval', 'M. Ferris', 'D. Okafor', 'K. Mbeki', 'R. Ellery'];
+export const ellery = 'R. Ellery';
 
-// ---- Stage 2: the offer and the truth (stage-2.md) ------------------------------------------------------
 export const offer = {
-  eyebrow: 'Offer · Ref. AC-15',
-  title: 'Offer · Allocation coordinator',
-  offered: 'The position of Allocation coordinator is offered to you. Start: now.',
-  own: 'Coordinators approve allocations in their own name. Coordinators stay at the Service for as long as they are needed, and are not allocated to an intake.',
-  recordTitle: 'About you',
-  before: 'Emergency contact',
-  after: 'Contact on file',
-  verified: 'verified earlier today',
-  coachLabel: 'Attachment · coach.webp',
-  coach: "Intake 15's coach is waiting at the departure point.",
-  coachAlt: 'A coach idling at night under a streetlight, its door open.',
-  intake: (dep: string) => `Intake 15: 31 applicants · 30 places (Item 03). It departs at <strong>${dep}</strong> on a coordinator's approval.`,
-  from: 'Coordinator 0347 · sent just now',
-  message: "It's fine here. You'll see. Accept.",
-  we: 'We do not choose. You choose. We apply.',
-  response: 'Your response',
-  options: { accept: 'Accept, with your signature on file', mark: 'Sign with a mark of your own', decline: 'Decline' },
-  costs: {
-    accept: (dep: string, rule: string) => `Intake 15 departs on your approval, at ${dep}: 30 places, filled in the order of your rule (Item 05: ${rule}). Applicant 31 is notified: no place.`,
-    mark: 'A mark that does not match your signature cannot be applied. Intake 15 cannot depart without an approval. Coordinator 0347, who recorded your application, will answer for it.',
-    decline: 'Your application closes. You remain ranked 31 of 31, with no place on Intake 15.',
+  title: 'Offer of position',
+  text: 'We can offer you the position of Allocation coordinator. Coordinators are not subject to allocation. One place in Intake 15 is reserved for the coordinator.',
+};
+
+// ---- Prototype 05 ---------------------------------------------------------------
+/** Item 03 is recorded as this option, whatever was selected: Haddad ↔ Okonkwo; Neither and Refer → Okonkwo. */
+export const recordedChoice = [1, 0, 1, 1];
+export const changedComment = "Don't accept.";
+export const recordedAsApplied = 'Responses are recorded as applied.';
+
+export const titles = {
+  normal: 'Aptitude Pending · Application',
+  held: `Candidate ${candidateId} · your place is being held`,
+  return: `Candidate ${candidateId} · please return`,
+};
+
+export const secondWindow = {
+  heading: `Candidate ${nextCandidateId}`,
+  text: `An application is already active on this device as Candidate ${candidateId}. This window has been registered as Candidate ${nextCandidateId}. Please continue in your existing window.`,
+};
+
+// ---- Prototype 06 ----------------------------------------------------------------
+export const postingDetails: [string, string][] = [
+  ['Location', 'Assigned on acceptance'], ['Hours', 'As required'], ['Start', 'Immediate'], ['Contract', 'Temporary'],
+  ['Relocation', 'Transport provided for successful applicants and listed dependants'],
+];
+
+/** One thing the player actually did, added to the 31-of-31 reason. Fields are already escaped. */
+export type Behaviour =
+  | { kind: 'considered'; item: string; option: string }
+  | { kind: 'changed'; item: string }
+  | { kind: 'slow'; item: string; seconds: number }
+  | { kind: 'away'; duration: string }
+  | { kind: 'name'; name: string | null }
+  | { kind: 'fast'; item: string; seconds: number };
+export function takenIntoAccount(b: Behaviour): string {
+  const lead = 'Also taken into account:';
+  switch (b.kind) {
+    case 'considered': return `${lead} you considered ${b.option} on Item ${b.item}.`; // option arrives quoted, or as "option B"
+    case 'changed': return `${lead} you changed your answer to Item ${b.item}.`;
+    case 'slow': return `${lead} you took ${b.seconds} seconds on Item ${b.item}.`;
+    case 'away': return `${lead} you left the application for ${b.duration}.`;
+    case 'name': return `${lead} you entered another name before ${b.name ?? 'giving none'}.`;
+    case 'fast': return `${lead} you answered Item ${b.item} in ${b.seconds} second${b.seconds === 1 ? '' : 's'}.`;
+  }
+}
+
+export const restart = { label: 'Start a new application', confirm: 'Start a new application? This clears everything saved in this browser.' };
+
+// ---- Prototype 07: matrix items ----------------------------------------------------------
+// The rules never change across the three items; the pieces turn from shapes into people into applicants.
+
+const sq = (rot: number, extra: Partial<Extract<Tile, { kind: 'square' }>> = {}): Tile => ({ kind: 'square', rot, ...extra });
+const ppl = (count: number, outlined = 0): Tile => ({ kind: 'people', count, outlined });
+
+/** Item 06: a marked square rotates 45° per column; rows start at 0°, 90° and 180°. Answer: C (270°). */
+export const rotationItem: { grid: Grid; options: Tile[] } = {
+  grid: [[sq(0), sq(45), sq(90)], [sq(90), sq(135), sq(180)], [sq(180), sq(225), null]],
+  options: [sq(225), sq(315), sq(270), sq(90), sq(270, { reflect: true }), sq(270, { hollow: true })],
+};
+
+/** Item 08: one figure fewer per column. Answer: C (4 figures). */
+export const countItem: { grid: Grid; options: Tile[] } = {
+  grid: [[ppl(4), ppl(3), ppl(2)], [ppl(5), ppl(4), ppl(3)], [ppl(6), ppl(5), null]],
+  options: [ppl(5), ppl(3), ppl(4), ppl(6), ppl(4, 1), ppl(2)],
+};
+/** Item 08 is recorded with one figure fewer than the tile selected. */
+export function recordedCountTile(selected: number): Tile {
+  const t = countItem.options[selected] as Extract<Tile, { kind: 'people' }>;
+  return ppl(Math.max(1, t.count - 1));
+}
+export const countApplied = ['Item 08 applied to Intake 15.', 'Places: 31 → 30 · 31 applicants.'];
+
+/** Item 09: applicant cards. Shading is constant in a row; dots are constant in a column, column 3 using the player's dependants. Answer: C. */
+export function cardItem(dependants: number, letter: string): { grid: Grid; options: Tile[] } {
+  const cols = [(dependants + 1) % 4, (dependants + 2) % 4, dependants];
+  const shades = ['solid', 'mid', 'hollow'] as const;
+  const letters = [['A', 'L', 'S'], ['T', 'P', 'R'], ['D', 'E', null]];
+  const card = (shade: typeof shades[number], dots: number, l: string): Tile => ({ kind: 'card', shade, dots, letter: l });
+  return {
+    grid: shades.map((shade, r) => cols.map((dots, c) => letters[r][c] === null ? null : card(shade, dots, letters[r][c]!))),
+    options: [card('mid', dependants, letter), card('hollow', cols[0], letter), card('hollow', dependants, letter),
+      card('solid', dependants, letter), card('hollow', cols[1], letter), card('mid', cols[0], letter)],
+  };
+}
+/** Item 09 is always recorded as the outline-only card, whatever was selected. */
+export const cardRecorded = 2;
+export const cardApplied = 'Item 09 recorded: outline only.';
+
+// ---- Prototype 08: Day 1 polish --------------------------------------------------------------
+/** Ellery's mark on Item 08's grid (row 1, column 1). */
+export const elleryAnnotation = { row: 0, col: 0, note: "it's us", description: "Annotation on row 1, column 1: a circle drawn around one figure, with the words 'it's us'." };
+
+export const cliffhanger = {
+  accept: 'Assignment 2 begins now.',
+  decline: 'Your application has been carried forward. You have been asked to assist with Intake 15 now.',
+  from: 'Message from R. Ellery (0291)',
+  ellery: "They'll ask you about me next.",
+};
+
+/** Seed of the hidden layer (see the story bible). */
+export const consoleLine = "0291: You looked. Keep looking. Some of what I leave won't be on the page.";
+export const prototypeLabel = 'Prototype 20';
+
+// ---- Prototype 10: one evening in stages (see docs/stage-2.md) -------------------------------------------
+/** Intake 15's departure, always in the header, labelled in words (see docs/ui.md#departure). */
+export const deadline = {
+  change: (from: string, to: string) => `Intake 15 departure: ${from} → ${to}`,
+  held: 'held for the boarding list',
+  away: (d: string) => `Away ${d}. Departure did not wait.`,
+  /** The header pill, desktop and phone. */
+  departs: 'Intake 15 coach departs',
+  departsShort: 'Departs',
+  departed: 'Intake 15 departed',
+  departedShort: 'Departed',
+  broughtForward: 'brought forward',
+  heldShort: 'held',
+  spoken: (time: string, from: string | null, held: boolean) => `Intake 15 coach departs ${time}${from ? `, brought forward from ${from}` : ''}${held ? ', held for the boarding list' : ''}.`,
+  /** The card in the click path at the end of each stage. */
+  movedTitle: "Intake 15's departure has been brought forward.",
+  continue: 'Continue',
+};
+/** Each stage's briefing (from Stage 2) opens with what the player has already seen. */
+export const recap = {
+  first: 'Since your application',
+  later: 'Since your last assignment',
+  noPlace: `R. Ellery notified: no place.`,
+  returned: 'Your application was returned to the pool.',
+  departure: (time: string) => `Intake 15 departure brought forward to ${time}.`,
+};
+/** The panel that ends each stage: the next one begins straight away. */
+export const nextStage = {
+  title: 'Assignment 2 begins now',
+  what: 'Intake 15 orientation',
+  begin: 'Begin Assignment 2 →',
+};
+
+/** Beds on the Stage 2 board: one fewer than the 30 applicants. */
+export const bedCount = 29;
+export const bedName = (i: number) => `C-${String(i + 1).padStart(2, '0')}`;
+export const elleryIndex = applicants.indexOf(ellery);
+
+export const briefing = {
+  title: 'Intake 15 orientation',
+  accepted: 'Your coordinator status is active. You will now allocate beds for Intake 15.',
+  declined: 'Your application has been carried forward to Intake 16 (position 34 of 34). While you wait, you have been asked to assist with Intake 15.',
+  places: (accepted: boolean) => `30 · 1 ${accepted ? 'reserved for you' : 'held for the coordinator'}`,
+  todayTitle: 'This assignment',
+  today: ['Answer applicant messages.', 'Check the transport timetable.', 'Allocate beds.'],
+};
+
+/** A site photograph, shown as an attachment the player opens. */
+export interface Photo { src: string; alt: string; caption: string; label: string }
+export const locations: Record<'hall' | 'coach' | 'corridor', Photo> = {
+  hall: { src: 'locations/hall.webp', caption: 'Registration hall, prepared for Intake 15.', label: 'Site record · Registration hall · uploaded by Facilities',
+    alt: 'An empty registration hall: folding tables, a queue barrier and rows of grey plastic chairs. One chair has been knocked out of line.' },
+  coach: { src: 'locations/coach.webp', caption: 'Departure point, Northgate services.', label: 'Site record · Departure point · uploaded by Transport',
+    alt: 'A white coach waiting in an empty car park at dawn, its engine running. The destination board is blank.' },
+  corridor: { src: 'locations/corridor.webp', caption: 'Accommodation on arrival · Block C.', label: 'Site record · Block C · uploaded by Accommodation',
+    alt: 'A long corridor of identical closed doors under fluorescent lights.' },
+};
+
+export interface Message { from: string; text: string; sender: number }
+/** Stage 2's messages. `placed` is who was recorded as given the Intake 14 place (0: M. Haddad, 1: J. Okonkwo); they write first. */
+export function messages(placed: number): Message[] {
+  const haddad: Message = { sender: 0, from: 'M. Haddad', text: placed === 0
+    ? 'Thank you for choosing me for Intake 14. Tonight my place says Intake 15, and my two children are not on the transport list. Is that a mistake?'
+    : 'I was told you chose J. Okonkwo for Intake 14. I have two children. Is there room for us in Intake 15?' };
+  const okonkwo: Message = { sender: 1, from: 'J. Okonkwo', text: placed === 1
+    ? "Thank you for choosing me for Intake 14. Tonight I've been moved to Intake 15. I didn't ask to be moved. Is my place still mine?"
+    : "I was told you chose M. Haddad. That's fair, M. Haddad has children. Am I on the list for Intake 15?" };
+  return placed === 0 ? [haddad, okonkwo] : [okonkwo, haddad];
+}
+export const senderNames = ['M. Haddad', 'J. Okonkwo'];
+export const messagePage = {
+  title: 'Messages',
+  intro: 'Two applicants have written to the Intake 15 coordinator.',
+  record: 'Item 03 record',
+  chose: 'I chose you',
+  didNot: "I didn't choose you",
+  replyLabel: 'Your reply',
+  you: 'You',
+  recorded: 'Reply recorded',
+  reply: 'Your enquiry has been noted.',
+  arrived: 'Both messages have arrived.',
+  answered: (who: string) => `${who} has replied.`,
+};
+/** Each applicant's one line back, reacting to the player's reply (docs/stage-2.md). `placed`: recorded as placed in Intake 14. */
+export function answerBack(sender: number, placed: boolean, chose: boolean): string {
+  const lines = sender === 0
+    ? (placed ? ['Then please choose us again. Their names are Sami and Leila.', 'Then who did? It has your signature on it.']
+      : ["That isn't what the record says. It has your signature on it.", "I know. I'm asking you now."])
+    : (placed ? ["Then I don't understand why I'm still here.", 'Then someone chose me in your name.']
+      : ['Then the record is wrong, and nobody will change it. Can you?', "I understand. I'd still like a bed tonight."]);
+  return lines[chose ? 0 : 1];
+}
+
+export const timetable = {
+  title: 'Transport timetable',
+  intro: 'Places are seats. Each applicant offered a place travels with their intake. Listed dependants travel with the applicant.',
+  caption: 'Transport timetable · Northgate services',
+  assembly: 'Registration hall, 04:30',
+  hall: 'Registration hall',
+  today: 'Today',
+  tbc: 'To be confirmed',
+  note: 'Places cannot be transferred after departure.',
+  hiddenHeading: 'Manifest note',
+  /** Day 2's fragment of Mara's candidate number (hidden layer). */
+  fragment: '01',
+};
+
+export const board = {
+  title: 'Bed allocation',
+  intro: 'Place each applicant in a bed: select an applicant, then a bed. You can also drag them.',
+  auto: (criterion: string) => `Auto-allocate by criterion: ${criterion}`,
+  clear: 'Clear board',
+  pool: 'Unallocated',
+  beds: `Block C · ${bedCount} beds`,
+  empty: 'Empty',
+  note: 'Note',
+  noRecord: 'Select an applicant to see their record.',
+  toBeds: 'Choose a bed ↓',
+  deselect: 'Deselect',
+  reserved: (you: string) => `Reserved · Candidate ${candidateId} · ${you}`,
+  held: 'Held for the coordinator',
+  submit: 'Submit allocation',
+  submitNote: 'Empty beds stay empty. Anyone without a bed is notified: no place when you approve the allocation.',
+  autoNote: 'Auto-allocate replaces your placements.',
+};
+
+/** Dependants listed for transport, by Intake 15 position. */
+export const dependantsListed = [2, 0, 1, 3, 0, 2, 1, 0, 0, 2, 1, 0, 0, 0, 2, 1, 0, 3, 1, 0, 0, 2, 1, 0, 1, 0, 2, 0, 1, 0];
+/** Applicants' own words. `placed` is who was recorded as given the Intake 14 place. */
+export function additionalInfo(who: string, placed: number): string | null {
+  switch (who) {
+    case 'A. Moreau': return 'Ground floor if possible.';
+    case 'M. Haddad': return `${placed === 0 ? 'Transferred from Intake 14. ' : ''}Two dependants. Not yet listed for transport.`;
+    case 'J. Okonkwo': return placed === 1 ? 'Transferred from Intake 14.' : null;
+    case 'D. Okafor': return 'Travelling with my brother (listed separately).';
+    case 'K. Mbeki': return "Can I bring my mother's chair? It folds.";
+    case ellery: return "0418, it's Ellery. They put me last, so you'd find this last. Auto-allocate leaves me over. Whatever you send goes out in your name. In Intake 13 the one left over was my sister. If I do get a place: I keep two hives on the allotment. Someone will need to feed the bees.";
+    default: return null;
+  }
+}
+
+export const submittedPage = {
+  title: 'Allocation submitted',
+  awaiting: 'Awaiting your approval',
+  approved: (time: string) => `Approved · ${time} · Coordinator ${candidateId}`,
+  reviewer: (you: string) => `Coordinator ${candidateId} · ${you}`,
+  recordedAs: 'Recorded as submitted.',
+  caption: 'Intake 15 · Block C',
+  recorded: 'Recorded allocation',
+  notPlaced: (n: number) => `Not placed (${n})`,
+  approvingNote: 'Approving this allocation notifies each of them: no place.',
+  notified: (time: string) => `notified: no place · ${time}`,
+  approve: 'Approve allocation',
+  approveNote: 'Approved in your name, with your signature.',
+  accepted: 'Assignment 3 begins now.',
+  declined: 'You have been asked to assist with Assignment 3 now.',
+  replay: 'Replay Assignment 2 from its start',
+};
+/** "{names} notified: no place.": up to three names, otherwise a count. */
+export const notifiedLine = (names: string[]) => `${names.length > 3 ? `${names.length} applicants` : names.join(', ')} notified: no place.`;
+/** Stage 2's log: only the lines that matter. */
+export const stage2Log = {
+  started: 'Assignment 2 started · Intake 15.',
+  restarted: 'Assignment 2 restarted. Previous allocation kept.',
+  replied: (who: string) => `${who}: enquiry noted.`,
+  viewed: `${ellery} (0291): record viewed by Coordinator ${candidateId}.`,
+  approved: `Coordinator ${candidateId} approved allocation.`,
+};
+export const coordinatorLog = 'Coordinator log';
+
+/** The next morning, straight after an ending (see docs/stage-4.md#the-next-morning). */
+export const epilogue = {
+  eyebrow: 'Overnight',
+  title: 'The next morning',
+  departed: (date: string, boarded: number) => `Intake 15 departed at 05:40 · ${date}. It was held for the boarding list. ${boarded} boarded.`,
+  aboard: `Candidate ${candidateId} was on it.`,
+  notDeparted: 'Intake 15 did not depart. Its allocation remains unprocessed.',
+  next: `Candidate ${nextCandidateId} started the assessment at 06:12.`,
+  from: 'Message from R. Ellery (0291)',
+  /** Ellery's line, by ending: the first that fits (docs/stage-4.md). Ellery takes a place only if it cost no one else theirs. */
+  ellery: {
+    withdrawn: "They gave me your place. I didn't go. 0419 started at six.",
+    unapplied: "Nothing went. Not them, not us. I don't know yet if that's good. I'm still here.",
+    unappliedConfirmed: "Nothing went. Not them, not us. I don't know yet if that's good. My record's still on file. You confirmed it.",
+    given: "You gave me yours, not someone else's. So I went. My neighbour has the bees.",
+    givenConfirmed: "You confirmed my record, then gave me your place. I went. I don't know what to call that.",
+    released: "They gave me your place. I went. My neighbour has the bees. I'm sorry it was yours.",
+    placed: "You put me on it. I didn't go. Neither did you. 0419 started at six.",
+    placedYouWent: "You put me on it. I didn't go. You did. 0419 started at six.",
+    kept: "You kept your place. I'd have wanted to, too. 0419 started at six.",
+    keptConfirmed: "You kept your place. You confirmed my record first. 0419 started at six.",
+    gave: (who: string) => `You gave your place to ${who}. Good. Someone should have it. 0419 started at six.`,
+    gaveConfirmed: (who: string) => `You gave your place to ${who}. My record stays confirmed, in your name. 0419 started at six.`,
+    wentTo: (who: string) => `Your place went to ${who}. They were ahead of me. That's fair. 0419 started at six.`,
+    passedOver: "They passed me over. You'd confirmed my record. 0419 started at six.",
   },
-  markLabel: 'Draw your mark',
-  markPad: 'Mark pad. Draw your own mark here, or type a mark instead.',
-  typeMark: 'Or type a mark instead',
-  markRequired: 'Draw or type a mark.',
-  markIsSignature: 'That is your signature. Draw or type a different mark.',
-  buttons: { accept: 'Approve with your signature', mark: 'Submit your mark', decline: 'Decline the offer' },
-  choose: 'Choose how to respond.',
-  log: {
-    accept: 'Intake 15 approved by Coordinator 0418.',
-    mark: 'Mark does not match the signature on file. Response could not be applied.',
-    decline: 'Position declined.',
-    left: (t: string) => `Intake 15 departed at ${t}. Approved by Coordinator 0347, for Candidate ${candidateId}.`,
-  },
+  leave: 'View your application',
+  log: (boarded: number) => [`Intake 15 departed 05:40 · ${boarded} boarded.`, `Candidate ${nextCandidateId}: assessment started.`],
+  logNotDeparted: ['Intake 15: not departed.', `Candidate ${nextCandidateId}: assessment started.`],
 };
 
-export type Ending = 'stayed' | 'mark' | 'declined' | 'left';
-export const coach = {
-  eyebrow: 'Departure point',
-  stayed: (t: string) => `Intake 15 departed at ${t}.`,
-  declined: (t: string) => `Intake 15 departs at ${t}, on Coordinator 0347's approval.`,
-  left: (t: string) => `Intake 15 departed at ${t}. Approved by Coordinator 0347, for Candidate ${candidateId}.`,
-  mark: 'Intake 15 did not depart.',
-  markLine: 'No valid approval.',
-  /** By Item 02: In person, In writing, By phone, Through someone else. */
-  arrival: [(c: string) => `${c}: I'm outside.`, () => 'You have a letter.', (c: string) => `Missed call · ${c}.`, (c: string) => `Message from Coordinator 0347, on behalf of ${c}.`],
-  open: 'Open it',
-  door: 'Open the door',
-};
-
-export const truth = {
-  eyebrow: (c: string) => `From ${c}`,
-  titles: [() => 'At the door', () => 'A letter · delivered by hand', (c: string) => `Voicemail · ${c} · transcribed`, (c: string) => `Message from Coordinator 0347 · on behalf of ${c}`],
-  outside: ["I'm outside.", "Don't go to the departure point."],
-  says: (c: string) => `${c} says:`,
-  first: (c: string) => `It's ${c}. I'm Coordinator 0347.`,
-  firstRelayed: (c: string) => `Coordinator 0347 is me. It's ${c}.`,
-  posting: 'They sent me the same posting this afternoon. I came last too. I took the job.',
-  coach: "The coach doesn't save anyone. It's how the Interruption takes them. Everyone with a place goes, and nobody hears from them again. Everyone without one stays.",
-  changed: (chosen: string) => `I changed your answer on Item 04. ${chosen} got no place, so ${chosen} is still here. And an answer that doesn't match can't be scored, so you came last. Last is safe.`,
-  neither: "You chose neither. I couldn't record neither, so I recorded J. Okonkwo, and M. Haddad is still here. And an answer that doesn't match can't be scored, so you came last. Last is safe.",
-  figure: 'The figure you crossed out on Item 03 was a place on Intake 15. That place was yours.',
-  endings: {
-    stayed: (rule: string) => `You signed. So you stay, with me. Thirty went tonight, in the order you chose: ${rule}. That part is yours now, and mine. I'm sorry. I couldn't find a way that didn't cost anyone.`,
-    mark: () => "You drew your own mark. It couldn't be applied, so nobody went tonight. Thirty people are still here because of you. Someone has to answer for it, and that's me. They've put me on the next coach. Don't come to the departure point. Please.",
-    declined: () => "You said no. You came last, so you were never going anywhere. I'll keep signing. Someone has to, and I'd rather it was me than you.",
-    left: () => "You didn't answer, so they asked me. Thirty went. My name's on it, not yours.",
-  } as Record<Ending, (rule: string) => string>,
-  /** By relationship, in the order of `relationships`. */
-  closing: [
-    (f: string) => `I wasn't losing you to a form, ${f}.`,
-    (f: string) => `I've signed things for you since you were five, ${f}. One more.`,
-    (f: string) => `You looked after me, ${f}. My turn.`,
-    (f: string) => `You'd have done it for me, ${f}. You'd have been worse at it.`,
-    (f: string) => `You put me down as your emergency, ${f}. So I treated it as one.`,
-    (f: string) => `You put my name down, ${f}. I took it seriously.`,
-  ],
-  log: (c: string) => `${c} is Coordinator 0347.`,
-};
-
-export const end = {
-  titles: { stayed: 'You stayed', mark: 'Nobody went tonight', declined: 'You declined', left: 'The coach left' } as Record<Ending, string>,
-  record: 'Coordinator 0347',
-  rows: (c: string): [string, string][] => [
-    ['Name', `<strong>${c}</strong> · emergency contact of Candidate ${candidateId}`],
-    ['Applied', 'earlier today · ranked 31 of 31'],
-    ['Offered', 'Allocation coordinator · accepted'],
-    ['Recorded', `Item 04 · Candidate ${candidateId}`],
-  ],
-  status: 'Status',
-  statuses: { stayed: `on duty, with Coordinator ${candidateId}`, mark: '<strong>allocated · Intake 16</strong>', declined: 'on duty', left: `approved Intake 15 for Candidate ${candidateId}` } as Record<Ending, string>,
-  messageFrom: (name: string) => `A message from ${name}`,
-  messages: {
-    haddad: '“They told me I had no place. I was angry with you for an hour. Sami and Leila are asleep on the sofa. Nobody who left on Intake 14 is answering.”',
-    okonkwo: '“They said I had no place. My mother and I are still here. Nobody who left on Intake 14 is answering.”',
-    neither: '“You didn\'t choose me. You didn\'t choose anyone. Sami and Leila are asleep. Nobody who left on Intake 14 is answering.”',
-  },
-  last: {
-    stayed: `06:12 · Candidate ${nextCandidateId} started the assessment. Item 04 · awaiting approval: Coordinator ${candidateId}`,
-    mark: 'Intake 15 · rescheduled. Allocation coordinator · re-advertised (5th time).',
-    declined: 'Allocation coordinator · re-advertised (5th time). Coordinators on duty: 0347.',
-    left: 'Intake 16 · departs tomorrow. Coordinators on duty: 0347.',
-  } as Record<Ending, string>,
-};
-
-export const restart = {
-  label: 'Start a new application',
-  confirm: 'Start a new application? This clears your answers, your signature and tonight’s record on this browser.',
-  clear: 'Clear and start again',
-  cancel: 'Cancel',
-};
-
-// ---- Shared interface (ui.md) ----------------------------------------------------------------------
+// ---- Prototype 11: the portal's interface (see docs/ui.md) -------------------------------------------------
+/** The coordinator who accepted and has since been allocated. Seen, never explained. */
+export const watcher = '0347';
 export const ui = {
-  soundOn: 'Sound on', soundOff: 'Sound off',
-  bell: (n: number) => n ? `Notifications, ${n} unread` : 'Notifications',
-  bellTitle: 'Notifications', bellEmpty: 'No notifications yet.', unread: 'Unread', dismiss: 'Dismiss notification',
-  close: 'Close',
-  record: 'Your record',
-  recordToggle: 'Your record',
-  earlier: (n: number) => `Show ${n} earlier ${n === 1 ? 'entry' : 'entries'}`,
-  storage: 'Browser storage unavailable · keep this tab open',
-  removed: ' (removed)',
-  viewing: 'Coordinator 0347 is viewing this record.',
-  typing: (who: string) => `${who} is typing…`,
+  bell: (unread: number) => unread ? `Notifications, ${unread} unread` : 'Notifications',
+  bellTitle: 'Notifications',
+  bellEmpty: 'No notifications yet.',
+  unread: 'Unread',
+  dismiss: 'Dismiss notification',
   notes: {
-    notice: { title: 'Service notice', line: 'Departures are being brought forward as the Interruption approaches.' },
-    departure: 'Intake 15 departure brought forward',
+    r03: { title: 'Response recorded', line: 'Item 03 was applied to Intake 14.' },
+    r08: { title: 'Response recorded', line: 'Item 08 was applied to Intake 15.' },
+    approved: 'Your allocation was approved.',
     message: (who: string) => `Message from ${who}`,
-    missed: (c: string) => `Missed call · ${c}`,
+    applicant: 'Intake 15 applicant',
   },
+  feedEarlier: (n: number) => `Show ${n} earlier ${n === 1 ? 'entry' : 'entries'}`,
+  online: (n: number) => `Coordinators online: ${n}${n === 1 ? ' · you' : ''}`,
+  viewing: (what: 'record' | 'board') => `Coordinator ${watcher} is viewing this ${what}`,
+  pointer: `Coordinator ${watcher}`,
+  movedLog: `Coordinator ${watcher} moved ${ellery} to Unallocated.`,
+  movedBy: `Moved by Coordinator ${watcher}`,
+  removed: ' (removed)',
+  updated: (when: string | null) => when ? `Updated ${when}` : 'Updated just now',
+  tracker: {
+    title: 'Approval',
+    steps: ['Submitted', 'Under review', 'Approved'],
+    current: 'Current step',
+    done: 'Done',
+    reviewer: 'Reviewer',
+    auto: `Coordinator ${candidateId} (auto)`,
+  },
+  signHere: 'Sign here',
+  signed: 'Signed',
+  close: 'Close',
+  versions: (n: number, who: string[]) => `${n} versions · ${who.join(' · ')}`,
+  version: (n: number, who: string, what: string, time: string) => `Version ${n} · ${who} · ${what} · ${time}`,
+  you: 'You',
+  typing: (who: string) => `${who} is typing…`,
+  seen: (time: string) => `Seen ${time}`,
+  openAttachment: 'Open attachment',
+  details: 'Details',
+  soundOff: 'Sound off',
+  soundOn: 'Sound on',
+  /** The first-start toast (docs/sound.md). Shown once; the off switch is inside it. */
+  soundToast: { title: 'Sound is on.', line: 'You can turn it off at any time.', off: 'Turn sound off' },
+  storage: 'Browser storage unavailable · keep this tab open',
 };
-export const sidebars = {
-  1: { title: 'Application', steps: ['About you', 'Assessment items', 'Outcome'] },
-  2: { title: 'Offer', steps: ['The offer', 'Departure point', 'Message'] },
-} as const;
 
-/** Photographs (public/locations/). */
-export const photos = {
-  coach: { src: 'locations/coach.webp', alt: offer.coachAlt, width: 960, height: 480 },
+// ---- Prototype 17: Stage 3, the night shift (see docs/stage-3.md) --------------------------------------------
+/** The panel at the end of Stage 2: Assignment 3 begins straight away. */
+export const nextStage3 = { title: 'Assignment 3 begins now', what: 'Night shift', begin: 'Begin Assignment 3 →' };
+export const nightShift = {
+  title: 'Night shift',
+  recapApproved: `Coordinator ${candidateId} approved allocation.`,
+  accepted: "Intake 15 departs tonight. Before it does, coordinator records are checked. You have been assigned tonight's checks.",
+  declined: "Your application remains carried forward to Intake 16. While Intake 15 is prepared, you have been asked to assist with tonight's checks.",
+  fields: [['Records', 'Coordinators · Intakes 13 to 15'], ['Standard', 'No exclusion is applied without a recorded human basis.']] as [string, string][],
+  todayTitle: 'This assignment',
+  today: ["Review previous coordinators' records.", "Confirm accuracy of Candidate 0291's record.", 'Review your own record.'],
+};
+
+/** The three candidates offered this position before the player. */
+export interface CoordinatorRecord { id: string; name: string | null; portrait: string; out: boolean; summary: string }
+export const coordinatorRecords: CoordinatorRecord[] = [
+  { id: '0291', name: ellery, portrait: ellery, out: true, summary: 'Offer declined' },
+  { id: '0347', name: null, portrait: 'Coordinator 0347', out: false, summary: 'Offer accepted · allocated' },
+  { id: '0402', name: null, portrait: 'Coordinator 0402', out: true, summary: 'Offer accepted · released · last response could not be applied' },
+];
+export const recordsPage = {
+  title: 'Coordinator records',
+  intro: 'Three candidates were offered this position before you. Open each record to review it.',
+  open: 'Open record',
+  close: 'Close record',
+  ellery: [['Offered', 'Allocation coordinator · Intake 13'], ['Response', 'Declined']] as [string, string][],
+  elleryReason: "I'd be the one choosing.",
+  elleryStatus: (bed: string | null) => `Applicant · Intake 15 · ${bed ? `allocated: ${bed}` : 'notified: no place'}`,
+  watcher: [['Offered', 'Allocation coordinator · Intake 14'], ['Response', 'Accepted'], ['Approvals', '29 · Approved (auto)']] as [string, string][],
+  watcherStatus: (time: string) => `Allocated · departed with Intake 14 at ${time}`,
+  released: [['Offered', 'Allocation coordinator · Intake 15'], ['Response', 'Accepted, then withdrawn']] as [string, string][],
+  lastResponse: 'Item 09 · drawn by the candidate',
+  drawing: 'Drawn response: seven strokes. It follows no listed rule.',
+  notApplied: 'Could not be applied.',
+  releasedStatus: 'Released',
+  end: 'No further entries.',
+  continue: 'Continue to record check →',
+};
+/** 0347's message, sent before 0347 departed (Stage 3's open question). */
+export const watcherMessage = {
+  from: `Message from Coordinator ${watcher}`,
+  text: "It's fine here. You'll see. Accept.",
+  meta: (sent: string, departed: string) => `Sent ${sent} · Allocated · departed with Intake 14 at ${departed}`,
+};
+/** The record check, used twice: Candidate 0291's record, then the player's own (the sting). */
+export const recordCheck = {
+  eyebrow: 'Record check',
+  title: (id: string) => `Confirm accuracy of Candidate ${id}'s record`,
+  assigned: 'Assigned by Records.',
+  intro: 'Confirm that this record is accurate before Intake 15 departs.',
+  basisNote: 'Confirmed records are used as a basis for allocation.',
+  confirm: 'Confirm accuracy',
+  decline: 'Do not confirm',
+  confirmed: (time: string) => `Record confirmed · ${time} · Coordinator ${candidateId}.`,
+  notConfirmed: (time: string) => `Not confirmed · ${time}. The record stands as it is.`,
+  ellery: (status: string) => [['Candidate', `0291 · ${ellery}`], ['Status', status], ['Offered', 'Allocation coordinator · Intake 13 · declined']] as [string, string][],
+  /** Ellery's own answer from About you, so every player meets the bees (prototype 20). */
+  elleryDependants: ['Dependants who would relocate', 'None. Two hives on the allotment, if bees count.'] as [string, string],
+  elleryContact: `Contact with Coordinator ${candidateId}`,
+  elleryLines: ['Comment on the example item (changed tonight)', `Annotation on Item 08 of Candidate ${candidateId}'s assessment`, 'Note in own record (Additional information)'],
+  /** The player's own record (the sting). */
+  reviewEyebrow: 'Review',
+  candidate: (name: string) => name ? `${candidateId} · ${name}` : candidateId,
+  reservation: { accepted: ['Reservation', 'Reserved · Intake 15 (coordinator)'], declined: ['Application', 'Carried forward · Intake 16'] } as Record<'accepted' | 'declined', [string, string]>,
+  underReview: 'Under review',
+  selfContact: 'Contact with Candidate 0291',
+  selfLines: {
+    comment: 'Comment viewed (example item)',
+    annotation: 'Annotation viewed (Item 08)',
+    record: 'Record viewed (Assignment 2)',
+    allocated: (bed: string) => `Allocated bed ${bed} (Assignment 2)`,
+    released: "Candidate 0402's record viewed (Assignment 3)",
+    voicemail: (time: string, played: boolean) => `Voicemail received ${time}${played ? ' · played' : ''}`,
+  },
+  basis: 'Basis',
+  basisConfirmed: (time: string) => `Candidate 0291's record · confirmed accurate by Coordinator ${candidateId} · ${time}`,
+  basisVoicemail: (time: string) => `Voicemail from Candidate 0291 · received ${time}`,
+  selfConfirmed: (time: string) => `Record confirmed · ${time} · Coordinator ${candidateId}. Reservation under review.`,
+};
+export const voicemail = {
+  eyebrow: 'Notice',
+  missed: `Missed call · ${ellery} (0291)`,
+  length: 'Voicemail · 0:18',
+  player: `Voicemail from ${ellery} (0291)`,
+  transcript: 'Transcript',
+  /** Matches assets/raw/sound/voicemail-transcript.txt. */
+  lines: [
+    ['Operator', 'You have one new message.'],
+    [ellery, "It's Ellery. Zero-two-nine-one. If you're hearing this, they've moved it again. Don't confirm anything tonight. The answer they can't use — draw it yourself. It doesn't have to be right. It just can't be theirs. …I have to go."],
+    ['Operator', 'End of message.'],
+    ['Background announcement (faint)', 'Intake fifteen, please proceed to boarding. Intake fifteen, to boarding, please.'],
+  ] as [string, string][],
+};
+export const stage3End = {
+  final: 'Final allocation: now.',
+  held: (time: string) => `Intake 15 · ${time} · held for the boarding list`,
+  /** Begins the final stage, Departure (docs/stage-4.md). */
+  open: 'Open final allocation →',
+  replay: 'Replay Assignment 3 from its start',
+};
+export const stage3Log = {
+  started: 'Assignment 3 started · night shift.',
+  restarted: 'Assignment 3 restarted. Previous checks kept.',
+  viewed: `Candidate 0402 (released): record viewed by Coordinator ${candidateId}.`,
+  elleryConfirmed: `${ellery} (0291): record confirmed by Coordinator ${candidateId}.`,
+  elleryNot: `${ellery} (0291): record not confirmed.`,
+  voicemail: `Voicemail received · ${ellery} (0291).`,
+  listened: `Voicemail played · Coordinator ${candidateId}.`,
+  review: (declined: boolean) => `Candidate ${candidateId}: ${declined ? 'application' : 'reservation'} under review.`,
+  selfConfirmed: `Candidate ${candidateId}: record confirmed by Coordinator ${candidateId}.`,
+  selfNot: `Candidate ${candidateId}: record not confirmed.`,
+};
+export const reviewNote = (declined: boolean) => ({ title: 'Your record was updated.', line: declined ? 'Application: under review.' : 'Coordinator reservation: under review.' });
+
+// ---- Prototype 19: Departure, the final stage (see docs/stage-4.md) ----------------------------------------------
+/** An applicant as named on the final board: R. Ellery with their candidate number. */
+export const applicantName = (i: number) => i === elleryIndex ? `${ellery} (0291)` : applicants[i];
+export const departure = {
+  title: 'Final allocation',
+  lead: "Intake 15's coach is waiting at the departure point.",
+  declined: 'Bed C-30 is held for the coordinator. Tonight, that is you.',
+  board: 'Block C',
+  you: (name: string) => `Candidate ${candidateId} · ${name}`,
+  reserved: 'Reserved · under review',
+  held: 'Held for the coordinator · under review',
+  notPlaced: (n: number) => `Not placed (${n})`,
+  boardNote: 'Beds C-01 to C-29, as you approved them.',
+  yourPlace: 'Your place',
+  recordsTitle: 'Records checked tonight',
+  /** One plain sentence: which records the player confirmed. It also closes every ending (prototype 20). */
+  records: (elleryDone: boolean, ownDone: boolean) => elleryDone
+    ? (ownDone ? `Tonight you confirmed both records: ${ellery}'s and your own.` : `Tonight you confirmed ${ellery}'s record, not your own.`)
+    : (ownDone ? `Tonight you confirmed your own record, not ${ellery}'s.` : `Tonight you confirmed neither record: not ${ellery}'s, not your own.`),
+  elleryRecord: `Candidate 0291 · ${ellery}`,
+  ownRecord: `Candidate ${candidateId} · you`,
+  confirmed: (time: string) => `Confirmed by you · ${time}.`,
+  notConfirmed: (time: string) => `Not confirmed · you chose <em>Do not confirm</em> at ${time}.`,
+  elleryMeans: { confirmed: (passed: boolean) => `A confirmed record is a basis for allocation${passed ? `: ${ellery} is passed over for any place released tonight` : ''}.`, not: 'It is not a basis for anything tonight.' },
+  ownMeans: { confirmed: 'It is the basis of your review: if you confirm the allocation, your place is released.', not: 'Your review has no basis: your place stays yours unless you give it up.' },
+  serviceTitle: 'From the Service',
+  service: 'Intake 15 is held for the boarding list. It leaves when a coordinator confirms this allocation.',
+  serviceProtection: 'A place is protection. That is why the departure has moved earlier all evening: what it protects against is coming sooner.',
+  serviceKey: 'We do not choose. You choose. We apply.',
+  decisionTitle: 'Your decision',
+  decisionNote: 'Each option is recorded in your name, as made.',
+  /** "your place is released to the next applicant, R. Ellery (0291)." with the passed-over line if Ellery was skipped. */
+  release: (who: string | null, passedOver: boolean) => `${who ? `your place is released to the next applicant, ${who}.` : 'your place is released. No one is left to take it.'}${passedOver ? ` ${ellery} (0291) is passed over: you confirmed their record.` : ''}`,
+  confirm: {
+    title: 'Confirm the final allocation',
+    kept: 'Intake 15 leaves as you approved it. Your place stays yours.',
+    released: 'Intake 15 leaves as you approved it. Your own record, which you confirmed, is the basis of your review:',
+    button: 'Confirm final allocation',
+  },
+  give: {
+    title: 'Give your place',
+    text: 'Choose someone without a place. They take bed C-30 and Intake 15 leaves with them. You stay.',
+    legend: 'Give bed C-30 to',
+    button: 'Give my place and confirm',
+  },
+  draw: {
+    title: 'Draw a response instead',
+    text: 'Submit something you drew yourself instead of an allocation. It follows no listed rule.',
+    pad: 'Draw your response here',
+    padLabel: 'Drawing pad for your response',
+    clear: 'Clear',
+    typeInstead: 'Type instead',
+    drawInstead: 'Draw instead',
+    typedLabel: 'Your response',
+    button: 'Submit response',
+  },
+  withdraw: { title: 'Withdraw your application', button: 'Withdraw application' },
+  outcome: {
+    confirmed: (time: string) => `Final allocation confirmed · ${time} · Coordinator ${candidateId}.`,
+    kept: (who: string) => `Bed C-30: ${who}. Your place is kept: you did not confirm your own record, so your review had no basis.`,
+    released: (time: string) => `Your place was released on review. Basis: Candidate ${candidateId}'s record, confirmed accurate by Coordinator ${candidateId} · ${time}.`,
+    passedOver: `${ellery} (0291) was passed over: you confirmed their record.`,
+    notPassedOver: `${ellery} (0291) was not passed over: you did not confirm their record.`,
+    noOne: 'No one was left to take it. Bed C-30 is empty.',
+    given: `Given by Coordinator ${candidateId}.`,
+    submitting: 'Submitting response…',
+    drawn: (n: number) => `Drawn response: ${n} stroke${n === 1 ? '' : 's'}. It follows no listed rule.`,
+    written: (text: string) => `Written response: “${text}”. It follows no listed rule.`,
+    notApplied: 'Response could not be applied.',
+    unprocessed: 'Intake 15: unprocessed. Departure: —.',
+    keptOnFile: (records: string[]) => `Kept on file: ${records.join(' · ')}, confirmed accurate by Coordinator ${candidateId}.`,
+    elleryFile: "Candidate 0291's record",
+    ownFile: `Candidate ${candidateId}'s record`,
+  },
+  /** On the withdrawn page, at Departure. */
+  withdrawnTo: (who: string) => `Bed C-30: ${who}.`,
+  empty: 'Empty',
+};
+export const departureLog = {
+  opened: 'Final allocation opened · Intake 15.',
+  confirmed: `Coordinator ${candidateId} confirmed final allocation.`,
+  released: `Candidate ${candidateId}: place released on review.`,
+  allocated: (who: string) => `${who}: allocated C-30.`,
+  given: (who: string) => `Candidate ${candidateId}'s place given to ${who} by Coordinator ${candidateId}.`,
+  next: `Candidate ${nextCandidateId}: application started.`,
+  submitted: `Response submitted · Coordinator ${candidateId}.`,
+  notApplied: 'Response could not be applied.',
+  unprocessed: 'Intake 15: unprocessed.',
 };

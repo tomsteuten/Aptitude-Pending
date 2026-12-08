@@ -18,7 +18,24 @@ Claude reads this file, the story bible and `CLAUDE.md`, then:
 
 Questions come all at once, at the start, and only when a decision really belongs to the owner.
 
+## v2 (decided 8 December 2026)
+
+v2 is **prototype 20** (commit `db88f73`) with **the 5-minute version's truth** (prototype 30) added as a concrete ending: the player's emergency contact explains everything in plain words. The plan, its rules and the draft truth are in [`v2-plan.md`](v2-plan.md), which overrides this roadmap, the bible and the stage docs wherever they disagree. **The finish line:** three friends play it on their phones and tap *Send this to Tom*; fix only what tripped them up; then it's 1.0. No new stages, characters or mechanics before 1.0.
+
+| # | Phase | Result |
+|---|---|---|
+| 1 | **Restore prototype 20 as `main`**, bring the docs in line, Skip (`?dev`) in the live game. No player-facing change beyond prototype 20. Save `v31`, `package.json` 0.31.0. | Done |
+| 2 | **Wording.** The final text for every v2 change, in a *v2 changes* section at the end of each stage doc, the truth with all its variants in `stage-4.md`. The owner reads it on a phone and approves it before phase 3. | Written; awaiting the owner's approval |
+| 3 | **Build Stage 1 and the board changes.** | |
+| 4 | **Build the Stage 3 and 4 changes and the truth.** | |
+| 5 | **Send this to Tom:** after the next morning, a button that opens the phone's share sheet with a short run summary (never typed text), falling back to copying it. Nothing is sent automatically. | |
+| 6 | **Three friends play it**, then fix only what tripped them up, and it's 1.0. | |
+
+One-line prompts: *"Do phase N of docs/v2-plan.md and merge."*
+
 ## The 5-minute version (decided December 2026)
+
+*Superseded by v2 above; kept for the reasoning. Its truth is ported into v2.*
 
 Prototype 29 (the three-stage overhaul) was still too dense for its length: the owner and the AI playtesters lost track of names, numbers and rules, and the ending explained nothing. So the game is cut to about five minutes, with an explanation at the end:
 
@@ -89,7 +106,7 @@ So, for v1:
 
 | 14d | Fix pass on the allocation stage (prototype 28) | PR #33 |
 
-### Next: the 5-minute version
+### The 5-minute version (done; superseded by v2)
 
 | # | Phase | Done when |
 |---|---|---|

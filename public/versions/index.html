@@ -34,7 +34,7 @@
   <h1>Aptitude Pending · versions</h1>
   <p class="intro">Old prototypes, unchanged, so you can pick the build-up that works best. Each one keeps its own save. <b>Play with skip</b> adds a pink <b>Skip ▸</b> button that answers the current screen and moves on. “Screens” is roughly how many screens one run has.</p>
   <ol id="list"></ol>
-  <p class="note">Built by <code>scripts/build-prototypes.sh</code>. Each opening screen still shows its own build stamp. The live game at <a href="../">/Aptitude-Pending/</a> is prototype 30 and has its own save.</p>
+  <p class="note">Built by <code>scripts/build-prototypes.sh</code>. Each opening screen still shows its own build stamp. The live game at <a href="../">/Aptitude-Pending/</a> is v2: prototype 20, becoming prototype 20 with the 5-minute version’s truth (see <code>docs/v2-plan.md</code>). It has its own save, and takes <code>?dev</code> too.</p>
 </main>
 <script>
   const versions = [
@@ -46,7 +46,7 @@
     { n: '13', date: '29 Nov', screens: 24, text: 'Prototype 12 with the full sound pack, on by default.', jumps: [['Stage 2', 't=stage2'], ['Epilogue', 't=epilogue']] },
     { n: '20', date: '1 Dec', screens: 30, text: 'Adds the night shift (record checks), Ellery’s voicemail and a final Departure with four endings. The build your one human playtester called eerie.', jumps: [['Stage 2', 't=stage2'], ['Stage 3', 't=stage3'], ['Stage 4', 't=stage4'], ['Epilogue', 't=epilogue']] },
     { n: '28', date: '5 Dec', screens: 27, text: 'Last of the long versions. Shorter application, a proposed allocation to adjust, the Ellery encounter, the full ending.', jumps: [['Stage 2', 't=stage2'], ['Stage 3', 't=stage3'], ['Stage 4', 't=stage4'], ['Epilogue', 't=epilogue']] },
-    { n: '30', date: '6 Dec', screens: 14, text: 'The 5-minute version (the live game). Ends on the truth: Coordinator 0347 is your emergency contact.', jumps: [['Offer', 't=offer'], ['Ending', 't=end']] },
+    { n: '30', date: '6 Dec', screens: 14, text: 'The 5-minute version. Ends on the truth: Coordinator 0347 is your emergency contact.', jumps: [['Offer', 't=offer'], ['Ending', 't=end']] },
   ];
   const list = document.getElementById('list');
   for (const v of versions) {
