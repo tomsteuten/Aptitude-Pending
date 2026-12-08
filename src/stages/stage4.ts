@@ -8,8 +8,9 @@ import { portrait } from '../portrait';
 import { strokePath, padWidth, padHeight, type Signature } from '../signature';
 import {
   stage4Screens, offerOutcome, recordedAllocation, notPlaced, finalChoice, notApplied, lastCheck, ownConfirmed, elleryConfirmed, nextApplicant, releasedOnReview,
-  placeHolder, unappliedDelay, type Event, type State,
+  placeHolder, unappliedDelay, truthAvailable, type Event, type State,
 } from '../state';
+import { arrivalBlock } from './truth';
 import { button, hhmm, escape, you, noticeSlot, restartLink } from '../ui';
 import { strikeAttrs } from '../ui/strike';
 import { setLevel } from '../sound';
@@ -89,7 +90,7 @@ function recordsSection(s: State) {
 }
 
 const serviceBlock = () => `<section class="service" aria-labelledby="service-title"><h2 id="service-title">${t.serviceTitle}</h2>
-  <p>${t.service}</p><p>${t.serviceProtection}</p><p class="service-key"><strong>${t.serviceKey}</strong></p></section>`;
+  <p>${t.service}</p><p>${t.serviceSeat}</p><p class="service-key"><strong>${t.serviceKey}</strong></p></section>`;
 
 // ---- Your decision ---------------------------------------------------------------------------------------------
 /** Who the player has chosen to give bed C-30 to (this page view). */
@@ -135,7 +136,8 @@ export function passedLine(s: State): string | null {
   if (n.passedOver) return t.outcome.passedOver;
   return n.to === elleryIndex ? t.outcome.notPassedOver : null;
 }
-const finish = () => `<p class="caption">${recordedAsApplied}</p><div class="actions">${button('Continue →', 'morning', true)}</div>${restartLink()}`;
+/** Under every ending: the contact gets in touch (v2), in place of Continue. */
+const finish = (s: State) => `<p class="caption">${recordedAsApplied}</p>${truthAvailable(s) ? arrivalBlock(s) : `<div class="actions">${button('Continue →', 'morning', true)}</div>`}${restartLink()}`;
 /** The player's drawn response, in their own ink, as an image with its text on the page. */
 function responseFigure(r: Signature) {
   const art = r.kind === 'drawn'
@@ -145,7 +147,7 @@ function responseFigure(r: Signature) {
 function unappliedResult(s: State) {
   const files = [...(lastCheck(s, false)?.confirmed ? [t.outcome.elleryFile] : []), ...(ownConfirmed(s) ? [t.outcome.ownFile] : [])];
   return `<p class="not-applied" id="not-applied" tabindex="-1"><span class="tag amber">${t.outcome.notApplied}</span></p>
-  <p>${t.outcome.unprocessed}</p>${files.length ? `<p class="caption">${t.outcome.keptOnFile(files)}</p>` : ''}<p class="records-line">${recordsLine(s)}</p>${finish()}`;
+  <p>${t.outcome.unprocessed}</p>${files.length ? `<p class="caption">${t.outcome.keptOnFile(files)}</p>` : ''}<p class="records-line">${recordsLine(s)}</p>${finish(s)}`;
 }
 function outcome(s: State) {
   const f = final(s)!;
@@ -166,7 +168,7 @@ function outcome(s: State) {
     lines.push(h === null ? t.outcome.noOne : t.withdrawnTo(holderName(h as number)));
   } else lines.push(t.outcome.kept(t.you(you(s))));
   return `<section class="outcome" id="outcome" tabindex="-1" aria-labelledby="outcome-title"><h2 id="outcome-title" class="visually-hidden">${t.decisionTitle}</h2>
-  <p class="notice"><strong>${t.outcome.confirmed(hhmm(f.at))}</strong>${lines.map(l => `<span>${l}</span>`).join(' ')}</p><p class="records-line">${recordsLine(s)}</p>${finish()}</section>`;
+  <p class="notice"><strong>${t.outcome.confirmed(hhmm(f.at))}</strong>${lines.map(l => `<span>${l}</span>`).join(' ')}</p><p class="records-line">${recordsLine(s)}</p>${finish(s)}</section>`;
 }
 
 function page(s: State) {

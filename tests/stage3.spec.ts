@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 // Stage 3, the night shift (prototype 17: the audit and pre-departure checks merged), and the epilogue that follows it.
 // Wording in docs/stage-3.md.
-const key = 'aptitude-pending:v32';
+const key = 'aptitude-pending:v33';
 const feed = (page: Page) => page.locator('#feed');
 const departure = (page: Page) => page.locator('#dep-board');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -128,7 +128,12 @@ test("coordinator records open in place by keyboard; 0402's is logged once, with
   await expect(record(page, '0291')).toContainText("I'd be the one choosing.");
   await expect(record(page, '0291')).toContainText('Declined');
   await record(page, '0347').getByRole('button', { name: 'Open record' }).click();
-  await expect(record(page, '0347')).toContainText(/Allocated · departed with Intake 14 at \d{2}:\d{2}/);
+  // v2: 0347 never left, and the Service cannot approve anything on its own.
+  await expect(record(page, '0347')).toContainText('Offer accepted · on duty');
+  await expect(record(page, '0347')).toContainText('ApprovalsIntake 14 · 30 boarded');
+  await expect(record(page, '0347')).toContainText('StatusOn duty');
+  await expect(record(page, '0347')).not.toContainText('departed');
+  await expect(record(page, '0347')).not.toContainText('(auto)');
   await expect(page.locator('#progress')).toContainText('3 / 3');
   await page.reload();
   await expect(page.locator('#progress')).toContainText('3 / 3');
@@ -269,10 +274,9 @@ test("the sting: the player's own record, the reservation struck through; then 0
   const message = page.locator('#cliffhanger .message');
   await expect(message).toContainText('Message from Coordinator 0347');
   await expect(message.locator('q')).toHaveText("It's fine here. You'll see. Accept.");
-  // Sent before 0347 departed with Intake 14: both times are on the message.
-  const meta = (await message.locator('.caption').textContent())!;
-  const [, sent, left] = /^Sent (\d{2}:\d{2}) · Allocated · departed with Intake 14 at (\d{2}:\d{2})$/.exec(meta)!;
-  expect(sent < left).toBe(true);
+  // v2: sent when it arrives; the odd timestamp and 0347's departure are gone.
+  await expect(message.locator('.caption')).toHaveText(/^Sent \d{2}:\d{2}$/);
+  const sent = await message.locator('.caption').textContent();
   await expect(page.getByRole('heading', { name: 'Final allocation: now.' })).toBeVisible();
   await expect(page.locator('#cliffhanger')).toContainText('Intake 15 · 19:20 · held for the boarding list');
   await expect(departure(page)).toContainText('held for the boarding list');
@@ -284,6 +288,7 @@ test("the sting: the player's own record, the reservation struck through; then 0
   await page.reload();
   await expect(page.getByRole('button', { name: 'Confirm accuracy' })).toHaveCount(0);
   await expect(page.locator('#cliffhanger .message')).toBeVisible();
+  await expect(page.locator('#cliffhanger .message .caption')).toHaveText(sent!); // the time it arrived, kept
   await expect(page.getByRole('heading', { name: 'Final allocation: now.' })).toBeVisible();
 });
 
@@ -369,15 +374,18 @@ test('approving Stage 2 is not an ending', async ({ page }) => {
   await heading(page, 'Allocation submitted');
 });
 
-test('withdrawing in Stage 3 is an ending: Continue opens the next morning at once, and it cannot be resumed after', async ({ page }) => {
+test('withdrawing in Stage 3 is an ending: the contact gets in touch, then the next morning, and it cannot be resumed after', async ({ page }) => {
   await page.clock.install({ time: evening(22, 0) });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?t=stage3');
   await page.getByRole('button', { name: 'Withdraw application' }).click();
   await expect(page.getByRole('button', { name: 'Resume application' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Start a new application' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open it' }).click();
   await page.getByRole('button', { name: 'Continue →' }).click();
   await heading(page, 'The next morning');
-  await expect(page.locator('.message q')).toHaveText("They gave me your place. I didn't go. 0419 started at six.");
+  // v2: the seat is released to the next applicant, and Ellery takes a seat that costs no one else theirs.
+  await expect(page.locator('#ellery-message q')).toHaveText("They gave me your place. I'm going. My neighbour has the bees. I'm sorry it was yours.");
   await page.getByRole('button', { name: 'View your application' }).click();
   await heading(page, 'Application withdrawn');
   await expect(page.getByRole('button', { name: 'Resume application' })).toHaveCount(0);
@@ -490,7 +498,7 @@ test('Stage 3 playthrough screenshots, desktop and phone', async ({ browser }) =
 
 // ---- Consistency -------------------------------------------------------------------------------------------
 
-test("Intake 14's departure is one fixed time: the timetable, 0347's record and 0347's message agree", async ({ page }) => {
+test("Intake 14's departure is one fixed time on the timetable; 0347's record and message no longer say 0347 left with it", async ({ page }) => {
   await page.clock.install({ time: evening(20, 0) });
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
@@ -534,7 +542,8 @@ test("Intake 14's departure is one fixed time: the timetable, 0347's record and 
   await page.getByRole('button', { name: 'Begin Assignment 3' }).click();
   await page.getByRole('button', { name: 'Begin' }).click();
   await record(page, '0347').getByRole('button', { name: 'Open record' }).click();
-  await expect(record(page, '0347')).toContainText(`departed with Intake 14 at ${time}`);
+  await expect(record(page, '0347')).toContainText('Intake 14 · 30 boarded');
+  await expect(record(page, '0347')).not.toContainText(time);
   await page.getByRole('button', { name: 'Continue to record check' }).click();
   await page.getByRole('button', { name: 'Do not confirm' }).click();
   await next(page).click();
@@ -542,5 +551,5 @@ test("Intake 14's departure is one fixed time: the timetable, 0347's record and 
   await next(page).click();
   await page.getByRole('button', { name: 'Do not confirm' }).click();
   await cont(page).click();
-  await expect(page.locator('#cliffhanger .message .caption')).toContainText(`departed with Intake 14 at ${time}`);
+  await expect(page.locator('#cliffhanger .message .caption')).toHaveText(/^Sent \d{2}:\d{2}$/);
 });

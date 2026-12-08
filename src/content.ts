@@ -367,20 +367,24 @@ export const epilogue = {
   eyebrow: 'Overnight',
   title: 'The next morning',
   departed: (date: string, boarded: number) => `Intake 15 departed at 05:40 · ${date}. It was held for the boarding list. ${boarded} boarded.`,
-  aboard: `Candidate ${candidateId} was on it.`,
+  /** v2: the player never boards. After Coordinator with the seat kept. */
+  reserved: 'Bed C-30 stayed reserved for the coordinator.',
   notDeparted: 'Intake 15 did not depart. Its allocation remains unprocessed.',
   next: `Candidate ${nextCandidateId} started the assessment at 06:12.`,
   from: 'Message from R. Ellery (0291)',
+  /** v2: nobody who boards is heard from again, so Ellery's note, when they have gone, was sent before. */
+  sentBefore: 'sent 05:31, before Intake 15 departed',
+  /** v2: the Item 03 person who got no place and is still here. */
+  chosenFrom: (who: string) => `Message from ${who}`,
+  chosenLine: 'Nobody who left on Intake 14 is answering.',
   /** Ellery's line, by ending: the first that fits (docs/stage-4.md). Ellery takes a place only if it cost no one else theirs. */
   ellery: {
-    withdrawn: "They gave me your place. I didn't go. 0419 started at six.",
     unapplied: "Nothing went. Not them, not us. I don't know yet if that's good. I'm still here.",
     unappliedConfirmed: "Nothing went. Not them, not us. I don't know yet if that's good. My record's still on file. You confirmed it.",
-    given: "You gave me yours, not someone else's. So I went. My neighbour has the bees.",
-    givenConfirmed: "You confirmed my record, then gave me your place. I went. I don't know what to call that.",
-    released: "They gave me your place. I went. My neighbour has the bees. I'm sorry it was yours.",
+    given: "You gave me yours, not someone else's. So I'm going. My neighbour has the bees.",
+    givenConfirmed: "You confirmed my record, then gave me your place. I'm going. I don't know what to call that.",
+    released: "They gave me your place. I'm going. My neighbour has the bees. I'm sorry it was yours.",
     placed: "You put me on it. I didn't go. Neither did you. 0419 started at six.",
-    placedYouWent: "You put me on it. I didn't go. You did. 0419 started at six.",
     kept: "You kept your place. I'd have wanted to, too. 0419 started at six.",
     keptConfirmed: "You kept your place. You confirmed my record first. 0419 started at six.",
     gave: (who: string) => `You gave your place to ${who}. Good. Someone should have it. 0419 started at six.`,
@@ -460,7 +464,7 @@ export const nightShift = {
 export interface CoordinatorRecord { id: string; name: string | null; portrait: string; out: boolean; summary: string }
 export const coordinatorRecords: CoordinatorRecord[] = [
   { id: '0291', name: ellery, portrait: ellery, out: true, summary: 'Offer declined' },
-  { id: '0347', name: null, portrait: 'Coordinator 0347', out: false, summary: 'Offer accepted · allocated' },
+  { id: '0347', name: null, portrait: 'Coordinator 0347', out: false, summary: 'Offer accepted · on duty' },
   { id: '0402', name: null, portrait: 'Coordinator 0402', out: true, summary: 'Offer accepted · released · last response could not be applied' },
 ];
 export const recordsPage = {
@@ -471,8 +475,7 @@ export const recordsPage = {
   ellery: [['Offered', 'Allocation coordinator · Intake 13'], ['Response', 'Declined']] as [string, string][],
   elleryReason: "I'd be the one choosing.",
   elleryStatus: (bed: string | null) => `Applicant · Intake 15 · ${bed ? `allocated: ${bed}` : 'notified: no place'}`,
-  watcher: [['Offered', 'Allocation coordinator · Intake 14'], ['Response', 'Accepted'], ['Approvals', '29 · Approved (auto)']] as [string, string][],
-  watcherStatus: (time: string) => `Allocated · departed with Intake 14 at ${time}`,
+  watcher: [['Offered', 'Allocation coordinator · Intake 14'], ['Response', 'Accepted'], ['Approvals', 'Intake 14 · 30 boarded'], ['Status', 'On duty']] as [string, string][],
   released: [['Offered', 'Allocation coordinator · Intake 15'], ['Response', 'Accepted, then withdrawn']] as [string, string][],
   lastResponse: 'Item 09 · drawn by the candidate',
   drawing: 'Drawn response: seven strokes. It follows no listed rule.',
@@ -481,11 +484,11 @@ export const recordsPage = {
   end: 'No further entries.',
   continue: 'Continue to record check →',
 };
-/** 0347's message, sent before 0347 departed (Stage 3's open question). */
+/** 0347's message (Stage 3's open question: who 0347 is, and where "here" is). */
 export const watcherMessage = {
   from: `Message from Coordinator ${watcher}`,
   text: "It's fine here. You'll see. Accept.",
-  meta: (sent: string, departed: string) => `Sent ${sent} · Allocated · departed with Intake 14 at ${departed}`,
+  meta: (sent: string) => `Sent ${sent}`,
 };
 /** The record check, used twice: Candidate 0291's record, then the player's own (the sting). */
 export const recordCheck = {
@@ -566,8 +569,8 @@ export const departure = {
   declined: 'Bed C-30 is held for the coordinator. Tonight, that is you.',
   board: 'Block C',
   you: (name: string) => `Candidate ${candidateId} · ${name}`,
-  reserved: 'Reserved · under review',
-  held: 'Held for the coordinator · under review',
+  reserved: 'Reserved for the coordinator, on completion of duties · under review',
+  held: 'Held for the coordinator, on completion of duties · under review',
   notPlaced: (n: number) => `Not placed (${n})`,
   boardNote: 'Beds C-01 to C-29, as you approved them.',
   yourPlace: 'Your place',
@@ -584,7 +587,8 @@ export const departure = {
   ownMeans: { confirmed: 'It is the basis of your review: if you confirm the allocation, your place is released.', not: 'Your review has no basis: your place stays yours unless you give it up.' },
   serviceTitle: 'From the Service',
   service: 'Intake 15 is held for the boarding list. It leaves when a coordinator confirms this allocation.',
-  serviceProtection: 'A place is protection. That is why the departure has moved earlier all evening: what it protects against is coming sooner.',
+  /** v2: the Service says once, plainly, what the coach is for. */
+  serviceSeat: 'A place is a seat on the coach. The departure has moved earlier all evening because the Interruption is coming sooner.',
   serviceKey: 'We do not choose. You choose. We apply.',
   decisionTitle: 'Your decision',
   decisionNote: 'Each option is recorded in your name, as made.',
@@ -645,4 +649,70 @@ export const departureLog = {
   submitted: `Response submitted · Coordinator ${candidateId}.`,
   notApplied: 'Response could not be applied.',
   unprocessed: 'Intake 15: unprocessed.',
+};
+
+// ---- v2 phase 4: the truth, after every ending (see docs/stage-4.md#the-truth) ----------------------------------
+/** How the contact gets in touch, by Item 07 (0: In writing, 1: By phone, 2: In person, 3: Through someone else).
+ * Every `c` here is the emergency contact's name, already escaped. */
+export const arrival = {
+  /** After Intake 15's departure at 05:40 (after Unapplied, when nothing departed, the same time). */
+  time: '05:52',
+  lines: [() => 'You have a letter.', (c: string) => `Missed call · ${c}`, (c: string) => `${c}: I'm outside.`, (c: string) => `Message from Coordinator ${watcher}, on behalf of ${c}.`],
+  buttons: ['Open it', 'Open it', 'Open the door', 'Open it'],
+};
+export const truth = {
+  eyebrow: (c: string) => `From ${c}`,
+  titles: [() => 'A letter · delivered by hand', (c: string) => `Voicemail · ${c} · transcribed`, () => 'At the door', (c: string) => `Message from Coordinator ${watcher} · on behalf of ${c}`],
+  /** In person: the thread already received, then their words. */
+  outside: ["I'm outside.", "Don't go to the departure point."],
+  says: (c: string) => `${c} says:`,
+  first: (c: string) => `It's ${c}. I'm Coordinator ${watcher}.`,
+  firstRelayed: (c: string) => `Coordinator ${watcher} is me. It's ${c}.`,
+  posting: 'They sent me the posting this morning. I came last, so they offered me the job, and I took it. Then I referred you, so your application would come to me.',
+  coach: "The coach doesn't save anyone. It's how the Interruption takes them. Everyone with a place goes, and nobody hears from them again. Everyone without one stays. Ellery's sister, Mara, had a place.",
+  changed: (chosen: string, gone: string) => `I changed your answer. ${chosen} got no place, so ${chosen} is still here. ${gone} went with Intake 14.`,
+  neither: "You didn't choose anyone. I couldn't record that, so I recorded J. Okonkwo. M. Haddad is still here.",
+  scored: "Answers that don't match can't be scored, so you came last. On Item 08 I took a figure off your answer, too. That was a seat on Intake 15. Without it there'd have been a seat for everyone, you included. Last is safe. And last is who they offer the job to.",
+  reserved: "Coordinators stay while they're needed. Your seat is only reserved for when they're done with you. Ellery knew. That's why they told you not to accept. I told you to accept, because it kept you here.",
+  moved: 'When you gave Ellery a bed, I moved them back. That was me too.',
+  declined: 'You said no, and they kept you anyway. They always need someone to sign.',
+  /** Item 05, as the contact says it. */
+  rules: ['order of application', 'assessment score', 'greatest need', 'a lottery'],
+  endings: {
+    kept: (n: number, rule: string) => `You signed. ${n} went tonight, in the order you chose: ${rule}. You're still here, and so am I, until they're done with us. I'm sorry. I couldn't find a way that didn't cost anyone.`,
+    released: (taker: string | null, ellery: boolean, n: number) => `You told them the truth about yourself, so they released your seat. ${taker === null ? 'Nobody was left to take it.' : `It went to ${taker}.${ellery ? ` ${followsMara}` : ''}`} ${n} went tonight, in your order. But you'll never be on a coach.`,
+    exchange: (taker: string, again: string, ellery: boolean) => `You gave your seat to ${taker}. ${again} went tonight.${ellery ? ` ${followsMara}` : ''} You don't have a seat any more. You'll never be on a coach.`,
+    unapplied: "You drew your own mark. It couldn't be applied, so nobody went tonight. Thirty people are still here because of you. Someone has to answer for it, and that's me. They've put me on the next coach. Don't come to the departure point. Please.",
+    withdraw: (taker: string | null, again: string, ellery: boolean) => taker === null
+      ? "You withdrew. Nobody was left to take your seat. You're not a coordinator any more, and you'll never have a seat."
+      : `You withdrew, so your seat went to ${taker}. You're not a coordinator any more, and you'll never have a seat. It cost ${again}.${ellery ? ` ${followsMara}` : ''}`,
+    withdrawEarly: (taker: string | null, again: string, ellery: boolean) => taker === null
+      ? "You withdrew before it was over. Nobody was left to take your seat. Someone still had to sign for Intake 15, so I did. You'll never have a seat now."
+      : `You withdrew before it was over, so your seat went to ${taker}. Someone still had to sign for Intake 15, so I did. You'll never have a seat now. It cost ${again}.${ellery ? ` ${followsMara}` : ''}`,
+  },
+  /** By relationship, in the order of the About you options. `f` is ", {first}" or empty. */
+  closing: [
+    (f: string) => `I wasn't losing you to a form${f}.`,
+    (f: string) => `I've signed things for you since you were five${f}. One more.`,
+    (f: string) => `You looked after me${f}. My turn.`,
+    (f: string) => `You'd have done it for me${f}. You'd have been worse at it.`,
+    (f: string) => `You put me down as your emergency${f}. So I treated it as one.`,
+    (f: string) => `You put my name down${f}. I took it seriously.`,
+  ],
+  log: (c: string) => `${c} is Coordinator ${watcher}.`,
+};
+/** Said wherever the seat went to R. Ellery. */
+const followsMara = 'Ellery wanted to find Mara. Now they will, wherever that is.';
+/** Their record: a portal record card, no portrait (the contact is a name the player typed). */
+export const contactRecord = {
+  title: `Coordinator ${watcher}`,
+  rows: (c: string): [string, string][] => [
+    ['Name', `<strong>${c}</strong> · emergency contact of Candidate ${candidateId}`],
+    ['Applied', 'this morning · ranked last'],
+    ['Offered', 'Allocation coordinator · Intake 14 · accepted'],
+    ['Referred', `Candidate ${candidateId}`],
+    ['Recorded', `Item 03 · Item 08 · Candidate ${candidateId}`],
+  ],
+  status: 'Status',
+  statuses: { kept: `On duty, with Coordinator ${candidateId}`, unapplied: '<strong>Allocated · Intake 16</strong>', other: 'On duty' },
 };

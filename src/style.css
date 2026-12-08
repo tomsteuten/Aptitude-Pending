@@ -629,3 +629,26 @@ table.allocated-beds th,table.allocated-beds td{padding:6px 12px}
   .ghost{display:none}
   .spinner,.bar span{animation:none!important}
 }
+
+/* ---- v2 phase 4: the arrival and the truth (docs/stage-4.md#the-truth) ---- */
+.arrival{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s-1) var(--s-3);font-size:15px}
+.arrival strong{display:inline}
+.arrival time{color:var(--muted);font-variant-numeric:tabular-nums}
+.truth-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-3);padding:var(--s-4) var(--s-5);margin:var(--s-4) 0;box-shadow:var(--shadow-1)}
+.letter{background:#f8f4e8;border:1px solid #e6dfcc;padding:var(--s-5) var(--s-6);border-radius:var(--r-1);color:#2f3b36;font-family:'Bradley Hand','Segoe Print','Snell Roundhand',var(--font-words);font-size:18px;line-height:1.7;box-shadow:var(--shadow-2);margin:var(--s-4) 0}
+.letter p,.truth-words p,.speech p{margin:0 0 var(--s-4)}
+.letter p:last-child,.truth-words p:last-child,.speech p:last-child{margin-bottom:0}
+.truth-words p{font-family:var(--font-words);font-size:16px;line-height:1.6}
+.speech p{font-family:var(--font-words);font-size:17px;line-height:1.6;padding-left:var(--s-4);border-left:3px solid var(--line-strong)}
+.says{font-weight:600;margin-top:var(--s-4)}
+.thread{display:flex;flex-direction:column;gap:var(--s-2);margin:var(--s-4) 0}
+.msg{max-width:min(560px,92%);background:var(--surface-3);border-radius:var(--r-3) var(--r-3) var(--r-3) var(--r-1);padding:var(--s-2) var(--s-4)}
+.msg p{margin:0;font-family:var(--font-words);font-size:16px}
+.msg .from{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.record-card h2{margin:0 0 var(--s-2);font-size:18px}
+.record-card .fields{margin:0}
+.coordinator{border-left:4px solid var(--peer)}
+@media(max-width:700px){
+  .letter{padding:var(--s-3) var(--s-4);font-size:17px}
+  .truth-card{padding:var(--s-3) var(--s-4)}
+}

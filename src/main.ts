@@ -5,7 +5,8 @@ import { strokePath, pointCount, maxStrokes, maxPoints, padWidth, padHeight } fr
 import { setSound, isOn, preference, unlock, isUnlocked, setLoops, setHidden, cue, rememberOn, soundState } from './sound';
 import {
   initial, restore, reduce, storageKey, startedAt, isItem, canWithdraw, canSubmitAbout, dayOneEndedAt, onStage2, playtestDay1, playtestStage2, playtestStage3, playtestEnding,
-  departureAt, coachNamed, departedAt, endedAt, epilogueSeen, onlineCount, freshMove, approved, currentStage, finalChoice, notApplied, ending, type Action, type State, type Event,
+  departureAt, coachNamed, departedAt, endedAt, epilogueSeen, onlineCount, freshMove, approved, currentStage, finalChoice, notApplied, ending, truthSeen, truthAvailable, newsMethod,
+  playtestTruth, truthEndings, type TruthEnding, type Action, type State, type Event,
 } from './state';
 import { pad, feedTime, noticeText, clock, hhmm, attachmentView } from './ui';
 import { bell, refreshBell, toggleBell, bellOpen, notifications, toast, clearToasts } from './ui/notify';
@@ -18,6 +19,7 @@ import { stage1, signatureRegion, setTypingSignature, previousResponse } from '.
 import { stage2, bindStage2 } from './stages/stage2';
 import { stage3 } from './stages/stage3';
 import { stage4, bindStage4, refreshResponse, responseStroke } from './stages/stage4';
+import { truthStage, revealOnOpen } from './stages/truth';
 import { epilogueStage } from './stages/epilogue';
 import type { Context, Stage } from './stages/types';
 
@@ -26,7 +28,7 @@ let storageAvailable = true;
 let state: State = initial(Date.now());
 try { state = restore(localStorage.getItem(storageKey), Date.now()); } catch { storageAvailable = false; }
 
-const stages: Stage[] = [stage1, stage2, stage3, stage4, epilogueStage];
+const stages: Stage[] = [stage1, stage2, stage3, stage4, truthStage, epilogueStage];
 /** The stage that owns a screen. While withdrawn, the stage being resumed. */
 const stageOf = (s: State): Stage => { const where = s.screen === 'withdrawn' && s.resumeScreen ? s.resumeScreen : s.screen; return stages.find(d => d.screens.includes(where)) ?? stage1; };
 const button = (text: string, action: string, primary = false) => `<button type="button" data-action="${action}" class="${primary ? 'primary' : 'secondary'}">${text}</button>`;
@@ -57,9 +59,13 @@ function send(action: Action, redraw = true) {
     // record checks. Every other answer is an ordinary log line: the soft tick. (It printed after every item until v2.)
     else if (added.some(e => (e.type === 'applied' && printed.includes(e.item)) || e.type === 'submitted' || e.type === 'checked')) cue('print');
     else if (added.some(e => activity(e).length)) cue('tick');
+    // v2: after an ending, a missed call from the contact buzzes, a moment after the ending's own sound.
+    if (added.some(e => (e.type === 'final' && e.ending !== 'unapplied') || e.type === 'unapplied' || e.type === 'withdrawn') && truthAvailable(state) && newsMethod(state) === 1) cue('buzz', arrivalBuzzMs);
   }
 }
 const stampAfterMs = 700;
+/** The arrival's phone buzz waits for the ending's stamp (or result) to finish. */
+const arrivalBuzzMs = 1200;
 /** The Stage 1 items with a receipt: the printer plays when they are applied. */
 const printed: string[] = ['choice', 'm2'];
 const announce = (text: string) => { const el = document.querySelector('#announce'); if (el) el.textContent = text; };
@@ -133,7 +139,7 @@ function focusSoundToggle() {
 let chipShown = false, cardShown = false;
 function syncSound() {
   // The hum plays from Start application, cuts to silence at the Stage 2 approval, and is silent the next morning.
-  setLoops({ hum: !secondary && startedAt(state) !== null && !approved(state) && state.screen !== 'epilogue', typing: !!app.querySelector('.mail.typing'),
+  setLoops({ hum: !secondary && startedAt(state) !== null && !approved(state) && state.screen !== 'epilogue' && state.screen !== 'truth', typing: !!app.querySelector('.mail.typing'),
     coach: !secondary && state.screen === 's4-final' && !finalChoice(state) });
   const chip = !!app.querySelector('.viewing'), card = !!app.querySelector('.dep-card .actions');
   if (chip && !chipShown) cue('joined');
@@ -158,7 +164,7 @@ function pillText(): DepartureText {
   const end = endedAt(state);
   // After the Unapplied ending Intake 15 stays unprocessed: no departure time at all.
   if (ending(state) === 'unapplied' && notApplied(state)) return { departed: false, time: '—', from: null, held: false };
-  if (end !== null && epilogueSeen(state)) return { departed: true, time: hhmm(departedAt(end)), from: null, held: false };
+  if (end !== null && (truthSeen(state) || epilogueSeen(state))) return { departed: true, time: hhmm(departedAt(end)), from: null, held: false };
   const at = departureAt(state, now);
   // Until Item 03 the header is the posting's closing time: a real job ad doesn't mention a coach.
   if (!coachNamed(state)) return { departed: false, time: clock(at, now), from: null, held: false, closing: now >= at ? 'closed' : 'open' };
@@ -257,6 +263,7 @@ app.addEventListener('click', e => {
   else if (action === 'sign-clear') { state = reduce(state, { type: 'sign', signature: null }); save(); refreshSignature('[data-action="sign-type"]'); }
   else if (action === 'reset') { if (confirm(restart.confirm)) { try { localStorage.removeItem(storageKey); } catch { /* storage unavailable */ } state = initial(now); save(); render(); document.title = titles.normal; } }
   else if (action === 'begin') { send({ type: 'begin', now }); scrollTo(0, 0); }
+  else if (action === 'truth') { if (!truthSeen(state)) revealOnOpen(); send({ type: 'truth', now }); scrollTo(0, 0); }
   else if (action === 'morning') { send({ type: 'epilogue', now }); scrollTo(0, 0); }
   else if (action === 'confirm') { send({ type: 'confirm', now }, true); document.querySelector<HTMLElement>('#confirmed')?.focus(); }
   else if (action === 'next') { send({ type: 'next', now, considered: strongestConsidered(now) }); scrollTo(0, 0); }
@@ -450,10 +457,26 @@ if (switches === 'stage4' || switches === 'stage4-declined') {
     save();
   }
 }
-/** `?t=epilogue` shows the next morning straight away, filling in an ending first if needed. */
+/** `?t=truth` opens the truth straight away, in a fresh run, with its variants (docs/stage-4.md#playtest-switches-phase-4). */
+if (switches === 'truth') {
+  const q = new URLSearchParams(location.search);
+  const index = (name: string, list: string[], fallback: number) => { const i = list.indexOf(q.get(name) ?? ''); return i < 0 ? fallback : i; };
+  const e = q.get('ending');
+  state = playtestTruth(Date.now(), zone(), {
+    ending: truthEndings.includes(e as TruthEnding) ? e as TruthEnding : 'coordinator', declined: q.has('declined'), moved: q.has('moved'), name: 'Sam',
+    news: index('via', ['writing', 'phone', 'person', 'someone'], 0), relationship: index('rel', ['partner', 'parent', 'child', 'sibling', 'friend', 'other'], 4),
+    choice: index('chose', ['haddad', 'okonkwo', 'neither', 'refer'], 0),
+  });
+  revealOnOpen();
+  save();
+}
+/** `?t=epilogue` shows the next morning straight away, filling in an ending (and the truth) first if needed. */
 if (switches === 'epilogue') {
   if (endedAt(state) === null) state = playtestEnding(Date.now(), zone());
-  state = reduce(state, { type: 'epilogue', now: Date.now() });
+  if (state.screen !== 'epilogue') {
+    state = reduce(state, { type: 'truth', now: Date.now() });
+    state = reduce(state, { type: 'epilogue', now: Date.now() });
+  }
   save();
 }
 /** Playtest switches that fill in earlier stages leave nothing unread. */

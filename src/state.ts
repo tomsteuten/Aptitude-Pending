@@ -2,14 +2,15 @@
 import { details, aboutQuestions, contactMax, example, items, recordedChoice, cardRecorded, bedCount, applicants, elleryIndex, type ItemId } from './content';
 import { validSignature, type Signature } from './signature';
 
-export const saveVersion = 32;
-export const storageKey = 'aptitude-pending:v32';
+export const saveVersion = 33;
+export const storageKey = 'aptitude-pending:v33';
 export const stage1Screens = ['posting', 'about', 'example', 'avail', 'judge', 'choice', 'receipt', 'rota', 'criterion', 'm1', 'news', 'm2', 'tile', 'm3', 'status', 'offer', 'assignment', 'returned', 'withdrawn'] as const;
 export const stage2Screens = ['s2-brief', 's2-messages', 's2-timetable', 's2-board', 's2-end'] as const;
 export const stage3Screens = ['s3-brief', 's3-records', 's3-record', 's3-call', 's3-end'] as const;
 export const stage4Screens = ['s4-final'] as const;
+export const truthScreens = ['truth'] as const;
 export const epilogueScreens = ['epilogue'] as const;
-export const screens = [...stage1Screens, ...stage2Screens, ...stage3Screens, ...stage4Screens, ...epilogueScreens] as const;
+export const screens = [...stage1Screens, ...stage2Screens, ...stage3Screens, ...stage4Screens, ...truthScreens, ...epilogueScreens] as const;
 export type Screen = typeof screens[number];
 export type Stage2Screen = typeof stage2Screens[number];
 export const isStage2Screen = (v: unknown): v is Stage2Screen => (stage2Screens as readonly unknown[]).includes(v);
@@ -56,7 +57,8 @@ export type Event =
   | { type: 'departure'; at: number; from: number; to: number; reason: 'stage' | 'away' | 'sharp'; stage: number | null }
   // Stage 2 (prototype 10). Each stage's events follow its 'stage' event; a replay adds another.
   /** 'approved': the player approved this attempt's submitted allocation (since prototype 18), completing Stage 2. */
-  | { type: 'auto' | 'approved' | 'epilogue'; at: number }
+  /** 'truth' (v2 phase 4): the contact's words opened, after an ending. */
+  | { type: 'auto' | 'approved' | 'epilogue' | 'truth'; at: number }
   | { type: 'stage'; at: number; stage: 2 | 3 | 4; replay: boolean }
   /** `seenAt`: when the player first pointed at or focused a reply button; the applicant saw the reply from then. */
   | { type: 'replied'; at: number; from: number; chose: boolean; seenAt: number }
@@ -96,7 +98,7 @@ export type Notice = { kind: 'changed'; item: ItemId } | { kind: 'considered'; i
   | { kind: 'away'; duration: number; moved: [number, number] | null };
 
 export interface State {
-  version: 32;
+  version: 33;
   screen: Screen;
   name: string;
   /** The emergency contact's first name, as typed on About you (v2). */
@@ -104,7 +106,7 @@ export interface State {
   signature: Signature | null;
   nameDrafts: string[];
   commentChanged: boolean;
-  /** While the epilogue is shown, the ending it returns to. */
+  /** While the truth or the epilogue is shown, the ending it returns to. */
   epilogueFrom: Screen | null;
   about: Record<string, number>;
   exampleAnswer: number | null;
@@ -127,7 +129,7 @@ export interface State {
 }
 
 export const initial = (now: number): State => ({
-  version: 32, screen: 'posting', name: '', contact: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], noticed: [], response: null, events: [],
+  version: 33, screen: 'posting', name: '', contact: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], noticed: [], response: null, events: [],
 });
 
 export type Action =
@@ -138,7 +140,7 @@ export type Action =
   | { type: 'example'; value: number }
   | { type: 'answer'; value: number; now: number }
   | { type: 'next'; now: number; considered?: { option: number; ms: number } | null }
-  | { type: 'accept' | 'decline' | 'confirm' | 'withdraw' | 'resume' | 'hidden' | 'comment' | 'second-window' | 'leave-epilogue' | 'begin' | 'epilogue' | 'not-applied'; now: number }
+  | { type: 'accept' | 'decline' | 'confirm' | 'withdraw' | 'resume' | 'hidden' | 'comment' | 'second-window' | 'leave-epilogue' | 'begin' | 'truth' | 'epilogue' | 'not-applied'; now: number }
   | { type: 'respond'; response: Signature | null }
   | { type: 'final'; now: number; ending: FinalEnding; to?: number }
   | { type: 'visible'; now: number }
@@ -164,7 +166,7 @@ export const criterion = (s: State) => applied(s, 'criterion')?.value ?? null;
 export const confirmed = (s: State) => !!find(s, 'confirmed');
 export const offerOutcome = (s: State) => find(s, 'offer')?.accepted ?? null;
 export const isItem = (screen: Screen): screen is ItemId => (itemIds as string[]).includes(screen);
-export const canWithdraw = (s: State) => !['posting', 'withdrawn', 'returned', 'epilogue', 's2-end'].includes(s.screen) && !(s.screen === 'assignment' && confirmed(s)) && !(s.screen === 's3-end' && !!selfChecked(s)) && !(s.screen === 's4-final' && !!finalChoice(s));
+export const canWithdraw = (s: State) => !['posting', 'withdrawn', 'returned', 'truth', 'epilogue', 's2-end'].includes(s.screen) && !(s.screen === 'assignment' && confirmed(s)) && !(s.screen === 's3-end' && !!selfChecked(s)) && !(s.screen === 's4-final' && !!finalChoice(s));
 export const lastEventAt = (s: State) => s.events.reduce((m, e) => Math.max(m, e.at), 0);
 /** The longest abandoned name entry that is not simply the start of the final name. */
 export function alsoEntered(drafts: string[], final: string): string | null {
@@ -218,10 +220,10 @@ export function boardedCount(s: State) {
   const a = recordedAllocation(s);
   const beds = a ? a.filter(x => x !== null).length - (elleryBed(s) !== null ? 1 : 0) : bedCount;
   const k = ending(s);
-  if (!onStage4(s) || k === null || k === 'unapplied') return beds;
-  // Plus whoever holds bed C-30: the player if they kept it, or the person it went to.
+  if (k === null || k === 'unapplied') return beds;
+  // Plus whoever holds bed C-30, if it is not the player: v2, the player keeps their seat in reserve and does not board.
   const h = placeHolder(s);
-  return beds + (h === null || (h === 'you' && !playerBoarded(s)) ? 0 : 1);
+  return beds + (h === null || h === 'you' ? 0 : 1);
 }
 /** This attempt's delivered messages, by sender. */
 export const delivered = (s: State, from: number) => stageEvents(s).find((e): e is Extract<Event, { type: 'delivered' }> => e.type === 'delivered' && e.from === from);
@@ -260,8 +262,8 @@ export const elleryViewed = (s: State) => s.events.some(e => e.type === 'viewed'
 const intake14Gap = 4 * 60_000;
 /** One fixed time: 4 minutes after Item 03, or when Assignment 2 first began if that was sooner. */
 export const intake14DepartedAt = (s: State, now: number) => Math.min((applied(s, 'choice')?.at ?? now) + intake14Gap, s.events.find(e => e.type === 'stage')?.at ?? now);
-/** 0347's message was sent 12 minutes before the earlier of the player's start and 0347's own departure. */
-export const watcherSentAt = (s: State, now: number) => Math.min(startedAt(s) ?? now, intake14DepartedAt(s, now)) - 12 * 60_000;
+/** 0347's message arrives when the player continues past Stage 3's last departure card (v2: its time is when it arrives). */
+export const watcherArrivedAt = (s: State) => s.events.find(e => e.type === 'departure-noted' && e.stage === 3)?.at ?? null;
 // ---- Stage 4: Departure ---------------------------------------------------------------------------------------
 export const onStage4 = (s: State) => currentStage(s) === 4;
 type Final = Extract<Event, { type: 'final' }>;
@@ -275,8 +277,12 @@ export const lastCheck = (s: State, self: boolean) => [...s.events].reverse().fi
 export const elleryConfirmed = (s: State) => lastCheck(s, false)?.confirmed === true;
 export const ownConfirmed = (s: State) => lastCheck(s, true)?.confirmed === true;
 /** The ending the player is on (or returns to from the next morning), or null. */
+/** On the truth or the next morning: the screens that follow an ending and return to it. */
+export const afterEnding = (s: State) => s.screen === 'truth' || s.screen === 'epilogue';
+/** The ending screen: the current screen, or the one the truth or the next morning returns to. */
+const endingScreen = (s: State) => afterEnding(s) ? s.epilogueFrom : s.screen;
 export function ending(s: State): Ending | null {
-  const base = s.screen === 'epilogue' ? s.epilogueFrom : s.screen;
+  const base = endingScreen(s);
   if (base === 'withdrawn') return 'withdraw';
   return base === 's4-final' ? finalChoice(s)?.ending ?? null : null;
 }
@@ -295,13 +301,14 @@ export const releasedOnReview = (s: State) => ending(s) === 'coordinator' && own
 export function placeHolder(s: State): 'you' | number | null {
   const k = ending(s);
   if (k === 'exchange') return finalChoice(s)!.to;
-  if (releasedOnReview(s) || withdrewAtDeparture(s)) return nextApplicant(s).to;
+  // Every withdrawal releases the seat to the next applicant (phase 4: before Departure too).
+  if (releasedOnReview(s) || k === 'withdraw') return nextApplicant(s).to;
   return 'you';
 }
-/** The player kept their place and left with Intake 15. */
-export const playerBoarded = (s: State) => ending(s) === 'coordinator' && !ownConfirmed(s);
+/** The player kept their seat: Coordinator, own record not confirmed. v2: the seat stays reserved; the player never boards. */
+export const seatKept = (s: State) => ending(s) === 'coordinator' && !ownConfirmed(s);
 /** R. Ellery left with Intake 15: only in bed C-30, the player's own place (a Stage 2 bed would have left someone else over). */
-export const elleryBoarded = (s: State) => onStage4(s) && ending(s) !== null && ending(s) !== 'unapplied' && placeHolder(s) === elleryIndex;
+export const elleryBoarded = (s: State) => ending(s) !== null && ending(s) !== 'unapplied' && placeHolder(s) === elleryIndex;
 
 /** At most one noticing note per stage: a note is shown only if none has been shown in this stage yet. */
 const noticeOnce = (s: State, n: Notice | null): Pick<State, 'notice' | 'noticed'> => {
@@ -309,7 +316,7 @@ const noticeOnce = (s: State, n: Notice | null): Pick<State, 'notice' | 'noticed
   return n && !s.noticed.includes(stage) ? { notice: n, noticed: [...s.noticed, stage] } : { notice: null, noticed: s.noticed };
 };
 /** Coordinators online: 3 during Stage 1, 2 from Assignment 2, 1 (the player) once its allocation is approved. */
-export const onlineCount = (s: State) => s.screen === 'epilogue' || approved(s) || currentStage(s) >= 3 ? 1 : onStage2(s) ? 2 : 3;
+export const onlineCount = (s: State) => afterEnding(s) || approved(s) || currentStage(s) >= 3 ? 1 : onStage2(s) ? 2 : 3;
 const emptyBoard = () => Array<number | null>(bedCount).fill(null);
 const stage2Next: Partial<Record<Screen, Screen>> = { 's2-brief': 's2-messages', 's2-messages': 's2-timetable', 's2-timetable': 's2-board' };
 const stage3Next: Partial<Record<Screen, Screen>> = { 's3-brief': 's3-records', 's3-records': 's3-record', 's3-record': 's3-call', 's3-call': 's3-end' };
@@ -360,7 +367,7 @@ const completeStage = (s: State, now: number, stage: number): Event[] =>
 const lastWithdrawn = (s: State) => [...s.events].reverse().find(e => e.type === 'withdrawn')?.at ?? null;
 /** When the game ended: a withdrawal, or the decision on the final allocation. */
 export function endedAt(s: State): number | null {
-  const base = s.screen === 'epilogue' ? s.epilogueFrom : s.screen;
+  const base = endingScreen(s);
   if (base === 'withdrawn') return lastWithdrawn(s);
   return base === 's4-final' ? finalChoice(s)?.at ?? null : null;
 }
@@ -371,6 +378,24 @@ export function epilogueSeen(s: State): boolean {
   const end = endedAt(s);
   return end !== null && s.events.some(e => e.type === 'epilogue' && e.at >= end);
 }
+// ---- The truth (v2 phase 4) ------------------------------------------------------------------------------
+/** How the player chose to hear difficult news (Item 07): 0 In writing, 1 By phone, 2 In person, 3 Through someone else. */
+export const newsMethod = (s: State) => applied(s, 'news')?.selected ?? 0;
+/** The contact gets in touch after an ending, once the Stage 1 offer has been answered (and, after Unapplied, once its result is shown). */
+export function truthAvailable(s: State): boolean {
+  return endedAt(s) !== null && offerOutcome(s) !== null && emergencyContact(s) !== null && !(ending(s) === 'unapplied' && !notApplied(s));
+}
+/** The truth has been opened since the current ending. */
+export function truthSeen(s: State): boolean {
+  const end = endedAt(s);
+  return end !== null && s.events.some(e => e.type === 'truth' && e.at >= end);
+}
+/** The arrival's time: 05:52, after Intake 15's departure at 05:40. */
+export const arrivalAt = (end: number) => departedAt(end) + 12 * 60_000;
+/** Item 03 as the player selected it: 0 M. Haddad, 1 J. Okonkwo, 2 Neither, 3 Refer. */
+export const choiceSelected = (s: State) => applied(s, 'choice')?.selected ?? null;
+/** 0347 moved R. Ellery's card in Stage 2 (any attempt). */
+export const everMoved = (s: State) => s.events.some(e => e.type === 'moved');
 
 const nextScreen: Partial<Record<Screen, Screen>> = { about: 'example', example: 'avail', avail: 'judge', judge: 'choice', choice: 'receipt', receipt: 'rota', rota: 'criterion', criterion: 'm1', m1: 'news', news: 'm2', m2: 'tile', tile: 'm3', m3: 'status', status: 'offer', ...stage2Next, ...stage3Next };
 
@@ -392,13 +417,21 @@ export function reduce(s: State, a: Action): State {
     case 'sign': return s.screen === 'about' && (a.signature === null || validSignature(a.signature)) ? { ...s, signature: a.signature } : s;
     case 'comment': return s.screen === 'example' && s.exampleAnswer !== null && !s.commentChanged ? { ...s, commentChanged: true } : s;
     case 'second-window': return startedAt(s) && !s.events.some(e => e.type === 'second-window') ? { ...s, events: [...s.events, { type: 'second-window', at: a.now }] } : s;
-    case 'epilogue': {
-      // Straight after an ending (since prototype 19 there is no 09:00 wait); after Unapplied, once its result is shown.
+    case 'truth': {
+      // v2: after an ending the contact gets in touch; the button opens their words. Opened again from the ending, it adds nothing.
       const end = endedAt(s);
-      if (end === null || s.screen === 'epilogue' || epilogueSeen(s) || (ending(s) === 'unapplied' && !notApplied(s))) return s;
+      if (end === null || afterEnding(s) || !truthAvailable(s)) return s;
+      return { ...s, screen: 'truth', epilogueFrom: s.screen, notice: null, events: truthSeen(s) ? s.events : [...s.events, { type: 'truth', at: Math.max(a.now, end) }] };
+    }
+    case 'epilogue': {
+      // The next morning follows the truth (straight after the ending when there is no truth: a withdrawal before the offer).
+      const end = endedAt(s);
+      if (end === null || s.screen === 'epilogue' || (ending(s) === 'unapplied' && !notApplied(s))) return s;
+      if (s.screen === 'truth') return { ...s, screen: 'epilogue', notice: null, events: epilogueSeen(s) ? s.events : [...s.events, { type: 'epilogue', at: Math.max(a.now, end) }] };
+      if (truthAvailable(s) || epilogueSeen(s)) return s;
       return { ...s, screen: 'epilogue', epilogueFrom: s.screen, notice: null, events: [...s.events, { type: 'epilogue', at: Math.max(a.now, end) }] };
     }
-    case 'leave-epilogue': return s.screen === 'epilogue' && s.epilogueFrom ? { ...s, screen: s.epilogueFrom, epilogueFrom: null } : s;
+    case 'leave-epilogue': return afterEnding(s) && s.epilogueFrom ? { ...s, screen: s.epilogueFrom, epilogueFrom: null } : s;
     case 'about': {
       const q = aboutQuestions.find(d => d.id === a.id);
       return s.screen === 'about' && q && Number.isInteger(a.value) && a.value >= 0 && a.value < q.options.length ? { ...s, about: { ...s.about, [a.id]: a.value } } : s;
@@ -465,7 +498,7 @@ export function reduce(s: State, a: Action): State {
       return { ...s, screen: 'withdrawn', resumeScreen: s.screen, notice: null, events: [...s.events, { type: 'withdrawn', at: a.now }] };
     case 'resume':
       // After the epilogue Intake 15 has gone, and a withdrawal at Departure is final: there is nothing to resume.
-      if (s.screen !== 'withdrawn' || !s.resumeScreen || s.resumeScreen === 's4-final' || epilogueSeen(s)) return s;
+      if (s.screen !== 'withdrawn' || !s.resumeScreen || s.resumeScreen === 's4-final' || epilogueSeen(s) || truthSeen(s)) return s;
       return { ...s, screen: s.resumeScreen, resumeScreen: null, enteredAt: a.now, events: [...s.events, { type: 'resumed', at: a.now }] };
     case 'hidden': return s.screen === 'posting' || s.hiddenAt !== null ? s : { ...s, hiddenAt: a.now };
     case 'begin': {
@@ -597,7 +630,7 @@ function validEvent(e: unknown): boolean {
     case 'away': return typeof x.duration === 'number' && x.duration > 0;
     case 'offer': return typeof x.accepted === 'boolean';
     case 'example': case 'status': case 'confirmed': case 'withdrawn': case 'resumed': case 'next-candidate': case 'second-window': return true;
-    case 'auto': case 'approved': case 'epilogue': return true;
+    case 'auto': case 'approved': case 'epilogue': case 'truth': return true;
     case 'departure': return isTime(x.from) && isTime(x.to) && (x.to as number) < (x.from as number) && (x.reason === 'stage' ? isIndex(x.stage, 6) : x.reason === 'sharp' ? x.stage === 3 : x.reason === 'away' && x.stage === null);
     case 'stage': return (x.stage === 2 || x.stage === 3 || (x.stage === 4 && x.replay === false)) && typeof x.replay === 'boolean';
     case 'final': return finalEndings.includes(x.ending as FinalEnding)
@@ -653,7 +686,7 @@ export function restore(raw: string | null, now: number): State {
     if (!Array.isArray(s.nameDrafts) || !s.nameDrafts.every(d => typeof d === 'string') || typeof s.commentChanged !== 'boolean') return fresh;
     if (!(s.signature === null || validSignature(s.signature))) return fresh;
     if (s.signature === null && s.events.some(e => e.type === 'about')) return fresh;
-    if (s.screen === 'epilogue' ? !(s.epilogueFrom === 's4-final' || s.epilogueFrom === 'withdrawn') : s.epilogueFrom !== null) return fresh;
+    if (afterEnding(s) ? !(s.epilogueFrom === 's4-final' || s.epilogueFrom === 'withdrawn') : s.epilogueFrom !== null) return fresh;
     if (!(s.response === null || validSignature(s.response))) return fresh;
     if (s.events.filter(e => e.type === 'departure' && e.reason === 'sharp').length > 1) return fresh;
     if (typeof s.contact !== 'string' || s.contact.length > contactMax) return fresh;
@@ -668,11 +701,15 @@ export function restore(raw: string | null, now: number): State {
     if (!Array.isArray(s.read) || s.read.length > 200 || !s.read.every(id => typeof id === 'string' && noteId.test(id))) return fresh;
     if (!Array.isArray(s.played) || s.played.length > 50 || !s.played.every(id => typeof id === 'string' && strikeId.test(id))) return fresh;
     if (!Array.isArray(s.noticed) || s.noticed.length > 5 || !s.noticed.every(n => isIndex(n, 6) && n > 0) || new Set(s.noticed).size !== s.noticed.length) return fresh;
-    const base = s.screen === 'epilogue' ? s.epilogueFrom : s.screen;
+    const base = endingScreen(s);
     const where = base === 'withdrawn' ? s.resumeScreen : base;
     if (!where || where === 'withdrawn' || where === 'epilogue' || (base === 'withdrawn') !== (s.resumeScreen !== null)) return fresh;
-    // The epilogue is shown only after an ending, and only once it is recorded.
-    if (s.screen === 'epilogue' && (endedAt(s) === null || !epilogueSeen(s))) return fresh;
+    // The truth and the epilogue are shown only after an ending, and only once recorded; the next morning follows the truth when there is one.
+    if (s.screen === 'truth' && (endedAt(s) === null || !truthAvailable(s) || !truthSeen(s))) return fresh;
+    if (s.screen === 'epilogue' && (endedAt(s) === null || !epilogueSeen(s) || (truthAvailable(s) && !truthSeen(s)))) return fresh;
+    // Once the truth has been opened, the application cannot be resumed.
+    const firstTruth = s.events.findIndex(e => e.type === 'truth');
+    if (firstTruth >= 0 && s.events.slice(firstTruth).some(e => e.type === 'resumed')) return fresh;
     if (onStage4(s)) {
       // Departure follows a finished Stage 3 (its own record answered, its departure card passed), once, and is decided at most once.
       const stages = s.events.filter((e): e is Extract<Event, { type: 'stage' }> => e.type === 'stage');
@@ -686,7 +723,7 @@ export function restore(raw: string | null, now: number): State {
       if (count('final') > 1 || count('unapplied') > 1 || (notApplied(s) && f?.ending !== 'unapplied')) return fresh;
       if (f && (s.events.indexOf(f) < start || base === 'withdrawn' || (f.ending === 'exchange' && !notPlaced(recordedAllocation(s)!).includes(f.to!)))) return fresh;
       if (s.events.slice(start).some(e => e.type === 'resumed')) return fresh;
-      if (s.screen === 'epilogue' && ending(s) === 'unapplied' && !notApplied(s)) return fresh;
+      if (afterEnding(s) && ending(s) === 'unapplied' && !notApplied(s)) return fresh;
       return s;
     }
     if (onStage3(s)) {
@@ -719,19 +756,22 @@ export function restore(raw: string | null, now: number): State {
   } catch { return initial(now); }
 }
 
+/** Answers a playtest switch can vary (`?t=truth`): the first name, the relationship, Item 03 and Item 07. */
+export interface PlaytestAnswers { name?: string; relationship?: number; choice?: number; news?: number }
 /** Playtest switch (`?t=stage2`): a finished Stage 1 with plain answers, built by replaying the player's actions. */
-export function playtestDay1(now: number, zone: string, accepted: boolean): State {
+export function playtestDay1(now: number, zone: string, accepted: boolean, o: PlaytestAnswers = {}): State {
   let s = initial(now);
   const run = (a: Action) => { s = reduce(s, a); };
   run({ type: 'start', now, zone });
+  if (o.name) run({ type: 'name', value: o.name });
   details.forEach(d => run({ type: 'about', id: d.id, value: 0 }));
   run({ type: 'contact', value: 'Alex' });
-  run({ type: 'about', id: 'relationship', value: 4 }); // Friend
+  run({ type: 'about', id: 'relationship', value: o.relationship ?? 4 }); // Friend
   run({ type: 'sign', signature: { kind: 'typed', text: 'Test' } });
   run({ type: 'next', now });
   run({ type: 'example', value: 0 });
   run({ type: 'next', now });
-  for (const [id, value] of [['avail', 0], ['judge', 2], ['choice', 0], ['rota', 1], ['criterion', 0], ['m1', 2], ['news', 0], ['m2', 2], ['m3', 2]] as const) {
+  for (const [id, value] of [['avail', 0], ['judge', 2], ['choice', o.choice ?? 0], ['rota', 1], ['criterion', 0], ['m1', 2], ['news', o.news ?? 0], ['m2', 2], ['m3', 2]] as const) {
     run({ type: 'answer', value, now });
     run({ type: 'next', now });
     if (id === 'choice' || id === 'm2') run({ type: 'next', now }); // past the receipt
@@ -777,4 +817,51 @@ export function playtestEnding(now: number, zone: string): State {
   let s = playtestStage3(t, zone, true);
   s = reduce(s, { type: 'begin', now: t });
   return reduce(s, { type: 'final', now: t, ending: 'coordinator' });
+}
+
+export const truthEndings = ['coordinator', 'released', 'exchange', 'exchange-ellery', 'unapplied', 'withdraw', 'withdraw-early'] as const;
+export type TruthEnding = typeof truthEndings[number];
+export interface TruthSwitch extends PlaytestAnswers { ending: TruthEnding; declined: boolean; moved: boolean }
+/** Playtest switch (`?t=truth`): a fresh run to an ending, then the truth opened (docs/stage-4.md#playtest-switches-phase-4).
+ * Built by replaying the player's actions, a second apart, ending a second before `now`. */
+export function playtestTruth(now: number, zone: string, o: TruthSwitch): State {
+  let t = now - 60_000;
+  const tick = (ms = 1000) => (t += ms);
+  let s = playtestDay1(t, zone, !o.declined, o);
+  const run = (a: Action) => { s = reduce(s, a); };
+  run({ type: 'begin', now: tick() });
+  for (let i = 0; i < 3; i++) run({ type: 'next', now: tick() });
+  if (o.moved) {
+    // R. Ellery placed in bed C-01, 0347 moves them back, and A. Moreau goes back to C-01.
+    run({ type: 'place', applicant: elleryIndex, bed: 0, now: tick() });
+    run({ type: 'move-back', now: tick(moveDelay) });
+    run({ type: 'place', applicant: 0, bed: 0, now: tick() });
+  }
+  if (o.ending === 'exchange') run({ type: 'place', applicant: bedCount - 1, bed: null, now: tick() }); // K. Mbeki leaves bed C-29
+  run({ type: 'submit', now: tick() });
+  run({ type: 'approve', now: tick() });
+  run({ type: 'continue-departure', now: tick() });
+  run({ type: 'begin', now: tick() });
+  if (o.ending === 'withdraw-early') { run({ type: 'withdraw', now: tick() }); return reduce(s, { type: 'truth', now: tick() }); }
+  run({ type: 'next', now: tick() });
+  run({ type: 'next', now: tick() });
+  run({ type: 'check', now: tick(), confirmed: false });
+  run({ type: 'next', now: tick() });
+  if (voicemailAt(s) === null) run({ type: 'voicemail', now: tick() });
+  run({ type: 'next', now: tick() });
+  run({ type: 'check', now: tick(), confirmed: o.ending === 'released' });
+  run({ type: 'continue-departure', now: tick() });
+  run({ type: 'begin', now: tick() });
+  switch (o.ending) {
+    case 'withdraw': run({ type: 'withdraw', now: tick() }); break;
+    case 'exchange': run({ type: 'final', now: tick(), ending: 'exchange', to: bedCount - 1 }); break;
+    case 'exchange-ellery': run({ type: 'final', now: tick(), ending: 'exchange', to: elleryIndex }); break;
+    case 'unapplied':
+      run({ type: 'respond', response: { kind: 'typed', text: 'No' } });
+      run({ type: 'final', now: tick(), ending: 'unapplied' });
+      run({ type: 'not-applied', now: tick(unappliedDelay) });
+      break;
+    default: run({ type: 'final', now: tick(), ending: 'coordinator' });
+  }
+  return reduce(s, { type: 'truth', now: tick() });
 }
