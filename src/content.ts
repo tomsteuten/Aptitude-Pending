@@ -391,6 +391,8 @@ export const epilogue = {
     gaveConfirmed: (who: string) => `You gave your place to ${who}. My record stays confirmed, in your name. 0419 started at six.`,
     wentTo: (who: string) => `Your place went to ${who}. They were ahead of me. That's fair. 0419 started at six.`,
     passedOver: "They passed me over. You'd confirmed my record. 0419 started at six.",
+    /** Phase 4b: a withdrawal before the offer was answered. Nothing was released. */
+    leftEarly: 'You left before they could make you choose. 0419 started at six.',
   },
   leave: 'View your application',
   log: (boarded: number) => [`Intake 15 departed 05:40 · ${boarded} boarded.`, `Candidate ${nextCandidateId}: assessment started.`],
@@ -686,6 +688,8 @@ export const truth = {
     withdraw: (taker: string | null, again: string, ellery: boolean) => taker === null
       ? "You withdrew. Nobody was left to take your seat. You're not a coordinator any more, and you'll never have a seat."
       : `You withdrew, so your seat went to ${taker}. You're not a coordinator any more, and you'll never have a seat. It cost ${again}.${ellery ? ` ${followsMara}` : ''}`,
+    /** Phase 4b: a withdrawal during the application, before the offer was answered. */
+    application: "You walked away before they could offer you anything. You never signed, so nobody went tonight in your name, and you had no place, so you're still here. Someone still had to sign for Intake 15, so I did.",
     withdrawEarly: (taker: string | null, again: string, ellery: boolean) => taker === null
       ? "You withdrew before it was over. Nobody was left to take your seat. Someone still had to sign for Intake 15, so I did. You'll never have a seat now."
       : `You withdrew before it was over, so your seat went to ${taker}. Someone still had to sign for Intake 15, so I did. You'll never have a seat now. It cost ${again}.${ellery ? ` ${followsMara}` : ''}`,
@@ -706,12 +710,14 @@ const followsMara = 'Ellery wanted to find Mara. Now they will, wherever that is
 /** Their record: a portal record card, no portrait (the contact is a name the player typed). */
 export const contactRecord = {
   title: `Coordinator ${watcher}`,
-  rows: (c: string): [string, string][] => [
+  /** What 0347 had recorded by the ending: all of it, or (phase 4b, a withdrawal before the offer) only what had happened. */
+  recorded: (choice: boolean, figures: boolean): string => [...(choice ? ['Item 03'] : []), ...(figures ? ['Item 08'] : []), `Candidate ${candidateId}`].join(' · '),
+  rows: (c: string, recorded: string): [string, string][] => [
     ['Name', `<strong>${c}</strong> · emergency contact of Candidate ${candidateId}`],
     ['Applied', 'this morning · ranked last'],
     ['Offered', 'Allocation coordinator · Intake 14 · accepted'],
     ['Referred', `Candidate ${candidateId}`],
-    ['Recorded', `Item 03 · Item 08 · Candidate ${candidateId}`],
+    ['Recorded', recorded],
   ],
   status: 'Status',
   statuses: { kept: `On duty, with Coordinator ${candidateId}`, unapplied: '<strong>Allocated · Intake 16</strong>', other: 'On duty' },

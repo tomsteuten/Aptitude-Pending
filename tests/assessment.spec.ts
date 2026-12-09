@@ -243,15 +243,18 @@ test('the form notices time away, including after the tab is reopened', async ({
   await expect(page.getByRole('radio', { name: 'M. Haddad', exact: true })).toBeVisible(); // still on Item 03
 });
 
-test('withdrawing releases a place the player did not know they had; resuming moves them to the end', async ({ page }) => {
+test('withdrawing before the offer releases nothing; resuming moves them to the end', async ({ page }) => {
   await about(page);
   await page.getByRole('button', { name: 'Withdraw application' }).click();
-  await expect(page.getByText('Your place in Intake 15 has been released to the next applicant.')).toBeVisible();
+  // Phase 4b: the player has no place yet, so nothing is released.
+  await expect(page.getByText('Your application has been withdrawn.')).toBeVisible();
+  await expect(page.getByText('released to the next applicant')).toHaveCount(0);
   await page.reload();
   await page.getByRole('button', { name: 'Resume application' }).click();
-  await expect(page.getByText('Your released place cannot be restored. You have been moved to the end of the queue.')).toBeVisible();
+  await expect(page.locator('.observed')).toHaveText('You have been moved to the end of the queue.');
   await expect(page.getByRole('heading', { name: 'Example item' })).toBeVisible();
-  await expect(feed(page)).toContainText('Withdrawn. Place released.');
+  await expect(feed(page)).toContainText('Withdrawn.');
+  await expect(feed(page)).not.toContainText('Place released.');
 });
 
 test('the name is treated as text', async ({ page }) => {
