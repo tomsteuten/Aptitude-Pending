@@ -450,3 +450,57 @@ If 0347 had moved Ellery's card, that sentence belongs to Stage 2, which this pl
 
 **Playtest switch.** `?t=truth&ending=withdraw-application` withdraws on the offer screen, so every paragraph that can apply does. `&at=avail` withdraws on Item 01 (paragraphs 1–3, no Item 07 yet, so *At the door*); `&at=rota` withdraws on Item 04 (with Item 03, no Item 07 yet). `&via=` applies only when Item 07 was answered. *(Built in phase 4b: `&at=` also takes any Stage 1 screen from `example` to `offer`, by its internal name.)*
 
+
+### Phase 5: Send this to Tom
+
+For the playtest (phase 6 of [`v2-plan.md`](v2-plan.md)). It sits outside the story: the Service never mentions it, and nothing in the game changes.
+
+**Where.** On the next morning, under **[View your application]** and above *Start a new application*, in its own box set apart from the portal (a dashed outline). It is on every next morning, whichever ending led there.
+
+> **Playtest**
+> Tom made this game. A short summary of your run helps him fix what tripped you up: how long you spent on each screen, the options you chose and how it ended. It never includes anything you typed, such as names. Nothing is sent unless you send it.
+>
+> **[Send this to Tom]**
+>
+> ▸ See what it says *(opens the summary, exactly as it would be sent)*
+
+**What the button does.**
+
+- Where the device has a share sheet (most phones), it opens it with the summary as text, and the player picks how to send it. Afterwards: *"Shared. Thank you."* If they close the share sheet without sending: *"Not sent. You can try again."*
+- Where there is no share sheet (most computers), the summary is copied: *"Copied. Paste it into a message to Tom."*
+- Where copying is not allowed either: *"This browser could not copy it. Select the summary below and copy it."*, and the summary opens.
+- The line is announced (a polite live region). Nothing is sent automatically, and nothing leaves the browser except through the player's own share sheet or paste.
+
+**The summary.** Plain text, in this order. Times are minutes and seconds (*m:ss*), with time away from the tab left out of each screen and counted on its own line. Screens visited more than once are added together, in the order first seen.
+
+```
+Aptitude Pending · v2 0.36.0 · {commit}
+Ending: {ending}
+Started {HH:MM} · {m:ss} in all · away {n} times ({m:ss})
+
+Time on each screen
+{screen} {m:ss}
+…
+
+Choices
+About you: relocate {option} · dependants {option} · health {option} · contact is a {relationship}
+Item 01 Availability: {option}
+Item 03 Choice of applicant: {option} (recorded: {recorded})
+Item 08 Pattern completion: {option} (recorded: one figure fewer)
+…
+Changed answers: Items {nn, nn} (or "none")
+Offer: accepted | declined | not reached
+Withdrew: {n} times · resumed {n} times
+Assignment 2: played {n} times · reply to {who}: "{reply}" · R. Ellery's record viewed: yes/no · R. Ellery put in a bed: yes/no · moved back by 0347: yes/no · approved: R. Ellery in a bed / not in a bed
+Assignment 3: records opened {n} of 3 · R. Ellery's record confirmed: yes/no · own record confirmed: yes/no · voicemail played: yes/no
+Departure: {decision} (exchange: "gave bed C-30 to {applicant}"; unapplied: "drew a response" or "typed a response", never the response itself)
+The truth: opened / not opened
+```
+
+Lines for stages the player never reached are left out. **{ending}** is one of: *Coordinator, seat kept*; *Coordinator, place released on review*; *Exchange (gave their place)*; *Unapplied*; *Withdrew at Departure*; *Withdrew during the assessment* (after the offer); *Withdrew during the application* (before the offer).
+
+**Never in it:** the player's name, the emergency contact's name, the signature, anything typed into the final response, the time zone. The applicants' names in it are the game's own fictional ones.
+
+**Screen names** in the summary: Job posting, About you, Example item, Item 01 Availability … Item 09 (by number and title), Item 03 receipt, Item 08 receipt, Assessment status, Offer, Assignment 1 confirmed, Returned to the pool, Application withdrawn, Assignment 2 brief, Messages, Transport timetable, Bed allocation, Allocation submitted, Assignment 3 brief, Coordinator records, Record check, Missed call, Own record, Departure, The truth, The next morning.
+
+**Save format.** Time on each screen needs the moment each screen was entered, so the save gains a list of screen visits: `v34`.
