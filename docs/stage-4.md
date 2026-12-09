@@ -446,5 +446,7 @@ If 0347 had moved Ellery's card, that sentence belongs to Stage 2, which this pl
 
 **The release rule, corrected.** A withdrawal releases the player's seat to the next applicant only once the offer has been answered (accepted: the reserved seat; declined: bed C-30, held for the coordinator). Before that there is nothing to release, so nobody takes it and the count stays 29.
 
+**Resuming, before the offer.** *Resume application* stays until the truth has been opened. Nothing was released, so the note on resuming drops its first sentence and reads only *"You have been moved to the end of the queue."* (Once the offer has been answered it is unchanged: *"Your released place cannot be restored. You have been moved to the end of the queue."*) Log, unchanged: *"Resumed. Moved to end of queue."*
+
 **Playtest switch.** `?t=truth&ending=withdraw-application` withdraws on the offer screen, so every paragraph that can apply does. `&at=avail` withdraws on Item 01 (paragraphs 1–3, no Item 07 yet, so *At the door*); `&at=rota` withdraws on Item 04 (with Item 03, no Item 07 yet). `&via=` applies only when Item 07 was answered.
 

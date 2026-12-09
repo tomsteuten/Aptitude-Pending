@@ -111,6 +111,8 @@ The feed adds *"Candidate 0419: application started."* End of prototype.
 > **Application withdrawn.** Your place in Intake 15 has been released to the next applicant.
 > [Resume application] → *"Your released place cannot be restored. You have been moved to the end of the queue."*
 
+*v2 phase 4b:* before the offer has been answered nothing is released, so the page reads *"Your application has been withdrawn."*, the log *"Withdrawn."*, and resuming says only *"You have been moved to the end of the queue."* See [`stage-4.md`](stage-4.md#phase-4b-withdrawing-during-the-application-the-short-truth).
+
 ## Activity feed ("Your application")
 
 Each entry has a local timestamp and is added at the moment it happens:
