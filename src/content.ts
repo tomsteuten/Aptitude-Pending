@@ -722,3 +722,26 @@ export const contactRecord = {
   status: 'Status',
   statuses: { kept: `On duty, with Coordinator ${candidateId}`, unapplied: '<strong>Allocated · Intake 16</strong>', other: 'On duty' },
 };
+
+// ---- v2 phase 5: Send this to Tom (docs/stage-4.md#phase-5-send-this-to-tom) ----------------------------------------
+/** The playtest box on the next morning. Outside the story: the Service never mentions it. */
+export const share = {
+  title: 'Playtest',
+  intro: 'Tom made this game. A short summary of your run helps him fix what tripped you up: how long you spent on each screen, the options you chose and how it ended. It never includes anything you typed, such as names. Nothing is sent unless you send it.',
+  button: 'Send this to Tom',
+  preview: 'See what it says',
+  shared: 'Shared. Thank you.',
+  cancelled: 'Not sent. You can try again.',
+  copied: 'Copied. Paste it into a message to Tom.',
+  failed: 'This browser could not copy it. Select the summary below and copy it.',
+  /** The share sheet's title. */
+  sheetTitle: 'Aptitude Pending: my run',
+};
+/** The summary's names for each screen. Items are named by number and title. */
+export const summaryScreens: Record<string, string> = {
+  posting: 'Job posting', about: 'About you', example: 'Example item', receipt: 'Item 03 receipt', tile: 'Item 08 receipt',
+  status: 'Assessment status', offer: 'Offer', assignment: 'Assignment 1 confirmed', returned: 'Returned to the pool', withdrawn: 'Application withdrawn',
+  's2-brief': 'Assignment 2 brief', 's2-messages': 'Messages', 's2-timetable': 'Transport timetable', 's2-board': 'Bed allocation', 's2-end': 'Allocation submitted',
+  's3-brief': 'Assignment 3 brief', 's3-records': 'Coordinator records', 's3-record': 'Record check', 's3-call': 'Missed call', 's3-end': 'Own record',
+  's4-final': 'Departure', truth: 'The truth', epilogue: 'The next morning',
+};

@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 // v2 phase 3b, the polish pass before phase 4. Wording: docs/v2-plan.md (Decided in phase 3b), docs/opening-sequence.md,
 // docs/stage-2.md and docs/ui.md (each has a "v2 phase 3b" section).
-const key = 'aptitude-pending:v33';
+const key = 'aptitude-pending:v34';
 const evening = (h = 19, m = 0, s = 0) => new Date(2026, 10, 28, h, m, s);
 const departure = (page: Page) => page.locator('#dep-board');
 const feed = (page: Page) => page.locator('#feed');

@@ -104,7 +104,7 @@ A polish pass before phase 4. Every line the Service shows must stay literally t
 3b. **Polish before phase 4** (above). Save format unchanged (`v32`), `package.json` 0.33.0.
 4. **Build the Stage 3 and 4 changes and the truth.** Save `v33`, `package.json` 0.34.0.
 4b. **The short truth for a withdrawal during the application** (owner, after phase 4): the contact still gets in touch, with only the paragraphs that have happened, one new ending paragraph and the closing line; the withdrawn page and the next morning stop talking about a place the player never had. Wording in [`stage-4.md`](stage-4.md#phase-4b-withdrawing-during-the-application-the-short-truth). Save format unchanged unless the build needs it; `package.json` 0.35.0.
-5. **Send this to Tom:** after the next morning, a button that opens the phone's share sheet with a short run summary (time on each screen, the choices made, the ending, never typed text such as names), falling back to copying it. Nothing is sent automatically.
+5. **Send this to Tom:** after the next morning, a button that opens the phone's share sheet with a short run summary (time on each screen, the choices made, the ending, never typed text such as names), falling back to copying it. Nothing is sent automatically. Wording in [`stage-4.md`](stage-4.md#phase-5-send-this-to-tom). Save `v34`, `package.json` 0.36.0.
 6. **Three friends play it**, then fix only what tripped them up, and it's 1.0.
 
 One-line prompts: *"Do phase N of docs/v2-plan.md and merge."*

@@ -652,3 +652,13 @@ table.allocated-beds th,table.allocated-beds td{padding:6px 12px}
   .letter{padding:var(--s-3) var(--s-4);font-size:17px}
   .truth-card{padding:var(--s-3) var(--s-4)}
 }
+
+/* ---- v2 phase 5: Send this to Tom. Outside the story, so set apart from the portal ---- */
+.share{margin-top:var(--s-6);padding:var(--s-4);border:1px dashed var(--line-strong);border-radius:var(--r-3);background:var(--surface-2)}
+.share h2{margin:0 0 var(--s-2);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.share p{margin:0 0 var(--s-3);font-size:14px;color:var(--ink-2)}
+.share .actions{margin:0 0 var(--s-2)}
+.share-status:empty{display:none}
+.share-status{font-weight:600;color:var(--brand-ink)}
+.share summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center;font-size:14px;color:var(--brand-ink)}
+.share pre{margin:var(--s-2) 0 0;padding:var(--s-3);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-2);font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto}

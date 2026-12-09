@@ -2,8 +2,8 @@
 import { details, aboutQuestions, contactMax, example, items, recordedChoice, cardRecorded, bedCount, applicants, elleryIndex, type ItemId } from './content';
 import { validSignature, type Signature } from './signature';
 
-export const saveVersion = 33;
-export const storageKey = 'aptitude-pending:v33';
+export const saveVersion = 34;
+export const storageKey = 'aptitude-pending:v34';
 export const stage1Screens = ['posting', 'about', 'example', 'avail', 'judge', 'choice', 'receipt', 'rota', 'criterion', 'm1', 'news', 'm2', 'tile', 'm3', 'status', 'offer', 'assignment', 'returned', 'withdrawn'] as const;
 export const stage2Screens = ['s2-brief', 's2-messages', 's2-timetable', 's2-board', 's2-end'] as const;
 export const stage3Screens = ['s3-brief', 's3-records', 's3-record', 's3-call', 's3-end'] as const;
@@ -98,7 +98,7 @@ export type Notice = { kind: 'changed'; item: ItemId } | { kind: 'considered'; i
   | { kind: 'away'; duration: number; moved: [number, number] | null };
 
 export interface State {
-  version: 33;
+  version: 34;
   screen: Screen;
   name: string;
   /** The emergency contact's first name, as typed on About you (v2). */
@@ -126,10 +126,14 @@ export interface State {
   /** The final stage's drawn (or typed) response while the player is making it. */
   response: Signature | null;
   events: Event[];
+  /** Each screen entered and when, in order (phase 5: time on each screen, for the playtest summary). At most `maxVisits`. */
+  visits: [Screen, number][];
 }
+/** Visits beyond this many are not recorded. */
+export const maxVisits = 400;
 
 export const initial = (now: number): State => ({
-  version: 33, screen: 'posting', name: '', contact: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], noticed: [], response: null, events: [],
+  version: 34, screen: 'posting', name: '', contact: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], noticed: [], response: null, events: [], visits: [['posting', now]],
 });
 
 export type Action =
@@ -406,7 +410,14 @@ export const everMoved = (s: State) => s.events.some(e => e.type === 'moved');
 const nextScreen: Partial<Record<Screen, Screen>> = { about: 'example', example: 'avail', avail: 'judge', judge: 'choice', choice: 'receipt', receipt: 'rota', rota: 'criterion', criterion: 'm1', m1: 'news', news: 'm2', m2: 'tile', tile: 'm3', m3: 'status', status: 'offer', ...stage2Next, ...stage3Next };
 
 // ---- Reducer -----------------------------------------------------------------------
+/** Every action, then the screen visit it led to (phase 5). Actions without a time record no visit. */
 export function reduce(s: State, a: Action): State {
+  const n = step(s, a);
+  if (n === s || n.screen === s.screen || !('now' in a) || n.visits.length >= maxVisits) return n;
+  const last = n.visits[n.visits.length - 1];
+  return { ...n, visits: [...n.visits, [n.screen, Math.max(a.now, last ? last[1] : a.now)]] };
+}
+function step(s: State, a: Action): State {
   switch (a.type) {
     case 'start':
       if (s.screen !== 'posting') return s;
@@ -704,6 +715,8 @@ export function restore(raw: string | null, now: number): State {
     if (!isTime(s.enteredAt) || !(s.hiddenAt === null || isTime(s.hiddenAt)) || !validNotice(s.notice)) return fresh;
     if (!(s.resumeScreen === null || screens.includes(s.resumeScreen))) return fresh;
     if (!Array.isArray(s.events) || !s.events.every(validEvent)) return fresh;
+    if (!Array.isArray(s.visits) || s.visits.length === 0 || s.visits.length > maxVisits
+      || !s.visits.every((v, i) => Array.isArray(v) && v.length === 2 && screens.includes(v[0]) && isTime(v[1]) && (i === 0 || v[1] >= s.visits[i - 1][1]))) return fresh;
     if (!Array.isArray(s.read) || s.read.length > 200 || !s.read.every(id => typeof id === 'string' && noteId.test(id))) return fresh;
     if (!Array.isArray(s.played) || s.played.length > 50 || !s.played.every(id => typeof id === 'string' && strikeId.test(id))) return fresh;
     if (!Array.isArray(s.noticed) || s.noticed.length > 5 || !s.noticed.every(n => isIndex(n, 6) && n > 0) || new Set(s.noticed).size !== s.noticed.length) return fresh;
