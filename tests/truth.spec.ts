@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 // The truth (v2 phase 4): after every ending the emergency contact gets in touch, the way the player chose in Item 07, and
 // explains everything in plain words; then 0347's record, and the next morning. Wording in docs/stage-4.md#the-truth.
-const key = 'aptitude-pending:v33';
+const key = 'aptitude-pending:v34';
 const feed = (page: Page) => page.locator('#feed');
 const main = (page: Page) => page.locator('main');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();

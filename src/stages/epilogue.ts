@@ -1,12 +1,13 @@
 // The next morning, after the truth: what happened overnight, the Item 03 person still here, and Ellery's line.
 // Wording in docs/stage-4.md#the-next-morning and #the-next-morning-v2.
-import { candidateId, ellery, epilogue as text, coordinatorLog, applicants, elleryIndex, senderNames } from '../content';
+import { candidateId, ellery, epilogue as text, coordinatorLog, applicants, elleryIndex, senderNames, share } from '../content';
+import { runSummary } from '../summary';
 import { portrait } from '../portrait';
 import {
   epilogueScreens, endedAt, departedAt, boardedCount, elleryBed, ending, placeHolder, seatKept, elleryBoarded, elleryConfirmed,
   finalChoice, nextApplicant, choiceSelected, stayer, withdrewBeforeOffer, type Event, type State,
 } from '../state';
-import { button, shortDate, restartLink } from '../ui';
+import { button, shortDate, restartLink, escape } from '../ui';
 import type { Stage } from './types';
 
 /** Ellery's line: the first that fits (docs/stage-4.md). Ellery takes a place only if it cost no one else theirs.
@@ -46,12 +47,44 @@ function page(s: State, now: number) {
   <p>${text.next}</p>
   ${chosen ? `<figure class="message" id="chosen-message">${portrait(chosen, { size: 'md', out: true })}<figcaption><strong>${text.chosenFrom(chosen)}</strong><q>${text.chosenLine}</q></figcaption></figure>` : ''}
   <figure class="message" id="ellery-message">${portrait(ellery, { size: 'md', out })}<figcaption><strong>${text.from}</strong>${gone ? `<span class="caption">${text.sentBefore}</span>` : ''}<q>${ellerysLine(s)}</q></figcaption></figure>
-  <div class="actions">${button(text.leave, 'leave-epilogue', true)}</div>${restartLink()}`;
+  <div class="actions">${button(text.leave, 'leave-epilogue', true)}</div>${shareBox(s, now)}${restartLink()}`;
+}
+
+// ---- Phase 5: Send this to Tom (docs/stage-4.md#phase-5-send-this-to-tom) --------------------------------------------
+/** The version and commit the summary names. */
+const build = `${__VERSION__} · ${__BUILD__}`;
+const summary = (s: State, now: number) => runSummary(s, now, build);
+const shareBox = (s: State, now: number) => `<section class="share" id="share" aria-labelledby="share-title">
+  <h2 id="share-title">${share.title}</h2><p>${share.intro}</p>
+  <div class="actions">${button(share.button, 'share')}</div>
+  <p id="share-status" class="share-status" role="status" aria-live="polite"></p>
+  <details id="share-preview"><summary>${share.preview}</summary><pre id="share-text" tabindex="0">${escape(summary(s, now))}</pre></details></section>`;
+
+/** Opens the share sheet where there is one, otherwise copies. Nothing is sent unless the player sends it. */
+async function sendSummary(s: State, now: number) {
+  const text = summary(s, now);
+  const pre = document.querySelector<HTMLElement>('#share-text'), status = document.querySelector<HTMLElement>('#share-status');
+  if (pre) pre.textContent = text;
+  const say = (line: string) => { if (status) status.textContent = line; };
+  const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void>; canShare?: (d: ShareData) => boolean };
+  const data = { title: share.sheetTitle, text };
+  if (typeof nav.share === 'function' && (typeof nav.canShare !== 'function' || nav.canShare(data))) {
+    try { await nav.share(data); say(share.shared); return; }
+    catch (e) { if ((e as Error)?.name === 'AbortError') { say(share.cancelled); return; } }
+  }
+  try { await navigator.clipboard.writeText(text); say(share.copied); }
+  catch {
+    say(share.failed);
+    const details = document.querySelector<HTMLDetailsElement>('#share-preview');
+    if (details) details.open = true;
+    if (pre) { const range = document.createRange(); range.selectNodeContents(pre); const sel = getSelection(); sel?.removeAllRanges(); sel?.addRange(range); pre.focus(); }
+  }
 }
 
 export const epilogueStage: Stage = {
   screens: epilogueScreens,
   page,
   activity,
+  click: (action, _el, ctx) => { if (action !== 'share') return false; void sendSummary(ctx.state(), ctx.now()); return true; },
   sidebar: () => ({ title: 'Candidate ' + candidateId, steps: [], current: -1, progress: null, feedTitle: coordinatorLog }),
 };
