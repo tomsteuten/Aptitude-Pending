@@ -5,8 +5,8 @@ import { strokePath, pointCount, maxStrokes, maxPoints, padWidth, padHeight } fr
 import { setSound, isOn, preference, unlock, isUnlocked, setLoops, setHidden, cue, rememberOn, soundState } from './sound';
 import {
   initial, restore, reduce, storageKey, startedAt, isItem, canWithdraw, canSubmitAbout, dayOneEndedAt, onStage2, playtestDay1, playtestStage2, playtestStage3, playtestEnding,
-  departureAt, coachNamed, departedAt, endedAt, epilogueSeen, onlineCount, freshMove, approved, currentStage, finalChoice, notApplied, ending, truthSeen, truthAvailable, newsMethod,
-  playtestTruth, truthEndings, type TruthEnding, type Action, type State, type Event,
+  departureAt, coachNamed, departedAt, endedAt, offerOutcome, epilogueSeen, onlineCount, freshMove, approved, currentStage, finalChoice, notApplied, ending, truthSeen, truthAvailable, newsMethod,
+  playtestTruth, truthEndings, truthWithdrawAt, type TruthEnding, type Action, type State, type Event,
 } from './state';
 import { pad, feedTime, noticeText, clock, hhmm, attachmentView } from './ui';
 import { bell, refreshBell, toggleBell, bellOpen, notifications, toast, clearToasts } from './ui/notify';
@@ -97,7 +97,8 @@ function announceEvents(events: Event[], extra = '') { announce([events.flatMap(
 // ---- Page ---------------------------------------------------------------------------------
 function content() {
   const last = state.events[state.events.length - 1];
-  const resumed = last?.type === 'resumed' && state.screen !== 'withdrawn' ? '<p class="observed">Your released place cannot be restored. You have been moved to the end of the queue.</p>' : '';
+  // Phase 4b: before the offer was answered nothing was released, so only the queue is mentioned.
+  const resumed = last?.type === 'resumed' && state.screen !== 'withdrawn' ? `<p class="observed">${offerOutcome(state) === null ? '' : 'Your released place cannot be restored. '}You have been moved to the end of the queue.</p>` : '';
   // The withdrawn page is shared by every stage; the sidebar still follows the stage being resumed.
   return resumed + (state.screen === 'withdrawn' ? stage1 : stageOf(state)).page(state, Date.now());
 }
@@ -466,6 +467,7 @@ if (switches === 'truth') {
     ending: truthEndings.includes(e as TruthEnding) ? e as TruthEnding : 'coordinator', declined: q.has('declined'), moved: q.has('moved'), name: 'Sam',
     news: index('via', ['writing', 'phone', 'person', 'someone'], 0), relationship: index('rel', ['partner', 'parent', 'child', 'sibling', 'friend', 'other'], 4),
     choice: index('chose', ['haddad', 'okonkwo', 'neither', 'refer'], 0),
+    at: truthWithdrawAt.find(x => x === q.get('at')),
   });
   revealOnOpen();
   save();

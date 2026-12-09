@@ -249,18 +249,117 @@ test('withdrawing in Assignment 3: the contact gets in touch beside Resume; once
   await expect(page.getByRole('button', { name: 'Open it' })).toBeVisible();
 });
 
-test('withdrawing during the application, before the offer, goes straight to the next morning', async ({ page }) => {
-  await page.goto('/?t=stage2');
-  const v = JSON.parse(await page.evaluate(k => localStorage.getItem(k)!, key));
-  // Back to Item 05, before the offer: no seat yet, so nothing to explain.
-  const cut = v.events.findIndex((e: { type: string; item?: string }) => e.type === 'applied' && e.item === 'criterion');
-  const s = { ...v, screen: 'criterion', board: [], answers: {}, events: v.events.slice(0, cut) };
-  await put(page, JSON.stringify(s));
-  await heading(page, 'Allocation criterion');
+// ---- Phase 4b: withdrawing during the application (the short truth) --------------------------------------------
+
+test('withdrawing on the example item: nothing released, the contact comes to the door, and the short truth', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install({ time: evening() });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start application' }).click();
+  await page.getByLabel('Their first name').fill('Alex');
+  await page.getByRole('group', { name: 'Relationship to you' }).getByRole('radio', { name: 'Parent' }).check();
+  for (const [q, a] of [['Can you relocate at short notice?', 'Yes'], ['How many dependants would relocate with you?', 'None'], ['How would you describe your health?', 'Good']])
+    await page.getByRole('group', { name: q }).getByRole('radio', { name: a }).check();
+  await page.getByRole('button', { name: 'Sign by typing your name' }).click();
+  await page.getByLabel('Type your name to sign').fill('Test');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await heading(page, 'Example item');
   await page.locator('aside').getByRole('button', { name: 'Withdraw application' }).click();
-  await expect(page.locator('#arrival')).toHaveCount(0);
+  await heading(page, 'Application withdrawn');
+  await expect(main(page)).toContainText('Your application has been withdrawn.');
+  await expect(main(page)).not.toContainText('released');
+  await expect(feed(page)).toContainText('Withdrawn.');
+  await expect(feed(page)).not.toContainText('Place released.');
+  // Item 07 not reached: the contact chooses to come in person. The header still shows the posting's closing time.
+  await expect(page.locator('#arrival')).toHaveText("Alex: I'm outside. 05:52");
+  await expect(page.locator('#dep-board .visually-hidden')).toHaveText('Applications close 23:59 (your time).');
+  await expect(page.getByRole('button', { name: 'Resume application' })).toBeVisible();
+  await page.reload();
+  await heading(page, 'Application withdrawn');
+  // Opened by keyboard.
+  await page.getByRole('button', { name: 'Open the door' }).focus();
+  await page.keyboard.press('Enter');
+  await heading(page, 'At the door');
+  await expect(words(page)).toHaveText([
+    "It's Alex. I'm Coordinator 0347.",
+    /^They sent me the posting this morning\./,
+    /^The coach doesn't save anyone\./,
+    "You walked away before they could offer you anything. You never signed, so nobody went tonight in your name, and you had no place, so you're still here. Someone still had to sign for Intake 15, so I did.",
+    "I've signed things for you since you were five. One more.",
+  ]);
+  await expect(record(page).locator('dd')).toContainText(['Candidate 0418', 'On duty']);
+  await expect(record(page)).not.toContainText('Item 03');
+  await expect(page.locator('#dep-board .visually-hidden')).toHaveText('Intake 15 departed 05:40.');
+  await page.reload();
+  await heading(page, 'At the door');
   await page.getByRole('button', { name: 'Continue →' }).click();
   await heading(page, 'The next morning');
+  await expect(main(page)).toContainText('29 boarded.');
+  await expect(page.locator('#chosen-message')).toHaveCount(0);
+  await expect(page.locator('#ellery-message q')).toHaveText('You left before they could make you choose. 0419 started at six.');
+  await expect(page.locator('#ellery-message .portrait.out')).toHaveCount(1);
+  await page.getByRole('button', { name: 'View your application' }).click();
+  await heading(page, 'Application withdrawn');
+  await expect(page.getByRole('button', { name: 'Resume application' })).toHaveCount(0);
+});
+
+test('?t=truth&ending=withdraw-application: only the paragraphs that have happened, by where the player withdrew', async ({ page }) => {
+  const ending = /^You walked away before they could offer you anything\./;
+  // On the offer: Items 03 and 08 answered, Item 07 too (a letter). No paragraph 6, no "You said no".
+  await truth(page, '&ending=withdraw-application');
+  await heading(page, 'A letter · delivered by hand');
+  await expect(words(page)).toHaveCount(7);
+  await expect(words(page).nth(3)).toHaveText(/^I changed your answer\./);
+  await expect(words(page).nth(4)).toHaveText(/^Answers that don't match can't be scored/);
+  await expect(words(page).nth(5)).toHaveText(ending);
+  await expect(main(page)).not.toContainText('Coordinators stay');
+  await expect(record(page).locator('dd').nth(4)).toHaveText('Item 03 · Item 08 · Candidate 0418');
+  await expect(record(page).locator('dd').last()).toHaveText('On duty');
+  await page.getByRole('button', { name: 'Continue →' }).click();
+  await expect(main(page)).toContainText('29 boarded.');
+  await expect(page.locator('#chosen-message q')).toHaveText('Nobody who left on Intake 14 is answering.');
+  await expect(page.locator('#ellery-message q')).toHaveText('You left before they could make you choose. 0419 started at six.');
+  // On Item 04: Item 03 answered, no Item 07 yet, so the contact comes to the door.
+  await truth(page, '&ending=withdraw-application&at=rota&via=phone');
+  await heading(page, 'At the door');
+  await expect(words(page)).toHaveCount(6);
+  await expect(words(page).nth(3)).toHaveText(/^I changed your answer\./);
+  await expect(words(page).nth(4)).toHaveText(ending);
+  await expect(record(page).locator('dd').nth(4)).toHaveText('Item 03 · Candidate 0418');
+  // On Item 01: paragraphs 1–3, then the ending and the closing line.
+  await truth(page, '&ending=withdraw-application&at=avail');
+  await heading(page, 'At the door');
+  await expect(words(page)).toHaveCount(5);
+  await expect(words(page).nth(3)).toHaveText(ending);
+  await expect(record(page).locator('dd').nth(4)).toHaveText('Candidate 0418');
+});
+
+test('withdrawing after the offer still releases the seat; before it, nothing', async ({ page }) => {
+  await page.goto('/?t=stage2');
+  const v = JSON.parse(await page.evaluate(k => localStorage.getItem(k)!, key));
+  // Back to Item 05, before the offer.
+  const cut = v.events.findIndex((e: { type: string; item?: string }) => e.type === 'applied' && e.item === 'criterion');
+  await put(page, JSON.stringify({ ...v, screen: 'criterion', board: [], answers: {}, events: v.events.slice(0, cut) }));
+  await heading(page, 'Allocation criterion');
+  await page.locator('aside').getByRole('button', { name: 'Withdraw application' }).click();
+  await expect(main(page)).toContainText('Your application has been withdrawn.');
+  await expect(page.locator('#arrival')).toHaveText("Alex: I'm outside. 05:52");
+  await page.goto('/?t=stage2');
+  await page.locator('aside').getByRole('button', { name: 'Withdraw application' }).click();
+  await expect(main(page)).toContainText('Your place in Intake 15 has been released to the next applicant.');
+  await expect(feed(page)).toContainText('Withdrawn. Place released.');
+});
+
+test('the short truth fits on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const q of ['', '&at=avail']) {
+    await truth(page, `&ending=withdraw-application${q}`);
+    expect(await fits(page), q).toBe(true);
+    await expect(page.getByRole('button', { name: 'Continue →' })).toBeVisible();
+    await page.getByRole('button', { name: 'Continue →' }).click();
+    await heading(page, 'The next morning');
+    expect(await fits(page), q).toBe(true);
+  }
 });
 
 // ---- Saves, phone, accessibility ------------------------------------------------------------------------------

@@ -4,15 +4,17 @@ import { candidateId, ellery, epilogue as text, coordinatorLog, applicants, elle
 import { portrait } from '../portrait';
 import {
   epilogueScreens, endedAt, departedAt, boardedCount, elleryBed, ending, placeHolder, seatKept, elleryBoarded, elleryConfirmed,
-  finalChoice, nextApplicant, choiceSelected, stayer, type Event, type State,
+  finalChoice, nextApplicant, choiceSelected, stayer, withdrewBeforeOffer, type Event, type State,
 } from '../state';
 import { button, shortDate, restartLink } from '../ui';
 import type { Stage } from './types';
 
 /** Ellery's line: the first that fits (docs/stage-4.md). Ellery takes a place only if it cost no one else theirs.
- * v2: every withdrawal releases the seat, so a withdrawal before Departure follows the release rows too. */
+ * v2: a withdrawal once the offer is answered releases the seat, so it follows the release rows too; before the offer
+ * nothing was released (phase 4b). */
 export function ellerysLine(s: State): string {
   const k = ending(s), t = text.ellery, confirmed = elleryConfirmed(s);
+  if (withdrewBeforeOffer(s)) return t.leftEarly;
   if (k === 'unapplied') return confirmed ? t.unappliedConfirmed : t.unapplied;
   const holder = placeHolder(s);
   if (holder === elleryIndex) return k === 'exchange' ? (confirmed ? t.givenConfirmed : t.given) : t.released;

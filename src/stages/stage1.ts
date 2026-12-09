@@ -9,7 +9,7 @@ import { portrait, person } from '../portrait';
 import { strokePath, padWidth, padHeight } from '../signature';
 import { matrixFigure, tileOptions, tileSvg, describe, type Tile } from '../matrix';
 import { passedLine, recordsLine } from './stage4';
-import { stage1Screens, closingAt, startedAt, criterion, confirmed, applied, canSubmitAbout, dayOneEndedAt, onStage2, epilogueSeen, stageMove, departureNoted, withdrewAtDeparture, nextApplicant, truthAvailable, truthSeen, type Event, type State } from '../state';
+import { stage1Screens, closingAt, startedAt, criterion, confirmed, applied, canSubmitAbout, dayOneEndedAt, onStage2, epilogueSeen, stageMove, departureNoted, withdrewAtDeparture, withdrewBeforeOffer, nextApplicant, truthAvailable, truthSeen, type Event, type State } from '../state';
 import { arrivalBlock } from './truth';
 import { escape, hhmm, clock, duration, nameOf, thanks, you, itemNumber, button, radios, approvedBy, restartLink, noticeSlot, departureChange, departureCard, pad } from '../ui';
 import type { Stage } from './types';
@@ -42,7 +42,9 @@ function activity(e: Event, s: State): string[] | null {
     case 'withdrawn': {
       // At Departure the released place goes to someone by name (a withdrawal there is final, so it is the last event of its kind).
       const next = withdrewAtDeparture(s) && s.events.indexOf(e) > s.events.findIndex(x => x.type === 'stage' && x.stage === 4) ? nextApplicant(s).to : null;
-      return ['Withdrawn. Place released.', ...(next === null ? [] : [departureLog.allocated(applicantName(next))])];
+      // Phase 4b: before the offer was answered the player had no place, so nothing is released.
+      const placed = s.events.slice(0, s.events.indexOf(e)).some(x => x.type === 'offer');
+      return [placed ? 'Withdrawn. Place released.' : 'Withdrawn.', ...(next === null ? [] : [departureLog.allocated(applicantName(next))])];
     }
     case 'resumed': return ['Resumed. Moved to end of queue.'];
     case 'next-candidate': return [`Candidate ${nextCandidateId}: application started.`];
@@ -229,7 +231,7 @@ function withdrawnPage(s: State) {
   const passed = final ? passedLine(s) : null;
   const named = final ? `<p>${next.to === null ? departure.outcome.noOne : departure.withdrawnTo(applicantName(next.to))}${passed ? ` ${passed}` : ''}</p><p class="records-line">${recordsLine(s)}</p>` : '';
   return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Withdrawn</div><h1 tabindex="-1">Application withdrawn</h1>
-  <p class="lead">Your place in Intake 15 has been released to the next applicant.</p>${named}
+  <p class="lead">${withdrewBeforeOffer(s) ? 'Your application has been withdrawn.' : 'Your place in Intake 15 has been released to the next applicant.'}</p>${named}
   ${truthAvailable(s) ? arrivalBlock(s, final || truthSeen(s) ? '' : button('Resume application', 'resume'))
     : epilogueSeen(s) ? '' : `<div class="actions">${button('Continue →', 'morning', true)}${final ? '' : button('Resume application', 'resume')}</div>`}${restartLink()}`;
 }

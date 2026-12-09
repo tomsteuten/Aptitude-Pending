@@ -286,6 +286,8 @@ export function ending(s: State): Ending | null {
   if (base === 'withdrawn') return 'withdraw';
   return base === 's4-final' ? finalChoice(s)?.ending ?? null : null;
 }
+/** A withdrawal during the application, before the offer was answered: the player never had a place (phase 4b). */
+export const withdrewBeforeOffer = (s: State) => ending(s) === 'withdraw' && offerOutcome(s) === null;
 /** A withdrawal during the final stage: it is final, and the released place is named. */
 export const withdrewAtDeparture = (s: State) => ending(s) === 'withdraw' && onStage4(s);
 /** Who the Service gives a released place to: the highest-ranked person not placed, passing over anyone whose record
@@ -301,7 +303,9 @@ export const releasedOnReview = (s: State) => ending(s) === 'coordinator' && own
 export function placeHolder(s: State): 'you' | number | null {
   const k = ending(s);
   if (k === 'exchange') return finalChoice(s)!.to;
-  // Every withdrawal releases the seat to the next applicant (phase 4: before Departure too).
+  // A withdrawal before the offer was answered releases nothing: the player had no seat yet (phase 4b).
+  if (withdrewBeforeOffer(s)) return null;
+  // Every other withdrawal releases the seat to the next applicant (phase 4: before Departure too).
   if (releasedOnReview(s) || k === 'withdraw') return nextApplicant(s).to;
   return 'you';
 }
@@ -379,11 +383,13 @@ export function epilogueSeen(s: State): boolean {
   return end !== null && s.events.some(e => e.type === 'epilogue' && e.at >= end);
 }
 // ---- The truth (v2 phase 4) ------------------------------------------------------------------------------
-/** How the player chose to hear difficult news (Item 07): 0 In writing, 1 By phone, 2 In person, 3 Through someone else. */
-export const newsMethod = (s: State) => applied(s, 'news')?.selected ?? 0;
-/** The contact gets in touch after an ending, once the Stage 1 offer has been answered (and, after Unapplied, once its result is shown). */
+/** How the player chose to hear difficult news (Item 07): 0 In writing, 1 By phone, 2 In person, 3 Through someone else.
+ * Before Item 07 has been answered (a withdrawal early in the application) the contact chooses: In person (phase 4b). */
+export const newsMethod = (s: State) => applied(s, 'news')?.selected ?? 2;
+/** The contact gets in touch after every ending once About you has been submitted (phase 4b: a withdrawal before the offer
+ * too, with the short truth), and, after Unapplied, once its result is shown. */
 export function truthAvailable(s: State): boolean {
-  return endedAt(s) !== null && offerOutcome(s) !== null && emergencyContact(s) !== null && !(ending(s) === 'unapplied' && !notApplied(s));
+  return endedAt(s) !== null && emergencyContact(s) !== null && (offerOutcome(s) !== null || ending(s) === 'withdraw') && !(ending(s) === 'unapplied' && !notApplied(s));
 }
 /** The truth has been opened since the current ending. */
 export function truthSeen(s: State): boolean {
@@ -424,7 +430,7 @@ export function reduce(s: State, a: Action): State {
       return { ...s, screen: 'truth', epilogueFrom: s.screen, notice: null, events: truthSeen(s) ? s.events : [...s.events, { type: 'truth', at: Math.max(a.now, end) }] };
     }
     case 'epilogue': {
-      // The next morning follows the truth (straight after the ending when there is no truth: a withdrawal before the offer).
+      // The next morning follows the truth (straight after the ending when there is no truth: a withdrawal on About you).
       const end = endedAt(s);
       if (end === null || s.screen === 'epilogue' || (ending(s) === 'unapplied' && !notApplied(s))) return s;
       if (s.screen === 'truth') return { ...s, screen: 'epilogue', notice: null, events: epilogueSeen(s) ? s.events : [...s.events, { type: 'epilogue', at: Math.max(a.now, end) }] };
@@ -757,11 +763,12 @@ export function restore(raw: string | null, now: number): State {
 }
 
 /** Answers a playtest switch can vary (`?t=truth`): the first name, the relationship, Item 03 and Item 07. */
-export interface PlaytestAnswers { name?: string; relationship?: number; choice?: number; news?: number }
+export interface PlaytestAnswers { name?: string; relationship?: number; choice?: number; news?: number; stopAt?: Screen }
 /** Playtest switch (`?t=stage2`): a finished Stage 1 with plain answers, built by replaying the player's actions. */
 export function playtestDay1(now: number, zone: string, accepted: boolean, o: PlaytestAnswers = {}): State {
   let s = initial(now);
-  const run = (a: Action) => { s = reduce(s, a); };
+  // `stopAt` stops on that screen of the application, before answering it (`?t=truth&ending=withdraw-application`).
+  const run = (a: Action) => { if (o.stopAt === undefined || s.screen !== o.stopAt) s = reduce(s, a); };
   run({ type: 'start', now, zone });
   if (o.name) run({ type: 'name', value: o.name });
   details.forEach(d => run({ type: 'about', id: d.id, value: 0 }));
@@ -777,6 +784,7 @@ export function playtestDay1(now: number, zone: string, accepted: boolean, o: Pl
     if (id === 'choice' || id === 'm2') run({ type: 'next', now }); // past the receipt
   }
   run({ type: 'next', now }); // status → offer
+  if (o.stopAt !== undefined) return s;
   run({ type: accepted ? 'accept' : 'decline', now });
   if (accepted) run({ type: 'confirm', now });
   run({ type: 'continue-departure', now });
@@ -819,14 +827,21 @@ export function playtestEnding(now: number, zone: string): State {
   return reduce(s, { type: 'final', now: t, ending: 'coordinator' });
 }
 
-export const truthEndings = ['coordinator', 'released', 'exchange', 'exchange-ellery', 'unapplied', 'withdraw', 'withdraw-early'] as const;
+export const truthEndings = ['coordinator', 'released', 'exchange', 'exchange-ellery', 'unapplied', 'withdraw', 'withdraw-early', 'withdraw-application'] as const;
 export type TruthEnding = typeof truthEndings[number];
-export interface TruthSwitch extends PlaytestAnswers { ending: TruthEnding; declined: boolean; moved: boolean }
+/** Where `withdraw-application` withdraws (`&at=`): the offer by default. */
+export const truthWithdrawAt = ['example', 'avail', 'judge', 'choice', 'rota', 'criterion', 'm1', 'news', 'm2', 'm3', 'status', 'offer'] as const;
+export interface TruthSwitch extends PlaytestAnswers { ending: TruthEnding; declined: boolean; moved: boolean; at?: typeof truthWithdrawAt[number] }
 /** Playtest switch (`?t=truth`): a fresh run to an ending, then the truth opened (docs/stage-4.md#playtest-switches-phase-4).
  * Built by replaying the player's actions, a second apart, ending a second before `now`. */
 export function playtestTruth(now: number, zone: string, o: TruthSwitch): State {
   let t = now - 60_000;
   const tick = (ms = 1000) => (t += ms);
+  if (o.ending === 'withdraw-application') {
+    // Phase 4b: a withdrawal during the application, before the offer is answered (the short truth).
+    const s = reduce(playtestDay1(t, zone, true, { ...o, stopAt: o.at ?? 'offer' }), { type: 'withdraw', now: tick() });
+    return reduce(s, { type: 'truth', now: tick() });
+  }
   let s = playtestDay1(t, zone, !o.declined, o);
   const run = (a: Action) => { s = reduce(s, a); };
   run({ type: 'begin', now: tick() });

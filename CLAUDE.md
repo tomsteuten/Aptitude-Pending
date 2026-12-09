@@ -93,7 +93,7 @@ Use judgement with these (see "How to read these instructions"). The bible and `
 ## Playtest switches
 
 - `?t=stage2` / `?t=stage2-declined` open Stage 2 straight away, filling in Stage 1 (accepted or declined) if needed. `?t=stage3` / `?t=stage3-declined` do the same for Stage 3, filling in every earlier stage. `?t=stage4` / `?t=stage4-declined` open the final stage, *Departure*. Keep one such switch per stage.
-- `?t=truth` opens the truth straight away, with variants (`&ending=`, `&via=`, `&rel=`, `&chose=`, `&declined`, `&moved`; listed in `docs/stage-4.md`). It starts a fresh run each time.
+- `?t=truth` opens the truth straight away, with variants (`&ending=`, `&via=`, `&rel=`, `&chose=`, `&declined`, `&moved`, `&at=`; listed in `docs/stage-4.md`). It starts a fresh run each time.
 - `?t=epilogue` shows the next-morning page straight away, filling in an ending (and the truth) if needed.
 - `?dev` adds the *Skip ▸* button (`public/dev-skip.js`), remembered for the tab; `?nodev` turns it off. It answers the current screen with any valid answer and presses its continue button.
 - Endings offer "Start a new application".
