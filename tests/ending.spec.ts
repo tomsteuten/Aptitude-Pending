@@ -62,6 +62,7 @@ test('after Ellery the notice lists what the player typed, then the voicemail an
 });
 
 test('the contact and name are escaped everywhere', async ({ page }) => {
+  await page.clock.install();
   await page.goto('/?t=credits');
   const v = JSON.parse(await page.evaluate(k => localStorage.getItem(k)!, key));
   const about = v.events.find((e: { type: string }) => e.type === 'about');
@@ -72,8 +73,9 @@ test('the contact and name are escaped everywhere', async ({ page }) => {
   await expect(page.locator('#notice-mail')).toContainText('your emergency contact (<b>Jo</b> & co, friend)');
   await expect(page.locator('#cvm-title')).toHaveText('Missed call · <b>Jo</b> & co');
   await expect(page.locator('main b, main i')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Play credits' }).click();
+  await call(page);
   await expect(roll(page)).toContainText('<b>Jo</b> & co · Number not connected');
+  await expect(page.locator('#dial .call-result')).toHaveText('Call to <b>Jo</b> & co: not connected.');
   await expect(roll(page).locator('b')).toHaveCount(0);
 });
 
@@ -178,13 +180,14 @@ for (const [query, first, count, last] of [
 }
 
 test('R. Ellery in a Stage 2 bed did not board', async ({ page }) => {
+  await page.clock.install();
   await page.goto('/?t=credits');
   const v = JSON.parse(await page.evaluate(k => localStorage.getItem(k)!, key));
   // Put R. Ellery in bed C-29 of the approved allocation.
   const sub = v.events.filter((e: { type: string }) => e.type === 'submitted').pop();
   sub.beds[28] = 29;
   await put(page, v);
-  await page.getByRole('button', { name: 'Play credits' }).click();
+  await call(page);
   await expect(roll(page).locator('.roll-sub').first()).toHaveText('Departed 05:40 · 28 boarded');
   expect(await rollLines(page)).toContain('C-29 · R. Ellery · did not board');
 });
@@ -225,14 +228,39 @@ test('a reload mid-roll shows the finished state; a reload while ringing offers 
   await expect(page.locator('#dep-board .visually-hidden')).toHaveText('Intake 16 coach departs: no time given.');
 });
 
-test('?t=credits opens the morning with the call made and the roll ready', async ({ page }) => {
+for (const [w, h] of [[1280, 900], [390, 844]]) {
+  test(`?t=credits opens the morning at the call, in view and focused, and one press plays the ending (${w}×${h})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.clock.install();
+    await page.goto('/?t=credits');
+    await heading(page, 'The next morning');
+    await expect(page.locator('#bell')).toHaveAccessibleName('Notifications');
+    await expect(page.getByRole('button', { name: 'Call Alex' })).toBeInViewport();
+    await expect(page.getByRole('button', { name: 'Call Alex' })).toBeFocused();
+    await expect(page.locator('#service-banner')).toHaveCount(0);
+    await page.keyboard.press('Enter');
+    await page.clock.runFor(10_000);
+    await expect(roll(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#last-line')).toBeFocused();
+    await expect(page.locator('#dial .call-result')).toHaveText('Call to Alex: not connected.');
+    // Opened again after the call, the switch starts a fresh run at the call.
+    await page.goto('/?t=credits');
+    await expect(page.getByRole('button', { name: 'Call Alex' })).toBeFocused();
+    await expect(page.locator('#last-line')).toHaveCount(0);
+  });
+}
+
+test('a save with the call made but no roll yet offers Play credits', async ({ page }) => {
+  await page.clock.install();
   await page.goto('/?t=credits');
+  await call(page);
+  await page.keyboard.press('Escape');
+  const v = JSON.parse(await page.evaluate(k => localStorage.getItem(k)!, key));
+  await put(page, { ...v, events: v.events.filter((e: { type: string }) => e.type !== 'credits') });
   await heading(page, 'The next morning');
   await expect(callButton(page)).toHaveCount(0);
-  await expect(page.locator('#operator')).toBeVisible();
-  await expect(page.locator('#service-banner')).toBeVisible();
   await expect(page.locator('#last-line')).toHaveCount(0);
-  await expect(page.locator('#bell')).toHaveAccessibleName('Notifications');
   await page.getByRole('button', { name: 'Play credits' }).click();
   await expect(roll(page)).toBeVisible();
   await page.keyboard.press('Escape');
@@ -241,8 +269,9 @@ test('?t=credits opens the morning with the call made and the roll ready', async
 
 test('under reduced motion the roll is a still list', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install();
   await page.goto('/?t=credits');
-  await page.getByRole('button', { name: 'Play credits' }).click();
+  await call(page);
   await expect(roll(page)).toHaveClass(/still/);
   expect(await page.evaluate(() => document.getAnimations().filter(a => (a.effect as KeyframeEffect | null)?.target?.closest?.('#roll')).length)).toBe(0);
   await expect(roll(page).locator('.roll-track')).toHaveCSS('transform', 'none');
@@ -325,7 +354,10 @@ test('the voicemail shows its player and its length from the recording; if the r
 });
 
 test('saves with a call or a roll out of order start fresh', async ({ page }) => {
+  await page.clock.install();
   await page.goto('/?t=credits');
+  await call(page);
+  await page.keyboard.press('Escape');
   const v = JSON.parse(await page.evaluate(k => localStorage.getItem(k)!, key));
   const at = Date.now();
   for (const events of [

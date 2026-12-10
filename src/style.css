@@ -714,3 +714,4 @@ table.allocated-beds th,table.allocated-beds td{padding:6px 12px}
 .roll .outages li{margin:0 0 var(--s-3)}
 .roll .outages .when,.roll .outages .said{display:block}
 .credits .outages .said::before{content:'· '}
+.call-result{margin:0 0 var(--s-2);font-weight:600;color:var(--ink-2)}

@@ -487,9 +487,13 @@ if (switches === 'epilogue') {
   }
   save();
 }
-/** `?t=credits` opens the next morning with the call made and the roll ready to play (Play credits). */
+/** `?t=credits` opens the next morning at the call, not yet made: one press plays the call, the roll and the last line. */
 if (switches === 'credits') { state = playtestCredits(Date.now(), zone(), state); save(); }
 /** Playtest switches that fill in earlier stages leave nothing unread. */
 if (switches) { state = reduce(state, { type: 'read', ids: notifications(state).map(n => n.id) }); save(); }
 render(null);
+if (switches === 'credits') {
+  document.querySelector('#dial')?.scrollIntoView({ block: 'center' });
+  document.querySelector<HTMLElement>('#dial [data-action="call"]')?.focus({ preventScroll: true });
+}
 if (document.visibilityState === 'visible') send({ type: 'visible', now: Date.now() }, false);

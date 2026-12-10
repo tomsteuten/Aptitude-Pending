@@ -109,7 +109,8 @@ export const ringMs = 3000, operatorMs = 3000, operatorSpeechAt = 4400;
 const calling = (s: State) => `<p class="calling">${finale.call.calling(contactHtml(s))}</p>`;
 const operator = `<p class="operator" id="operator"><q>${finale.call.operator}</q></p>`;
 function dial(s: State) {
-  if (called(s)) return operator;
+  // Once made, the call's words sit under the log's own line, so they read as its result.
+  if (called(s)) return `<p class="call-result">${finale.call.log(contactHtml(s))}</p>${operator}`;
   if (phase === 'ringing') return calling(s);
   if (phase === 'operator') return calling(s) + operator;
   return `<div class="actions">${button(finale.call.button(contactHtml(s)), 'call', true)}</div>`;
