@@ -248,3 +248,227 @@ Then the portal itself: a polite banner, *"Some features are temporarily unavail
 3. The two or three recordings: the same ElevenLabs setup as Ellery's voicemail, and who records them?
 
 Sources (inspiration only): [UpGuard, biggest data breaches in Australia](https://www.upguard.com/blog/biggest-data-breaches-australia); [Ironsights Australian data breach tracker 2026](https://ironsights.com.au/australian-data-breach-tracker/2026); [Packetlabs, major cyber breaches in Australia](https://www.packetlabs.net/posts/major-cyber-breaches-australia/); [Industrial Cyber, hospital cyberattacks and care disruption](https://industrialcyber.co/medical/health-management-academy-details-hospital-cyberattacks-leading-to-care-disruption-and-prolonged-system-outages/); [eWeek, AI voice-cloning scams in Australia](https://www.eweek.com/news/ai-voice-cloning-scam-australia-apac/); [Westpac, "it'll sound like someone you love"](https://www.westpac.com.au/news/money-matters/2026/04/the-next-scam-wont-look-like-a-scam-itll-sound-like-someone-you-love/); [Trend Micro, AI voice cloning](https://news.trendmicro.com/2026/04/16/ai-voice-cloning/); [SYFY, Tremblay on the ending](https://www.syfy.com/syfy-wire/how-knock-at-the-cabins-ending-changed-from-the-book); [Wikipedia, The Cabin at the End of the World](https://en.wikipedia.org/wiki/The_Cabin_at_the_End_of_the_World).
+
+---
+
+# Chosen: D, then F (owner, 10 December 2026)
+
+The owner chose **D followed by F**, with an original song (generated with Suno) under a credits roll made of the outages. Commercial songs were ruled out: a song clip needs the publisher's and the label's permission even in a free game, and a takedown could take down the whole site. This section is the wording and the sound brief for phase 6b.
+
+## The shape
+
+The truth is unchanged. The next morning is unchanged up to and including Ellery's line. Then:
+
+1. **The notice** (D). A data incident notice that lists exactly what the player typed.
+2. **The voicemail** (D). A voice that is not the contact's says it is them, and says not to believe the notice.
+3. **The call** (D). The player calls their contact. The number is not connected.
+4. **The quiet** (F). The portal says some features are unavailable, and the credits roll: first the people who went, then the outages, one by one, under the song.
+5. **The last line**, in silence: *Intake 16 applications are now open.*
+
+**The hinge.** The first outage is the phone network's (*"Calls to emergency services are not affected."*). It gives the failed call an ordinary explanation, which makes the ending less certain, not more: the line is dead because the networks are failing, or because the contact is gone, or because it was never them. Nothing is confirmed, then or later.
+
+**Length.** About two and a half minutes after Ellery's line: under a minute of reading and listening, then the roll. The roll can be skipped.
+
+## 1. The notice
+
+Shown under Ellery's line as an email in the portal's own style, and listed in the bell (unread, with a toast). Time: **07:40**.
+
+> **Notice of a cyber security incident**
+> From: Northgate Services · Privacy · 07:40
+>
+> On {date} we identified unauthorised access to the system that holds candidate applications. The incident has been contained.
+>
+> Information that may have been accessed:
+> - your name *({name}; with no name: "your name, if you gave one")*
+> - your emergency contact *({contact}, {relationship})*
+> - your signature. It was last used at 06:13.
+> - your responses to the assessment
+>
+> We have no evidence that this information has been misused. Responses recorded before the incident remain applied.
+>
+> If someone contacts you claiming to be your emergency contact, or to act on their behalf, do not act on their instructions. Contact them on a number you already know.
+>
+> Reference INC-15-0418
+
+- *{relationship}* is written lower case, as in a sentence (*"Alex, friend"*).
+- **06:13** is one minute after Candidate 0419 started (06:12). It is never explained.
+- After a withdrawal on About you, before the contact was submitted, the contact line reads *"your emergency contact, if you gave one"*. (That player never had the truth, so the voicemail and the call below come from nobody they named; see *Variants*.)
+
+## 2. The voicemail
+
+Under the notice. Time: **07:52**.
+
+> **Missed call · {contact}** · 07:52
+> Voicemail · 0:09 · *transcribed automatically*
+> [▶ player]
+> *"It's me. I can't talk long. Whatever they send you this morning, it isn't true. I'm still here. Don't call this number back."*
+
+- The voice says "It's me" and never says a name. The game cannot know what the contact sounds like, and the ending depends on that: the player hears a stranger claiming to be someone they love.
+- The transcript is always visible, as with Ellery's voicemail.
+
+## 3. The call
+
+Under the voicemail, one button, the only way forward:
+
+> **[Call {contact}]**
+
+Pressing it: *"Calling {contact}…"* (about three seconds, two ring tones when sound is on), then the operator's message, heard and shown:
+
+> *"The number you have called is not connected. Please check the number and try again."*
+
+The button is replaced by the line above. It cannot be pressed again: there is only one call. Log: *"Call to {contact}: not connected."*
+
+## 4. The quiet: the credits roll
+
+As the operator's message ends, a polite banner appears at the top of the page:
+
+> Some features are temporarily unavailable. Your responses have been saved.
+
+The header reads *Intake 16 coach departs —*. Then the credits roll over the page, on the portal's own background, with the song (below), and a **[Skip credits]** button (Esc also skips). The roll is plain type on the page's colours: no logo and no flourish.
+
+**The roll, in order:**
+
+> **Intake 15**
+> Departed 05:40 · {n} boarded
+>
+> C-01 · {name}
+> C-02 · {name}
+> … every occupied bed of the approved allocation, in bed order …
+> C-30 · {holder} *(or "C-30 · Reserved · Coordinator 0418" when the seat was kept)*
+>
+> **Emergency contact**
+> {contact} · Number not connected
+>
+> **This morning**
+> 07:58 · Your phone network · Calls to emergency services are not affected.
+> 08:03 · Harbour Bank · Some services are unavailable. Your money is safe.
+> 08:11 · Northgate Hospital · Planned procedures today are postponed. Please do not attend unless contacted.
+> 08:17 · Northgate Water · Supply is not affected. Please do not call this number.
+> 08:24 · Northgate Schools · Classes will continue as normal until further notice.
+> 08:30 · Your phone network · Some calls may not connect.
+> 08:36 · Northgate Services · Registration hall: please remain where you are.
+> 08:41 · Northgate Services · Some features are temporarily unavailable. Your responses have been saved.
+
+The song fades out under the last outage. Then, alone in the middle of the page, in silence:
+
+> **Intake 16 applications are now open.**
+
+Under it, as on the next morning today: **[View your application]**, *Start a new application*, and the playtest box (*Send this to Tom*).
+
+**Rules for the roll:**
+
+- Every provider is fictional (Harbour Bank, and Northgate's hospital, water and schools). "Your phone network" is deliberately nobody. No real company, incident or place is named.
+- Each line is an ordinary, polite service message. Nothing claims an attack and nothing explains. The Interruption is never named in the roll.
+- None of it reads as a bug: the portal stays whole, and the banner is a message, not a failure.
+
+## 5. Variants by ending
+
+| Ending | The roll's first block |
+|---|---|
+| Coordinator, seat kept | *Departed 05:40 · {n} boarded*, then the beds, then *C-30 · Reserved · Coordinator 0418* |
+| Coordinator, place released; Exchange; any withdrawal after the offer | The beds, then *C-30 · {taker}* (R. Ellery when it was them) |
+| **Unapplied** | *Intake 15 · Did not depart · 30 remained in the registration hall*, then all 30 applicants in ranking order, each *"· remained"*. The notice's signature line reads *"It was last used at 06:13, on a resubmitted allocation."* |
+| Withdrawal before the offer | *Departed 05:40 · 29 boarded*, then the criterion's allocation, C-01 to C-29 |
+| Withdrawal on About you (no contact) | The notice's contact line is the *"if you gave one"* form. The voicemail is from *"Unknown number"*, and the call button reads **[Call back]**. *Emergency contact* in the roll reads *"None given · Number not connected"*. |
+
+## 6. Sound
+
+Three new recordings, each with an on-screen equivalent:
+
+| File | What | On screen |
+|---|---|---|
+| `voicemail-contact` | The voicemail (about 9 s) | The transcript, always visible |
+| `operator-not-connected` | The operator's message (about 5 s), after two ring tones | The same words, shown |
+| `credits-song` | The song (about 2:30; the roll uses the first ~1:45 and fades) | *"Now playing: Your Responses Have Been Saved"* at the top of the roll, and a **Lyrics** disclosure beside *Skip credits* |
+
+- The song starts on the player's own press (*Call*), so the browser allows it. It is loaded only once sound is on, like every other sound.
+- With sound off, the roll plays silently. With reduced motion, the roll is a still page the player scrolls.
+- **Voice brief (ElevenLabs).** The voicemail: neutral, mid-range, gender-ambiguous, adult, calm, and slightly too even (no breath at the ends of sentences), recorded on a phone in a quiet room. Not Ellery's voice. The operator: a generic, clipped, recorded-network voice with a faint line hiss. It should not imitate any real network's recording.
+
+## 7. The song: *Your Responses Have Been Saved*
+
+An original song in the Service's words, sung as a tender, old-fashioned love song. The gap between the sweet tune and the cold, polite words is the dread. The singer never says "I": the Service never does.
+
+**Lyrics** (Suno's section tags included):
+
+```
+[Verse 1]
+The lights are on in the registration hall,
+the chairs are stacked in rows along the wall.
+You filled in every box and signed your name,
+and darling, we applied them all the same.
+
+[Chorus]
+Your responses have been saved,
+your place is being held.
+There's no evidence of misuse,
+as far as we can tell.
+Please remain where you are,
+somebody will call.
+Your responses have been saved,
+and that is all.
+
+[Verse 2]
+The coach was waiting there at twenty to six,
+with every seat in order, every name you picked.
+The morning came in quiet, came in grey,
+and someone signed for you along the way.
+
+[Chorus]
+Your responses have been saved,
+your place is being held.
+There's no evidence of misuse,
+as far as we can tell.
+Please remain where you are,
+somebody will call.
+Your responses have been saved,
+and that is all.
+
+[Bridge]
+The bank says sorry, all the lines are down,
+the hospital is closed to all the town.
+The phone rings out for someone who's not there.
+We thank you for your patience and your care.
+
+[Final Chorus]
+Your responses have been saved,
+your seat is held for you.
+We'll let you know when things are back,
+there's nothing you need do.
+Please remain where you are,
+we'll call you by your name.
+Your responses have been saved,
+all the same.
+
+[Outro]
+(ooh, ooh)
+All the same.
+```
+
+**Suno prompt.** Use *Custom* mode. Paste the lyrics above into *Lyrics*, the title into *Title*, and this into *Style of Music*:
+
+```
+early 1960s country-pop ballad, slow waltz in 3/4, 70 bpm, sweet clear female lead vocal, close-miked, gentle vibrato, pedal steel guitar, soft piano triplets, brushed snare, warm upright bass, light string pad, soft backing "ooh" harmonies, vintage mono mix, tape warmth, room reverb, tender, melancholy, innocent
+```
+
+*Exclude styles* (if the option is shown):
+
+```
+modern drums, trap, autotune, rap, EDM, distorted guitar, belting
+```
+
+**Generating it:**
+
+- Don't put any artist's name, any existing song's title, or a line of an existing song in the prompt. A genre is fine; a sound-alike is not. If a result's melody reminds you of a song you know, generate again.
+- Generate several. Choose the one whose chorus is easiest to understand: the words carry the ending.
+- Check Suno's current terms when you generate it. As read in December 2026, free-plan songs may be used non-commercially (with a lifetime cap on downloads), and paid plans add commercial rights. The game is free and non-commercial.
+- Keep the file in `assets/raw/sound/` and the generation details (date, plan, prompt) in `docs/asset-prompts.md`. The game ships a compressed MP3 at about 96 kbps (roughly 1.8 MB for 2:30), loaded only when the roll starts.
+
+## 8. What phase 6b builds (for the session that builds it)
+
+- The next morning gains the notice, the voicemail, the call, the banner, the roll and the last line, in that order. Everything before them is unchanged.
+- New events: the call (`called`) and the roll shown (`credits`), so the save format becomes `v35`.
+- A reload during or after the roll shows the end state: the call made, the roll finished (still, with *Play credits again*), and the last line.
+- A playtest switch: `?t=credits` opens the next morning with the call already made and the roll ready to play.
+- Tests: the notice lists the contact and relationship as typed (escaped); the call happens once; the roll lists the approved beds and the outages for each ending variant above; *Skip credits* and Esc work; under reduced motion the roll is a still list; with sound off nothing plays and every line is still shown; a reload mid-roll recovers; it fits a phone at 390×844.
+- Update `docs/stage-4.md` (the next morning), `docs/sound.md` (the three recordings), `docs/story-bible.md` (*Left open for good* gains: whether the truth came from the contact), and the summary's screen names if the roll becomes its own screen.
