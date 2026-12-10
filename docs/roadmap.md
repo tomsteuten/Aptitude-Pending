@@ -31,7 +31,8 @@ v2 is **prototype 20** (commit `db88f73`) with **the 5-minute version's truth** 
 | 4 | **Build the Stage 3 and 4 changes and the truth.** Save `v33`, `package.json` 0.34.0. Decisions made while building: [`stage-4.md`](stage-4.md#built-in-phase-4). | Done |
 | 4b | **The short truth for a withdrawal during the application** (owner, after phase 4). Withdrawing after About you and before the offer: the contact still gets in touch with only the paragraphs that apply, plus *"You walked away before they could offer you anything…"*; nothing is released, so the next morning counts 29 and Ellery says *"You left before they could make you choose."* Wording: [`stage-4.md`](stage-4.md#phase-4b-withdrawing-during-the-application-the-short-truth). `package.json` 0.35.0. | Done |
 | 5 | **Send this to Tom:** after the next morning, a button that opens the phone's share sheet with a short run summary (never typed text), falling back to copying it. Nothing is sent automatically. On the next morning, in a dashed *Playtest* box, with *See what it says* showing the summary exactly as sent. Wording: [`stage-4.md`](stage-4.md#phase-5-send-this-to-tom). Save `v34`, `package.json` 0.36.0. | Done |
-| 6 | **Three friends play it**, then fix only what tripped them up, and it's 1.0. | |
+| 6 | **Three friends play it**, then fix only what tripped them up. Leaving a stage takes one press (the departure card has no Continue); the Stage 2 *Sign here* tag approves; About you asks for an adult contact (*Son or daughter*), and the truth says how the contact came to apply. `package.json` 0.37.0. Details: [`v2-plan.md`](v2-plan.md#decided-in-phase-6-owner-10-december-2026). | Done |
+| 6b | **The ending**: build the option the owner picks from [`ending-options.md`](ending-options.md), and it's 1.0. | |
 
 One-line prompts: *"Do phase N of docs/v2-plan.md and merge."*
 

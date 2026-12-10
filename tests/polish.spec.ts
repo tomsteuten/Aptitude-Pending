@@ -278,9 +278,8 @@ test('on a phone the approval comes before the 29-row bed table, and the table i
   await approve.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#approved-notice')).toBeVisible();
-  const cont = page.getByRole('button', { name: 'Continue', exact: true });
-  await cont.focus();
-  await page.keyboard.press('Enter');
+  // Phase 6: the departure card has no Continue; the next assignment shows with it.
+  await expect(page.getByRole('button', { name: 'Continue', exact: true })).toHaveCount(0);
   const begin = page.getByRole('button', { name: 'Begin Assignment 3' });
   await expect(begin).toBeVisible();
   expect(await y(begin)).toBeLessThan(await y(table));

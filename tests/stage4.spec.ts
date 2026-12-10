@@ -38,7 +38,6 @@ async function toDeparture(page: Page, opts: { ellery?: boolean; self?: boolean;
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Continue →' }).click();
   await page.getByRole('button', { name: opts.self ? 'Confirm accuracy' : 'Do not confirm' }).click();
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Open final allocation' }).click();
   await heading(page, 'Final allocation');
 }

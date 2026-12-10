@@ -61,9 +61,13 @@ function send(action: Action, redraw = true) {
     else if (added.some(e => activity(e).length)) cue('tick');
     // v2: after an ending, a missed call from the contact buzzes, a moment after the ending's own sound.
     if (added.some(e => (e.type === 'final' && e.ending !== 'unapplied') || e.type === 'unapplied' || e.type === 'withdrawn') && truthAvailable(state) && newsMethod(state) === 1) cue('buzz', arrivalBuzzMs);
+    // Phase 6: the end-of-stage departure card appears with the stage's last action (it has no Continue), so its clack follows that action's sound.
+    if (added.some(e => e.type === 'departure' && e.reason === 'stage')) cue('flap', flapAfterMs);
   }
 }
 const stampAfterMs = 700;
+/** The end-of-stage departure card's clack waits for the stamp or printer. */
+const flapAfterMs = 1100;
 /** The arrival's phone buzz waits for the ending's stamp (or result) to finish. */
 const arrivalBuzzMs = 1200;
 /** The Stage 1 items with a receipt: the printer plays when they are applied. */

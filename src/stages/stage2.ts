@@ -299,7 +299,7 @@ function endPage(s: State) {
   const sub = submitted(s)!, ok = stageEventsApproved(s);
   return `${eyebrow('Submitted')}<h1 tabindex="-1">${submittedPage.title}</h1>
   <dl class="fields"><dt>Intake</dt><dd>15</dd><dt>Submitted</dt><dd>${hhmm(sub.at)} · Coordinator ${candidateId}</dd><dt>Approval</dt><dd id="approval">${ok ? `<strong>${submittedPage.approved(hhmm(ok.at))}</strong>` : submittedPage.awaiting}</dd></dl>
-  ${tracker(sub.at, !!ok, submittedPage.reviewer(you(s)), s.signature)}
+  ${tracker(sub.at, !!ok, submittedPage.reviewer(you(s)), s.signature, 'approve')}
   <p class="lead"><strong>${submittedPage.recordedAs}</strong></p>
   ${notPlacedList(s)}
   <p class="caption">${recordedAsApplied}</p>
