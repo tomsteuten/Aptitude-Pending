@@ -813,6 +813,7 @@ export const finale = {
     play: 'Play credits',
     again: 'Play credits again',
     nowPlaying: 'Now playing: Your Responses Have Been Saved',
+    playSong: 'Play the song',
     lyrics: 'Lyrics',
   },
   last: 'Intake 16 applications are now open.',

@@ -860,12 +860,12 @@ export function playtestEnding(now: number, zone: string): State {
   return reduce(s, { type: 'final', now: t, ending: 'coordinator' });
 }
 
-/** Playtest switch (`?t=credits`): the next morning with the call made and the roll ready, after `from`'s ending (or the
- * Coordinator ending, seat kept, when there is none). */
+/** Playtest switch (`?t=credits`): the next morning at the call, not yet made, after `from`'s ending (or the Coordinator
+ * ending, seat kept, when there is none, or when the call was already made: a fresh run). */
 export function playtestCredits(now: number, zone: string, from: State): State {
-  let s = endedAt(from) === null ? playtestEnding(now, zone) : from;
+  let s = endedAt(from) === null || called(from) ? playtestEnding(now, zone) : from;
   if (s.screen !== 'epilogue') { s = reduce(s, { type: 'truth', now }); s = reduce(s, { type: 'epilogue', now }); }
-  return reduce(s, { type: 'call', now });
+  return s;
 }
 
 export const truthEndings = ['coordinator', 'released', 'exchange', 'exchange-ellery', 'unapplied', 'withdraw', 'withdraw-early', 'withdraw-application'] as const;

@@ -549,7 +549,7 @@ Chosen by the owner on 10 December 2026; the approved wording, the variants and 
 **3. The call.** One button, the only way forward: **[Call {contact}]** (no contact: **[Call back]**).
 
 - Pressing it shows *"Calling {contact}…"* (no contact: *"Calling back…"*) while two ring tones play, then the operator's message, heard and shown: *"The number you have called is not connected. Please check the number and try again."* With sound on, the recording (`operator-not-connected.mp3`, which holds the two rings and then the words) sets the timing: the words appear when they are spoken (4.4 s in) and stay until it ends (9 s). With sound off, or if the recording has not loaded, the browser plays the rings (sound on only), the words appear after about three seconds and stay about three more.
-- The button is replaced by those words and cannot be pressed again. Log: *"Call to {contact}: not connected."* (no contact: *"Call back: not connected."*)
+- The button is replaced by those words, under a caption that says what they are, the log's own line: *Call to {contact}: not connected.* (no contact: *Call back: not connected.*). It cannot be pressed again. Log: *"Call to {contact}: not connected."* (no contact: *"Call back: not connected."*)
 - The call is recorded when the operator's message ends. A reload while it is ringing is a call not made: the button is offered again.
 
 **4. The quiet.** As the operator's message ends:
@@ -604,7 +604,7 @@ Decided while building, where the chosen wording leaves something open:
 
 **Save.** Two new events, the call made (`called`) and the roll shown (`credits`): save `v35`, `aptitude-pending:v35`.
 
-**Playtest switch.** `?t=credits` opens the next morning with the call already made and the roll ready: **[Play credits]** stands where the roll will be. It fills in the Coordinator ending (seat kept) and the truth if there is no ending yet.
+**Playtest switch.** `?t=credits` opens the next morning at the call, not yet made: the page is scrolled to **[Call {contact}]**, which has focus, so one press plays the call, the roll and the last line. It fills in the Coordinator ending (seat kept) and the truth if there is no ending yet, and starts a fresh run if the call was already made. *(Changed after phase 6b, owner's PC test: it first opened with the call already made, which skipped the part to test.)*
 
 **Summary.** The roll is part of the next morning, not a screen of its own. One line is added after *The truth*: *The call: made / not made · Credits: shown / not shown*.
 

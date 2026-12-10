@@ -9,7 +9,7 @@ import {
   cleanName, type Event, type State,
 } from '../state';
 import { button, shortDate, restartLink, escape, pad } from '../ui';
-import { soundUrl, prefetchOperator, playOperator, operatorReady, ring, primeSong, startSong, stopSong, songPlaying } from '../sound';
+import { soundUrl, prefetchOperator, playOperator, operatorReady, ring, primeSong, startSong, stopSong, songWanted } from '../sound';
 import { reducedMotion } from '../ui/motion';
 import type { Context } from './types';
 import type { Stage } from './types';
@@ -109,7 +109,8 @@ export const ringMs = 3000, operatorMs = 3000, operatorSpeechAt = 4400;
 const calling = (s: State) => `<p class="calling">${finale.call.calling(contactHtml(s))}</p>`;
 const operator = `<p class="operator" id="operator"><q>${finale.call.operator}</q></p>`;
 function dial(s: State) {
-  if (called(s)) return operator;
+  // Once made, the call's words sit under the log's own line, so they read as its result.
+  if (called(s)) return `<p class="call-result">${finale.call.log(contactHtml(s))}</p>${operator}`;
   if (phase === 'ringing') return calling(s);
   if (phase === 'operator') return calling(s) + operator;
   return `<div class="actions">${button(finale.call.button(contactHtml(s)), 'call', true)}</div>`;
@@ -174,8 +175,8 @@ function openRoll(ctx: Context, record: boolean) {
   if (roll) return;
   if (record) ctx.send({ type: 'credits', now: ctx.now() }, true);
   const s = ctx.state(), still = reducedMotion(), r = finale.roll;
-  startSong();
-  const song = songPlaying();
+  const song = songWanted();
+  void startSong().then(ok => { if (!ok && song && roll === el) offerSong(el); });
   const el = document.createElement('div');
   el.className = `roll${still ? ' still' : ''}`;
   el.id = 'roll';
@@ -197,6 +198,16 @@ function openRoll(ctx: Context, record: boolean) {
     rollTimers.push(window.setTimeout(closeRoll, rollMs));
   }
   rollTimers.push(window.setTimeout(() => stopSong(fadeMs), rollMs - fadeMs));
+}
+/** The browser refused to start the song: the player's own press starts it. */
+function offerSong(el: HTMLElement) {
+  const label = el.querySelector('.now-playing');
+  if (!label) return;
+  label.outerHTML = `<button type="button" class="secondary now-playing" data-roll="song">${finale.roll.playSong}</button>`;
+  const b = el.querySelector<HTMLButtonElement>('[data-roll="song"]')!;
+  b.addEventListener('click', () => {
+    void startSong(false).then(ok => { if (ok) b.outerHTML = `<p class="now-playing">${finale.roll.nowPlaying}</p>`; });
+  });
 }
 function escape_(e: KeyboardEvent) { if (e.key === 'Escape' && roll) { e.preventDefault(); closeRoll(); } }
 /** The roll ends or is skipped: the song stops, and the last line stands alone in silence. */
