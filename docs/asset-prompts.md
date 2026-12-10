@@ -83,4 +83,13 @@ Paste this into ChatGPT as one message. Download the zip it returns, then either
 
 ## Ending voice clips (phase 6b)
 
-**Status: not yet delivered.** Two ElevenLabs clips, `voicemail-contact` and `operator-not-connected`, briefed in [`ending-options.md`](ending-options.md#6-sound). Codex is to add them (raw WAV in `assets/raw/sound/`, MP3 in `public/sound/`, manifest and credits entries). Phase 6b is built so they can arrive later with no code change.
+**Status: delivered (10 December 2026).** Exactly one ElevenLabs Multilingual v2 take per clip; no alternatives. Raw mono, 44.1 kHz, 16-bit WAVs and exact transcripts are in `assets/raw/sound/`; shipped mono, 44.1 kHz, 56 kbps MP3s are in `public/sound/`, matching the existing voice pack. Generation IDs are in `CREDITS.txt`; measured levels are in `manifest.json`. No game code or sound wiring changed.
+
+- **`voicemail-contact` — 9.1914 s.** Quinn - Comforting & Approachable (`wDfT0ggsNp2Lh21D10SV`), a soft, androgynous library voice, distinct from Ellery and Penelope. Stability 0.90, style 0, similarity 0.75, speaker boost off, speed 1.08. Exact words:
+  > "It's me. I can't talk long. Whatever they send you this morning, it isn't true. I'm still here. Don't call this number back."
+- **`operator-not-connected` — 9.0000 s total, including both ring tones.** Existing operator Penelope - Smooth & Sophisticated RP (`d4qSO7iUHJlgeOqVMeIf`). Stability 0.92, style 0, similarity 0.85, speaker boost on, speed 1.0. Exact words, after `(Two ring tones.)`:
+  > "The number you have called is not connected. Please check the number and try again."
+
+**Processing.** Both use roughly 300–3400 Hz phone-band filtering and recorded-line saturation, with non-word noise suppressed between sentences. The voicemail has faint synthesized room tone and 0.3 s before and after; its -22.79 LUFS matches `voicemail-ellery`. The operator has faint synthesized line hiss throughout, two original 0.4 s bursts at 412 Hz separated by 0.25 s, then a pause; speech begins at 4.4 s. The final -16.06 LUFS is within 0.02 LU of `operator-new-message` (-16.04). The ring tones imitate no real network recording.
+
+**Deviation from the brief.** Generated through the connected ElevenLabs plugin after the environment API key was unavailable, using the requested voices and settings; no other TTS service was used. The voicemail is 9.19 s rather than exactly 9 s; the operator is 9 s including rings. Source words are unchanged.
