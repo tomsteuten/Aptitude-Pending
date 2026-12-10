@@ -379,7 +379,7 @@ Three new recordings, each with an on-screen equivalent:
 |---|---|---|
 | `voicemail-contact` | The voicemail (about 9 s) | The transcript, always visible |
 | `operator-not-connected` | The operator's message (about 5 s), after two ring tones | The same words, shown |
-| `credits-song` | The song (about 2:30; the roll uses the first ~1:45 and fades) | *"Now playing: Your Responses Have Been Saved"* at the top of the roll, and a **Lyrics** disclosure beside *Skip credits* |
+| `credits-song` | The song (delivered: 3:30; the roll uses the opening, about 1:45, and fades it) | *"Now playing: Your Responses Have Been Saved"* at the top of the roll, and a **Lyrics** disclosure beside *Skip credits* |
 
 - The song starts on the player's own press (*Call*), so the browser allows it. It is loaded only once sound is on, like every other sound.
 - With sound off, the roll plays silently. With reduced motion, the roll is a still page the player scrolls.
