@@ -4,7 +4,7 @@
 import { items, details, emergency, applicants, ellery, senderNames, messagePage, summaryScreens, prototypeLabel } from './content';
 import {
   applied, ending, finalChoice, offerOutcome, startedAt, stayer, elleryConfirmed, ownConfirmed, recordedAllocation, elleryBed, releasedOnReview,
-  withdrewBeforeOffer, onStage4, truthSeen, recordCount, type Event, type State,
+  withdrewBeforeOffer, onStage4, truthSeen, recordCount, called, creditsShown, type Event, type State,
 } from './state';
 import { hhmm, pad } from './ui';
 
@@ -82,6 +82,7 @@ function choices(s: State): string[] {
   if (f) out.push(`Departure: ${f.ending === 'coordinator' ? 'confirmed the final allocation'
     : f.ending === 'exchange' ? `gave bed C-30 to ${applicants[f.to!]}` : f.response?.kind === 'typed' ? 'typed a response' : 'drew a response'}`);
   if (about) out.push(`The truth: ${truthSeen(s) ? 'opened' : 'not opened'}`);
+  if (s.events.some(e => e.type === 'epilogue')) out.push(`The call: ${called(s) ? 'made' : 'not made'} · Credits: ${creditsShown(s) ? 'shown' : 'not shown'}`);
   return out;
 }
 

@@ -63,3 +63,18 @@ v2 keeps prototype 20's sound unchanged (on by default from *Start application*,
 - The truth is silent, like the next morning. It has no recorded voice: the contact can be anyone.
 
 **Fixed in v2 (owner's phone report, 8 December 2026):** the printer played after every Stage 1 item, not only the two receipts, so on a phone it sounded as if it ran nonstop. It now plays as this table says.
+
+### Phase 6b: the ending (wording in [`stage-4.md`](stage-4.md#phase-6b-the-ending-d-then-f))
+
+Three new recordings, each with an on-screen equivalent. None is in the sound pack fetched at *Start application*.
+
+| File | What | When it is fetched | On screen |
+|---|---|---|---|
+| `voicemail-contact.mp3` | The voicemail "from" the contact (9.2 s) | On the next morning, by its own player (`preload="metadata"`) | The transcript, always shown. If the file cannot load: no player and no length |
+| `operator-not-connected.mp3` | Two ring tones, then the operator's message (9.0 s; the words from 4.4 s) | On the next morning, with sound on | *Calling {contact}…*, then the same words, shown as they are spoken |
+| `credits-song.mp3` | *Your Responses Have Been Saved* (3:30; the roll uses the opening and fades it) | When *Call* is pressed, with sound on (2.5 MB, streamed) | *Now playing: Your Responses Have Been Saved* and a **Lyrics** disclosure |
+
+- If the operator recording has not loaded when *Call* is pressed, the browser plays two ring tones of its own (no file), and the recording's words follow from 4.4 s in if it has arrived by then.
+- The voicemail plays when pressed, whatever the game-sound setting, as Ellery's does. The operator and the song follow the game-sound setting: with sound off the call and the roll are silent and every line is still shown.
+- The voice clips were delivered as phase 6b was built ([`asset-prompts.md`](asset-prompts.md#ending-voice-clips-phase-6b)). A file that fails to load plays nothing and shows nothing in its place, and the call falls back to about three seconds of rings and three of words.
+- The song stops when the roll is skipped or ends, and pauses while the tab is hidden.

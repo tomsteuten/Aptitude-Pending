@@ -1,7 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
+import { throughTheEnding } from './ending';
 
 // v2 phase 5: Send this to Tom, the playtest run summary on the next morning. Wording in docs/stage-4.md#phase-5-send-this-to-tom.
-const key = 'aptitude-pending:v34';
+const key = 'aptitude-pending:v35';
 const box = (page: Page) => page.locator('#share');
 const status = (page: Page) => page.locator('#share-status');
 const summaryText = (page: Page) => page.locator('#share-text').textContent();
@@ -12,6 +13,7 @@ async function toMorning(page: Page, query = '') {
   await page.goto(`/?t=truth${query}`);
   await page.getByRole('button', { name: 'Continue →' }).click();
   await expect(page.getByRole('heading', { name: 'The next morning', level: 1 })).toBeVisible();
+  await throughTheEnding(page);
 }
 /** Replaces the share sheet and the clipboard with stand-ins that record what they were given. */
 async function stub(page: Page, o: { share?: 'ok' | 'abort' | 'none'; copy?: boolean }) {

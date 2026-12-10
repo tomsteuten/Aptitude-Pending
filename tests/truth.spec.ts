@@ -1,9 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
+import { throughTheEnding } from './ending';
 import AxeBuilder from '@axe-core/playwright';
 
 // The truth (v2 phase 4): after every ending the emergency contact gets in touch, the way the player chose in Item 07, and
 // explains everything in plain words; then 0347's record, and the next morning. Wording in docs/stage-4.md#the-truth.
-const key = 'aptitude-pending:v34';
+const key = 'aptitude-pending:v35';
 const feed = (page: Page) => page.locator('#feed');
 const main = (page: Page) => page.locator('main');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -94,6 +95,7 @@ test('Coordinator: a letter arrives at 05:52; opened by keyboard, the words appe
   await page.locator('#bell').click();
   await expect(page.locator('#bell-panel')).toContainText('Message from M. HaddadNobody who left on Intake 14 is answering.');
   // Back to the ending: the letter can be read again, all at once.
+  await throughTheEnding(page);
   await page.getByRole('button', { name: 'View your application' }).click();
   await heading(page, 'Final allocation');
   await page.getByRole('button', { name: 'Open it' }).click();
@@ -243,6 +245,7 @@ test('withdrawing in Assignment 3: the contact gets in touch beside Resume; once
   await heading(page, 'The next morning');
   await expect(main(page)).toContainText('30 boarded.');
   await expect(page.locator('#ellery-message q')).toHaveText("They gave me your place. I'm going. My neighbour has the bees. I'm sorry it was yours.");
+  await throughTheEnding(page);
   await page.getByRole('button', { name: 'View your application' }).click();
   await heading(page, 'Application withdrawn');
   await expect(page.getByRole('button', { name: 'Resume application' })).toHaveCount(0);
@@ -298,6 +301,7 @@ test('withdrawing on the example item: nothing released, the contact comes to th
   await expect(page.locator('#chosen-message')).toHaveCount(0);
   await expect(page.locator('#ellery-message q')).toHaveText('You left before they could make you choose. 0419 started at six.');
   await expect(page.locator('#ellery-message .portrait.out')).toHaveCount(1);
+  await throughTheEnding(page);
   await page.getByRole('button', { name: 'View your application' }).click();
   await heading(page, 'Application withdrawn');
   await expect(page.getByRole('button', { name: 'Resume application' })).toHaveCount(0);

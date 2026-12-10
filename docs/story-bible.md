@@ -53,7 +53,7 @@ Revealed after every ending, in the emergency contact's words, before the next m
 5. **Ellery** declined the job. Their sister **Mara had a place on Intake 13** and hasn't been heard from since. Ellery wants the coaches stopped ("Don't accept", the voicemail, *draw it yourself*). If they're given a place without it costing anyone else, they'll take it, to follow Mara.
 6. **0402** withdrew after drawing an answer by hand that *could not be applied*. That's how Ellery knows the Unapplied ending is possible.
 7. **Outlined means no place**, so in hindsight, outlined means spared.
-8. **Left open:** what the Interruption is, and where the coach goes. The Interruption has one name; it is named first at Item 03 (*"One place remains in Intake 14, which departs shortly, before the Interruption."*), as if everyone already knew the word, and explained once, plainly, at Departure.
+8. **Left open for good:** what the Interruption is, where the coach goes, and (since phase 6b) whether the truth came from the contact. The morning after, a voice that isn't the contact's says it is them and that the notice isn't true, and their number is not connected. Nothing confirms or contradicts the truth's words; only the sender is uncertain. The Interruption has one name; it is named first at Item 03 (*"One place remains in Intake 14, which departs shortly, before the Interruption."*), as if everyone already knew the word, and explained once, plainly, at Departure.
 
 **Item 08 (decided by the owner after phase 2).** 0347 also recorded the player's figures answer with one figure fewer (*Places: 31 → 30*). With a seat for everyone, last would have gone too; with one fewer, last means no seat. The truth says so.
 

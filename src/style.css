@@ -667,3 +667,50 @@ table.allocated-beds th,table.allocated-beds td{padding:6px 12px}
 .sign-button{display:inline-flex;align-items:center;min-height:var(--tap);padding:0;margin:0;background:none;border:0;border-radius:var(--r-1);cursor:pointer;font:inherit}
 .sign-button .sign-tag{margin:0;padding:6px 18px 6px 12px;font-size:13px}
 .sign-button:hover .sign-tag{filter:brightness(.95)}
+
+/* ---- Phase 6b: the ending (docs/stage-4.md#phase-6b-the-ending-d-then-f) ---------------------------------------------- */
+.service-banner{margin:0 0 var(--s-4);padding:10px 14px;background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:var(--r-2);font-size:14px;color:var(--amber-ink)}
+.notice-mail{margin:var(--s-5) 0}
+.notice-mail .mail-head{padding-top:var(--s-4)}
+.notice-mail .mail-body{padding:6px var(--s-4) 14px}
+.notice-mail ul{margin:0 0 10px;padding-left:22px}
+.notice-mail li{margin:2px 0}
+.transcript .words{margin:2px 0 0;font:italic 16px/1.55 var(--font-words);color:var(--ink)}
+.dial{margin:var(--s-4) 0;outline-offset:4px}
+.dial .actions{margin:0}
+.calling{margin:0 0 var(--s-2);font-weight:600;color:var(--ink-2)}
+.calling::after{content:'';display:inline-block;width:8px;height:8px;margin-left:8px;border-radius:50%;background:var(--brand);animation:dial-pulse 1.5s ease-in-out infinite;vertical-align:middle}
+@keyframes dial-pulse{0%,100%{opacity:.25}50%{opacity:1}}
+.operator{margin:0;padding:12px 14px;background:var(--surface-3);border-radius:var(--r-2);font-size:15px;line-height:1.5}
+.credits{margin:var(--s-6) 0 0;padding-top:var(--s-4);border-top:1px solid var(--line)}
+.credits>h2{margin:0 0 var(--s-3);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.roll-list{display:flex;flex-direction:column;gap:var(--s-5)}
+.roll-block h3{margin:0 0 4px;font-size:16px}
+.roll-block p{margin:0 0 var(--s-2)}
+.roll-sub{color:var(--muted);font-size:14px}
+.roll-block ul{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.7}
+.credits .roll-block ul:not(.outages){columns:2 14em;column-gap:var(--s-5)}
+.outages time{font-variant-numeric:tabular-nums}
+.outages .who{font-weight:600}
+.last{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:var(--s-5)}
+.last-line{margin:0;font-size:clamp(20px,4vw,28px);line-height:1.3;max-width:20em}
+.last .actions{justify-content:center}
+/* The roll: over the page, on its own background, plain type. */
+.roll{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}
+.roll:focus{outline:none}
+.roll-bar{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:flex-end;gap:var(--s-2) var(--s-3);padding:var(--s-3) max(16px,4%);position:relative;z-index:1}
+.now-playing{margin:0 auto 0 0;align-self:center;font-size:13px;color:var(--muted)}
+.lyrics summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center;padding:0 var(--s-2);font-size:14px;color:var(--brand-ink)}
+.lyrics[open]{flex-basis:100%;order:3}
+.lyrics-text{max-height:40vh;overflow:auto;padding:var(--s-3);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-2);font-size:14px}
+.lyrics-text p{margin:0 0 var(--s-3)}
+.roll-view{flex:1;overflow:hidden;position:relative}
+.roll-track{max-width:34em;margin:0 auto;padding:0 20px;text-align:center;will-change:transform}
+.roll .roll-list{gap:var(--s-6);padding:var(--s-6) 0}
+.roll .roll-block h3{font-size:18px}
+.roll.still .roll-view{overflow:auto}
+.roll.still .roll-track{transform:none}
+@media(prefers-reduced-motion:reduce){.calling::after{animation:none;opacity:1}}
+.roll .outages li{margin:0 0 var(--s-3)}
+.roll .outages .when,.roll .outages .said{display:block}
+.credits .outages .said::before{content:'· '}

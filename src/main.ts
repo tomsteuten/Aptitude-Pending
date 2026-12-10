@@ -6,7 +6,7 @@ import { setSound, isOn, preference, unlock, isUnlocked, setLoops, setHidden, cu
 import {
   initial, restore, reduce, storageKey, startedAt, isItem, canWithdraw, canSubmitAbout, dayOneEndedAt, onStage2, playtestDay1, playtestStage2, playtestStage3, playtestEnding,
   departureAt, coachNamed, departedAt, endedAt, offerOutcome, epilogueSeen, onlineCount, freshMove, approved, currentStage, finalChoice, notApplied, ending, truthSeen, truthAvailable, newsMethod,
-  playtestTruth, truthEndings, truthWithdrawAt, type TruthEnding, type Action, type State, type Event,
+  playtestTruth, truthEndings, truthWithdrawAt, called, playtestCredits, type TruthEnding, type Action, type State, type Event,
 } from './state';
 import { pad, feedTime, noticeText, clock, hhmm, attachmentView } from './ui';
 import { bell, refreshBell, toggleBell, bellOpen, notifications, toast, clearToasts } from './ui/notify';
@@ -167,6 +167,8 @@ function startSound() {
 function pillText(): DepartureText {
   const now = Date.now();
   const end = endedAt(state);
+  // Phase 6b: once the call has not connected, the next coach, with no time.
+  if (called(state)) return { departed: false, time: '—', from: null, held: false, next: true };
   // After the Unapplied ending Intake 15 stays unprocessed: no departure time at all.
   if (ending(state) === 'unapplied' && notApplied(state)) return { departed: false, time: '—', from: null, held: false };
   if (end !== null && (truthSeen(state) || epilogueSeen(state))) return { departed: true, time: hhmm(departedAt(end)), from: null, held: false };
@@ -485,6 +487,8 @@ if (switches === 'epilogue') {
   }
   save();
 }
+/** `?t=credits` opens the next morning with the call made and the roll ready to play (Play credits). */
+if (switches === 'credits') { state = playtestCredits(Date.now(), zone(), state); save(); }
 /** Playtest switches that fill in earlier stages leave nothing unread. */
 if (switches) { state = reduce(state, { type: 'read', ids: notifications(state).map(n => n.id) }); save(); }
 render(null);
