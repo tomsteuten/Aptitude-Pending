@@ -305,4 +305,4 @@ The audio and the transcript are unchanged.
 
 After the reservation (or application) line:
 
-> **Household data** · Brightbasket Plus · unavailable
+> **Household data** · Colesworths Plus · unavailable

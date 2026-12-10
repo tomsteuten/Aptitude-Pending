@@ -1,5 +1,7 @@
 # Handover: phase 6d, the signs of the Interruption (10 December 2026)
 
+> **Built.** During the build the owner renamed the supermarket *Brightbasket* to **Colesworths** (*Colesworths Plus*). The brief below keeps the original name; the stage docs and the game use Colesworths.
+
 For the session that builds phase 6d. Start it with: *"Do phase 6d of docs/v2-plan.md and merge."* Read this file first, then `CLAUDE.md`, `docs/v2-plan.md` and `docs/story-bible.md`. Everything below was agreed with the owner in the phase 6c session; nothing here needs another question. Phase 6e (the morning news) comes after this one and has its own brief: [`handover-phase-6e.md`](handover-phase-6e.md). Don't start it here.
 
 ## Where things stand

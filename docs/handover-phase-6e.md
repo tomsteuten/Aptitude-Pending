@@ -1,6 +1,6 @@
 # Brief: phase 6e, the morning news (10 December 2026)
 
-A brief for the owner to mark up, and then for the session that builds it. **Build phase 6d first** ([`handover-phase-6d.md`](handover-phase-6d.md)): 6e's headlines use what 6d adds (Brightbasket, the pharmacy, the phones), and both phases change the same files. Start the build with: *"Do phase 6e of docs/v2-plan.md and merge."* Before building, check this file for the owner's answers to the open questions below. Any question still unanswered gets the recommended default, listed in the report.
+A brief for the owner to mark up, and then for the session that builds it. **Build phase 6d first** ([`handover-phase-6d.md`](handover-phase-6d.md)): 6e's headlines use what 6d adds (Colesworths, the pharmacy, the phones), and both phases change the same files. Start the build with: *"Do phase 6e of docs/v2-plan.md and merge."* Before building, check this file for the owner's answers to the open questions below. Any question still unanswered gets the recommended default, listed in the report.
 
 ## The problem
 
@@ -15,7 +15,7 @@ The roll becomes a **news bulletin** from a fictional local outlet, under the sa
 Draft headlines (every one must be true of this run; numbers and names come from the same facts the roll uses now: `finale.roll.departed(n)`, `notDeparted`, the contact, the reserved seat, the outages):
 
 - *"Intake 15 left at 05:40 with {n} aboard"* (or, if it didn't depart: *"Intake 15 did not leave. 30 still in the registration hall."*)
-- *"Brightbasket confirms rewards data was accessed"*
+- *"Colesworths confirms rewards data was accessed"*
 - *"Two children were not on the transport list"* (only if M. Haddad's children were left off)
 - *"Phone networks: some calls may not connect"*
 - *"A coordinator named {name} approved the allocation"* (the player's typed name, escaped; see question 3)
@@ -39,7 +39,7 @@ Don't relabel it *New game*: that would skip the last line and the player's reco
 
 - **The outlet is fictional** and not styled like any real broadcaster: no red banner, no ticker that copies a real channel, no real presenter names. **Nothing styled like an emergency alert.**
 - **Headlines state facts; no advice** (no *"stock up"*, no *"keep cash at home"*).
-- Fictional organisations only: Northgate's own services, Harbour Bank, Brightbasket, and the made-up phone network (*"Your phone network"*).
+- Fictional organisations only: Northgate's own services, Harbour Bank, Colesworths, and the made-up phone network (*"Your phone network"*).
 - The canon from 6d holds (the attack steals identities; the coaches remove the people they belong to). The bulletin reports symptoms and the player's results. It **never says** what the Interruption is or where the coach goes.
 - Sound: the song plays as now. Every headline is on screen, so nothing is carried by sound alone.
 - Keep `?t=credits` (rename it only if you keep the old name working too).

@@ -624,16 +624,16 @@ Owner, 10 December 2026 ([`handover-phase-6d.md`](handover-phase-6d.md)). Depart
 
 The list *Information that may have been accessed:* gains one item, after the emergency contact:
 
-> - your household data (Brightbasket Plus)
+> - your household data (Colesworths Plus)
 
-This is where the Brightbasket field on the Stage 2 records and the player's own *unavailable* record are named.
+This is where the Colesworths field on the Stage 2 records and the player's own *unavailable* record are named.
 
 ### The credits: five more outages
 
 *This morning* gains five, slotted by time so the list stays in order (13 in all):
 
 > 07:58 · Your phone network · Calls to emergency services are not affected.
-> 08:00 · Brightbasket · Brightbasket Plus is unavailable. Your points are safe.
+> 08:00 · Colesworths · Colesworths Plus is unavailable. Your points are safe.
 > 08:03 · Harbour Bank · Some services are unavailable. Your money is safe.
 > 08:07 · Northgate Pharmacy · Repeat prescriptions are delayed.
 > 08:11 · Northgate Hospital · Planned procedures today are postponed. Please do not attend unless contacted.

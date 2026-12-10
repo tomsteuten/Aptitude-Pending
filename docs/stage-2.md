@@ -488,7 +488,7 @@ Five more applicants have *Additional information* (and a *Note* tag on their ca
 | F. Kaur | "Please write to me. My phone hasn't worked since this afternoon." |
 | B. Mensah | "My code never came by text, so I applied twice. Please ignore the other one." |
 | O. Reyes | "My card was declined at the station. I have cash." |
-| Y. Tanaka | "Brightbasket cancelled my delivery. Will there be food on the coach?" |
+| Y. Tanaka | "Colesworths cancelled my delivery. Will there be food on the coach?" |
 | Z. Ibrahim | "My insulin is due Thursday. The pharmacy couldn't print the prescription." |
 
 A. Moreau's, D. Okafor's, K. Mbeki's and R. Ellery's notes are unchanged.
@@ -497,9 +497,9 @@ A. Moreau's, D. Okafor's, K. Mbeki's and R. Ellery's notes are unchanged.
 
 Every applicant's record on the board gains a field after *Dependants listed*:
 
-> **Household data** · Brightbasket Plus
+> **Household data** · Colesworths Plus
 
-Brightbasket is a fictional supermarket chain; *Brightbasket Plus* its rewards card. Text only: no logo, no colours. Nothing explains why the Service holds it. An attentive player notices the Service knew about {chosen}'s children before they wrote.
+Colesworths is a fictional supermarket chain; *Colesworths Plus* its rewards card. Text only: no logo, no colours. Nothing explains why the Service holds it. An attentive player notices the Service knew about {chosen}'s children before they wrote.
 
 ### The board's hint
 
