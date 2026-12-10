@@ -9,7 +9,7 @@ import {
   cleanName, type Event, type State,
 } from '../state';
 import { button, shortDate, restartLink, escape, pad } from '../ui';
-import { soundUrl, prefetchOperator, playOperator, ring, primeSong, startSong, stopSong, songPlaying } from '../sound';
+import { soundUrl, prefetchOperator, playOperator, operatorReady, ring, primeSong, startSong, stopSong, songPlaying } from '../sound';
 import { reducedMotion } from '../ui/motion';
 import type { Context } from './types';
 import type { Stage } from './types';
@@ -102,8 +102,10 @@ function bindVoicemail() {
 /** 3. The call. One press: ringing, then the operator's words, then (recorded) the quiet. */
 let phase: 'idle' | 'ringing' | 'operator' = 'idle';
 let callTimer = 0;
-/** About three seconds of rings; the operator's words stay as long as the recording, or `operatorMs` without it. */
-export const ringMs = 3000, operatorMs = 3000;
+/** Without the recording (or with sound off): about three seconds of rings, then the words for `operatorMs`. The recording
+ * (public/sound/operator-not-connected.mp3, delivered 10 December 2026) holds its own two ring tones; its words start
+ * `operatorSpeechAt` in (docs/asset-prompts.md#ending-voice-clips-phase-6b). */
+export const ringMs = 3000, operatorMs = 3000, operatorSpeechAt = 4400;
 const calling = (s: State) => `<p class="calling">${finale.call.calling(contactHtml(s))}</p>`;
 const operator = `<p class="operator" id="operator"><q>${finale.call.operator}</q></p>`;
 function dial(s: State) {
@@ -120,19 +122,22 @@ function call(ctx: Context) {
   phase = 'ringing'; setDial(s);
   document.querySelector<HTMLElement>('#dial')?.focus();
   ctx.announce(finale.call.calling(contactOf(s)));
-  ring(2);
+  // The recording, when it is ready, rings by itself; otherwise the browser rings, and the recording's words follow if it
+  // has arrived by then.
+  const whole = operatorReady() ? playOperator() : null;
+  if (whole === null) ring(2);
   clearTimeout(callTimer);
   callTimer = window.setTimeout(() => {
     phase = 'operator'; setDial(ctx.state());
     ctx.announce(`"${finale.call.operator}"`);
-    const ms = playOperator() ?? operatorMs;
+    const ms = whole !== null ? whole - operatorSpeechAt : playOperator(operatorSpeechAt) ?? operatorMs;
     callTimer = window.setTimeout(() => {
       phase = 'idle';
       if (ctx.state().screen !== 'epilogue') return;
       ctx.send({ type: 'call', now: ctx.now() }, false);
       if (called(ctx.state())) openRoll(ctx, true);
-    }, ms + 400);
-  }, ringMs);
+    }, Math.max(0, ms) + 400);
+  }, whole !== null ? Math.min(operatorSpeechAt, whole) : ringMs);
 }
 
 /** 4. The quiet: the roll. The same list is the overlay that rolls and, afterwards, the still list on the page. */
@@ -250,6 +255,6 @@ export const epilogueStage: Stage = {
     if (action === 'play-credits') { if (called(ctx.state())) { primeSong(); openRoll(ctx, !creditsShown(ctx.state())); } return true; }
     return false;
   },
-  afterRender: () => bindVoicemail(),
+  afterRender: ctx => { bindVoicemail(); if (!called(ctx.state())) prefetchOperator(); },
   sidebar: () => ({ title: 'Candidate ' + candidateId, steps: [], current: -1, progress: null, feedTitle: coordinatorLog }),
 };

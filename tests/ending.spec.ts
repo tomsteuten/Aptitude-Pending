@@ -23,10 +23,10 @@ async function toMorning(page: Page, query = '') {
   await page.getByRole('button', { name: 'Continue →' }).click();
   await heading(page, 'The next morning');
 }
-/** Call, and wait through the rings and the operator's words (no recordings in the repository yet: about 3 s + 3 s). */
+/** Call, and wait through the rings and the operator's words (the recording is 9 s; without it, about 3 s + 3 s). */
 async function call(page: Page) {
   await callButton(page).click();
-  await page.clock.runFor(7000);
+  await page.clock.runFor(10_000);
   await expect(roll(page)).toBeVisible();
 }
 /** Put a save in place and open it, without the page's own save on leaving overwriting it. */
@@ -84,10 +84,11 @@ test('the call, by keyboard: ringing, the operator, then the banner, the header,
   await expect(page.locator('#dial')).toContainText('Calling Alex…');
   await expect(page.locator('#operator')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Call Alex' })).toHaveCount(0);
-  await page.clock.runFor(3100);
+  // The words appear when they are spoken: 4.4 s into the recording, or after 3 s of rings if it has not loaded yet.
+  await page.clock.runFor(4500);
   await expect(page.locator('#operator')).toHaveText('The number you have called is not connected. Please check the number and try again.');
   await expect(roll(page)).toHaveCount(0);
-  await page.clock.runFor(3500);
+  await page.clock.runFor(5500);
   await expect(roll(page)).toBeVisible();
   await expect(roll(page)).toBeFocused();
   await expect(page.locator('#service-banner')).toHaveText('Some features are temporarily unavailable. Your responses have been saved.');
@@ -200,7 +201,7 @@ test('a withdrawal on About you: no contact, an unknown number, Call back', asyn
   await expect(page.locator('#cvm-title')).toHaveText('Missed call · Unknown number');
   await page.getByRole('button', { name: 'Call back' }).click();
   await expect(page.locator('#dial')).toContainText('Calling back…');
-  await page.clock.runFor(7000);
+  await page.clock.runFor(10_000);
   await expect(roll(page)).toContainText('None given · Number not connected');
   await expect(page.locator('#feed')).toContainText('Call back: not connected.');
 });
@@ -250,27 +251,57 @@ test('under reduced motion the roll is a still list', async ({ page }) => {
   await expect(roll(page)).toHaveCount(0);
 });
 
-test('sound on: the operator and the song are fetched only at the call; the rings play; the song stops with the roll', async ({ page }) => {
+test('sound on: the operator recording is fetched on the next morning and rings by itself; the song only at the call, and it stops with the roll', async ({ page }) => {
   const urls = soundRequests(page);
-  await toMorning(page);
+  await page.clock.install();
+  await page.goto('/?t=truth');
+  await page.mouse.click(5, 300); // a returning player's first gesture: sound starts
   await page.waitForTimeout(300);
-  expect(urls.filter(u => /operator-not-connected|credits-song/.test(u))).toEqual([]);
-  await callButton(page).click();
+  expect(urls.filter(u => /operator-not-connected|credits-song|voicemail-contact/.test(u))).toEqual([]);
+  await page.getByRole('button', { name: 'Continue →' }).click();
+  await heading(page, 'The next morning');
   await expect.poll(() => urls.includes('operator-not-connected.mp3')).toBe(true);
+  await page.waitForTimeout(500); // decoded
+  expect(urls).not.toContain('credits-song.mp3');
+  await callButton(page).click();
   await expect.poll(() => urls.includes('credits-song.mp3')).toBe(true);
-  expect((await sound(page)).played).toContain('ring');
-  await page.clock.runFor(7000);
+  const st = await sound(page);
+  expect(st.played).toContain('operator');
+  expect(st.played).not.toContain('ring'); // the recording holds its own two rings
+  // The words appear when they are spoken, 4.4 s in, and the roll follows the end of the recording (9 s).
+  await page.clock.runFor(4000);
+  await expect(page.locator('#operator')).toHaveCount(0);
+  await page.clock.runFor(1000);
+  await expect(page.locator('#operator')).toBeVisible();
+  await page.clock.runFor(3000);
+  await expect(roll(page)).toHaveCount(0);
+  await page.clock.runFor(2000);
   await expect(roll(page)).toBeVisible();
   expect((await sound(page)).song).toBe('playing');
   await page.keyboard.press('Escape');
   expect((await sound(page)).song).toBe('stopped');
 });
 
+test('without the operator recording, the browser rings and the words follow after about three seconds', async ({ page }) => {
+  await page.route('**/sound/operator-not-connected.mp3', route => route.fulfill({ status: 404, body: '' }));
+  await toMorning(page);
+  await callButton(page).click();
+  expect((await sound(page)).played).toContain('ring');
+  await page.clock.runFor(3100);
+  await expect(page.locator('#operator')).toBeVisible();
+  await page.clock.runFor(3500);
+  await expect(roll(page)).toBeVisible();
+});
+
 test('sound off: nothing plays or is fetched, and every line is still shown', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('aptitude-pending:sound', 'off'));
   const urls = soundRequests(page);
   await toMorning(page);
-  await call(page);
+  await callButton(page).click();
+  await page.clock.runFor(3100);
+  await expect(page.locator('#operator')).toBeVisible();
+  await page.clock.runFor(3500);
+  await expect(roll(page)).toBeVisible();
   expect(urls.filter(u => /operator-not-connected|credits-song/.test(u))).toEqual([]);
   const st = await sound(page);
   expect(st.played).not.toContain('ring');
@@ -280,15 +311,17 @@ test('sound off: nothing plays or is fetched, and every line is still shown', as
   await expect(page.locator('#operator')).toBeAttached();
 });
 
-test('the voicemail shows its player and length only once the recording loads', async ({ page }) => {
+test('the voicemail shows its player and its length from the recording; if the recording cannot load, only the transcript', async ({ page }) => {
   await toMorning(page);
+  await expect(page.locator('#cvm-player')).toBeVisible();
+  await expect(page.locator('#cvm-length')).toHaveText('Voicemail · 0:09');
+  await page.route('**/sound/voicemail-contact.mp3', route => route.fulfill({ status: 404, body: '' }));
+  await page.goto('/');
+  await heading(page, 'The next morning');
+  await page.waitForTimeout(500);
   await expect(page.locator('#cvm-player')).toBeHidden();
   await expect(page.locator('#cvm-length')).toHaveText('Voicemail');
-  // With a recording in place (a stand-in file), the player and its real length appear, with no code change.
-  await page.route('**/sound/voicemail-contact.mp3', route => route.fulfill({ path: 'public/sound/voicemail-ellery.mp3', contentType: 'audio/mpeg' }));
-  await page.goto('/');
-  await expect(page.locator('#cvm-player')).toBeVisible();
-  await expect(page.locator('#cvm-length')).toHaveText(/^Voicemail · \d:\d\d$/);
+  await expect(page.locator('#contact-voicemail')).toContainText("Don't call this number back.");
 });
 
 test('saves with a call or a roll out of order start fresh', async ({ page }) => {

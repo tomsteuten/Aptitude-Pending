@@ -70,11 +70,11 @@ Three new recordings, each with an on-screen equivalent. None is in the sound pa
 
 | File | What | When it is fetched | On screen |
 |---|---|---|---|
-| `voicemail-contact.mp3` | The voicemail "from" the contact (about 9 s) | On the next morning, by its own player (`preload="metadata"`) | The transcript, always shown. Without the file: no player and no length |
-| `operator-not-connected.mp3` | The operator's message (about 5 s), after two ring tones | When *Call* is pressed, with sound on | *Calling {contact}…*, then the same words, shown |
+| `voicemail-contact.mp3` | The voicemail "from" the contact (9.2 s) | On the next morning, by its own player (`preload="metadata"`) | The transcript, always shown. If the file cannot load: no player and no length |
+| `operator-not-connected.mp3` | Two ring tones, then the operator's message (9.0 s; the words from 4.4 s) | On the next morning, with sound on | *Calling {contact}…*, then the same words, shown as they are spoken |
 | `credits-song.mp3` | *Your Responses Have Been Saved* (3:30; the roll uses the opening and fades it) | When *Call* is pressed, with sound on (2.5 MB, streamed) | *Now playing: Your Responses Have Been Saved* and a **Lyrics** disclosure |
 
-- The two ring tones are generated in the browser (no file).
+- If the operator recording has not loaded when *Call* is pressed, the browser plays two ring tones of its own (no file), and the recording's words follow from 4.4 s in if it has arrived by then.
 - The voicemail plays when pressed, whatever the game-sound setting, as Ellery's does. The operator and the song follow the game-sound setting: with sound off the call and the roll are silent and every line is still shown.
-- The voice clips may be missing (see [`asset-prompts.md`](asset-prompts.md#ending-voice-clips-phase-6b)). A missing file plays nothing and shows nothing in its place; the call waits about three seconds instead of the recording's length. Adding the files later needs no code change.
+- The voice clips were delivered as phase 6b was built ([`asset-prompts.md`](asset-prompts.md#ending-voice-clips-phase-6b)). A file that fails to load plays nothing and shows nothing in its place, and the call falls back to about three seconds of rings and three of words.
 - The song stops when the roll is skipped or ends, and pauses while the tab is hidden.

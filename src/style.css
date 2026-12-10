@@ -713,3 +713,4 @@ table.allocated-beds th,table.allocated-beds td{padding:6px 12px}
 @media(prefers-reduced-motion:reduce){.calling::after{animation:none;opacity:1}}
 .roll .outages li{margin:0 0 var(--s-3)}
 .roll .outages .when,.roll .outages .said{display:block}
+.credits .outages .said::before{content:'· '}

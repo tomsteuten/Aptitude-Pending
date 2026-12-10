@@ -65,14 +65,14 @@ function load(name: Name): Promise<AudioBuffer | null> {
 }
 /** The one-off sounds played so far on this page, in order (for tests). */
 const played: string[] = [];
-function source(name: Name, buf: AudioBuffer, loop: boolean, when = 0, fadeIn = 0) {
+function source(name: Name, buf: AudioBuffer, loop: boolean, when = 0, fadeIn = 0, offset = 0) {
   if (!loop) played.push(name);
   const c = ctx!, g = c.createGain();
   g.gain.value = fadeIn ? 0 : levels[name]; g.connect(master!);
   if (fadeIn) g.gain.linearRampToValueAtTime(levels[name], c.currentTime + fadeIn);
   const s = c.createBufferSource(); s.buffer = buf; s.loop = loop; s.connect(g);
   s.onended = () => { s.disconnect(); g.disconnect(); };
-  s.start(when ? c.currentTime + when / 1000 : 0);
+  s.start(when ? c.currentTime + when / 1000 : 0, offset);
   return { src: s, gain: g };
 }
 
@@ -150,15 +150,18 @@ document.addEventListener?.('visibilitychange', () => {
 });
 
 // ---- Phase 6b: the call and the credits song (docs/sound.md#phase-6b-the-ending) ------------------------------------------
-/** Start fetching the operator's message (the player has just pressed Call). A missing file plays nothing. */
+/** Start fetching the operator's recording (on the next morning, before the call). A missing file plays nothing. */
 export function prefetchOperator() { if (playing()) void load('operator'); }
-/** Play the operator's message if it is ready. Returns its length in ms, or null (missing, still loading, or sound off). */
-export function playOperator(): number | null {
+/** The operator's recording is ready to play now. */
+export const operatorReady = () => playing() && !hidden && loaded.has('operator');
+/** Play the operator's recording from `fromMs` in, if it is ready. Returns how long is left to play, in ms, or null
+ * (missing, still loading, too short, or sound off). The delivered file holds the two ring tones, then the words. */
+export function playOperator(fromMs = 0): number | null {
   if (!playing() || hidden) return null;
   const c = context(), buf = loaded.get('operator');
-  if (!c || !master || !buf) return null;
-  source('operator', buf, false);
-  return Math.round(buf.duration * 1000);
+  if (!c || !master || !buf || buf.duration * 1000 <= fromMs) return null;
+  source('operator', buf, false, 0, 0, fromMs / 1000);
+  return Math.round(buf.duration * 1000 - fromMs);
 }
 /** Two ring tones, made in the browser (no file): 400 and 450 Hz, on 0.4 s, off 0.2 s, on 0.4 s, off 0.5 s. */
 export function ring(count = 2) {

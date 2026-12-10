@@ -542,13 +542,13 @@ Chosen by the owner on 10 December 2026; the approved wording, the variants and 
 > [▶ player]
 > *"It's me. I can't talk long. Whatever they send you this morning, it isn't true. I'm still here. Don't call this number back."*
 
-- The transcript is always shown. The player and its length appear only once the recording has loaded (`public/sound/voicemail-contact.mp3`); without the file there is no player and no length, and the transcript reads complete. Like Ellery's voicemail, it plays when pressed, whatever the game-sound setting.
+- The transcript is always shown. The player and its length (*0:09*) appear once the recording (`public/sound/voicemail-contact.mp3`) has loaded; if it cannot load there is no player and no length, and the transcript reads complete. Like Ellery's voicemail, it plays when pressed, whatever the game-sound setting.
 - Listed in the bell (already read): *Missed call · {contact}*, *Voicemail*.
 - After a withdrawal on About you: **Missed call · Unknown number**.
 
 **3. The call.** One button, the only way forward: **[Call {contact}]** (no contact: **[Call back]**).
 
-- Pressing it shows *"Calling {contact}…"* (no contact: *"Calling back…"*) for about three seconds, with two ring tones when sound is on. Then the operator's message, heard (`operator-not-connected.mp3`, when present and sound is on) and shown: *"The number you have called is not connected. Please check the number and try again."* The words stay on screen as long as the recording lasts, or about three seconds without it.
+- Pressing it shows *"Calling {contact}…"* (no contact: *"Calling back…"*) while two ring tones play, then the operator's message, heard and shown: *"The number you have called is not connected. Please check the number and try again."* With sound on, the recording (`operator-not-connected.mp3`, which holds the two rings and then the words) sets the timing: the words appear when they are spoken (4.4 s in) and stay until it ends (9 s). With sound off, or if the recording has not loaded, the browser plays the rings (sound on only), the words appear after about three seconds and stay about three more.
 - The button is replaced by those words and cannot be pressed again. Log: *"Call to {contact}: not connected."* (no contact: *"Call back: not connected."*)
 - The call is recorded when the operator's message ends. A reload while it is ringing is a call not made: the button is offered again.
 
@@ -600,7 +600,7 @@ Decided while building, where the chosen wording leaves something open:
 
 **Header.** From the end of the call: *Intake 16 coach departs —* (spoken: *"Intake 16 coach departs: no time given."*).
 
-**Sound.** The voicemail and the operator are fetched only on the next morning, and the song only when the call is made (with sound on), never with the other sounds. The *Call* press is the gesture that lets the song start. The hum and the coach are already silent here.
+**Sound.** The voicemail and the operator recording are fetched only on the next morning, and the song only when the call is made (with sound on), never with the other sounds. The *Call* press is the gesture that lets the song start. The hum and the coach are already silent here.
 
 **Save.** Two new events, the call made (`called`) and the roll shown (`credits`): save `v35`, `aptitude-pending:v35`.
 

@@ -4,7 +4,7 @@ import { expect, type Page } from '@playwright/test';
 export async function throughTheEnding(page: Page) {
   try { await page.clock.install(); } catch { /* already installed by the test */ }
   await page.getByRole('button', { name: /^Call / }).click();
-  await page.clock.runFor(7000);
+  await page.clock.runFor(10_000); // the operator recording, rings included, is 9 s
   await expect(page.getByRole('dialog', { name: 'Credits' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Credits' })).toHaveCount(0);
