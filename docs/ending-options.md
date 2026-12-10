@@ -110,3 +110,141 @@ Then Ellery's written line and the contact's message, as now.
 1. Which option, or which mix?
 2. For B: is one reply after the truth acceptable, given "no new mechanics before 1.0"? (It reuses the Stage 2 reply buttons.)
 3. Who records the new voice lines (Ellery's two voicemails, the announcer), and with the same ElevenLabs voices as the existing files?
+
+---
+
+# Round 2: dread, whatever the outcome (owner, 10 December 2026)
+
+The owner wants a different ending from A–C: one that leaves **a feeling of dread regardless of outcome**, inspired by the recent wave of real cyber attacks, and by how Paul Tremblay's *The Cabin at the End of the World* builds suspense without ever confirming the truth. The research is inspiration only. Nothing is copied, and no real company, person or incident is named in the game.
+
+## What the research suggests
+
+**Real attacks (2025–26, Australia and elsewhere).** Two things recur, and both fit this game:
+
+- **The breach notice.** Millions of people get a calm, carefully worded letter saying their name, contact details and answers "may have been accessed", along with "we have no evidence of misuse". Recent Australian examples: a supermarket's database of about 14 million customer records, Australia Post's customer and staff data, an airline's 5.7 million customers through a third-party call centre, and a university where attackers had access for months before anyone noticed. The dread comes from the gap between the polite letter and what it implies: someone has your details, and you'll never know what they did with them.
+- **The voice that sounds like someone you love.** AI voice-cloning scams impersonate family members using details found online, and advice from Scamwatch and the banks is *"call them back on a number you already know."* One reported case goes further: the call-back was answered by the scammer, in the cloned voice, from a compromised account.
+- Also in the background: hospitals taking systems offline after ransomware, and a bank hit by a denial-of-service attack the day before this note was written. Ordinary infrastructure goes quiet, and nobody says why.
+
+**The Cabin at the End of the World.** Four strangers say the world will end unless a family makes a sacrifice. Every piece of evidence (the news on the cabin's television) could be real or could be coincidence, and the family can never check. Tremblay ends with the survivors walking out without knowing whether the world is ending, and he has refused to say. In his words, taking the ambiguity away would mean "rooting for the home invaders". What this game can borrow is the structure: **two sources of evidence that contradict each other, neither can be verified, and the player has to walk out anyway.**
+
+**What this game already has to work with.** The truth is a stranger's account that knows exactly what the player typed (their contact's name and relationship) and asks to be believed. The game has shown, all evening, that the Service records things *"as applied"* whatever was really chosen. And the player has signed in three places. An ending that casts doubt on **who the truth came from**, without contradicting what it says, turns all of that into dread.
+
+**One rule this would bend, which is the owner's call.** Today *"the truth is a person speaking plainly"*, and the game leaves only two things open for good (what the Interruption is, and where the coach goes). Each option below adds a third: **whether the truth came from the contact.** Its words stay as written and are never contradicted. Only the sender becomes uncertain.
+
+---
+
+## Option D: Notice of a data incident (recommended)
+
+**The idea.** The next morning, after everything has been explained, an ordinary breach notice arrives, and it lists exactly what the player typed. Then a voicemail "from" the contact, in a voice that is not theirs, tells the player not to believe the notice. The two contradict each other. Neither can be checked. The game ends.
+
+**What the player sees.** The next morning is unchanged up to Ellery's line. Then, in the bell and on the page, at 07:40:
+
+> **Notice of a cyber security incident**
+> From: Northgate Services · Privacy
+>
+> On {date} we identified unauthorised access to the system that holds candidate applications. The incident has been contained.
+>
+> Information that may have been accessed:
+> - your name *({name}, or "not given")*
+> - your emergency contact *({contact}, {relationship})*
+> - your signature
+> - your responses to the assessment
+>
+> We have no evidence that this information has been misused. Responses recorded before the incident remain applied.
+>
+> If someone contacts you claiming to be your emergency contact, or to act on their behalf, do not act on their instructions. Contact them on a number you already know.
+>
+> Reference INC-15-0418
+
+Then, at 07:52: **Missed call · {contact}**, with a voicemail player and its transcript (*"transcribed automatically"*):
+
+> *"It's me. I can't talk long. Whatever they send you this morning, it isn't true. I'm still here. Don't call this number back."*
+
+Then one button: **[Call {contact}]**. Pressing it shows *"Calling {contact}…"*, then the operator's recording, in voice and in text: *"The number you have called is not connected."* The page ends there, with *View your application* and the playtest box below it. The header reads *Intake 16 coach departs —*.
+
+**Why it causes dread whatever the outcome.** The notice and the voicemail arrive after every ending, including Unapplied and both kinds of withdrawal. Whatever the player did, someone has their name, their contact's name and their signature, and the game has shown all night what can be done in someone's name with a signature. Was the truth from the contact, or from someone who read their form? Is the voicemail the contact, a cloned voice, or the Service? The notice gives a sensible instruction (call a number you already know), and that call fails. Nothing is confirmed.
+
+**Voice.** The truth's problem (the contact can be anyone, so they can't have a recorded voice) becomes the point. The voicemail is a calm, neutral voice that says "It's me" and never says a name. The player hears a stranger claiming to be someone they love. Two recordings: the voicemail (about 8 seconds, recorded on a phone, slightly too even) and the operator's "not connected" message (a recording in the style of a phone network's, not any real network's). Both have transcripts, as the rules require.
+
+**Images.** None needed. The notice is an email in the portal's own style, which is what makes it believable.
+
+**Interface.** The bell gets the notice (unread, with its own toast). The header moves on to *Intake 16*. **[Call {contact}]** is the one new control: a single button with a scripted result, which I'd count as a reply rather than a new mechanic.
+
+**Cost.** About a dozen lines of wording, two short recordings and one button. No save change beyond one event (the call), so `v35`.
+
+**Risks.**
+- It deliberately casts doubt on the truth, which the owner must want (see above).
+- "Northgate Services" is the game's own name for the Service (it appears on the timetable). It must not look like any real company's notice.
+- The notice must not read as an actual security warning from the website. It sits inside the portal, from the fictional Service, about a fictional system.
+
+---
+
+## Option E: Signed in as you
+
+**The idea.** The player's signature has been the instrument all evening. In this ending it keeps working without them.
+
+**What the player sees.** After Ellery's line, a security alert:
+
+> **New sign-in · Coordinator 0418**
+> 06:12 · this browser · {the player's time zone, as the game already shows it}
+
+Under it, an approval the player never gave:
+
+> **Intake 16 · ranking for confirmation**
+> Approved · 06:13 · Coordinator 0418 · *(the player's own signature, drawn or typed)*
+> Not placed (1): **{contact}**
+
+Then **[This wasn't me]**, which records a report: *"Report received · Reference INC-16-0418. Responses are recorded as applied."* The approval stays.
+
+**Why it causes dread whatever the outcome.** In every ending, someone signed in as the player at 06:12, the minute Candidate 0419 started, and used their signature to approve the next intake. The player's contact is left over: the person left over is the one who stays, so this is either a kindness or a threat. Was it 0347 (who is the contact, and has coordinator access), the Service, or an intruder? The player can only report it, and the report is "recorded as applied", which is the phrase the game has taught them to fear.
+
+**Voice.** An automated fraud-alert call, as a voicemail with a transcript, in a cool synthetic voice: *"This is an automated security message for Coordinator zero four one eight. A new sign-in was approved at six twelve a.m. If this was you, no action is needed."* It never says what to do if it wasn't you.
+
+**Images.** None needed.
+
+**Interface.** The approval tracker and the filled *Signed* tag are reused, already complete when the player first sees them: the inverse of the Stage 2 fix.
+
+**Cost.** About ten lines, one recording, and one button that is recorded. `v35`.
+
+**Risks.** The contact listed as *Not placed* could read as a resolution ("they're safe") if it is not phrased carefully. And Unapplied needs its own version, because Intake 15 never went (*Intake 15 · resubmission · Approved · 06:13*, with the player's signature on the allocation they refused to make).
+
+---
+
+## Option F: The quiet (the Interruption arrives as an outage)
+
+**The idea.** Ordinary infrastructure starts to go quiet the next morning. It is never called the Interruption and never explained.
+
+**What the player sees.** After Ellery's line, notifications arrive a few seconds apart, each an ordinary service message from a fictional provider, and each in the bell:
+
+> **Harbour Bank:** Some services are unavailable. Your money is safe.
+> **Your phone network:** Calls to emergency services are not affected.
+> **Northgate Hospital:** Planned procedures today are postponed. Please do not attend unless contacted.
+> **Northgate Services:** Intake 16 registration has moved to 08:00.
+
+Then the portal itself: a polite banner, *"Some features are temporarily unavailable. Your responses have been saved."* The log stops adding entries. The header reads *Intake 16 coach departs 08:00*. The page ends.
+
+**Why it causes dread whatever the outcome.** Whatever the player chose, the evening's mechanism keeps running: each move of the departure earlier was "because the Interruption is coming sooner", and now the ordinary world is losing its systems one polite message at a time. Is this the Interruption, an attack, or an ordinary bad morning? The game never says.
+
+**Voice.** The registration hall's announcer, over the station speaker, as a recording with a transcript: *"Due to a systems outage, services from this hall are suspended. Please remain where you are. Intake sixteen will be called."*
+
+**Images.** One new attachment: the registration hall at 07:00, lights half on, a queue (no faces).
+
+**Interface.** The banner, the log that stops, and the header. Each is shown as a message, never as a real failure: *"nothing reads as a bug"* stays.
+
+**Cost.** About eight lines, one recording, one image. No save change.
+
+**Risks.** It is the most atmospheric option and the least personal: it ends on systems, not on a person ("people over machinery"). The outage messages need to read as fictional, not as references to the real incidents they echo.
+
+---
+
+## Recommendation
+
+**D.** It ends on a person, it uses the player's own words against them, and it borrows the Cabin's structure without copying anything: two pieces of evidence that contradict each other, no way to check, and an ending that walks out into not knowing. It also solves the voice problem instead of working around it, and it is cheap. **E** is the strongest thematically (the signature as a credential), and one of its beats could go into D: the notice could add *"your signature was used to approve a record at 06:13"*. **F** is the most cinematic, but the least about the player.
+
+## Questions for the owner
+
+1. Are you happy for the ending to make it uncertain whether the truth came from the contact? (D and E both do. F leaves the truth alone.)
+2. Which option, or which mix (for example, D with E's 06:13 line)?
+3. The two or three recordings: the same ElevenLabs setup as Ellery's voicemail, and who records them?
+
+Sources (inspiration only): [UpGuard, biggest data breaches in Australia](https://www.upguard.com/blog/biggest-data-breaches-australia); [Ironsights Australian data breach tracker 2026](https://ironsights.com.au/australian-data-breach-tracker/2026); [Packetlabs, major cyber breaches in Australia](https://www.packetlabs.net/posts/major-cyber-breaches-australia/); [Industrial Cyber, hospital cyberattacks and care disruption](https://industrialcyber.co/medical/health-management-academy-details-hospital-cyberattacks-leading-to-care-disruption-and-prolonged-system-outages/); [eWeek, AI voice-cloning scams in Australia](https://www.eweek.com/news/ai-voice-cloning-scam-australia-apac/); [Westpac, "it'll sound like someone you love"](https://www.westpac.com.au/news/money-matters/2026/04/the-next-scam-wont-look-like-a-scam-itll-sound-like-someone-you-love/); [Trend Micro, AI voice cloning](https://news.trendmicro.com/2026/04/16/ai-voice-cloning/); [SYFY, Tremblay on the ending](https://www.syfy.com/syfy-wire/how-knock-at-the-cabins-ending-changed-from-the-book); [Wikipedia, The Cabin at the End of the World](https://en.wikipedia.org/wiki/The_Cabin_at_the_End_of_the_World).
