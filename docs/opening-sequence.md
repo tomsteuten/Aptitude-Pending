@@ -721,3 +721,25 @@ Under **[Accept] [Decline]**, in small text, seen on both paths:
 > Some notifications may arrive late tonight. Your responses have been saved.
 
 *"Your responses have been saved."* comes back word for word in the last outage of the credits (*"Northgate Services · Some features are temporarily unavailable. Your responses have been saved."*). It is literally true: the contact's message reaches the player hours later.
+
+## v2 phase 6d: the signs of the Interruption
+
+Owner, 10 December 2026 ([`handover-phase-6d.md`](handover-phase-6d.md)). More signs, and more obvious ones, spreading outward from identity stage by stage (the order is in the bible's writers-only canon). Same rules as 6c: symptoms only, no *attack*, *cyber*, *hack* or *breach* before the morning's notice, fictional organisations only, nothing styled like a real alert, no advice.
+
+### About you: the emergency contact's hint
+
+> Who should we contact if we cannot reach you? They must be 18 or over. If calls do not connect, we will write to them.
+
+The third sentence is the Service planning for phones that fail. It is literally true: the contact is written to (the truth arrives as a message).
+
+### Offer
+
+The footnote (6c) is unchanged.
+
+### Item 09 · the cards' text description (playtest fix)
+
+Every option card carries the same letter (the player's initial); only shade and dots differ. Beside the *Option A–F* labels, *"Card A, outline only, 0 dots"* read like every option was labelled A. The description now puts the letter last, as a mark on the card:
+
+> Option C: Outline-only card, 0 dots, marked A
+
+The grid reads the same way (*"Row 1: Filled card, 3 dots, marked A; Filled card, 0 dots, marked L; …"*). Shades: *Filled*, *Half-filled*, *Outline-only*. The tiles are drawn as before: the letter sits in a small name tag at the card's top left, the option letter at the tile's top right.

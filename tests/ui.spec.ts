@@ -8,7 +8,7 @@ async function pastMessages(page: Page) {
 }
 
 // The portal's interface (prototype 11). Wording in docs/ui.md.
-const key = 'aptitude-pending:v35';
+const key = 'aptitude-pending:v36';
 const feed = (page: Page) => page.locator('#feed');
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 /** Sting toasts (the first-start sound toast is tested in sound.spec.ts). */
@@ -191,7 +191,8 @@ test('only stings and direct messages notify: the empty bell, then messages list
   await bellButton(page).click();
   const panel = page.getByRole('region', { name: 'Notifications' });
   await expect(panel).toContainText('Message from M. Haddad');
-  await expect(panel).not.toContainText('J. Okonkwo'); // gone with Intake 14: their thread is "Not delivered."
+  await expect(panel.getByRole('listitem').filter({ hasText: 'J. Okonkwo' })).toContainText('Message not delivered'); // gone with Intake 14
+  await expect(panel.getByRole('listitem').filter({ hasText: 'Message not delivered' })).not.toContainText('Unread');
   await expect(panel).toContainText("They'll ask you about me next.");
   await expect(panel.getByRole('listitem').filter({ hasText: 'Message from M. Haddad' })).not.toContainText('Unread');
 });
@@ -419,7 +420,7 @@ test('the applicant types before their message appears, and sees it read', async
   await expect(mail).toHaveCount(1);
   await page.clock.runFor(1700);
   await expect(page.getByText('I was told you chose J. Okonkwo', { exact: false })).toBeVisible();
-  await expect(mail.locator('.receipt')).toHaveText('Seen 22:13');
+  await expect(mail.locator('.receipt')).toHaveText(/^Sent \d{2}:\d{2} · Delivered 22:13 · Seen$/);
   await expect(page.locator('.typing-line')).toHaveCount(0);
   // Typing is for people only, and nobody types in the undelivered thread.
   await expect(page.getByText(/Service is typing|is typing/)).toHaveCount(0);

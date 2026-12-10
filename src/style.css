@@ -386,7 +386,6 @@ table.ranking tr.gap td{color:var(--subtle);padding:2px 12px}
 .mail-body p{margin:0 0 10px}
 /* v2: the Item 03 person who boarded Intake 14. Their copy of the record never arrived. */
 .mail.gone{background:var(--surface-2);box-shadow:none}
-.not-delivered{font-size:13px;font-style:italic;color:var(--muted)}
 .mail-body .said{display:inline-block;padding:10px 14px;background:var(--surface-3);border-radius:4px var(--r-3) var(--r-3) var(--r-3);font-family:var(--font-words);font-size:16px;line-height:1.55;max-width:100%}
 .typing-line{display:flex;align-items:center;gap:var(--s-2);margin:0;padding:var(--s-1) var(--s-4) 14px 74px;font-size:13px;color:var(--muted)}
 .dots{display:inline-flex;gap:3px;padding:8px 10px;background:var(--surface-3);border-radius:var(--r-3)}
@@ -717,3 +716,16 @@ table.allocated-beds th,table.allocated-beds td{padding:6px 12px}
 .roll .outages .when,.roll .outages .said{display:block}
 .credits .outages .said::before{content:'· '}
 .call-result{margin:0 0 var(--s-2);font-weight:600;color:var(--ink-2)}
+
+/* v2 phase 6d: the delivery report on the undelivered Item 03 thread (docs/ui.md). */
+.delivery-report{margin-top:var(--s-2,8px);padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--line-strong);border-radius:var(--r-2,8px);background:var(--bg)}
+.report-title{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--ink)}
+.report-rows{list-style:none;margin:0;padding:0;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.report-rows li{margin:2px 0}
+.report-rows strong{color:var(--ink)}
+.delivery-report .actions{margin-top:8px}
+.delivery-report [aria-disabled="true"]{opacity:.7;cursor:progress}
+/* "Choose a bed": the beds it points at answer the press. */
+.bed.beckon{outline:3px solid var(--brand);outline-offset:1px;animation:beckon 1.6s var(--ease,ease) 1}
+@keyframes beckon{0%,100%{background:var(--surface)}30%{background:var(--brand-tint)}}
+@media(prefers-reduced-motion:reduce){.bed.beckon{animation:none}}

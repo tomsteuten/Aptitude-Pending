@@ -313,7 +313,7 @@ The portal's shared components are specified in [`ui.md`](ui.md). In Stage 2 the
 
 Since prototype 19 the next morning follows each of the final stage's endings straight away (and a withdrawal at any point), after a *Continue*. The old 09:00 wait is removed. Wording, *{n} boarded* and Ellery's lines are in [`stage-4.md`](stage-4.md#the-next-morning).
 
-- If the player gave R. Ellery a bed in this stage's allocation, Ellery did not take it (it would have left someone else over): the next morning counts them out of *{n} boarded*, and Ellery's line is *"You put me on it. I didn't go. Neither did you. 0419 started at six."* (or *"…You did."* if the player kept their place).
+- If the player gave R. Ellery a bed in this stage's allocation, Ellery did not take it (it would have left someone else over): the next morning counts them out of *{n} boarded*, and Ellery's line is *"You put me on it. I didn't go. Neither did you. 0419 took over at six."* (or *"…You did."* if the player kept their place).
 
 ## The log
 
@@ -447,3 +447,74 @@ Owner, 10 December 2026 (see [`opening-sequence.md`](opening-sequence.md#v2-phas
 | J. Okonkwo | "I was told you chose M. Haddad. That's fair, M. Haddad has children. Am I on the list for Intake 15? The phones keep cutting out here. Is it the same where you are?" |
 
 A person notices it first, in passing, and asks the player. Nobody answers the question; the replies and lines back are unchanged. It is paid off in the credits (*"Your phone network · Some calls may not connect."*) and by the call that doesn't connect.
+
+## v2 phase 6d: the signs of the Interruption
+
+Owner, 10 December 2026 ([`handover-phase-6d.md`](handover-phase-6d.md); the rules are in [`opening-sequence.md`](opening-sequence.md#v2-phase-6d-the-signs-of-the-interruption)). In Stage 2 the failure reaches messages, payments and household data.
+
+### {chosen}'s message: sent and delivered
+
+The line under the message, which read *Seen {HH:MM}*, now carries when it was sent and when it arrived:
+
+> Sent {sent} · Delivered {delivered} · Seen
+
+- **Sent**: when Intake 14 departed (the same time the timetable shows for Intake 14). They wrote when the coach left without them.
+- **Delivered**: when the message appeared on screen (the `delivered` event). It is also when the player saw it, so *Seen* takes no second time.
+
+The gap pays off the offer's *"Some notifications may arrive late tonight."*
+
+### {gone}'s thread: the delivery report
+
+*Not delivered.* becomes a delivery report, in the portal's own style (calm, part of the interface, nothing that reads as a broken page):
+
+> **Not delivered**
+> {sent} · Sent. The network did not respond.
+> {departed} · Retried. **Number not connected.**
+> **[Try again]**
+
+- **{sent}**: when Item 03 was applied (the record was sent to both people then).
+- **{departed}**: when Intake 14 departed, the time the timetable on the next screen shows. The first failure is the phones cutting out ({chosen}'s line on the same page); the second, at the minute Intake 14 left, is permanent. Nothing says so.
+- **[Try again]**: the button reads *Sending…* for about two seconds, then a new row appears: *"{now} · Retried. Number not connected."* Every press, for as long as the page is open. Focus stays on the button, and the new row is announced. Each retry is saved and listed again after a reload.
+- **The bell** lists *Message not delivered · {gone}*, already read (no toast), from when the Messages page opens.
+
+The thread keeps everything else: portrait (solid), name, *Intake 14*, the quoted record. Still no typing, no *Seen*, no reply buttons, and nothing logged.
+
+### Applicants' own notes
+
+Five more applicants have *Additional information* (and a *Note* tag on their card), in their own voices:
+
+| Applicant | Note |
+|---|---|
+| F. Kaur | "Please write to me. My phone hasn't worked since this afternoon." |
+| B. Mensah | "My code never came by text, so I applied twice. Please ignore the other one." |
+| O. Reyes | "My card was declined at the station. I have cash." |
+| Y. Tanaka | "Colesworths cancelled my delivery. Will there be food on the coach?" |
+| Z. Ibrahim | "My insulin is due Thursday. The pharmacy couldn't print the prescription." |
+
+A. Moreau's, D. Okafor's, K. Mbeki's and R. Ellery's notes are unchanged.
+
+### The record: household data
+
+Every applicant's record on the board gains a field after *Dependants listed*:
+
+> **Household data** · Colesworths Plus
+
+Colesworths is a fictional supermarket chain; *Colesworths Plus* its rewards card. Text only: no logo, no colours. Nothing explains why the Service holds it. An attentive player notices the Service knew about {chosen}'s children before they wrote.
+
+### The board's hint
+
+The board's introduction ends with how to move someone already placed: *"…You can also drag them, or select a placed applicant's bed to pick them up."*
+
+### *Choose a bed ↓* (playtest fix)
+
+On a desktop the beds were already in view, so the button seemed to do nothing. It still moves focus to the first empty bed, and now the empty beds (all beds, if none is empty) are briefly highlighted. Under reduced motion the highlight shows without animating.
+
+### The timetable
+
+Under the table, after *"Places cannot be transferred after departure."*:
+
+> Departure boards are not in use. Listen for announcements.
+
+### The log after approval (playtest fix)
+
+*"{names} notified: no place."* in the log always names who the approved allocation left without a bed. It no longer changes to *"30 applicants notified: no place."* once Assignment 3 begins.

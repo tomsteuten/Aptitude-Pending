@@ -1,7 +1,7 @@
 // Notifications: the bell and its list, and toasts. Derived from the event log; only stings and direct messages notify.
 // Stings toast when they happen; messages that arrive while the player is looking at them are listed already read.
-import { ui, cliffhanger, epilogue, senderNames, watcherMessage, voicemail, reviewNote, applicants, notifiedLine, arrival, truth, finale } from '../content';
-import { offerOutcome, notPlaced, endedAt, truthAvailable, newsMethod, arrivalAt, emergencyContact, noticeAt, contactVoicemailAt, type State } from '../state';
+import { ui, messagePage, cliffhanger, epilogue, senderNames, watcherMessage, voicemail, reviewNote, applicants, notifiedLine, arrival, truth, finale } from '../content';
+import { offerOutcome, notPlaced, intake14Placed, endedAt, truthAvailable, newsMethod, arrivalAt, emergencyContact, noticeAt, contactVoicemailAt, type State } from '../state';
 import { ellerysLine, chosenName } from '../stages/epilogue';
 import { hhmm, escape } from '../ui';
 import { reducedMotion } from './motion';
@@ -13,7 +13,13 @@ export function notifications(s: State): Note[] {
   const out: Note[] = [];
   const end = endedAt(s);
   let beds: (number | null)[] = [];
+  // v2 phase 6d: the undelivered Item 03 thread, listed read from when the Messages page first opens.
+  const opened = s.visits.find(([screen]) => screen === 's2-messages')?.[1] ?? null;
+  let undelivered = false;
+  const notDelivered = () => { if (opened === null || undelivered) return; undelivered = true;
+    out.push({ id: `nd-${opened}`, at: opened, title: messagePage.noteTitle, line: senderNames[intake14Placed(s)], toast: false }); };
   for (const e of s.events) {
+    if (opened !== null && e.at >= opened) notDelivered();
     const note = (kind: string, n: Omit<Note, 'id' | 'at'>) => out.push({ id: `${kind}-${e.at}`, at: e.at, ...n });
     if (e.type === 'submitted') beds = e.beds;
     if (e.type === 'applied' && e.item === 'choice') note('r03', { ...ui.notes.r03, toast: true });
@@ -23,8 +29,6 @@ export function notifications(s: State): Note[] {
     else if (e.type === 'approved') note('ok', { title: ui.notes.approved, line: notifiedLine(notPlaced(beds).map(i => applicants[i])), toast: true });
     // 0347's message is shown on the page once the Stage 3 departure card is passed (listed read).
     else if (e.type === 'departure-noted' && e.stage === 3 && !out.some(n => n.id.startsWith('c47-'))) note('c47', { title: watcherMessage.from, line: watcherMessage.text, toast: false });
-    // Phase 6c: the first time Assignment 3 begins, a Service notice (toasts on the briefing).
-    else if (e.type === 'stage' && e.stage === 3 && !e.replay && !out.some(n => n.id.startsWith('mt-'))) note('mt', { ...ui.notes.maintenance, toast: true });
     else if (e.type === 'voicemail' && !out.some(n => n.id.startsWith('vm-'))) note('vm', { title: voicemail.missed, line: voicemail.length, toast: false });
     else if (e.type === 'review') note('rv', { ...reviewNote(offerOutcome(s) === false), toast: true });
     // v2: the contact gets in touch after the ending, at 05:52 (listed already read). The bell escapes its text itself.
@@ -43,6 +47,7 @@ export function notifications(s: State): Note[] {
       }
     }
   }
+  notDelivered();
   return out.reverse();
 }
 export const isUnread = (s: State, n: Note) => n.toast && !s.read.includes(n.id);

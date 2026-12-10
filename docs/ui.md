@@ -113,7 +113,7 @@ Only stings and direct messages. Everything else stays in the log.
 | Item 03 applied | Response recorded | Item 03 was applied to Intake 14. | Yes |
 | Item 08 applied | Response recorded | Item 08 was applied to Intake 15. | Yes |
 | Stage 1 ends | Message from R. Ellery (0291) | They'll ask you about me next. | No (shown on the page; listed read) |
-| Stage 2 message delivered | Message from {chosen} *(v2: only the Item 03 person still here writes; the other's thread is "Not delivered." and notifies nothing)* | Intake 15 applicant | No (delivered while open; listed read) |
+| Stage 2 message delivered | Message from {chosen} *(v2: only the Item 03 person still here writes; the other's thread is a delivery report, phase 6d)* | Intake 15 applicant | No (delivered while open; listed read) |
 | Stage 2 approved (by the player) | Your allocation was approved. | {names} notified: no place. | Yes |
 | Stage 3 voicemail arrives | Missed call · R. Ellery (0291) | Voicemail · 0:18 | No (shown on the page; listed read) |
 | Stage 3 review (the player's own record) | Your record was updated. | Coordinator reservation: under review. *(declined: "Application: under review.")* | Yes |
@@ -289,3 +289,17 @@ A disclosure that lists the versions, newest first: *"Version {n} · {label} · 
 ### The quoted Item 03 record
 
 *Selected* and *Recorded* sit on separate lines, with the signature on its own line below, in every message that quotes the record. Detail in [`stage-2.md`](stage-2.md#v2-phase-3b-polish-before-phase-4).
+
+## v2 phase 6d
+
+### Delivery report (Stage 2, {gone}'s thread)
+
+A message that could not be delivered is shown as a delivery report, not as an error: a bold *Not delivered* heading, then one row per attempt, each *{HH:MM} · {what happened}*, with the final state in bold (*Number not connected.*). One secondary button, **Try again**. Pressing it turns its label to *Sending…* for about two seconds (it cannot be pressed again meanwhile), then adds a row and announces it; focus stays on the button. Rows are saved. Listed in the bell as *Message not delivered · {gone}*, already read, with no toast. Nothing is logged. Wording: [`stage-2.md`](stage-2.md#v2-phase-6d-the-signs-of-the-interruption).
+
+### The beds answer *Choose a bed ↓*
+
+*Choose a bed ↓* moves focus to the first empty bed, and briefly outlines the empty beds (every bed, if none is empty) so the press is visible even when the beds are already in view. Under reduced motion the outline appears and goes without animating.
+
+### Notifications
+
+The Stage 3 *Service notice* toast (6c) is removed; the maintenance line is on the Stage 3 briefing instead.

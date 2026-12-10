@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { throughTheEnding } from './ending';
 
 // v2 phase 6b: the ending, D then F. Wording in docs/stage-4.md#phase-6b-the-ending-d-then-f.
-const key = 'aptitude-pending:v35';
+const key = 'aptitude-pending:v36';
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 const roll = (page: Page) => page.getByRole('dialog', { name: 'Credits' });
 const callButton = (page: Page) => page.getByRole('button', { name: /^Call / });
@@ -44,6 +44,7 @@ test('after Ellery the notice lists what the player typed, then the voicemail an
   await expect(mail).toContainText('your name (Sam)');
   await expect(mail).toContainText('your emergency contact (Alex, son or daughter)');
   await expect(mail).toContainText('your signature. It was last used at 06:13.');
+  await expect(mail.locator('li')).toContainText(['your name', 'your emergency contact', 'your household data (Colesworths Plus)', 'your signature']); // phase 6d
   await expect(mail).toContainText('Contact them on a number you already know.');
   await expect(mail).toContainText('Reference INC-15-0418');
   // In order: Ellery, the notice, the voicemail, the call.
@@ -135,12 +136,15 @@ test('the roll lists the approved beds and the outages, then the last line; Esc 
   expect(lines[29]).toBe('C-30 · Reserved · Coordinator 0418');
   await expect(roll(page)).toContainText('Alex · Number not connected');
   const outages = await roll(page).locator('.outages li').allTextContents();
-  expect(outages).toHaveLength(8);
+  expect(outages).toHaveLength(13);
   expect(outages[0]).toBe('07:58 · Your phone network Calls to emergency services are not affected.');
-  expect(outages[7]).toBe('08:41 · Northgate Services Some features are temporarily unavailable. Your responses have been saved.');
+  expect(outages[1]).toBe('08:00 · Colesworths Colesworths Plus is unavailable. Your points are safe.');
+  expect(outages.map(o => o.slice(0, 5))).toEqual([...outages.map(o => o.slice(0, 5))].sort()); // phase 6d: still in time order
+  expect(outages.join(' ')).toContain('Northgate Traffic Control Some signals are not in operation.');
+  expect(outages[12]).toBe('08:41 · Northgate Services Some features are temporarily unavailable. Your responses have been saved.');
   await page.keyboard.press('Escape');
   await expect(roll(page)).toHaveCount(0);
-  await expect(page.locator('#credits li')).toHaveCount(38);
+  await expect(page.locator('#credits li')).toHaveCount(43);
   await expect(page.getByRole('button', { name: 'Play credits again' })).toBeVisible();
 });
 
@@ -336,7 +340,7 @@ test('sound off: nothing plays or is fetched, and every line is still shown', as
   expect(st.played).not.toContain('ring');
   expect(st.song).toBe('none');
   await expect(roll(page).locator('.now-playing')).toHaveCount(0);
-  await expect(roll(page).locator('.outages li')).toHaveCount(8);
+  await expect(roll(page).locator('.outages li')).toHaveCount(13);
   await expect(page.locator('#operator')).toBeAttached();
 });
 

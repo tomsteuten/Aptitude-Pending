@@ -7,7 +7,7 @@ async function pastMessages(page: Page) {
 }
 
 // One evening in stages, Stage 2 and the epilogue (prototype 10). Wording in docs/stage-2.md.
-const key = 'aptitude-pending:v35';
+const key = 'aptitude-pending:v36';
 const feed = (page: Page) => page.locator('#feed');
 /** The header's departure pill. */
 const departure = (page: Page) => page.locator('#dep-board');
@@ -239,7 +239,7 @@ test('site photos are attachments, opened on request in a dialog, with alt text'
 
 // ---- Messages --------------------------------------------------------------------------------------------
 
-test('the one Item 03 person still here writes, quoting the record; the other\'s thread is "Not delivered."', async ({ page }) => {
+test('the one Item 03 person still here writes, quoting the record; the other\'s thread is a delivery report', async ({ page }) => {
   await page.goto('/?t=stage2'); // Stage 1 chose M. Haddad, recorded J. Okonkwo: J. Okonkwo boarded Intake 14, M. Haddad is still here
   await page.getByRole('button', { name: 'Begin' }).click();
   await heading(page, 'Messages');
@@ -261,8 +261,9 @@ test('the one Item 03 person still here writes, quoting the record; the other\'s
   await expect(gone.locator('.mail-from')).toContainText('Intake 14');
   await expect(gone.locator('.quoted-record')).toContainText('Selected: M. Haddad (not recorded)');
   await expect(gone.locator('.quoted-record')).toContainText('Recorded: J. Okonkwo');
-  await expect(gone.locator('.not-delivered')).toHaveText('Not delivered.');
-  await expect(gone.getByRole('button')).toHaveCount(0);
+  await expect(gone.locator('.report-title')).toHaveText('Not delivered');
+  await expect(gone.locator('.report-rows li')).toHaveText([/^\d{2}:\d{2} · Sent\. The network did not respond\.$/, /^\d{2}:\d{2} · Retried\. Number not connected\.$/]);
+  await expect(gone.getByRole('button')).toHaveText(['Try again']);
   await expect(gone).not.toContainText('Seen');
   await expect(gone.locator('.portrait.out')).toHaveCount(0); // solid: they had a place
   await first.getByRole('button', { name: 'I chose you' }).focus();
@@ -283,11 +284,11 @@ test('the one Item 03 person still here writes, quoting the record; the other\'s
   await expect(first.getByRole('button', { name: 'I chose you' })).toHaveCount(0);
   await expect(first.locator('.reply.mine')).toHaveText('You: “I chose you.”');
   await expect(first.locator('.reply.back')).toContainText("That isn't what the record says.");
-  await expect(gone.locator('.not-delivered')).toHaveText('Not delivered.');
-  // Only the message that arrived is in the bell.
+  await expect(gone.locator('.report-title')).toHaveText('Not delivered');
+  // The message that arrived is in the bell, and the one that could not be delivered, both read.
   await page.getByRole('button', { name: /^Notifications/ }).click();
   await expect(page.locator('#bell-panel')).toContainText('Message from M. Haddad');
-  await expect(page.locator('#bell-panel')).not.toContainText('J. Okonkwo');
+  await expect(page.locator('#bell-panel li').filter({ hasText: 'J. Okonkwo' })).toContainText(/^\s*Message not delivered\s*J\. Okonkwo/);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(feed(page)).not.toContainText('on your behalf');
@@ -305,6 +306,10 @@ test('the person the player chose is the one still here; after Neither, M. Hadda
   await first.getByRole('button', { name: "I didn't choose you" }).click();
   await expect(first.locator('.reply.back')).toContainText("“I understand. I'd still like a bed tonight.”");
   await expect(page.locator('.mail.gone .mail-from')).toContainText('M. Haddad');
+  // Phase 6d: M. Haddad's copy is the one not delivered.
+  await expect(page.locator('.mail.gone .report-rows li').last()).toContainText('Retried. Number not connected.');
+  await page.locator('#bell').click();
+  await expect(page.locator('#bell-panel li').filter({ hasText: 'Message not delivered' })).toContainText('M. Haddad');
 });
 
 test('after Neither, J. Okonkwo is recorded and M. Haddad writes', async ({ page }) => {
@@ -336,7 +341,7 @@ test('the timetable shows tonight\'s departures, and a hidden manifest note', as
 
 test('the board opens filled by the criterion, with R. Ellery left over; nothing is logged for it', async ({ page }) => {
   await toBoard(page);
-  await expect(page.getByText('Your criterion has filled the board: Order of application (your Item 05). Change any placement before you submit: select an applicant, then a bed. You can also drag them.')).toBeVisible();
+  await expect(page.getByText('Your criterion has filled the board: Order of application (your Item 05). Change any placement before you submit: select an applicant, then a bed. You can also drag them, or select a placed applicant\'s bed to pick them up.')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Unallocated (1)' })).toBeVisible();
   await expect(page.locator('.pool .card')).toHaveCount(1);
   await expect(card(page, 'R. Ellery')).toBeVisible();
@@ -544,7 +549,7 @@ test('giving R. Ellery a bed sticks: Stage 3 and the next morning say so', async
   await heading(page, 'The next morning');
   // 28 of the 29 beds went; Ellery did not take theirs; the player kept bed C-30 in reserve and stayed (v2).
   await expect(page.locator('main')).toContainText('It was held for the boarding list. 28 boarded. Bed C-30 stayed reserved for the coordinator.');
-  await expect(page.locator('#ellery-message q')).toHaveText("You put me on it. I didn't go. Neither did you. 0419 started at six.");
+  await expect(page.locator('#ellery-message q')).toHaveText("You put me on it. I didn't go. Neither did you. 0419 took over at six.");
   await expect(feed(page)).toContainText('Intake 15 departed 05:40 · 28 boarded.');
 });
 
@@ -780,4 +785,126 @@ test('Continue while the applicant is typing delivers their message first; the n
 test('Auto-allocate says it replaces placements', async ({ page }) => {
   await toBoard(page);
   await expect(page.getByRole('button', { name: /Auto-allocate/ })).toHaveAccessibleDescription("Auto-allocate puts your criterion's allocation back, replacing your changes.");
+});
+
+// ---- v2 phase 6d: the signs of the Interruption ------------------------------------------------------------
+
+const hhmmAt = (ms: number) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+/** Item 03's time and Intake 14's departure, from the save. */
+async function stage2Times(page: Page) {
+  const s = await page.evaluate(k => JSON.parse(localStorage.getItem(k)!), key) as { events: { type: string; at: number; item?: string }[] };
+  const sent = s.events.find(e => e.type === 'applied' && e.item === 'choice')!.at;
+  const stage = s.events.find(e => e.type === 'stage')!.at;
+  return { sent: hhmmAt(sent), departed: hhmmAt(Math.min(sent + 4 * 60_000, stage)) };
+}
+
+test('phase 6d: the undelivered thread is a delivery report, and Try again adds a row by keyboard, kept after a reload', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 10, 28, 22, 13) });
+  await page.goto('/?t=stage2');
+  await page.getByRole('button', { name: 'Begin' }).click();
+  await page.clock.runFor(1700);
+  const { sent, departed } = await stage2Times(page);
+  // M. Haddad's message: sent when Intake 14 left, delivered when it appeared.
+  await expect(page.locator('.mail:not(.gone) > .mail-body > .receipt')).toHaveText(`Sent ${departed} · Delivered 22:13 · Seen`);
+  const gone = page.locator('.mail.gone');
+  await expect(gone.getByRole('heading', { name: 'Not delivered' })).toBeVisible();
+  const rows = gone.locator('.report-rows li');
+  await expect(rows).toHaveText([`${sent} · Sent. The network did not respond.`, `${departed} · Retried. Number not connected.`]);
+  const retry = gone.locator('#retry');
+  await expect(retry).toHaveText('Try again');
+  await retry.focus();
+  await page.keyboard.press('Enter');
+  await expect(retry).toHaveText('Sending…');
+  await page.keyboard.press('Enter'); // ignored while sending
+  await page.clock.runFor(2100);
+  await expect(rows).toHaveCount(3);
+  await expect(rows.last()).toHaveText(/^22:1\d · Retried\. Number not connected\.$/);
+  await expect(retry).toHaveText('Try again');
+  await expect(retry).toBeFocused();
+  await expect(page.locator('#announce')).toHaveText(/^Retried 22:1\d\. Number not connected\.$/);
+  await page.keyboard.press('Enter');
+  await page.clock.runFor(2100);
+  await expect(rows).toHaveCount(4);
+  await expect(feed(page)).not.toContainText('Retried'); // nothing is logged
+  await expect(feed(page)).not.toContainText('not connected');
+  await page.reload();
+  await expect(page.locator('.mail.gone .report-rows li')).toHaveCount(4);
+  // The bell lists it, already read, without a toast.
+  await expect(page.locator('.toast', { hasText: 'not delivered' })).toHaveCount(0);
+  await page.locator('#bell').click();
+  const item = page.locator('#bell-panel li').filter({ hasText: 'Message not delivered' });
+  await expect(item).toContainText('J. Okonkwo');
+  await expect(item).not.toContainText('Unread');
+});
+
+test('phase 6d: the delivery report fits a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?t=stage2');
+  await page.getByRole('button', { name: 'Begin' }).click();
+  const retry = page.locator('.mail.gone').getByRole('button', { name: 'Try again' });
+  await retry.scrollIntoViewIfNeeded();
+  await expect(retry).toBeVisible();
+  expect((await retry.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('phase 6d: applicants note the failures in their own words; every record lists Colesworths Plus household data', async ({ page }) => {
+  await toBoard(page);
+  await bed(page, 'C-12').click(); // F. Kaur, picked up
+  const rec = page.locator('section.record');
+  await expect(rec).toContainText('F. Kaur');
+  await expect(rec.locator('dl')).toContainText('Household dataColesworths Plus');
+  await expect(rec.locator('.additional')).toHaveText("Please write to me. My phone hasn't worked since this afternoon.");
+  // The field sits after Dependants listed.
+  await expect(rec.locator('dt')).toHaveText(['Rank under your criterion', 'Dependants listed', 'Household data', 'Additional information']);
+  await rec.getByRole('button', { name: 'Deselect' }).click();
+  await card(page, 'F. Kaur').click();
+  await bed(page, 'C-12').click();
+  await bed(page, 'C-19').click(); // Y. Tanaka
+  await expect(rec.locator('.additional')).toHaveText('Colesworths cancelled my delivery. Will there be food on the coach?');
+  await card(page, 'R. Ellery').click();
+  await expect(rec.locator('dl')).toContainText('Household dataColesworths Plus');
+});
+
+test('phase 6d: Choose a bed highlights the beds it points at, and still moves focus', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 10, 28, 21, 0) });
+  await toBoard(page);
+  await card(page, 'R. Ellery').click(); // every bed is full: all of them answer
+  await page.getByRole('button', { name: 'Choose a bed ↓' }).click();
+  await expect(page.locator('.bed.beckon')).toHaveCount(29);
+  await expect(bed(page, 'C-01')).toBeFocused();
+  await page.clock.runFor(1700);
+  await expect(page.locator('.bed.beckon')).toHaveCount(0);
+  // With an empty bed, only it answers; under reduced motion it shows without animating.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.getByRole('button', { name: 'Deselect' }).click();
+  await bed(page, 'C-05').click(); // picked up: C-05 is empty
+  await page.getByRole('button', { name: 'Choose a bed ↓' }).click();
+  await expect(page.locator('.bed.beckon')).toHaveCount(1);
+  await expect(bed(page, 'C-05')).toBeFocused();
+  expect(await page.locator('.bed.beckon').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+});
+
+test('phase 6d: the timetable says the departure boards are not in use', async ({ page }) => {
+  await page.goto('/?t=stage2');
+  await page.getByRole('button', { name: 'Begin' }).click();
+  await pastMessages(page);
+  await heading(page, 'Transport timetable');
+  await expect(page.getByText('Departure boards are not in use. Listen for announcements.')).toBeVisible();
+});
+
+test('phase 6d: the approval log names who it left over, in Stage 2, in Stage 3 and after a reload', async ({ page }) => {
+  await toBoard(page);
+  await bed(page, 'C-01').click(); // A. Moreau picked up
+  await page.getByRole('button', { name: 'Deselect' }).click();
+  await finish(page);
+  const line = 'A. Moreau, R. Ellery notified: no place.';
+  await expect(feed(page)).toContainText(line);
+  await page.getByRole('button', { name: 'Begin Assignment 3' }).click();
+  await heading(page, 'Night shift');
+  await expect(feed(page)).toContainText(line);
+  await expect(feed(page)).not.toContainText('30 applicants notified');
+  await page.reload();
+  await expect(feed(page)).toContainText(line);
+  await expect(feed(page)).not.toContainText('30 applicants notified');
 });

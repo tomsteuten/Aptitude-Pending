@@ -2,8 +2,8 @@
 import { details, aboutQuestions, contactMax, example, items, recordedChoice, cardRecorded, bedCount, applicants, elleryIndex, type ItemId } from './content';
 import { validSignature, type Signature } from './signature';
 
-export const saveVersion = 35;
-export const storageKey = 'aptitude-pending:v35';
+export const saveVersion = 36;
+export const storageKey = 'aptitude-pending:v36';
 export const stage1Screens = ['posting', 'about', 'example', 'avail', 'judge', 'choice', 'receipt', 'rota', 'criterion', 'm1', 'news', 'm2', 'tile', 'm3', 'status', 'offer', 'assignment', 'returned', 'withdrawn'] as const;
 export const stage2Screens = ['s2-brief', 's2-messages', 's2-timetable', 's2-board', 's2-end'] as const;
 export const stage3Screens = ['s3-brief', 's3-records', 's3-record', 's3-call', 's3-end'] as const;
@@ -70,6 +70,8 @@ export type Event =
   // Prototype 11: the interface.
   /** An applicant's message appeared on screen (and was seen). */
   | { type: 'delivered'; at: number; from: number }
+  /** v2 phase 6d: the player pressed Try again on the undelivered Item 03 thread; `to`: who it was for (the Intake 14 person). */
+  | { type: 'retried'; at: number; to: number }
   /** The player put R. Ellery in a bed. Only Ellery's placements are recorded. */
   | { type: 'placed'; at: number; applicant: number; bed: number }
   /** Coordinator 0347 moved R. Ellery from a bed back to Unallocated. */
@@ -99,7 +101,7 @@ export type Notice = { kind: 'changed'; item: ItemId } | { kind: 'considered'; i
   | { kind: 'away'; duration: number; moved: [number, number] | null };
 
 export interface State {
-  version: 35;
+  version: 36;
   screen: Screen;
   name: string;
   /** The emergency contact's first name, as typed on About you (v2). */
@@ -134,7 +136,7 @@ export interface State {
 export const maxVisits = 400;
 
 export const initial = (now: number): State => ({
-  version: 35, screen: 'posting', name: '', contact: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], noticed: [], response: null, events: [], visits: [['posting', now]],
+  version: 36, screen: 'posting', name: '', contact: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], noticed: [], response: null, events: [], visits: [['posting', now]],
 });
 
 export type Action =
@@ -154,6 +156,7 @@ export type Action =
   | { type: 'place'; applicant: number; bed: number | null; now: number }
   | { type: 'deliver' | 'answer-back'; now: number; from: number }
   | { type: 'move-back'; now: number }
+  | { type: 'retry'; now: number }
   | { type: 'read'; ids: string[] }
   | { type: 'audit'; now: number; record: number }
   | { type: 'voicemail' | 'listened'; now: number }
@@ -263,6 +266,13 @@ export const sharpMove = (s: State) => s.events.find((e): e is Extract<Event, { 
 export const sharpThisAttempt = (s: State) => onStage3(s) && stageEvents(s).some(e => e.type === 'departure' && e.reason === 'sharp');
 /** R. Ellery's record has been viewed in Stage 2 (any attempt). */
 export const elleryViewed = (s: State) => s.events.some(e => e.type === 'viewed');
+/** v2 phase 6d: every Try again on the undelivered thread, in order (kept across replays: the number stays not connected). */
+export const retries = (s: State) => s.events.filter((e): e is Extract<Event, { type: 'retried' }> => e.type === 'retried');
+/** At most this many retries are kept. */
+export const maxRetries = 100;
+/** Ellery's voicemail was left this long before it arrived, or when this Assignment 3 began, whichever is later. */
+export const voicemailLeftGap = 42 * 60_000;
+export const voicemailLeftAt = (s: State) => { const at = voicemailAt(s); return at === null ? null : Math.max(at - voicemailLeftGap, Math.min(at, stageStartedAt(s) ?? at)); };
 /** Intake 14 left a few minutes after Item 03 was applied to it, while the player was still applying. */
 const intake14Gap = 4 * 60_000;
 /** One fixed time: 4 minutes after Item 03, or when Assignment 2 first began if that was sooner. */
@@ -579,6 +589,9 @@ function step(s: State, a: Action): State {
       if (s.screen !== 's2-messages' || !r || answered(s, a.from)) return s;
       return { ...s, events: [...s.events, { type: 'answered', at: Math.max(a.now, r.at), from: a.from }] };
     }
+    case 'retry':
+      if (s.screen !== 's2-messages' || !isTime(a.now) || retries(s).length >= maxRetries) return s;
+      return { ...s, events: [...s.events, { type: 'retried', at: a.now, to: intake14Placed(s) }] };
     case 'deliver':
       if (s.screen !== 's2-messages' || a.from !== stayer(s) || delivered(s, a.from)) return s;
       return { ...s, events: [...s.events, { type: 'delivered', at: a.now, from: a.from }] };
@@ -674,6 +687,7 @@ function validEvent(e: unknown): boolean {
     case 'departure-noted': return isIndex(x.stage, 6) && (x.stage as number) > 0;
     case 'replied': return isIndex(x.from, senders) && typeof x.chose === 'boolean' && isTime(x.seenAt) && (x.seenAt as number) <= (x.at as number);
     case 'delivered': case 'answered': return isIndex(x.from, senders);
+    case 'retried': return isIndex(x.to, senders);
     case 'placed': case 'moved': return x.applicant === elleryIndex && isIndex(x.bed, bedCount);
     case 'viewed': return x.applicant === elleryIndex;
     case 'submitted': return validBoard(x.beds);
@@ -724,6 +738,11 @@ export function restore(raw: string | null, now: number): State {
     if (!record(s.about) || !Object.entries(s.about).every(([id, v]) => aboutQuestions.some(d => d.id === id && isIndex(v, d.options.length)))) return fresh;
     // Stage 2's messages come only from the Item 03 person still here.
     if (s.events.some(e => (e.type === 'delivered' || e.type === 'replied' || e.type === 'answered') && e.from !== stayer(s))) return fresh;
+    // Retries go only to the Item 03 person who boarded Intake 14, during Stage 2, and are capped.
+    const retried = s.events.filter(e => e.type === 'retried');
+    if (retried.length > maxRetries || retried.some(e => e.type === 'retried' && e.to !== intake14Placed(s))) return fresh;
+    const firstStage = s.events.findIndex(e => e.type === 'stage');
+    if (retried.length && (firstStage < 0 || s.events.findIndex(e => e.type === 'retried') < firstStage)) return fresh;
     if (!record(s.answers) || !Object.entries(s.answers).every(([id, v]) => items.some(i => i.id === id && isIndex(v, i.options.length)))) return fresh;
     if (!(s.exampleAnswer === null || isIndex(s.exampleAnswer, example.options.length))) return fresh;
     if (!isTime(s.enteredAt) || !(s.hiddenAt === null || isTime(s.hiddenAt)) || !validNotice(s.notice)) return fresh;

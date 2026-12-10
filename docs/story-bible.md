@@ -55,6 +55,23 @@ Revealed after every ending, in the emergency contact's words, before the next m
 7. **Outlined means no place**, so in hindsight, outlined means spared.
 8. **Left open for good:** what the Interruption is, where the coach goes, and (since phase 6b) whether the truth came from the contact. The morning after, a voice that isn't the contact's says it is them and that the notice isn't true, and their number is not connected. Nothing confirms or contradicts the truth's words; only the sender is uncertain. The Interruption has one name; it is named first at Item 03 (*"One place remains in Intake 14, which departs shortly, before the Interruption."*), as if everyone already knew the word, and explained once, plainly, at Departure. From the offer on, three small signs (phase 6c) suggest the systems around the player are failing: the offer's footnote (*"Some notifications may arrive late tonight."*), the Stage 2 applicant's *"The phones keep cutting out here. Is it the same where you are?"*, and the Stage 3 notice *"Scheduled maintenance tonight has been cancelled."* Symptoms only: nothing names a cause before the morning's incident notice, and nothing is styled like a real alert.
 
+   Phase 6d adds more, spreading outward from identity stage by stage (the order is below): the contact hint's *"If calls do not connect, we will write to them."*; in Stage 2 the message's *Sent · Delivered* times, the delivery report ending in *Number not connected.*, five applicants' own notes (a dead phone, a code that never came, a declined card, a cancelled Colesworths delivery, a prescription that couldn't be printed), *Household data · Colesworths Plus* on every record, and *"Departure boards are not in use."* on the timetable; in Stage 3 the briefing's *"Scheduled maintenance tonight: cancelled."* and *"Intake 13 records: partly unavailable."*, Ellery's voicemail *Left · Received*, and the player's own *Colesworths Plus · unavailable*; in the morning, the notice's *your household data (Colesworths Plus)* and thirteen outages. Colesworths is a fictional supermarket chain, named by the owner during phase 6d (it replaced the handover's *Brightbasket*). No real chain or rewards scheme of that name was found, though the name echoes two real Australian chains, Coles and Woolworths; keep it text only, with no logo and no colours that suggest either.
+
+### What the Interruption is (writers only; never stated in the game)
+
+The attack steals identities; the coaches remove the people they belong to. A stolen identity is only useful if nobody is left to report it.
+
+- The Interruption is a campaign against the systems that say who people are: phone networks, banks, health records, household data. It is not one event, which is why it keeps "coming sooner".
+- The Service is the campaign dressed as a relief effort, built from breached data. That is how it knows who has dependants, who is ill and who lives with whom (Colesworths Plus household data, among others).
+- A seat on the coach is a removal. Once someone boards, their records are closed one by one: their number is disconnected, their accounts are "resubmitted". Nobody hears from them again because nothing that could reach them works any more. The coach is real; where it goes stays open.
+- Signatures and voices are credentials, and they keep working without their owner: the player's signature approves Intake 16 at 06:13; the contact's voice leaves the morning voicemail after their number has gone; 0347 keeps acting.
+- Coordinators are kept because the attack needs live people. *"No exclusion is applied without a recorded human basis."* The Service needs a real person's signature to pass its own checks, which is why it recruits the player: *"We do not choose. You choose. We apply."*
+- The people left behind are the lucky ones, in a world whose systems are failing.
+
+**The order things fail in.** The attack spreads outward from identity, one layer per stage: (1) messages and codes, in Stage 1 and early Stage 2: texts arrive late, verification codes don't arrive, calls drop; (2) payments and household data, in Stage 2: cards declined, Colesworths deliveries cancelled, the Service holding data it shouldn't; (3) supplies and services, in Stage 3: prescriptions can't be issued, records go missing, maintenance is cancelled because nobody dares switch anything off; (4) physical systems, at Departure and overnight: traffic signals and departure boards dark; (5) the morning, when it is named: the incident notice, then the credits. *Not connected* is different: not an outage but a person removed. The player meets it twice: J. Okonkwo (or M. Haddad) in Stage 2, and their own contact in the morning.
+
+Nothing above is ever said in the game. Item 8 still holds: the player never learns who is behind it or where the coach goes.
+
 **Item 08 (decided by the owner after phase 2).** 0347 also recorded the player's figures answer with one figure fewer (*Places: 31 → 30*). With a seat for everyone, last would have gone too; with one fewer, last means no seat. The truth says so.
 
 ## Characters
@@ -87,7 +104,7 @@ Revealed after every ending, in the emergency contact's words, before the next m
 
 - **The two people in Item 03** (*Choice of applicant*), competing for the last place on Intake 14. M. Haddad applied first and has two children, Sami and Leila. J. Okonkwo applied later and has none.
 - **The person the player chose** (`{chosen}`) is recorded as *no place*: they are still here. They write to the player in Stage 2, and once more the next morning: *"Nobody who left on Intake 14 is answering."* (*Neither* or *Refer* records J. Okonkwo, so M. Haddad is the one still here.)
-- **The other** boarded Intake 14 and is gone: their Stage 2 message thread shows *"Not delivered."*
+- **The other** boarded Intake 14 and is gone: their Stage 2 message thread shows a delivery report (phase 6d): *Sent. The network did not respond.*, then, at the minute Intake 14 left, *Retried. Number not connected.*, and every **Try again** adds the same.
 - Neither is on Intake 15's list.
 
 ### Candidate 0419

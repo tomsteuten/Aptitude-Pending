@@ -69,6 +69,7 @@ function notice(s: State, end: number) {
   const items = [
     t.name(escape(name)),
     t.contact(c ? { name: escape(c.name), relationship: emergency.relationship.options[c.relationship] } : null),
+    t.household,
     t.signature(ending(s) === 'unapplied'),
     t.responses,
   ];
