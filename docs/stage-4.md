@@ -505,3 +505,107 @@ Lines for stages the player never reached are left out. **{ending}** is one of: 
 **Screen names** in the summary: Job posting, About you, Example item, Item 01 Availability … Item 09 (by number and title), Item 03 receipt, Item 08 receipt, Assessment status, Offer, Assignment 1 confirmed, Returned to the pool, Application withdrawn, Assignment 2 brief, Messages, Transport timetable, Bed allocation, Allocation submitted, Assignment 3 brief, Coordinator records, Record check, Missed call, Own record, Departure, The truth, The next morning.
 
 **Save format.** Time on each screen needs the moment each screen was entered, so the save gains a list of screen visits: `v34`.
+
+### Phase 6b: the ending (D, then F)
+
+Chosen by the owner on 10 December 2026; the approved wording, the variants and the sound brief are in [`ending-options.md`](ending-options.md#chosen-d-then-f-owner-10-december-2026), and this section is what the build uses. The truth is unchanged. The next morning is unchanged up to and including Ellery's line. Then, in this order:
+
+**1. The notice** (shown under Ellery's line as an email in the portal's own style; listed in the bell, unread, with a toast). Time **07:40**.
+
+> **Notice of a cyber security incident**
+> From: Northgate Services · Privacy · 07:40
+>
+> On {date} we identified unauthorised access to the system that holds candidate applications. The incident has been contained.
+>
+> Information that may have been accessed:
+> - your name ({name})
+> - your emergency contact ({contact}, {relationship})
+> - your signature. It was last used at 06:13.
+> - your responses to the assessment
+>
+> We have no evidence that this information has been misused. Responses recorded before the incident remain applied.
+>
+> If someone contacts you claiming to be your emergency contact, or to act on their behalf, do not act on their instructions. Contact them on a number you already know.
+>
+> Reference INC-15-0418
+
+- `{date}` is the morning's date, as the departure line gives it (*Sun 30 Nov*).
+- With no first name: *your name, if you gave one*. `{relationship}` is lower case (*Alex, friend*; *Sam, son or daughter*).
+- After a withdrawal on About you (no contact submitted): *your emergency contact, if you gave one*.
+- After Unapplied: *your signature. It was last used at 06:13, on a resubmitted allocation.*
+- 06:13 is never explained.
+
+**2. The voicemail.** Time **07:52**.
+
+> **Missed call · {contact}** · 07:52
+> Voicemail · {length} · *transcribed automatically*
+> [▶ player]
+> *"It's me. I can't talk long. Whatever they send you this morning, it isn't true. I'm still here. Don't call this number back."*
+
+- The transcript is always shown. The player and its length appear only once the recording has loaded (`public/sound/voicemail-contact.mp3`); without the file there is no player and no length, and the transcript reads complete. Like Ellery's voicemail, it plays when pressed, whatever the game-sound setting.
+- Listed in the bell (already read): *Missed call · {contact}*, *Voicemail*.
+- After a withdrawal on About you: **Missed call · Unknown number**.
+
+**3. The call.** One button, the only way forward: **[Call {contact}]** (no contact: **[Call back]**).
+
+- Pressing it shows *"Calling {contact}…"* (no contact: *"Calling back…"*) for about three seconds, with two ring tones when sound is on. Then the operator's message, heard (`operator-not-connected.mp3`, when present and sound is on) and shown: *"The number you have called is not connected. Please check the number and try again."* The words stay on screen as long as the recording lasts, or about three seconds without it.
+- The button is replaced by those words and cannot be pressed again. Log: *"Call to {contact}: not connected."* (no contact: *"Call back: not connected."*)
+- The call is recorded when the operator's message ends. A reload while it is ringing is a call not made: the button is offered again.
+
+**4. The quiet.** As the operator's message ends:
+
+- A banner at the top of the page: *"Some features are temporarily unavailable. Your responses have been saved."*
+- The header reads *Intake 16 coach departs —*.
+- The credits roll over the page, on the portal's own background, plain type, with **[Skip credits]** (Esc also skips) and, while the song plays, *Now playing: Your Responses Have Been Saved* and a **Lyrics** disclosure beside *Skip credits*. The roll takes about a minute and three quarters; the song fades out under the last outage.
+
+> **Intake 15**
+> Departed 05:40 · {n} boarded
+>
+> C-01 · {name} … every occupied bed of the approved allocation, in bed order
+> C-30 · {holder} *(or "C-30 · Reserved · Coordinator 0418" when the seat was kept)*
+>
+> **Emergency contact**
+> {contact} · Number not connected
+>
+> **This morning**
+> 07:58 · Your phone network · Calls to emergency services are not affected.
+> 08:03 · Harbour Bank · Some services are unavailable. Your money is safe.
+> 08:11 · Northgate Hospital · Planned procedures today are postponed. Please do not attend unless contacted.
+> 08:17 · Northgate Water · Supply is not affected. Please do not call this number.
+> 08:24 · Northgate Schools · Classes will continue as normal until further notice.
+> 08:30 · Your phone network · Some calls may not connect.
+> 08:36 · Northgate Services · Registration hall: please remain where you are.
+> 08:41 · Northgate Services · Some features are temporarily unavailable. Your responses have been saved.
+
+**5. The last line**, alone in the middle of the page, in silence: **Intake 16 applications are now open.** Under it, as before: **[View your application]**, *Start a new application*, and the playtest box.
+
+**Variants of the roll's first block**
+
+| Ending | First block |
+|---|---|
+| Coordinator, seat kept | *Departed 05:40 · {n} boarded*, the beds, then *C-30 · Reserved · Coordinator 0418* |
+| Coordinator, place released; Exchange; a withdrawal after the offer | The beds, then *C-30 · {taker}* |
+| Unapplied | *Did not depart · 30 remained in the registration hall*, then all 30 applicants in ranking order, each *"· remained"* |
+| A withdrawal before the offer | *Departed 05:40 · 29 boarded*, then the criterion's allocation, C-01 to C-29 |
+| A withdrawal on About you | As before the offer. *Emergency contact* reads *None given · Number not connected* |
+
+Decided while building, where the chosen wording leaves something open:
+
+- **R. Ellery in a Stage 2 bed** didn't board (their line says so), so their bed reads *C-{nn} · R. Ellery · did not board*, and {n} doesn't count them, as on the next morning.
+- **A seat released with nobody left to take it**: no C-30 line.
+- **A withdrawal after the offer but before Stage 2 was approved**: the criterion's allocation, C-01 to C-29, then C-30 · {taker}, as the next morning counts it.
+- **Reduced motion**: the roll does not move. It is a still list the player scrolls, with *Skip credits* to close it; the song still plays when sound is on.
+- **Sound off**: the call and the roll are silent and every line is still shown; the song is not fetched.
+- **After the roll** (finished, skipped, or on a reload): the banner, the operator's words, then **Credits**, the roll as a still list with **[Play credits again]**, then the last line. *Play credits again* plays the roll (and the song, when sound is on) again.
+
+**Header.** From the end of the call: *Intake 16 coach departs —* (spoken: *"Intake 16 coach departs: no time given."*).
+
+**Sound.** The voicemail and the operator are fetched only on the next morning, and the song only when the call is made (with sound on), never with the other sounds. The *Call* press is the gesture that lets the song start. The hum and the coach are already silent here.
+
+**Save.** Two new events, the call made (`called`) and the roll shown (`credits`): save `v35`, `aptitude-pending:v35`.
+
+**Playtest switch.** `?t=credits` opens the next morning with the call already made and the roll ready: **[Play credits]** stands where the roll will be. It fills in the Coordinator ending (seat kept) and the truth if there is no ending yet.
+
+**Summary.** The roll is part of the next morning, not a screen of its own. One line is added after *The truth*: *The call: made / not made · Credits: shown / not shown*.
+
+**Story.** The bible's *Left open for good* gains a third thing: whether the truth came from the contact. Nothing confirms or contradicts it.
