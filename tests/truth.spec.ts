@@ -62,7 +62,7 @@ test('Coordinator: a letter arrives at 05:52; opened by keyboard, the words appe
   await expect(visibleWords(page)).toHaveCount(8);
   await expect(words(page)).toHaveText([
     "It's Alex. I'm Coordinator 0347.",
-    'They sent me the posting this morning. I came last, so they offered me the job, and I took it. Then I referred you, so your application would come to me.',
+    "They came to my door this morning with the posting, and said you'd be applying tonight. So I applied too, to be there when you did. I came last, so they offered me the job, and I took it. Then I referred you, so your application would come to me.",
     "The coach doesn't save anyone. It's how the Interruption takes them. Everyone with a place goes, and nobody hears from them again. Everyone without one stays. Ellery's sister, Mara, had a place.",
     'I changed your answer. M. Haddad got no place, so M. Haddad is still here. J. Okonkwo went with Intake 14.',
     /^Answers that don't match can't be scored, so you came last\. On Item 08 I took a figure off your answer, too\./,
@@ -180,7 +180,7 @@ test('the four frames, by Item 07', async ({ page }) => {
 test('the closing line follows the relationship', async ({ page }) => {
   for (const [rel, line] of [
     ['partner', "I wasn't losing you to a form, Sam."], ['parent', "I've signed things for you since you were five, Sam. One more."],
-    ['child', 'You looked after me, Sam. My turn.'], ['sibling', "You'd have done it for me, Sam. You'd have been worse at it."],
+    ['child', "You looked after me when I was small, Sam. I'm not small now. My turn."], ['sibling', "You'd have done it for me, Sam. You'd have been worse at it."],
     ['other', 'You put my name down, Sam. I took it seriously.'],
   ]) {
     await truth(page, `&rel=${rel}`);
@@ -282,7 +282,7 @@ test('withdrawing on the example item: nothing released, the contact comes to th
   await heading(page, 'At the door');
   await expect(words(page)).toHaveText([
     "It's Alex. I'm Coordinator 0347.",
-    /^They sent me the posting this morning\./,
+    /^They came to my door this morning with the posting/,
     /^The coach doesn't save anyone\./,
     "You walked away before they could offer you anything. You never signed, so nobody went tonight in your name, and you had no place, so you're still here. Someone still had to sign for Intake 15, so I did.",
     "I've signed things for you since you were five. One more.",

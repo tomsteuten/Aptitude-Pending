@@ -191,7 +191,7 @@ Either way the review stands. On the final stage, a confirmed record is the basi
 
 ### 6. The end: 0347's message, then *Final allocation: now.*
 
-Answering completes the stage. *"Responses are recorded as applied."* Then the departure card (*~~19:45~~ → 18:50*), and after it:
+Answering completes the stage. *"Responses are recorded as applied."* Then the departure card (*~~19:45~~ → 18:50*), and after it *(v2 phase 6: at once; the card has no Continue)*:
 
 > **Message from Coordinator 0347** · Sent {HH:MM} · Allocated · departed with Intake 14 at {HH:MM}
 > “It's fine here. You'll see. Accept.”

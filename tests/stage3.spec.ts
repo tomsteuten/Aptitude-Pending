@@ -70,8 +70,8 @@ test('the end of Stage 2 offers Assignment 3, the night shift, which begins stra
   await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await page.getByRole('button', { name: 'Submit allocation' }).click();
   await page.getByRole('button', { name: 'Approve allocation' }).click();
-  await expect(page.getByRole('button', { name: 'Begin Assignment 3' })).toHaveCount(0); // the departure card first
-  await cont(page).click();
+  await expect(page.locator('#dep-card')).toBeVisible(); // the departure card, with what follows (phase 6: no Continue)
+  await expect(cont(page)).toHaveCount(0);
   const shift = page.locator('#shift');
   await expect(shift.getByRole('heading', { name: 'Assignment 3 begins now' })).toBeVisible();
   await expect(shift).toContainText('Night shift');
@@ -267,10 +267,8 @@ test("the sting: the player's own record, the reservation struck through; then 0
   await expect(page.locator('#dep-card del')).toHaveText('20:15');
   await expect(page.locator('#dep-card strong')).toHaveText('19:20');
   await expect(feed(page).locator('strong').first()).toHaveText('Intake 15 departure: 20:15 → 19:20.');
-  await expect(page.locator('.message')).toHaveCount(0); // 0347 writes after the card
-  await expect(page.getByRole('heading', { name: 'Final allocation: now.' })).toHaveCount(0);
-  await cont(page).click();
-  await expect(page.locator('#cliffhanger')).toBeFocused();
+  // Phase 6: the card has no Continue; 0347's message arrives with it, timed when the player answered.
+  await expect(cont(page)).toHaveCount(0);
   const message = page.locator('#cliffhanger .message');
   await expect(message).toContainText('Message from Coordinator 0347');
   await expect(message.locator('q')).toHaveText("It's fine here. You'll see. Accept.");
@@ -321,7 +319,6 @@ test('Stage 3 can be replayed; the departure moves only once each way and the ca
   await page.clock.install({ time: evening() });
   await toReview(page);
   await page.getByRole('button', { name: 'Confirm accuracy' }).click();
-  await cont(page).click();
   await page.getByRole('button', { name: 'Replay Assignment 3 from its start' }).click();
   await heading(page, 'Night shift');
   await expect(feed(page)).toContainText('Assignment 3 restarted. Previous checks kept.');
@@ -355,7 +352,6 @@ test('the end of Stage 3 is not an ending: the next morning does not open, howev
   await page.clock.install({ time: evening(21, 0) });
   await toReview(page);
   await page.getByRole('button', { name: 'Do not confirm' }).click();
-  await cont(page).click();
   await away(page, 13 * 3600_000);
   await expect(page.getByRole('heading', { name: 'Final allocation: now.' })).toBeVisible();
   await page.getByRole('button', { name: 'Open final allocation' }).click();
@@ -440,7 +436,6 @@ test('Stage 3 screens fit on a phone, with the status row', async ({ page }) => 
   await page.getByRole('button', { name: 'Details' }).click();
   expect(await fits(page)).toBe(true);
   await page.getByRole('button', { name: 'Confirm accuracy' }).click();
-  await cont(page).click();
   // Brought forward and held at once: on a phone the pill drops the struck time so it fits.
   await expect(departure(page)).toContainText('held');
   expect(await fits(page)).toBe(true);
@@ -464,9 +459,7 @@ test('Stage 3 screens have no serious or critical axe violations', async ({ page
   await next(page).click();
   await axe(page, 'own record');
   await page.getByRole('button', { name: 'Confirm accuracy' }).click();
-  await axe(page, 'stage 3 departure card');
-  await cont(page).click();
-  await axe(page, 'stage 3 end');
+  await axe(page, 'stage 3 departure card and end');
 });
 
 test('Stage 3 playthrough screenshots, desktop and phone', async ({ browser }) => {
@@ -490,8 +483,6 @@ test('Stage 3 playthrough screenshots, desktop and phone', async ({ browser }) =
     await shot('6-sting');
     await page.getByRole('button', { name: 'Do not confirm' }).click();
     await shot('7-departure-end');
-    await cont(page).click();
-    await shot('8-end');
     await page.close();
   }
 });
@@ -525,7 +516,6 @@ test("Intake 14's departure is one fixed time on the timetable; 0347's record an
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Accept' }).click();
   await page.getByRole('button', { name: 'Confirm ranking' }).click();
-  await cont(page).click();
   await page.getByRole('button', { name: 'Begin Assignment 2' }).click(); // well within 4 minutes of Item 03
   await page.getByRole('button', { name: 'Begin' }).click();
   await page.getByRole('button', { name: 'Continue' }).click(); // both messages arrive
@@ -538,7 +528,6 @@ test("Intake 14's departure is one fixed time on the timetable; 0347's record an
   await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await page.getByRole('button', { name: 'Submit allocation' }).click();
   await page.getByRole('button', { name: 'Approve allocation' }).click();
-  await cont(page).click();
   await page.getByRole('button', { name: 'Begin Assignment 3' }).click();
   await page.getByRole('button', { name: 'Begin' }).click();
   await record(page, '0347').getByRole('button', { name: 'Open record' }).click();
@@ -550,6 +539,5 @@ test("Intake 14's departure is one fixed time on the timetable; 0347's record an
   await cont(page).click();
   await next(page).click();
   await page.getByRole('button', { name: 'Do not confirm' }).click();
-  await cont(page).click();
   await expect(page.locator('#cliffhanger .message .caption')).toHaveText(/^Sent \d{2}:\d{2}$/);
 });

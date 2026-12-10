@@ -662,3 +662,8 @@ table.allocated-beds th,table.allocated-beds td{padding:6px 12px}
 .share-status{font-weight:600;color:var(--brand-ink)}
 .share summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center;font-size:14px;color:var(--brand-ink)}
 .share pre{margin:var(--s-2) 0 0;padding:var(--s-3);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-2);font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto}
+
+/* ---- v2 phase 6: the Stage 2 tracker's Sign here tag is a button (the focus ring sits outside the arrow's clip) ---- */
+.sign-button{display:inline-flex;align-items:center;min-height:var(--tap);padding:0;margin:0;background:none;border:0;border-radius:var(--r-1);cursor:pointer;font:inherit}
+.sign-button .sign-tag{margin:0;padding:6px 18px 6px 12px;font-size:13px}
+.sign-button:hover .sign-tag{filter:brightness(.95)}

@@ -367,9 +367,11 @@ function sharpen(s: State, now: number): Event[] {
   const within = Math.floor((now + sharpWithin) / 300_000) * 300_000;
   return [{ type: 'departure', at: now, from, to: Math.min(from - sharpMin, within), reason: 'sharp', stage: 3 }];
 }
-/** Completing a stage brings departure forward once, however often the stage is replayed. */
+/** Completing a stage brings departure forward once, however often the stage is replayed. Phase 6: the card that shows
+ * the move has no Continue, so it is noted at once and what happens next follows straight away. */
 const completeStage = (s: State, now: number, stage: number): Event[] =>
-  s.events.some(e => e.type === 'departure' && e.reason === 'stage' && e.stage === stage) ? [] : [moveDeparture(s, now, stageCut[stage], 'stage', stage)];
+  s.events.some(e => e.type === 'departure' && e.reason === 'stage' && e.stage === stage) ? []
+    : [moveDeparture(s, now, stageCut[stage], 'stage', stage), { type: 'departure-noted', at: now, stage }];
 
 // ---- Endings and the epilogue ------------------------------------------------------------------------
 const lastWithdrawn = (s: State) => [...s.events].reverse().find(e => e.type === 'withdrawn')?.at ?? null;

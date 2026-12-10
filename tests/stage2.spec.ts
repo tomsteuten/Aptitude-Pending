@@ -63,10 +63,10 @@ async function playDay1(page: Page, opts: { name?: string; decline?: boolean; ch
   }
   if (!opts.stopAtCard) await continueDeparture(page);
 }
-/** Past the card announcing the departure move, at the end of a stage. */
+/** The card announcing the departure move, at the end of a stage. Phase 6: it has no Continue; what follows shows with it. */
 async function continueDeparture(page: Page) {
   await expect(page.getByRole('heading', { name: "Intake 15's departure has been brought forward." })).toBeVisible();
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.locator('#dep-card .actions')).toHaveCount(0);
 }
 
 /** From the briefing (via ?t=stage2) to the allocation board. */
@@ -173,12 +173,10 @@ test('the departure is labelled in words in the header, each move struck through
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await expect(page.locator('#dep-card')).toContainText('23:40');
   await expect(page.locator('#dep-card strong')).toHaveText('22:55');
-  await expect(page.getByText('Assignment 3 begins now.')).toHaveCount(0);
   await expect(departure(page).locator('del')).toHaveText('23:40');
   await expect(departureTime(page)).toHaveText('22:55');
   await expect(feed(page).locator('strong').first()).toHaveText('Intake 15 departure: 23:40 → 22:55.');
   await continueDeparture(page);
-  await expect(page.locator('#cliffhanger')).toBeFocused();
   await expect(page.getByText('Assignment 3 begins now.')).toBeVisible();
 });
 
@@ -538,7 +536,6 @@ test('giving R. Ellery a bed sticks: Stage 3 and the next morning say so', async
   await page.getByRole('button', { name: 'Continue →' }).click();
   await expect(page.getByRole('article', { name: 'Candidate 0418' }).locator('.contact')).toContainText('Allocated bed C-03 (Assignment 2)');
   await page.getByRole('button', { name: 'Do not confirm' }).click();
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Open final allocation' }).click();
   await page.getByRole('button', { name: 'Confirm final allocation' }).click();
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -651,8 +648,6 @@ test('Stage 2 screens fit on a phone', async ({ page }) => {
   await fits('sting');
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await fits('approved');
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await fits('end');
   await page.goto('/?t=epilogue');
   await fits('epilogue');
 });
@@ -684,8 +679,6 @@ test('desktop playthrough screenshots', async ({ page }) => {
   await shot('test-results/stage2-5-sting-desktop.png');
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await shot('test-results/stage2-5b-approved-desktop.png');
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await shot('test-results/stage2-6-end-desktop.png');
 });
 
 test('on a phone, selecting someone keeps the beds in place and pins their record to the screen', async ({ page }) => {
@@ -736,19 +729,17 @@ test('playtest switches leave nothing unread', async ({ page }) => {
   await expect(page.locator('#bell')).toHaveAccessibleName('Notifications');
 });
 
-test('the departure card is reached and passed by keyboard, and survives a reload', async ({ page }) => {
+test('the departure card comes with Begin: one press leaves the stage, by keyboard, and it survives a reload', async ({ page }) => {
   await playDay1(page, { stopAtCard: true });
   await page.reload();
-  const go = page.getByRole('button', { name: 'Continue', exact: true });
-  await go.focus();
-  await expect(go).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('#cliffhanger')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Begin Assignment 2' })).toBeFocused();
-  await page.reload();
+  // Phase 6: the card has no Continue of its own.
+  await expect(page.locator('#dep-card')).toContainText("Intake 15's departure has been brought forward.");
   await expect(page.getByRole('button', { name: 'Continue', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Begin Assignment 2' })).toBeVisible();
+  const begin = page.getByRole('button', { name: 'Begin Assignment 2' });
+  await begin.focus();
+  await expect(begin).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Intake 15 orientation', level: 1 })).toBeVisible();
 });
 
 test('on a phone the status row counts beds as they are placed, and Withdraw is in Details', async ({ page }) => {

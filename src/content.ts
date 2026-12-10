@@ -32,10 +32,10 @@ export const details: Question[] = [
 export const contactMax = 30;
 export const emergency = {
   legend: 'Emergency contact',
-  hint: 'Who should we contact if we cannot reach you?',
+  hint: 'Who should we contact if we cannot reach you? They must be 18 or over.',
   name: 'Their first name',
   empty: "Enter your emergency contact's first name.",
-  relationship: { id: 'relationship', prompt: 'Relationship to you', options: ['Partner', 'Parent', 'Child', 'Brother or sister', 'Friend', 'Other'] } as Question,
+  relationship: { id: 'relationship', prompt: 'Relationship to you', options: ['Partner', 'Parent', 'Son or daughter', 'Brother or sister', 'Friend', 'Other'] } as Question,
   logged: (contact: string) => `Emergency contact: ${contact}.`,
 };
 /** Every About you question with radios: the three details and the relationship. */
@@ -431,6 +431,8 @@ export const ui = {
     reviewer: 'Reviewer',
   },
   signHere: 'Sign here',
+  /** Phase 6: the Stage 2 tracker's tag is the approval. */
+  signToApprove: 'Sign here to approve the allocation',
   signed: 'Signed',
   close: 'Close',
   versions: (n: number) => `Version history: ${n} versions`,
@@ -670,7 +672,8 @@ export const truth = {
   says: (c: string) => `${c} says:`,
   first: (c: string) => `It's ${c}. I'm Coordinator ${watcher}.`,
   firstRelayed: (c: string) => `Coordinator ${watcher} is me. It's ${c}.`,
-  posting: 'They sent me the posting this morning. I came last, so they offered me the job, and I took it. Then I referred you, so your application would come to me.',
+  /** Phase 6: says how the contact came to apply. */
+  posting: "They came to my door this morning with the posting, and said you'd be applying tonight. So I applied too, to be there when you did. I came last, so they offered me the job, and I took it. Then I referred you, so your application would come to me.",
   coach: "The coach doesn't save anyone. It's how the Interruption takes them. Everyone with a place goes, and nobody hears from them again. Everyone without one stays. Ellery's sister, Mara, had a place.",
   changed: (chosen: string, gone: string) => `I changed your answer. ${chosen} got no place, so ${chosen} is still here. ${gone} went with Intake 14.`,
   neither: "You didn't choose anyone. I couldn't record that, so I recorded J. Okonkwo. M. Haddad is still here.",
@@ -698,7 +701,7 @@ export const truth = {
   closing: [
     (f: string) => `I wasn't losing you to a form${f}.`,
     (f: string) => `I've signed things for you since you were five${f}. One more.`,
-    (f: string) => `You looked after me${f}. My turn.`,
+    (f: string) => `You looked after me when I was small${f}. I'm not small now. My turn.`,
     (f: string) => `You'd have done it for me${f}. You'd have been worse at it.`,
     (f: string) => `You put me down as your emergency${f}. So I treated it as one.`,
     (f: string) => `You put my name down${f}. I took it seriously.`,

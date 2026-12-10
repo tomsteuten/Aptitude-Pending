@@ -46,7 +46,7 @@ test('the next morning offers Send this to Tom, which opens the share sheet with
   const [shared] = await page.evaluate(() => (window as unknown as { shared: { title: string; text: string }[] }).shared);
   expect(shared.title).toBe('Aptitude Pending: my run');
   const text = shared.text;
-  expect(text).toMatch(/^Aptitude Pending · v2 0\.36\.0 · /);
+  expect(text).toMatch(/^Aptitude Pending · v2 \d+\.\d+\.\d+ · /);
   expect(text).toContain('Ending: Coordinator, seat kept');
   expect(text).toContain('Time on each screen');
   for (const screen of ['About you', 'Item 03 Choice of applicant', 'Bed allocation', 'Departure', 'The truth', 'The next morning']) expect(text).toMatch(new RegExp(`^${screen} \\d+:\\d\\d$`, 'm'));

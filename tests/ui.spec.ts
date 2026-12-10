@@ -517,9 +517,7 @@ test('Stage 1 screens have no serious or critical axe violations', async ({ page
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Accept' }).click();
   await page.getByRole('button', { name: 'Confirm ranking' }).click();
-  await axe(page, 'departure card');
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await axe(page, 'stage 1 end');
+  await axe(page, 'departure card and stage 1 end');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: 'Details' }).click();
   await axe(page, 'phone details');
@@ -550,9 +548,7 @@ test('Stage 2 screens and the epilogue have no serious or critical axe violation
   await page.getByRole('button', { name: 'Submit allocation' }).click();
   await axe(page, 'sting, awaiting approval');
   await page.getByRole('button', { name: 'Approve allocation' }).click();
-  await axe(page, 'approved, stage 2 departure card');
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await axe(page, 'stage 2 end');
+  await axe(page, 'approved, stage 2 departure card and end');
   await page.goto('/?t=epilogue');
   await heading(page, 'The next morning');
   await axe(page, 'epilogue');

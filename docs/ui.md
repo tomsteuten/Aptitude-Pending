@@ -50,11 +50,12 @@ A labelled pill with a small coach icon. No clock-style digit tiles: it must nev
 
 - A departure on another calendar day shows its date (*"Sun 30 Nov, 00:20"*).
 - **A move is shown as a change.** The old time is struck through and the new one fades in, like a sting (straight line, about 500 ms, then the fade; instant under reduced motion). The struck old time and *"brought forward"* stay until the next stage begins, so a player who looks up later still sees that it moved.
-- **A move is announced in the click path.** At the end of each stage, before *"Assignment N begins now"*, a card the player continues past:
+- **A move is announced in the click path.** At the end of each stage, before *"Assignment N begins now"*, a card:
 
   > **Intake 15's departure has been brought forward.**
   > ~~23:40~~ → **22:55**
-  > [Continue]
+
+  *(v2 phase 6: the card no longer has its own **[Continue]**. It appears with what happens next and the stage's *Begin* button, so leaving a stage takes one press. Only the mid-Stage 3 card keeps a button, which opens the voicemail.)*
 
   A move after time away is shown in the note at the top of the page on return (*"Away 2 hours. Departure did not wait. Intake 15 departure: 22:55 → 22:15."*), and in the header as above.
 - The log keeps *"Intake 15 departure: 23:40 → 22:55"* (bold).
@@ -161,6 +162,7 @@ A row of three steps (in this build: the Stage 2 allocation). Since prototype 18
 
 - *Submitted* is done on submission; *Under review* is the current step until the player presses **Approve allocation**; then *Approved*. The current step is marked in text (*"Current step"*, for screen readers) as well as colour.
 - The reviewer reads *"Coordinator 0418 · {name}"* (*"· You"* with no name) beside an amber **Sign here** tag, which becomes a filled **Signed** tag with the player's signature on approval.
+- *(v2 phase 6.)* The **Sign here** tag is a button (read as *"Sign here to approve the allocation"*): pressing it approves the allocation, exactly as **Approve allocation** does. Both stay.
 - A reload shows the same step: approval is a recorded event.
 
 ## Tracked changes

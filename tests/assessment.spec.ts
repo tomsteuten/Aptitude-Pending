@@ -43,10 +43,10 @@ async function matrices(page: Page) {
     if (id === 'm2') await receiptContinue(page);
   }
 }
-/** Past the card announcing the departure move, at the end of a stage. */
+/** The card announcing the departure move, at the end of a stage. Phase 6: it has no Continue; what follows shows with it. */
 async function continueDeparture(page: Page) {
   await expect(page.getByRole('heading', { name: "Intake 15's departure has been brought forward." })).toBeVisible();
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.locator('#dep-card .actions')).toHaveCount(0);
 }
 async function receiptContinue(page: Page) {
   await expect(page.getByRole('heading', { name: 'Response recorded' })).toBeVisible();
@@ -105,9 +105,9 @@ test('accept path: answers are applied to people, the rule ranks the player last
   // The departure move is its own card in the click path, before the next stage is offered.
   await expect(page.locator('#dep-card')).toContainText('23:59');
   await expect(page.locator('#dep-card strong')).toHaveText('23:40');
-  await expect(page.getByRole('button', { name: 'Begin Assignment 2' })).toHaveCount(0);
   await continueDeparture(page);
-  await expect(page.locator('#cliffhanger')).toBeFocused();
+  // Phase 6: the card has no Continue; Assignment 2 is offered with it, in one press.
+  await expect(page.getByRole('button', { name: 'Begin Assignment 2' })).toBeVisible();
   await page.reload();
   await expect(page.getByText('Assignment 2 begins now.', { exact: true })).toBeVisible();
   await expect(page.getByText("They'll ask you about me next.")).toBeVisible();

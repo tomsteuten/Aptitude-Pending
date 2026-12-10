@@ -286,7 +286,8 @@ The paragraphs appear one at a time, about a second apart (all at once under red
 **1.** *It's {contact}. I'm Coordinator 0347.*
 (Through someone else: *Coordinator 0347 is me. It's {contact}.*)
 
-**2.** *They sent me the posting this morning. I came last, so they offered me the job, and I took it. Then I referred you, so your application would come to me.*
+**2.** *They came to my door this morning with the posting, and said you'd be applying tonight. So I applied too, to be there when you did. I came last, so they offered me the job, and I took it. Then I referred you, so your application would come to me.*
+(Phase 6. It was: *They sent me the posting this morning. I came last…*)
 
 **3.** *The coach doesn't save anyone. It's how the Interruption takes them. Everyone with a place goes, and nobody hears from them again. Everyone without one stays. Ellery's sister, Mara, had a place.*
 
@@ -320,7 +321,7 @@ Wherever `{taker}` is R. Ellery, one more sentence follows the one that names th
 |---|---|
 | Partner | *I wasn't losing you to a form, {first}.* |
 | Parent | *I've signed things for you since you were five, {first}. One more.* |
-| Child | *You looked after me, {first}. My turn.* |
+| Son or daughter | *You looked after me when I was small, {first}. I'm not small now. My turn.* (Phase 6; the option was *Child*, the line *You looked after me, {first}. My turn.*) |
 | Brother or sister | *You'd have done it for me, {first}. You'd have been worse at it.* |
 | Friend | *You put me down as your emergency, {first}. So I treated it as one.* |
 | Other | *You put my name down, {first}. I took it seriously.* |
@@ -393,7 +394,7 @@ Decisions made while building, where the wording above leaves something open:
 - **Going back.** *View your application* on the next morning returns to the ending, which still shows the arrival line; its button opens the truth again, all at once. Once the truth has been opened, *Resume application* is no longer offered.
 - **The header** reads *Intake 15 departed 05:40* from the truth on (it is 05:52), as it did from the next morning.
 - **The next morning's message from {chosen}** is listed in the bell, already read, like Ellery's.
-- **0347's message** reads *Sent {HH:MM}*, the time the player continued past the departure card and it appeared.
+- **0347's message** reads *Sent {HH:MM}*, the time it appeared: since phase 6, when the player answered their own record (the departure card has no Continue any more).
 
 ### Decided by the owner (after phase 2)
 
@@ -420,7 +421,7 @@ Decided by the owner after phase 4 (option 1 of three: the short truth, rather t
 | Paragraph | Shown when |
 |---|---|
 | 1. *It's {contact}. I'm Coordinator 0347.* (or the relayed form) | always |
-| 2. *They sent me the posting this morning…* | always |
+| 2. *They came to my door this morning with the posting…* | always |
 | 3. *The coach doesn't save anyone…* | always |
 | 4. Item 03 (*I changed your answer…*, or *You didn't choose anyone…*) | Item 03 was answered |
 | 5. *Answers that don't match can't be scored…* | Item 08 was answered |
