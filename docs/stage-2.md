@@ -436,3 +436,14 @@ Wording and layout for the polish pass (owner, 8 December 2026; decided in [`v2-
 The page's order, top to bottom: the summary fields (*Intake · Submitted · Approval*), the approval tracker, *Recorded as submitted.*, **Not placed ({n})** with its faces, *Responses are recorded as applied.*, **[Approve allocation]** with its note, and only then the **Recorded allocation** table of 29 beds. A phone player reaches the approval without scrolling through 29 rows; the table is below, whole, so nothing about the allocation is hidden before the player signs for it.
 
 After approval the same space holds *"Approved · {HH:MM} · Coordinator 0418"*, the departure card and *"Assignment 3 begins now"* exactly as before, above the table. *(v2 phase 6: the card has no Continue; *Assignment 3 begins now* shows with it. The tracker's **Sign here** tag also approves: see [`ui.md`](ui.md).)*
+
+## v2 phase 6c: early signs of the Interruption
+
+Owner, 10 December 2026 (see [`opening-sequence.md`](opening-sequence.md#v2-phase-6c-early-signs-of-the-interruption)). The applicant's message gains one sentence at the end, the same for both senders:
+
+| Sender | Message |
+|---|---|
+| M. Haddad | "I was told you chose J. Okonkwo for Intake 14. I have two children. Is there room for us in Intake 15? The phones keep cutting out here. Is it the same where you are?" |
+| J. Okonkwo | "I was told you chose M. Haddad. That's fair, M. Haddad has children. Am I on the list for Intake 15? The phones keep cutting out here. Is it the same where you are?" |
+
+A person notices it first, in passing, and asks the player. Nobody answers the question; the replies and lines back are unchanged. It is paid off in the credits (*"Your phone network · Some calls may not connect."*) and by the call that doesn't connect.
