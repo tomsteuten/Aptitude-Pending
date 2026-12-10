@@ -96,6 +96,20 @@ A polish pass before phase 4. Every line the Service shows must stay literally t
 - **The 31 of 31 reason, and the offer's coordinator sentences**, as above under *Changes to prototype 20*; the truth's paragraph 5 now opens *"Answers that don't match can't be scored, so you came last."*
 - **Clarity and interface fixes**, in [`ui.md`](ui.md#v2-phase-3b-polish-before-phase-4), [`stage-2.md`](stage-2.md#v2-phase-3b-polish-before-phase-4) and [`opening-sequence.md`](opening-sequence.md#v2-phase-3b-polish-before-phase-4): on a phone *Withdraw application* lives in Details; the submitted allocation puts *Not placed* and *Approve allocation* above the 29-row bed table; Item 03's receipt reads *Version history: 2 versions* and *Recorded in your name*; the quoted Item 03 record puts *Selected* and *Recorded* on separate lines; the footer reads *v2 · {commit}*.
 
+## Decided in phase 6 (owner, 10 December 2026)
+
+Three friends played v2 (0.36.0). What tripped them up, and what the owner decided:
+
+- **"Some screens needed several confirmations to get past."** No specifics were given. The clearest case: the end of each stage asked for three presses on one screen (*Confirm ranking* / *Approve allocation* / *Do not confirm*, then **Continue** on the departure card, then **Begin Assignment N →**). Decided: **the departure card loses its Continue.** Completing the stage shows the card (old time struck through → new time, announced, logged, with its clack) and what happens next straight away, with *Begin* under it. At the end of Stage 3, 0347's message arrives with the card, timed when the player answered their own record. The mid-Stage 3 card keeps its button, because that button opens the voicemail.
+- **"A yellow Sign here tag later on, with nothing to sign."** The Stage 2 approval tracker's amber **Sign here** tag was a label, and *Approve allocation* was further down. Decided: **the tag is the approval.** It becomes a button (*Sign here*, read as *"Sign here: approve allocation"*); pressing it does what *Approve allocation* does, and then it reads **Signed**, with the signature. *Approve allocation* stays where it is. (The same weakness was noted in [`playtest.md`](playtest.md): the player pressed a plain button and the tag filled itself.)
+- **"The emergency-contact twist felt off"**, especially for players who had entered a young child. Decided: keep the twist, ask for an adult and soften the reveal:
+  - About you's hint becomes *"Who should we contact if we cannot reach you? They must be 18 or over."*, and the relationship option *Child* becomes *Son or daughter*.
+  - The truth's paragraph 2 says how the contact came to apply: *"They came to my door this morning with the posting, and said you'd be applying tonight. I applied first, so I'd be there when you did. I came last, so they offered me the job, and I took it. Then I referred you, so your application would come to me."*
+  - The *Son or daughter* closing line says they are grown: *"You looked after me when I was small, {first}. I'm not small now. My turn."*
+- **"The ending felt unsatisfying."** Decided: draft several options, with voice (Ellery's voicemail is the players' favourite part), and images and interface changes where they fit. Options in [`ending-options.md`](ending-options.md). Nothing is built until the owner picks one (phase 6b).
+
+Save format unchanged (`v34`); `package.json` 0.37.0. 1.0 follows phase 6b.
+
 ## Phases
 
 1. **Restore prototype 20 as `main`, and bring the docs in line.** Take the game code and docs from `db88f73`. Keep `public/versions/`, `public/p*/`, `public/dev-skip.js` and `scripts/`. Bump the save version. Update CLAUDE.md, the bible and the stage docs to match this plan. Add Skip (`?dev`) to the live game. No player-facing changes beyond prototype 20.
@@ -105,6 +119,7 @@ A polish pass before phase 4. Every line the Service shows must stay literally t
 4. **Build the Stage 3 and 4 changes and the truth.** Save `v33`, `package.json` 0.34.0.
 4b. **The short truth for a withdrawal during the application** (owner, after phase 4): the contact still gets in touch, with only the paragraphs that have happened, one new ending paragraph and the closing line; the withdrawn page and the next morning stop talking about a place the player never had. Wording in [`stage-4.md`](stage-4.md#phase-4b-withdrawing-during-the-application-the-short-truth). Save format unchanged unless the build needs it; `package.json` 0.35.0.
 5. **Send this to Tom:** after the next morning, a button that opens the phone's share sheet with a short run summary (time on each screen, the choices made, the ending, never typed text such as names), falling back to copying it. Nothing is sent automatically. Wording in [`stage-4.md`](stage-4.md#phase-5-send-this-to-tom). Save `v34`, `package.json` 0.36.0.
-6. **Three friends play it**, then fix only what tripped them up, and it's 1.0.
+6. **Three friends play it**, then fix only what tripped them up (above). `package.json` 0.37.0.
+6b. **The ending** (owner, after phase 6): build the option the owner picks from [`ending-options.md`](ending-options.md), and it's 1.0.
 
 One-line prompts: *"Do phase N of docs/v2-plan.md and merge."*

@@ -435,4 +435,4 @@ Wording and layout for the polish pass (owner, 8 December 2026; decided in [`v2-
 
 The page's order, top to bottom: the summary fields (*Intake · Submitted · Approval*), the approval tracker, *Recorded as submitted.*, **Not placed ({n})** with its faces, *Responses are recorded as applied.*, **[Approve allocation]** with its note, and only then the **Recorded allocation** table of 29 beds. A phone player reaches the approval without scrolling through 29 rows; the table is below, whole, so nothing about the allocation is hidden before the player signs for it.
 
-After approval the same space holds *"Approved · {HH:MM} · Coordinator 0418"*, the departure card and *"Assignment 3 begins now"* exactly as before, above the table.
+After approval the same space holds *"Approved · {HH:MM} · Coordinator 0418"*, the departure card and *"Assignment 3 begins now"* exactly as before, above the table. *(v2 phase 6: the card has no Continue; *Assignment 3 begins now* shows with it. The tracker's **Sign here** tag also approves: see [`ui.md`](ui.md).)*

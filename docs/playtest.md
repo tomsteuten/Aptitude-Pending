@@ -316,3 +316,15 @@ Give it to 4–5 people who have not played, on their phones, sound on. Explain 
 After prototype 29, the owner (doing AI playtests only) found the game made no sense to an average human: AI personas understood things the owner didn't, and Muse confused the two Ellerys. The design conversation concluded the game was too dense for its length, and that the ending was "a nothing burger". Decided: cut to about five minutes, keep the real-employment-test opening with two pattern items (including the figures item, with one figure struck), and end on one explanation in plain words that recasts everything: the coach is how the Interruption takes people, and Coordinator 0347 is the player's own emergency contact. Wording in [`opening-sequence.md`](opening-sequence.md) and [`stage-2.md`](stage-2.md).
 
 **Better feedback from now on.** Human playtests first: three friends on a video call, watched silently, then three questions (*what happened? who was 0347? when did it first feel wrong?*). For AI testers, a comprehension test rather than a review: play at about five seconds a screen, reading only headings, buttons and bold text; after each screen write *"I think this is… / I'd click…"*; at the end, summarise the story in two sentences and list the names remembered. No feature suggestions.
+
+## Three friends play v2 (phase 6, December 2026)
+
+Three friends played the live v2 (0.36.0). Reported to the owner, without specifics:
+
+- **Some screens needed several confirmations to get past one screen.** The clearest case in the build: the end of each stage took three presses (the stage's own action, *Continue* on the departure card, *Begin*).
+- **A yellow Sign here tag later in the game, with no way to use it.** The Stage 2 approval tracker's tag, which was a label; the button was further down.
+- **The ending felt unsatisfying.**
+- **The emergency-contact twist felt off for some**, especially when they had entered a young child or someone else who could not plausibly have applied for the job.
+- Favourite part: Ellery's voicemail.
+
+What was done about each, and why: [`v2-plan.md`](v2-plan.md#decided-in-phase-6-owner-10-december-2026). The ending options: [`ending-options.md`](ending-options.md).
