@@ -193,14 +193,14 @@ Log: *"Withdrawn. Place released."*, and at Departure *"{next}: allocated C-30."
 
 | When | Ellery's line |
 |---|---|
-| Withdrew before Departure | "They gave me your place. I didn't go. 0419 started at six." |
+| Withdrew before Departure | "They gave me your place. I didn't go. 0419 took over at six." |
 | Unapplied | "Nothing went. Not them, not us. I don't know yet if that's good. I'm still here." *(Ellery's record confirmed: "…if that's good. My record's still on file. You confirmed it.")* |
 | The player gave Ellery their place | "You gave me yours, not someone else's. So I went. My neighbour has the bees." *(Ellery's record confirmed: "You confirmed my record, then gave me your place. I went. I don't know what to call that.")* |
 | Ellery got the player's place on release (Withdraw, or the player's own record) | "They gave me your place. I went. My neighbour has the bees. I'm sorry it was yours." |
-| Ellery had a bed from Stage 2 | "You put me on it. I didn't go. Neither did you. 0419 started at six." *(if the player kept their place: "…I didn't go. You did. 0419 started at six.")* |
-| The player kept their place | "You kept your place. I'd have wanted to, too. 0419 started at six." *(Ellery's record confirmed: "You kept your place. You confirmed my record first. 0419 started at six.")* |
-| The player gave their place to someone else | "You gave your place to {chosen}. Good. Someone should have it. 0419 started at six." *(Ellery's record confirmed: "You gave your place to {chosen}. My record stays confirmed, in your name. 0419 started at six.")* |
-| The place went to someone else on release | "Your place went to {next}. They were ahead of me. That's fair. 0419 started at six." *(Ellery passed over: "They passed me over. You'd confirmed my record. 0419 started at six.")* |
+| Ellery had a bed from Stage 2 | "You put me on it. I didn't go. Neither did you. 0419 took over at six." *(if the player kept their place: "…I didn't go. You did. 0419 took over at six.")* |
+| The player kept their place | "You kept your place. I'd have wanted to, too. 0419 took over at six." *(Ellery's record confirmed: "You kept your place. You confirmed my record first. 0419 took over at six.")* |
+| The player gave their place to someone else | "You gave your place to {chosen}. Good. Someone should have it. 0419 took over at six." *(Ellery's record confirmed: "You gave your place to {chosen}. My record stays confirmed, in your name. 0419 took over at six.")* |
+| The place went to someone else on release | "Your place went to {next}. They were ahead of me. That's fair. 0419 took over at six." *(Ellery passed over: "They passed me over. You'd confirmed my record. 0419 took over at six.")* |
 
 Log: **"Intake 15 departed 05:40 · {n} boarded."** (after Unapplied: **"Intake 15: not departed."**) · *"Candidate 0419: assessment started."* The message is listed in the bell, already read.
 
@@ -356,12 +356,12 @@ Unchanged except:
 
 | When | Ellery's line (v2) |
 |---|---|
-| Withdrew before Departure (Ellery took the seat) | "They gave me your place. I'm going. My neighbour has the bees. I'm sorry it was yours." *(Prototype 20: "…I didn't go. 0419 started at six." Ellery takes a place that costs no one else, and on release the player's place doesn't.)* |
+| Withdrew before Departure (Ellery took the seat) | "They gave me your place. I'm going. My neighbour has the bees. I'm sorry it was yours." *(Prototype 20: "…I didn't go. 0419 took over at six." Ellery takes a place that costs no one else, and on release the player's place doesn't.)* |
 | The player gave Ellery their place | "You gave me yours, not someone else's. So I'm going. My neighbour has the bees." *(Ellery's record confirmed: "You confirmed my record, then gave me your place. I'm going. I don't know what to call that.")* |
 | Ellery got the player's place on release | "They gave me your place. I'm going. My neighbour has the bees. I'm sorry it was yours." |
-| Ellery had a bed from Stage 2 | "You put me on it. I didn't go. Neither did you. 0419 started at six." *(for every ending now: the player never boards)* |
+| Ellery had a bed from Stage 2 | "You put me on it. I didn't go. Neither did you. 0419 took over at six." *(for every ending now: the player never boards)* |
 
-If the player withdrew before Departure and someone other than Ellery took the seat (Ellery's record confirmed), the line is the release row for someone else: *"Your place went to {next}. They were ahead of me. That's fair. 0419 started at six."*
+If the player withdrew before Departure and someone other than Ellery took the seat (Ellery's record confirmed), the line is the release row for someone else: *"Your place went to {next}. They were ahead of me. That's fair. 0419 took over at six."*
 
 ### Sound (v2)
 
@@ -441,7 +441,7 @@ If 0347 had moved Ellery's card, that sentence belongs to Stage 2, which this pl
 
 - *"Intake 15 departed at 05:40 · {date}. It was held for the boarding list. 29 boarded."* Nothing was released, so 29: the ranking's places, with R. Ellery left over.
 - The message from {chosen} only if Item 03 was answered (as in phase 4).
-- Ellery's line (portrait outlined; Ellery did not go): *"You left before they could make you choose. 0419 started at six."*
+- Ellery's line (portrait outlined; Ellery did not go): *"You left before they could make you choose. 0419 took over at six."*
 
 **The header.** Before Item 03 it still shows the posting's closing time (*Applications close 23:59 (your time)*). From the truth on it reads *Intake 15 departed 05:40*, as after every other ending: paragraph 3 has told the player what the coach is.
 
@@ -609,3 +609,41 @@ Decided while building, where the chosen wording leaves something open:
 **Summary.** The roll is part of the next morning, not a screen of its own. One line is added after *The truth*: *The call: made / not made · Credits: shown / not shown*.
 
 **Story.** The bible's *Left open for good* gains a third thing: whether the truth came from the contact. Nothing confirms or contradicts it.
+
+## Phase 6d: the signs of the Interruption, in the morning
+
+Owner, 10 December 2026 ([`handover-phase-6d.md`](handover-phase-6d.md)). Departure is unchanged: it is where the Service explains itself, once. The truth is unchanged.
+
+### Ellery's line: "took over" (playtest fix)
+
+*"0419 started at six."* read as a contradiction of the log's *"Candidate 0419: application started."* (during Stage 1). Ellery means 0419 started the job. In every one of Ellery's lines it is now:
+
+> 0419 took over at six.
+
+### The notice: household data
+
+The list *Information that may have been accessed:* gains one item, after the emergency contact:
+
+> - your household data (Brightbasket Plus)
+
+This is where the Brightbasket field on the Stage 2 records and the player's own *unavailable* record are named.
+
+### The credits: five more outages
+
+*This morning* gains five, slotted by time so the list stays in order (13 in all):
+
+> 07:58 · Your phone network · Calls to emergency services are not affected.
+> 08:00 · Brightbasket · Brightbasket Plus is unavailable. Your points are safe.
+> 08:03 · Harbour Bank · Some services are unavailable. Your money is safe.
+> 08:07 · Northgate Pharmacy · Repeat prescriptions are delayed.
+> 08:11 · Northgate Hospital · Planned procedures today are postponed. Please do not attend unless contacted.
+> 08:14 · Northgate Traffic Control · Some signals are not in operation.
+> 08:17 · Northgate Water · Supply is not affected. Please do not call this number.
+> 08:20 · Northgate Fuel · Card payments are unavailable at some sites.
+> 08:24 · Northgate Schools · Classes will continue as normal until further notice.
+> 08:30 · Your phone network · Some calls may not connect.
+> 08:33 · Northgate Radio · Normal programmes will resume shortly.
+> 08:36 · Northgate Services · Registration hall: please remain where you are.
+> 08:41 · Northgate Services · Some features are temporarily unavailable. Your responses have been saved.
+
+The roll's length stays tied to the song; the list is just denser. Phase 6e reworks the roll as news.

@@ -274,3 +274,35 @@ Owner, 10 December 2026 (see [`opening-sequence.md`](opening-sequence.md#v2-phas
 > **Service notice** Scheduled maintenance tonight has been cancelled.
 
 It shows on the briefing and is read once shown, like the other Service notices. A playtest switch that opens Stage 3 lists it already read. Nothing on the page refers to it. Read back from the morning notice, it is the night the systems were left running.
+
+## v2 phase 6d: the signs of the Interruption
+
+Owner, 10 December 2026 ([`handover-phase-6d.md`](handover-phase-6d.md)). In Stage 3 the failure reaches supplies, services and records.
+
+### The briefing: the maintenance notice moves onto it
+
+The 6c toast (*Service notice · Scheduled maintenance tonight has been cancelled.*) and its bell entry are removed. Instead, the briefing's **Since your last assignment** list ends with two items:
+
+> - Coordinator 0418 approved allocation.
+> - Intake 15 departure brought forward to {HH:MM}.
+> - Scheduled maintenance tonight: cancelled.
+> - Intake 13 records: partly unavailable.
+
+The last sits beside 0402's *"last response could not be applied"* and Ellery's sister in Intake 13, and explains neither.
+
+### Ellery's voicemail: left and received
+
+The missed call's caption shows when the message was left and when it arrived:
+
+> Left {HH:MM} · Received {HH:MM} · Voicemail · 0:18
+
+- **Received**: when the voicemail arrived (the `voicemail` event).
+- **Left**: 42 minutes before it arrived, or when this Assignment 3 began, whichever is later. (Decided in the build: in most runs Stage 3 is shorter than 42 minutes, so *Left* is the moment the night shift began: Ellery called as soon as the player came on.)
+
+The audio and the transcript are unchanged.
+
+### The player's own record: household data
+
+After the reservation (or application) line:
+
+> **Household data** · Brightbasket Plus · unavailable
