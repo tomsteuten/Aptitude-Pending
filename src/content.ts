@@ -104,6 +104,8 @@ export const ellery = 'R. Ellery';
 export const offer = {
   title: 'Offer of position',
   text: 'We can offer you the position of Allocation coordinator. Coordinators are not subject to allocation. Applicants who are not offered a place may be appointed as coordinators. Coordinators approve allocations, and stay at the Service for as long as they are needed. One place in Intake 15 is reserved for the coordinator.',
+  /** Phase 6c: the first early sign of the Interruption, under the buttons. */
+  note: 'Some notifications may arrive late tonight. Your responses have been saved.',
 };
 
 // ---- Prototype 05 ---------------------------------------------------------------
@@ -256,11 +258,13 @@ export const locations: Record<'hall' | 'coach' | 'corridor', Photo> = {
 export interface Message { from: string; text: string; sender: number }
 /** Item 03's two people (0: M. Haddad, 1: J. Okonkwo). */
 export const senderNames = ['M. Haddad', 'J. Okonkwo'];
+/** Phase 6c: the second early sign of the Interruption, the same for both senders. */
+const phones = 'The phones keep cutting out here. Is it the same where you are?';
 /** Stage 2's one message (v2): from the Item 03 person who got no place and is still here. `stayer` is their index. */
 export function message(stayer: number): Message {
   return stayer === 0
-    ? { sender: 0, from: 'M. Haddad', text: 'I was told you chose J. Okonkwo for Intake 14. I have two children. Is there room for us in Intake 15?' }
-    : { sender: 1, from: 'J. Okonkwo', text: "I was told you chose M. Haddad. That's fair, M. Haddad has children. Am I on the list for Intake 15?" };
+    ? { sender: 0, from: 'M. Haddad', text: `I was told you chose J. Okonkwo for Intake 14. I have two children. Is there room for us in Intake 15? ${phones}` }
+    : { sender: 1, from: 'J. Okonkwo', text: `I was told you chose M. Haddad. That's fair, M. Haddad has children. Am I on the list for Intake 15? ${phones}` };
 }
 export const messagePage = {
   title: 'Messages',
@@ -414,6 +418,8 @@ export const ui = {
     approved: 'Your allocation was approved.',
     message: (who: string) => `Message from ${who}`,
     applicant: 'Intake 15 applicant',
+    /** Phase 6c: the third early sign of the Interruption, when Assignment 3 begins. */
+    maintenance: { title: 'Service notice', line: 'Scheduled maintenance tonight has been cancelled.' },
   },
   feedEarlier: (n: number) => `Show ${n} earlier ${n === 1 ? 'entry' : 'entries'}`,
   online: (n: number) => `Coordinators online: ${n}${n === 1 ? ' · you' : ''}`,

@@ -112,6 +112,15 @@ test('the offer says what coordinators do and who may be appointed', async ({ pa
   await expect(page.getByRole('heading', { name: 'Offer of position' })).toBeVisible();
   await expect(page.locator('p.lead')).toHaveText('We can offer you the position of Allocation coordinator. Coordinators are not subject to allocation. Applicants who are not offered a place may be appointed as coordinators. Coordinators approve allocations, and stay at the Service for as long as they are needed. One place in Intake 15 is reserved for the coordinator.');
   await expect(page.locator('p.lead')).not.toContainText('were not offered a place');
+  // Phase 6c: the first early sign of the Interruption, under the buttons, before either answer.
+  const note = page.locator('p.offer-note');
+  await expect(note).toHaveText('Some notifications may arrive late tonight. Your responses have been saved.');
+  expect(await note.evaluate(n => n.compareDocumentPosition(document.querySelector('.actions')!) & Node.DOCUMENT_POSITION_PRECEDING)).toBeTruthy();
+  await page.reload();
+  await expect(page.locator('p.offer-note')).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('p.offer-note')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test('the timetable says places travel with their intake, before the Interruption', async ({ page }) => {

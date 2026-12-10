@@ -185,7 +185,8 @@ function statusPage(s: State, notice: string) {
 function offerPage(s: State) {
   return `<div class="eyebrow">Candidate ${candidateId} <span>/</span> Offer</div><h1 tabindex="-1">${offer.title}</h1>
   <p class="greeting">${thanks(s)}</p><p class="lead">${offer.text}</p>
-  <div class="actions wrap">${button('Accept', 'accept', true)}${button('Decline', 'decline')}</div>`;
+  <div class="actions wrap">${button('Accept', 'accept', true)}${button('Decline', 'decline')}</div>
+  <p class="offer-note">${offer.note}</p>`;
 }
 
 function assignmentPage(s: State) {
