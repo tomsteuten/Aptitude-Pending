@@ -183,12 +183,13 @@ export function ring(count = 2) {
 /** The song streams from a media element (2.5 MB; never decoded whole). It is fetched only once the player presses Call
  * (or Play credits) with sound on, and that press is what lets it start. */
 let song: HTMLAudioElement | null = null;
-let songState: 'none' | 'primed' | 'playing' | 'stopped' = 'none';
+let songState: 'none' | 'primed' | 'playing' | 'blocked' | 'stopped' = 'none';
 let fadeTimer = 0;
 const songLevel = 0.6;
-/** Called during the player's press: fetch the song and let this element play later. */
+/** Called during the player's press: fetch the song and let this element play later. It follows only the player's sound
+ * choice: the song is a media element started by a press, not the Web Audio context the other sounds wait for. */
 export function primeSong() {
-  if (!playing()) return;
+  if (!isOn()) return;
   if (!song) {
     song = new Audio(soundUrl('credits-song'));
     song.preload = 'auto';
@@ -199,19 +200,26 @@ export function primeSong() {
   }
   if (songState === 'none' || songState === 'stopped') songState = 'primed';
 }
-/** Start the song from the top (the roll has begun). Nothing plays with sound off or without a primed song. */
-export function startSong() {
-  if (!song || !playing()) return;
+/** Start the song from the top (the roll has begun). Nothing plays with sound off or without a primed song. Resolves
+ * false if the browser refused to start it (the roll then offers Play the song). */
+export function startSong(fromTop = true): Promise<boolean> {
+  if (!song || !isOn()) return Promise.resolve(false);
   clearInterval(fadeTimer);
   songState = 'playing';
-  try { song.currentTime = 0; } catch { /* not seekable yet */ }
+  if (fromTop) { try { song.currentTime = 0; } catch { /* not seekable yet */ } }
   song.muted = false; song.volume = songLevel;
-  if (!hidden) void song.play().catch(() => undefined);
+  if (hidden) return Promise.resolve(true);
+  const s = song;
+  return s.play().then(() => true, (e: unknown) => {
+    if (songState === 'playing' && s === song) songState = 'blocked';
+    console.warn('The credits song could not start:', (e as Error)?.name ?? e);
+    return false;
+  });
 }
 /** Fade the song out over `ms`, then stop it. With no fade, it stops at once. */
 export function stopSong(ms = 0) {
   clearInterval(fadeTimer);
-  if (!song || songState !== 'playing') { if (songState === 'primed') songState = 'stopped'; return; }
+  if (!song || songState !== 'playing') { if (songState === 'primed' || songState === 'blocked') songState = 'stopped'; return; }
   const s = song, steps = Math.max(1, Math.round(ms / 100));
   let i = 0;
   const end = () => { clearInterval(fadeTimer); s.pause(); s.volume = songLevel; songState = 'stopped'; };
@@ -222,3 +230,5 @@ export function stopSong(ms = 0) {
 export const soundState = () => ({ unlocked, on: isOn(), playing: playing(), loops: [...running.keys()], context: ctx?.state ?? 'none', played: [...played], coach: levels.coach, song: songState });
 /** The credits song is playing (the roll shows "Now playing" and the lyrics only then). */
 export const songPlaying = () => songState === 'playing';
+/** The song is wanted for the roll: primed or playing (sound is on and the press fetched it). */
+export const songWanted = () => songState === 'primed' || songState === 'playing';

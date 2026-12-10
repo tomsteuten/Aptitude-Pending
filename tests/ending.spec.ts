@@ -392,3 +392,37 @@ test('throughTheEnding helper works from any next morning', async ({ page }) => 
   await throughTheEnding(page);
   await expect(page.locator('#last-line')).toBeVisible();
 });
+
+test('if the browser refuses to start the song, the roll offers Play the song, which starts it', async ({ page }) => {
+  await page.addInitScript(() => {
+    const orig = HTMLMediaElement.prototype.play;
+    let refused = 0;
+    HTMLMediaElement.prototype.play = function () {
+      if (/credits-song/.test(this.src) && !this.muted && refused++ === 0) return Promise.reject(new DOMException('Refused', 'NotAllowedError'));
+      return orig.call(this);
+    };
+  });
+  await page.clock.install();
+  await page.goto('/?t=credits');
+  await call(page);
+  const offer = roll(page).getByRole('button', { name: 'Play the song' });
+  await expect(offer).toBeVisible();
+  expect((await sound(page)).song).toBe('blocked');
+  await offer.click();
+  await expect(roll(page).locator('.now-playing')).toHaveText('Now playing: Your Responses Have Been Saved');
+  expect((await sound(page)).song).toBe('playing');
+});
+
+test('the song follows only the sound choice: it starts even before any other sound has', async ({ page }) => {
+  // Play credits (a save with the call made but no roll) is the page's first press: the song starts with it.
+  await page.clock.install();
+  await page.goto('/?t=credits');
+  await call(page);
+  await page.keyboard.press('Escape');
+  const v = JSON.parse(await page.evaluate(k => localStorage.getItem(k)!, key));
+  await put(page, { ...v, events: v.events.filter((e: { type: string }) => e.type !== 'credits') });
+  await page.getByRole('button', { name: 'Play credits' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(roll(page).locator('.now-playing')).toHaveText('Now playing: Your Responses Have Been Saved');
+  expect((await sound(page)).song).toBe('playing');
+});
