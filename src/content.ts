@@ -32,7 +32,7 @@ export const details: Question[] = [
 export const contactMax = 30;
 export const emergency = {
   legend: 'Emergency contact',
-  hint: 'Who should we contact if we cannot reach you? They must be 18 or over.',
+  hint: 'Who should we contact if we cannot reach you? They must be 18 or over. If calls do not connect, we will write to them.',
   name: 'Their first name',
   empty: "Enter your emergency contact's first name.",
   relationship: { id: 'relationship', prompt: 'Relationship to you', options: ['Partner', 'Parent', 'Son or daughter', 'Brother or sister', 'Friend', 'Other'] } as Question,
@@ -280,7 +280,18 @@ export const messagePage = {
   answered: (who: string) => `${who} has replied.`,
   /** The thread of the Item 03 person who boarded Intake 14 (v2). */
   goneIntake: 'Intake 14',
-  notDelivered: 'Not delivered.',
+  /** v2 phase 6d: {chosen}'s message shows when it was sent (when Intake 14 left) and delivered. */
+  sentDelivered: (sent: string, delivered: string) => `Sent ${sent} · Delivered ${delivered} · Seen`,
+  /** v2 phase 6d: {gone}'s thread is a delivery report. */
+  notDelivered: 'Not delivered',
+  sentRow: 'Sent. The network did not respond.',
+  retriedRow: 'Retried.',
+  notConnected: 'Number not connected.',
+  tryAgain: 'Try again',
+  sending: 'Sending…',
+  retried: (time: string) => `Retried ${time}. Number not connected.`,
+  /** In the bell, listed read. */
+  noteTitle: 'Message not delivered',
 };
 /** The applicant's one line back, reacting to the player's reply (docs/stage-2.md). */
 export function answerBack(sender: number, chose: boolean): string {
@@ -299,6 +310,8 @@ export const timetable = {
   today: 'Today',
   tbc: 'To be confirmed',
   note: 'Places cannot be transferred after departure.',
+  /** v2 phase 6d. */
+  boards: 'Departure boards are not in use. Listen for announcements.',
   hiddenHeading: 'Manifest note',
   /** Day 2's fragment of Mara's candidate number (hidden layer). */
   fragment: '01',
@@ -307,7 +320,7 @@ export const timetable = {
 export const board = {
   title: 'Bed allocation',
   /** v2: the board opens filled by the player's rule. */
-  intro: (criterion: string) => `Your criterion has filled the board: ${criterion} (your Item 05). Change any placement before you submit: select an applicant, then a bed. You can also drag them.`,
+  intro: (criterion: string) => `Your criterion has filled the board: ${criterion} (your Item 05). Change any placement before you submit: select an applicant, then a bed. You can also drag them, or select a placed applicant's bed to pick them up.`,
   auto: (criterion: string) => `Auto-allocate by criterion: ${criterion}`,
   clear: 'Clear board',
   pool: 'Unallocated',
@@ -325,6 +338,8 @@ export const board = {
 };
 
 /** Dependants listed for transport, by Intake 15 position. */
+/** v2 phase 6d: a fictional supermarket's rewards card, the Service's source of household data. */
+export const householdData = { label: 'Household data', value: 'Colesworths Plus', unavailable: 'Colesworths Plus · unavailable' };
 export const dependantsListed = [2, 0, 1, 3, 0, 2, 1, 0, 0, 2, 1, 0, 0, 0, 2, 1, 0, 3, 1, 0, 0, 2, 1, 0, 1, 0, 2, 0, 1, 0];
 /** Applicants' own words. */
 export function additionalInfo(who: string): string | null {
@@ -332,6 +347,12 @@ export function additionalInfo(who: string): string | null {
     case 'A. Moreau': return 'Ground floor if possible.';
     case 'D. Okafor': return 'Travelling with my brother (listed separately).';
     case 'K. Mbeki': return "Can I bring my mother's chair? It folds.";
+    // v2 phase 6d: signs of the Interruption, in their own words.
+    case 'F. Kaur': return "Please write to me. My phone hasn't worked since this afternoon.";
+    case 'B. Mensah': return 'My code never came by text, so I applied twice. Please ignore the other one.';
+    case 'O. Reyes': return 'My card was declined at the station. I have cash.';
+    case 'Y. Tanaka': return 'Colesworths cancelled my delivery. Will there be food on the coach?';
+    case 'Z. Ibrahim': return "My insulin is due Thursday. The pharmacy couldn't print the prescription.";
     case ellery: return "0418, it's Ellery. They put me last, so you'd find this last. Your rule leaves me over. Whatever you send goes out in your name. In Intake 13 my sister had a place. We haven't heard from her since. If I do get a place: I keep two hives on the allotment. Someone will need to feed the bees.";
     default: return null;
   }
@@ -388,15 +409,15 @@ export const epilogue = {
     given: "You gave me yours, not someone else's. So I'm going. My neighbour has the bees.",
     givenConfirmed: "You confirmed my record, then gave me your place. I'm going. I don't know what to call that.",
     released: "They gave me your place. I'm going. My neighbour has the bees. I'm sorry it was yours.",
-    placed: "You put me on it. I didn't go. Neither did you. 0419 started at six.",
-    kept: "You kept your place. I'd have wanted to, too. 0419 started at six.",
-    keptConfirmed: "You kept your place. You confirmed my record first. 0419 started at six.",
-    gave: (who: string) => `You gave your place to ${who}. Good. Someone should have it. 0419 started at six.`,
-    gaveConfirmed: (who: string) => `You gave your place to ${who}. My record stays confirmed, in your name. 0419 started at six.`,
-    wentTo: (who: string) => `Your place went to ${who}. They were ahead of me. That's fair. 0419 started at six.`,
-    passedOver: "They passed me over. You'd confirmed my record. 0419 started at six.",
+    placed: "You put me on it. I didn't go. Neither did you. 0419 took over at six.",
+    kept: "You kept your place. I'd have wanted to, too. 0419 took over at six.",
+    keptConfirmed: "You kept your place. You confirmed my record first. 0419 took over at six.",
+    gave: (who: string) => `You gave your place to ${who}. Good. Someone should have it. 0419 took over at six.`,
+    gaveConfirmed: (who: string) => `You gave your place to ${who}. My record stays confirmed, in your name. 0419 took over at six.`,
+    wentTo: (who: string) => `Your place went to ${who}. They were ahead of me. That's fair. 0419 took over at six.`,
+    passedOver: "They passed me over. You'd confirmed my record. 0419 took over at six.",
     /** Phase 4b: a withdrawal before the offer was answered. Nothing was released. */
-    leftEarly: 'You left before they could make you choose. 0419 started at six.',
+    leftEarly: 'You left before they could make you choose. 0419 took over at six.',
   },
   leave: 'View your application',
   log: (boarded: number) => [`Intake 15 departed 05:40 · ${boarded} boarded.`, `Candidate ${nextCandidateId}: assessment started.`],
@@ -418,8 +439,6 @@ export const ui = {
     approved: 'Your allocation was approved.',
     message: (who: string) => `Message from ${who}`,
     applicant: 'Intake 15 applicant',
-    /** Phase 6c: the third early sign of the Interruption, when Assignment 3 begins. */
-    maintenance: { title: 'Service notice', line: 'Scheduled maintenance tonight has been cancelled.' },
   },
   feedEarlier: (n: number) => `Show ${n} earlier ${n === 1 ? 'entry' : 'entries'}`,
   online: (n: number) => `Coordinators online: ${n}${n === 1 ? ' · you' : ''}`,
@@ -466,6 +485,8 @@ export const nightShift = {
   accepted: "Intake 15 departs tonight. Before it does, coordinator records are checked. You have been assigned tonight's checks.",
   declined: "Your application remains carried forward to Intake 16. While Intake 15 is prepared, you have been asked to assist with tonight's checks.",
   fields: [['Records', 'Coordinators · Intakes 13 to 15'], ['Standard', 'No exclusion is applied without a recorded human basis.']] as [string, string][],
+  /** v2 phase 6d: the briefing's recap ends with these (the maintenance notice moved from a toast). */
+  recapSigns: ['Scheduled maintenance tonight: cancelled.', 'Intake 13 records: partly unavailable.'],
   todayTitle: 'This assignment',
   today: ["Review previous coordinators' records.", "Confirm accuracy of Candidate 0291's record.", 'Review your own record.'],
 };
@@ -539,6 +560,8 @@ export const voicemail = {
   eyebrow: 'Notice',
   missed: `Missed call · ${ellery} (0291)`,
   length: 'Voicemail · 0:18',
+  /** v2 phase 6d: when it was left and when it arrived. */
+  leftReceived: (left: string, received: string) => `Left ${left} · Received ${received}`,
   player: `Voicemail from ${ellery} (0291)`,
   transcript: 'Transcript',
   /** Matches assets/raw/sound/voicemail-transcript.txt. */
@@ -767,6 +790,7 @@ export const finale = {
     listTitle: 'Information that may have been accessed:',
     name: (name: string) => name ? `your name (${name})` : 'your name, if you gave one',
     contact: (contact: { name: string; relationship: string } | null) => contact ? `your emergency contact (${contact.name}, ${contact.relationship.toLowerCase()})` : 'your emergency contact, if you gave one',
+    household: 'your household data (Colesworths Plus)',
     signature: (resubmitted: boolean) => `your signature. It was last used at 06:13${resubmitted ? ', on a resubmitted allocation' : ''}.`,
     responses: 'your responses to the assessment',
     misuse: 'We have no evidence that this information has been misused. Responses recorded before the incident remain applied.',
@@ -807,11 +831,16 @@ export const finale = {
     morning: 'This morning',
     outages: [
       ['07:58', 'Your phone network', 'Calls to emergency services are not affected.'],
+      ['08:00', 'Colesworths', 'Colesworths Plus is unavailable. Your points are safe.'],
       ['08:03', 'Harbour Bank', 'Some services are unavailable. Your money is safe.'],
+      ['08:07', 'Northgate Pharmacy', 'Repeat prescriptions are delayed.'],
       ['08:11', 'Northgate Hospital', 'Planned procedures today are postponed. Please do not attend unless contacted.'],
+      ['08:14', 'Northgate Traffic Control', 'Some signals are not in operation.'],
       ['08:17', 'Northgate Water', 'Supply is not affected. Please do not call this number.'],
+      ['08:20', 'Northgate Fuel', 'Card payments are unavailable at some sites.'],
       ['08:24', 'Northgate Schools', 'Classes will continue as normal until further notice.'],
       ['08:30', 'Your phone network', 'Some calls may not connect.'],
+      ['08:33', 'Northgate Radio', 'Normal programmes will resume shortly.'],
       ['08:36', 'Northgate Services', 'Registration hall: please remain where you are.'],
       ['08:41', 'Northgate Services', 'Some features are temporarily unavailable. Your responses have been saved.'],
     ] as [string, string, string][],

@@ -2,13 +2,13 @@
 // move and Ellery's voicemail, the player's own record (its sting), then 0347's message. Wording in docs/stage-3.md.
 import {
   nightShift, recap, coordinatorRecords, recordsPage, recordCheck, voicemail, watcherMessage, stage3End, stage3Log,
-  coordinatorLog, recordedAsApplied, ellery, candidateId, bedName,
+  coordinatorLog, recordedAsApplied, ellery, candidateId, bedName, householdData,
 } from '../content';
 import { portrait } from '../portrait';
 import {
   stage3Screens, offerOutcome, stageStartedAt, departureAtStageStart, departureAt, audited, auditedCount, watcherArrivedAt,
   recordChecked, selfChecked, voicemailAt, listened, reviewAt, sharpThisAttempt, sharpMove, stageMove, departureNoted, elleryViewed, releasedSeen,
-  recordCount, releasedRecord, elleryBed, currentStage, type Event, type State,
+  recordCount, releasedRecord, elleryBed, currentStage, voicemailLeftAt, type Event, type State,
 } from '../state';
 import { button, greeting, hhmm, clock, noticeSlot, departureCard, restartLink, escape } from '../ui';
 import { strikeAttrs } from '../ui/strike';
@@ -42,7 +42,7 @@ function activity(e: Event, s: State): string[] | null {
 function briefPage(s: State, now: number) {
   return `${noticeSlot(s)}${eyebrow('Briefing')}<h1 tabindex="-1">${nightShift.title}</h1>
   <section class="recap" aria-labelledby="recap-title"><h2 id="recap-title">${recap.later}</h2>
-  <ul><li>${nightShift.recapApproved}</li><li>${recap.departure(clock(departureAtStageStart(s, now), now))}</li></ul></section>
+  <ul><li>${nightShift.recapApproved}</li><li>${recap.departure(clock(departureAtStageStart(s, now), now))}</li>${nightShift.recapSigns.map(l => `<li>${l}</li>`).join('')}</ul></section>
   <p class="greeting">${greeting(s, stageStartedAt(s) ?? now)}</p>
   <p class="lead">${declined(s) ? nightShift.declined : nightShift.accepted}</p>
   ${fields(nightShift.fields)}
@@ -105,7 +105,7 @@ function callPage(s: State, now: number) {
   if (at === null) return `${noticeSlot(s)}${eyebrow(voicemail.eyebrow)}<h1 tabindex="-1" class="visually-hidden">${voicemail.eyebrow}</h1>${card}`;
   return `${noticeSlot(s)}${eyebrow(voicemail.eyebrow)}<h1 tabindex="-1" class="visually-hidden">${voicemail.eyebrow}</h1>${card}
   <section class="call" id="call" tabindex="-1" aria-labelledby="call-title"><div class="call-head">${portrait(ellery, { size: 'md', out: true })}
-    <span><strong id="call-title">${voicemail.missed}</strong><span class="caption">${clock(at, now)} · ${voicemail.length}</span></span></div>
+    <span><strong id="call-title">${voicemail.missed}</strong><span class="caption">${voicemail.leftReceived(clock(voicemailLeftAt(s) ?? at, now), clock(at, now))} · ${voicemail.length}</span></span></div>
     <figure class="voicemail"><figcaption class="visually-hidden">${voicemail.player}</figcaption>
     <audio controls preload="metadata" src="${soundUrl('voicemail-mix')}" aria-label="${voicemail.player}"></audio></figure>
     <section class="transcript" aria-labelledby="transcript-title"><h2 id="transcript-title">${voicemail.transcript}</h2>
@@ -142,6 +142,7 @@ function endPage(s: State, now: number) {
     <span class="coord-name"><strong id="self-title">Candidate ${recordCheck.candidate(escape(s.name))}</strong></span></div>
     <div class="coord-body"><dl ${strikeAttrs(`res-${review}`, s.played, 'fields reservation')}>
       <dt>${label}</dt><dd><del>${before}</del><span class="visually-hidden"> (removed)</span> <strong class="recorded-value">${recordCheck.underReview}</strong></dd>
+      <dt>${householdData.label}</dt><dd>${householdData.unavailable}</dd>
       <dt>${recordCheck.selfContact}</dt><dd>${list(contactLines(s))}</dd>
       <dt>${recordCheck.basis}</dt><dd>${basis}</dd></dl></div></article>
   ${done ? `${checkOutcome(done, true)}<p class="caption">${recordedAsApplied}</p>${move ? departureCard(move.from, move.to, noted) : ''}${noted ? finalBlock(s, now) : ''}` : checkButtons()}`;

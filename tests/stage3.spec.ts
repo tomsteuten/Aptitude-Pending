@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 // Stage 3, the night shift (prototype 17: the audit and pre-departure checks merged), and the epilogue that follows it.
 // Wording in docs/stage-3.md.
-const key = 'aptitude-pending:v35';
+const key = 'aptitude-pending:v36';
 const feed = (page: Page) => page.locator('#feed');
 const departure = (page: Page) => page.locator('#dep-board');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -79,8 +79,9 @@ test('the end of Stage 2 offers Assignment 3, the night shift, which begins stra
   await page.getByRole('button', { name: 'Begin Assignment 3' }).click();
   await heading(page, 'Night shift');
   await expect(feed(page)).toContainText('Assignment 3 started · night shift.');
-  // Phase 6c: a Service notice arrives as the assignment begins, then stays in the bell, read.
-  await expect(page.locator('.toast')).toContainText('Service notice Scheduled maintenance tonight has been cancelled.');
+  // Phase 6d: the maintenance notice is on the briefing, not a toast.
+  await expect(page.locator('.recap li')).toHaveText([/approved allocation/, /brought forward/, 'Scheduled maintenance tonight: cancelled.', 'Intake 13 records: partly unavailable.']);
+  await expect(page.locator('.toast', { hasText: 'maintenance' })).toHaveCount(0);
   await expect(page.locator('#bell')).toHaveAccessibleName('Notifications');
   await expect(page.locator('#online')).toHaveText('Coordinators online: 1 · you');
   // Stage 2's "brought forward" stays only until the next stage begins.
@@ -91,7 +92,8 @@ test('the end of Stage 2 offers Assignment 3, the night shift, which begins stra
   await expect(page.locator('.toast')).toHaveCount(0); // a reload never replays a toast
   await page.locator('#bell').focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#bell-panel')).toContainText('Service noticeScheduled maintenance tonight has been cancelled.');
+  await expect(page.locator('#bell-panel')).not.toContainText('maintenance');
+  await expect(page.locator('.recap')).toContainText('Scheduled maintenance tonight: cancelled.');
 });
 
 for (const [path, lead] of [['/?t=stage3', "Intake 15 departs tonight. Before it does, coordinator records are checked. You have been assigned tonight's checks."], ['/?t=stage3-declined', 'Your application remains carried forward to Intake 16.']]) {
@@ -100,7 +102,7 @@ for (const [path, lead] of [['/?t=stage3', "Intake 15 departs tonight. Before it
     await page.goto(path);
     await heading(page, 'Night shift');
     const recap = page.getByRole('region', { name: 'Since your last assignment' });
-    await expect(recap.getByRole('listitem')).toHaveText(['Coordinator 0418 approved allocation.', 'Intake 15 departure brought forward to 22:55.']);
+    await expect(recap.getByRole('listitem')).toHaveText(['Coordinator 0418 approved allocation.', 'Intake 15 departure brought forward to 22:55.', 'Scheduled maintenance tonight: cancelled.', 'Intake 13 records: partly unavailable.']);
     await expect(page.locator('.lead')).toContainText(lead);
     await expect(page.locator('main')).toContainText('No exclusion is applied without a recorded human basis.');
     await expect(page.locator('ol.today li')).toHaveText(["Review previous coordinators' records.", "Confirm accuracy of Candidate 0291's record.", 'Review your own record.']);
@@ -330,10 +332,7 @@ test('Stage 3 can be replayed; the departure moves only once each way and the ca
   await page.getByRole('button', { name: 'Replay Assignment 3 from its start' }).click();
   await heading(page, 'Night shift');
   await expect(feed(page)).toContainText('Assignment 3 restarted. Previous checks kept.');
-  await expect(page.locator('.toast', { hasText: 'Scheduled maintenance' })).toHaveCount(0); // phase 6c: the notice comes once
-  await page.locator('#bell').click();
-  await expect(page.locator('#bell-panel').getByText('Scheduled maintenance tonight has been cancelled.')).toHaveCount(1);
-  await page.locator('#bell').click();
+  await expect(page.locator('.recap')).toContainText('Scheduled maintenance tonight: cancelled.'); // phase 6d: on every briefing
   await page.getByRole('button', { name: 'Begin' }).click();
   await page.getByRole('button', { name: 'Continue to record check' }).click();
   await page.getByRole('button', { name: 'Do not confirm' }).click();
@@ -553,4 +552,34 @@ test("Intake 14's departure is one fixed time on the timetable; 0347's record an
   await next(page).click();
   await page.getByRole('button', { name: 'Do not confirm' }).click();
   await expect(page.locator('#cliffhanger .message .caption')).toHaveText(/^Sent \d{2}:\d{2}$/);
+});
+
+// ---- v2 phase 6d: the signs of the Interruption ------------------------------------------------------------
+
+test('phase 6d: Ellery\'s voicemail shows when it was left and received; the own record lists Colesworths Plus as unavailable', async ({ page }) => {
+  await page.clock.install({ time: evening() });
+  await toCall(page);
+  const s = await page.evaluate(k => JSON.parse(localStorage.getItem(k)!), key) as { events: { type: string; at: number; stage?: number }[] };
+  const stageAt = [...s.events].reverse().find(e => e.type === 'stage' && e.stage === 3)!.at;
+  const vm = s.events.find(e => e.type === 'voicemail')!.at;
+  const hm = (ms: number) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const caption = page.locator('.call-head .caption');
+  await expect(caption).toHaveText(`Left ${hm(Math.max(vm - 42 * 60_000, stageAt))} · Received ${hm(vm)} · Voicemail · 0:18`);
+  await page.reload();
+  await expect(caption).toHaveText(`Left ${hm(Math.max(vm - 42 * 60_000, stageAt))} · Received ${hm(vm)} · Voicemail · 0:18`);
+  await next(page).click();
+  await heading(page, "Confirm accuracy of Candidate 0418's record");
+  await expect(page.locator('.reservation')).toContainText('Household dataColesworths Plus · unavailable');
+});
+
+test('phase 6d: a long night shift shows the voicemail left 42 minutes before it arrived', async ({ page }) => {
+  await page.clock.install({ time: evening() });
+  await toCheck(page);
+  await page.getByRole('button', { name: 'Confirm accuracy' }).click();
+  await page.clock.fastForward(60 * 60_000);
+  await next(page).click();
+  await cont(page).click();
+  await expect(page.locator('.call-head .caption')).toHaveText(/^Left (\d{2}):(\d{2}) · Received \d{2}:\d{2} · Voicemail · 0:18$/);
+  const [left, received] = (await page.locator('.call-head .caption').textContent())!.match(/\d{2}:\d{2}/g)!.map(t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3)));
+  expect((received - left + 1440) % 1440).toBe(42);
 });

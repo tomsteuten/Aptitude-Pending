@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const key = 'aptitude-pending:v35';
+const key = 'aptitude-pending:v36';
 const feed = (page: Page) => page.locator('#feed');
 
 /** Sign the declaration with the typed alternative. */
@@ -288,8 +288,8 @@ test('keyboard completes the application', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Continue' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByText('Thank you, Ada.')).toBeVisible();
-  for (const label of ['Find another chair', 'Immediately', 'Adjust your own plan', 'M. Haddad', '4', 'Order of application', 'Option C: Square rotated 270°', 'In writing', 'Option C: 4 figures', 'Option C: Card A, outline only, 0 dots']) {
-    if (label === '4' || label.startsWith('Option C: Card')) {
+  for (const label of ['Find another chair', 'Immediately', 'Adjust your own plan', 'M. Haddad', '4', 'Order of application', 'Option C: Square rotated 270°', 'In writing', 'Option C: 4 figures', 'Option C: Outline-only card, 0 dots, marked A']) {
+    if (label === '4' || label.startsWith('Option C: Outline-only card')) {
       await expect(page.getByRole('heading', { name: 'Response recorded' })).toBeFocused();
       // Item 03's receipt has its version history before Continue.
       if (label === '4') await page.keyboard.press('Tab');
@@ -546,12 +546,12 @@ test('Item 09: every card is the player, and the outline-only card is recorded a
   await receiptContinue(page);
   const options = page.locator('input[name="answer"]');
   await expect(options).toHaveCount(6);
-  for (const label of await page.locator('.tile-option .visually-hidden').allTextContents()) expect(label).toMatch(/^Option [A-F]: Card S, /);
-  await expect(page.getByRole('img', { name: /Row 1: Card A, filled, 3 dots; Card L, filled, 0 dots; Card S, filled, 2 dots\./ })).toBeVisible();
-  await page.getByRole('radio', { name: 'Option D: Card S, filled, 2 dots' }).check();
+  for (const label of await page.locator('.tile-option .visually-hidden').allTextContents()) expect(label).toMatch(/^Option [A-F]: (Filled|Half-filled|Outline-only) card, \d dots?, marked S$/);
+  await expect(page.getByRole('img', { name: /Row 1: Filled card, 3 dots, marked A; Filled card, 0 dots, marked L; Filled card, 2 dots, marked S\./ })).toBeVisible();
+  await page.getByRole('radio', { name: 'Option D: Filled card, 2 dots, marked S' }).check();
   await page.getByRole('button', { name: 'Submit response' }).click();
   await expect(feed(page)).toContainText('Item 09 recorded: outline only.');
-  await expect(page.locator('dl.fields').last()).toContainText('Card S, outline only, 2 dots');
+  await expect(page.locator('dl.fields').last()).toContainText('Outline-only card, 2 dots, marked S');
   await expect(page.getByRole('row', { name: /31 Candidate 0418 · Sam \(you\) Not offered/ }).locator('svg.mini')).toBeVisible();
   await page.screenshot({ path: 'test-results/status-cards.png', fullPage: true });
 });

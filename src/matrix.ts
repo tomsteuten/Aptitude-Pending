@@ -8,14 +8,15 @@ export type Tile =
   | { kind: 'card'; shade: Shade; dots: number; letter: string };
 export type Grid = (Tile | null)[][];
 
-const shadeName: Record<Shade, string> = { solid: 'filled', mid: 'half-filled', hollow: 'outline only' };
+const shadeName: Record<Shade, string> = { solid: 'Filled', mid: 'Half-filled', hollow: 'Outline-only' };
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export function describe(t: Tile): string {
   switch (t.kind) {
     case 'square': return `Square rotated ${t.rot}°${t.reflect ? ', reflected' : ''}${t.hollow ? ', hollow marker' : ''}`;
     case 'people': return `${plural(t.count, 'figure')}${t.outlined ? `, ${t.outlined} outlined` : ''}`;
-    case 'card': return `Card ${t.letter}, ${shadeName[t.shade]}, ${plural(t.dots, 'dot')}`;
+    // The letter is a mark on every card (phase 6d): last, so it does not read as an option label.
+    case 'card': return `${shadeName[t.shade]} card, ${plural(t.dots, 'dot')}, marked ${t.letter}`;
   }
 }
 

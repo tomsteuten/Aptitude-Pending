@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { throughTheEnding } from './ending';
 
 // v2 phase 5: Send this to Tom, the playtest run summary on the next morning. Wording in docs/stage-4.md#phase-5-send-this-to-tom.
-const key = 'aptitude-pending:v35';
+const key = 'aptitude-pending:v36';
 const box = (page: Page) => page.locator('#share');
 const status = (page: Page) => page.locator('#share-status');
 const summaryText = (page: Page) => page.locator('#share-text').textContent();

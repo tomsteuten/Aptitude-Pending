@@ -3,7 +3,7 @@ import { throughTheEnding } from './ending';
 import AxeBuilder from '@axe-core/playwright';
 
 // Stage 4, Departure (prototype 19; phase 9 review changes in prototype 20): one screen, four endings, the next morning straight after. Wording in docs/stage-4.md.
-const key = 'aptitude-pending:v35';
+const key = 'aptitude-pending:v36';
 const feed = (page: Page) => page.locator('#feed');
 const departure = (page: Page) => page.locator('#dep-board');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -119,7 +119,7 @@ test('Coordinator: confirmed by keyboard, the seat is kept; the contact gets in 
   await expect(main(page)).toContainText('Intake 15 departed at 05:40 · Sun 29 Nov. It was held for the boarding list. 29 boarded. Bed C-30 stayed reserved for the coordinator.');
   await expect(main(page)).not.toContainText('was on it');
   await expect(main(page)).toContainText('Candidate 0419 started the assessment at 06:12.');
-  await expect(ellerysNote(page).locator('q')).toHaveText("You kept your place. I'd have wanted to, too. 0419 started at six.");
+  await expect(ellerysNote(page).locator('q')).toHaveText("You kept your place. I'd have wanted to, too. 0419 took over at six.");
   await expect(ellerysNote(page).locator('.portrait.out')).toHaveCount(1);
   await expect(ellerysNote(page)).not.toContainText('sent 05:31');
   await expect(feed(page)).toContainText('Intake 15 departed 05:40 · 29 boarded.');
@@ -156,7 +156,7 @@ test('the record checks matter: having confirmed both, confirming releases the p
   await morning(page).click();
   await expect(main(page)).toContainText('29 boarded.');
   await expect(main(page)).not.toContainText('Bed C-30 stayed reserved');
-  await expect(ellerysNote(page).locator('q')).toHaveText("They passed me over. You'd confirmed my record. 0419 started at six.");
+  await expect(ellerysNote(page).locator('q')).toHaveText("They passed me over. You'd confirmed my record. 0419 took over at six.");
 });
 
 test('having confirmed only their own record, confirming gives the player\'s place to Ellery, who goes', async ({ page }) => {
@@ -298,7 +298,7 @@ test("Withdraw at Departure after confirming Ellery's record: Ellery is passed o
   await expect(main(page).locator('.records-line')).toHaveText("Tonight you confirmed R. Ellery's record, not your own.");
   await morning(page).click();
   await expect(main(page)).toContainText('29 boarded.');
-  await expect(ellerysNote(page).locator('q')).toHaveText("They passed me over. You'd confirmed my record. 0419 started at six.");
+  await expect(ellerysNote(page).locator('q')).toHaveText("They passed me over. You'd confirmed my record. 0419 took over at six.");
 });
 
 // ---- Ellery's note, switches, saves, layout ------------------------------------------------------------------------

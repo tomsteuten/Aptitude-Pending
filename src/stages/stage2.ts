@@ -1,14 +1,14 @@
 // Stage 2 — Orientation: messages, the transport timetable, the allocation board and its sting. Wording in docs/stage-2.md.
 import {
   applicants, ellery, elleryIndex, criterionNames, bedCount, bedName, briefing, locations, message, messagePage, senderNames, timetable, board as boardText,
-  dependantsListed, additionalInfo, submittedPage, stage2Log, coordinatorLog, recordedAsApplied, candidateId, items, ui, recap, nextStage3,
+  dependantsListed, additionalInfo, householdData, submittedPage, stage2Log, coordinatorLog, recordedAsApplied, candidateId, items, ui, recap, nextStage3,
   answerBack, notifiedLine,
 } from '../content';
 import { portrait } from '../portrait';
 import { signatureSvg } from '../signature';
 import {
   stage2Screens, criterion, offerOutcome, dayOneEndedAt, stageStartedAt, replies, intake14Placed, stayer, submitted, approved, notPlaced,
-  applied, departureAt, delivered, answered, moved, moveDueAt, departureAtStageStart, stageMove, departureNoted, intake14DepartedAt, currentStage, type Event, type State,
+  applied, departureAt, delivered, retries, answered, moved, moveDueAt, departureAtStageStart, stageMove, departureNoted, intake14DepartedAt, currentStage, type Event, type State,
 } from '../state';
 import { button, greeting, attachment, shortDate, hhmm, localDay, restartLink, noticeSlot, you, plural, departureCard, clock } from '../ui';
 import { viewing, animateMove } from '../ui/presence';
@@ -25,15 +25,20 @@ const eyebrow = (part: string) => `<div class="eyebrow">Assignment 2 <span>/</sp
 const at0540 = (ms: number, days = 0) => { const d = new Date(localDay(ms, days)); d.setHours(5, 40, 0, 0); return d.getTime(); };
 
 // ---- Activity feed ---------------------------------------------------------------------------------
-/** Who the latest submission leaves without a bed, by name. */
-const leftOverNames = (s: State) => notPlaced(submitted(s)?.beds ?? []).map(i => applicants[i]);
+/** Who the submission an approval approved left without a bed, by name: the latest submission before that approval
+ * (so the log line stays the same in Stage 3 and after a reload). */
+function leftOverNames(s: State, approval: Event) {
+  const i = s.events.indexOf(approval);
+  const sub = s.events.slice(0, i < 0 ? s.events.length : i).reverse().find((e): e is Extract<Event, { type: 'submitted' }> => e.type === 'submitted');
+  return notPlaced(sub?.beds ?? []).map(n => applicants[n]);
+}
 function activity(e: Event, s: State): string[] | null {
   switch (e.type) {
     case 'stage': return e.stage === 2 ? [e.replay ? stage2Log.restarted : stage2Log.started] : null;
     case 'replied': return [stage2Log.replied(senderNames[e.from])];
     case 'viewed': return [stage2Log.viewed];
-    case 'auto': case 'submitted': case 'answered': return [];
-    case 'approved': return [`<strong>${stage2Log.approved}</strong>`, `<strong>${notifiedLine(leftOverNames(s))}</strong>`];
+    case 'auto': case 'submitted': case 'answered': case 'retried': return [];
+    case 'approved': return [`<strong>${stage2Log.approved}</strong>`, `<strong>${notifiedLine(leftOverNames(s, e))}</strong>`];
     case 'moved': return [`<strong>${ui.movedLog}</strong>`];
     case 'delivered': case 'placed': return [];
     default: return null;
@@ -86,11 +91,18 @@ const answering = (s: State) => replies(s).filter(r => !answered(s, r.from)).map
 const order = (s: State) => [message(stayer(s))];
 /** The next sender still to write, who is typing; null once they have written. */
 const typingSender = (s: State) => order(s).find(m => !delivered(s, m.sender))?.sender ?? null;
-/** The Item 03 person who boarded Intake 14: their copy of the record was never delivered. Nothing types, nothing notifies. */
+/** A delivery report row: "{HH:MM} · {what happened}". */
+const reportRow = (at: number, text: string) => `<li><time datetime="${new Date(at).toISOString()}">${hhmm(at)}</time> · ${text}</li>`;
+const retriedRow = (at: number) => reportRow(at, `${messagePage.retriedRow} <strong>${messagePage.notConnected}</strong>`);
+/** The Item 03 person who boarded Intake 14: their copy of the record was never delivered (v2 phase 6d: a delivery report).
+ * Sent when Item 03 was applied; retried, and not connected, at the minute Intake 14 departed; then every Try again. Nothing types or logs. */
 function goneThread(s: State) {
   const gone = intake14Placed(s), who = senderNames[gone];
+  const sent = applied(s, 'choice')?.at ?? stageStartedAt(s) ?? Date.now();
   return `<article class="mail gone" aria-labelledby="mail-${gone}"><div class="mail-head">${portrait(who, { size: 'md' })}<span class="mail-from"><strong id="mail-${gone}">${who}</strong><span class="caption">${messagePage.goneIntake}</span></span></div>
-    <div class="mail-body">${quotedRecord(s, gone)}<p class="not-delivered">${messagePage.notDelivered}</p></div></article>`;
+    <div class="mail-body">${quotedRecord(s, gone)}<section class="delivery-report" aria-labelledby="report-title"><h2 class="report-title" id="report-title">${messagePage.notDelivered}</h2>
+    <ol class="report-rows" id="report-rows">${reportRow(sent, messagePage.sentRow)}${retriedRow(intake14DepartedAt(s, sent))}${retries(s).map(e => retriedRow(e.at)).join('')}</ol>
+    <div class="actions">${button(messagePage.tryAgain, 'retry', false, false, 'id="retry"')}</div></section></div></article>`;
 }
 function mailSlot(s: State, sender: number) {
   const m = order(s).find(x => x.sender === sender)!;
@@ -98,7 +110,7 @@ function mailSlot(s: State, sender: number) {
   const head = `<div class="mail-head">${portrait(m.from, { size: 'md' })}<span class="mail-from"><strong id="mail-${m.sender}">${m.from}</strong><span class="caption">${ui.notes.applicant}</span></span></div>`;
   if (!d) return typingSender(s) === sender ? `<article class="mail typing" aria-labelledby="mail-${m.sender}">${head}<p class="typing-line"><span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>${ui.typing(m.from)}</p></article>` : '';
   return `<article class="mail" aria-labelledby="mail-${m.sender}">${head}
-    <div class="mail-body"><p class="said">${m.text}</p>${quotedRecord(s, m.sender)}<p class="receipt">${ui.seen(hhmm(d.at))}</p><div class="reply-slot" id="reply-${m.sender}">${replySlot(s, m.sender)}</div></div></article>`;
+    <div class="mail-body"><p class="said">${m.text}</p>${quotedRecord(s, m.sender)}<p class="receipt">${messagePage.sentDelivered(hhmm(intake14DepartedAt(s, d.at)), hhmm(d.at))}</p><div class="reply-slot" id="reply-${m.sender}">${replySlot(s, m.sender)}</div></div></article>`;
 }
 function messagesPage(s: State) {
   return `${noticeSlot(s)}${eyebrow('Messages')}<h1 tabindex="-1">${messagePage.title}</h1>
@@ -148,6 +160,18 @@ function watchAnswers(ctx: Context) {
 /** When the player first pointed at or focused a reply button, by sender: the applicant saw the reply from then. */
 const replyStarted = new Map<number, number>();
 
+/** Try again: how long it shows Sending… before the new row. */
+export const retryMs = 2000;
+let sending = false, retryTimer = 0;
+/** Briefly outline the beds that "Choose a bed" points at, so the press is visible when they are already in view. */
+let beckonTimer = 0;
+function beckon(selector: string) {
+  clearTimeout(beckonTimer);
+  document.querySelectorAll('.bed.beckon').forEach(x => x.classList.remove('beckon'));
+  document.querySelectorAll(selector).forEach(x => x.classList.add('beckon'));
+  beckonTimer = window.setTimeout(() => document.querySelectorAll('.bed.beckon').forEach(x => x.classList.remove('beckon')), 1600);
+}
+
 // ---- 3. Timetable ------------------------------------------------------------------------------------
 function timetablePage(s: State, now: number) {
   const start = stageStartedAt(s) ?? now;
@@ -166,6 +190,7 @@ function timetablePage(s: State, now: number) {
   <thead><tr><th scope="col">Intake</th><th scope="col">Assembly</th><th scope="col">Departure</th><th scope="col">Seats</th><th scope="col">Status</th><th scope="col" class="manifest" hidden>${timetable.hiddenHeading}</th></tr></thead>
   <tbody>${rows.map(([n, a, d, seats, status, ref]) => `<tr class="${n === '15' ? 'mark' : ''}"><th scope="row">Intake ${n}</th><td>${a}</td><td>${d}</td><td>${seats}</td><td>${status}</td><td class="manifest" hidden>${ref}</td></tr>`).join('')}</tbody></table></div>
   <p class="caption">${timetable.note}</p>
+  <p class="caption">${timetable.boards}</p>
   <div class="actions">${button('Continue to allocation →', 'next', true)}</div>`;
 }
 
@@ -183,6 +208,7 @@ function record(s: State) {
     <span class="record-actions">${button(boardText.toBeds, 'to-beds')}<button type="button" class="link" data-action="deselect">${boardText.deselect}</button></span></div>
     <dl class="fields record-fields"><dt>Rank under your criterion</dt><dd>${selected + 1} of ${applicants.length}</dd>
     <dt>Dependants listed</dt><dd>${dependantsListed[selected]}</dd>
+    <dt>${householdData.label}</dt><dd>${householdData.value}</dd>
     <dt>Additional information</dt><dd class="additional">${info ?? '—'}</dd></dl>`;
 }
 
@@ -319,6 +345,7 @@ export const stage2: Stage = {
   screens: stage2Screens,
   page(s, now) {
     if (s.screen !== 's2-board') selected = null;
+    clearTimeout(retryTimer); sending = false;
     switch (s.screen) {
       case 's2-messages': return messagesPage(s);
       case 's2-timetable': return timetablePage(s, now);
@@ -382,6 +409,26 @@ export const stage2: Stage = {
         const target = document.querySelector<HTMLElement>(`[data-bed="${empty < 0 ? 0 : empty}"]`);
         target?.focus({ preventScroll: true });
         target?.scrollIntoView({ block: 'center' });
+        beckon(empty < 0 ? '.bed[data-bed]' : '.bed.empty[data-bed]');
+        return true;
+      }
+      case 'retry': {
+        // Sending… for about two seconds, then one more row. Focus stays on the button; the new row is announced.
+        if (sending) return true;
+        const b = el as HTMLButtonElement;
+        sending = true; b.textContent = messagePage.sending; b.setAttribute('aria-disabled', 'true');
+        clearTimeout(retryTimer);
+        retryTimer = window.setTimeout(() => {
+          sending = false;
+          const before = retries(ctx.state()).length, at = ctx.now();
+          ctx.send({ type: 'retry', now: at }, false);
+          const now = ctx.state();
+          if (now.screen !== 's2-messages') return;
+          if (retries(now).length > before) document.querySelector('#report-rows')?.insertAdjacentHTML('beforeend', retriedRow(at));
+          const btn = document.querySelector<HTMLButtonElement>('#retry');
+          if (btn) { btn.textContent = messagePage.tryAgain; btn.removeAttribute('aria-disabled'); }
+          ctx.announce(messagePage.retried(hhmm(at)));
+        }, retryMs);
         return true;
       }
       case 'deselect': {

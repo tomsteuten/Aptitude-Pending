@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 // The truth (v2 phase 4): after every ending the emergency contact gets in touch, the way the player chose in Item 07, and
 // explains everything in plain words; then 0347's record, and the next morning. Wording in docs/stage-4.md#the-truth.
-const key = 'aptitude-pending:v35';
+const key = 'aptitude-pending:v36';
 const feed = (page: Page) => page.locator('#feed');
 const main = (page: Page) => page.locator('main');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -225,7 +225,7 @@ test('exchange to K. Mbeki: the next morning counts them, and Ellery stays', asy
   await truth(page, '&ending=exchange');
   await page.getByRole('button', { name: 'Continue →' }).click();
   await expect(main(page)).toContainText('29 boarded.');
-  await expect(page.locator('#ellery-message q')).toHaveText('You gave your place to K. Mbeki. Good. Someone should have it. 0419 started at six.');
+  await expect(page.locator('#ellery-message q')).toHaveText('You gave your place to K. Mbeki. Good. Someone should have it. 0419 took over at six.');
   await expect(page.locator('#ellery-message .portrait.out')).toHaveCount(1);
 });
 
@@ -299,7 +299,7 @@ test('withdrawing on the example item: nothing released, the contact comes to th
   await heading(page, 'The next morning');
   await expect(main(page)).toContainText('29 boarded.');
   await expect(page.locator('#chosen-message')).toHaveCount(0);
-  await expect(page.locator('#ellery-message q')).toHaveText('You left before they could make you choose. 0419 started at six.');
+  await expect(page.locator('#ellery-message q')).toHaveText('You left before they could make you choose. 0419 took over at six.');
   await expect(page.locator('#ellery-message .portrait.out')).toHaveCount(1);
   await throughTheEnding(page);
   await page.getByRole('button', { name: 'View your application' }).click();
@@ -322,7 +322,7 @@ test('?t=truth&ending=withdraw-application: only the paragraphs that have happen
   await page.getByRole('button', { name: 'Continue →' }).click();
   await expect(main(page)).toContainText('29 boarded.');
   await expect(page.locator('#chosen-message q')).toHaveText('Nobody who left on Intake 14 is answering.');
-  await expect(page.locator('#ellery-message q')).toHaveText('You left before they could make you choose. 0419 started at six.');
+  await expect(page.locator('#ellery-message q')).toHaveText('You left before they could make you choose. 0419 took over at six.');
   // On Item 04: Item 03 answered, no Item 07 yet, so the contact comes to the door.
   await truth(page, '&ending=withdraw-application&at=rota&via=phone');
   await heading(page, 'At the door');
