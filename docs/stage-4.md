@@ -286,7 +286,7 @@ The paragraphs appear one at a time, about a second apart (all at once under red
 **1.** *It's {contact}. I'm Coordinator 0347.*
 (Through someone else: *Coordinator 0347 is me. It's {contact}.*)
 
-**2.** *They came to my door this morning with the posting, and said you'd be applying tonight. I applied first, so I'd be there when you did. I came last, so they offered me the job, and I took it. Then I referred you, so your application would come to me.*
+**2.** *They came to my door this morning with the posting, and said you'd be applying tonight. So I applied too, to be there when you did. I came last, so they offered me the job, and I took it. Then I referred you, so your application would come to me.*
 (Phase 6. It was: *They sent me the posting this morning. I came last…*)
 
 **3.** *The coach doesn't save anyone. It's how the Interruption takes them. Everyone with a place goes, and nobody hears from them again. Everyone without one stays. Ellery's sister, Mara, had a place.*
