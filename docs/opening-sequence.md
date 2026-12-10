@@ -709,3 +709,15 @@ True for every player: Item 03 is always recorded as a different response from t
 ### Phone: Withdraw application
 
 On a phone, *Withdraw application* is no longer under the status row of every screen; it is at the foot of **Details**. The desktop sidebar keeps it. See [`ui.md`](ui.md#v2-phase-3b-polish-before-phase-4).
+
+## v2 phase 6c: early signs of the Interruption
+
+Owner, 10 December 2026 ([`v2-plan.md`](v2-plan.md#phases), phase 6c). Three small signs, one per stage from the offer on, that something is going wrong with the systems around the player. Symptoms only: nothing names a cause, nothing says *attack* or *cyber* before the morning notice, nothing gives advice, and nothing is styled like a real alert. The Interruption stays unexplained.
+
+### Offer: a footnote
+
+Under **[Accept] [Decline]**, in small text, seen on both paths:
+
+> Some notifications may arrive late tonight. Your responses have been saved.
+
+*"Your responses have been saved."* comes back word for word in the last outage of the credits (*"Northgate Services · Some features are temporarily unavailable. Your responses have been saved."*). It is literally true: the contact's message reaches the player hours later.

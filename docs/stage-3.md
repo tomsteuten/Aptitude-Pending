@@ -266,3 +266,11 @@ The other two records are unchanged.
 ### Ellery's record check
 
 Unchanged. Ellery's status still reads *Applicant · Intake 15 · notified: no place* (or *allocated: {bed}*).
+
+## v2 phase 6c: early signs of the Interruption
+
+Owner, 10 December 2026 (see [`opening-sequence.md`](opening-sequence.md#v2-phase-6c-early-signs-of-the-interruption)). When Assignment 3 begins (the first time, not on a replay), a toast arrives with the notice chime when sound is on, and stays in the bell:
+
+> **Service notice** Scheduled maintenance tonight has been cancelled.
+
+It shows on the briefing and is read once shown, like the other Service notices. A playtest switch that opens Stage 3 lists it already read. Nothing on the page refers to it. Read back from the morning notice, it is the night the systems were left running.

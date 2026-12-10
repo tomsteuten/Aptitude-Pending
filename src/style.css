@@ -141,6 +141,8 @@ h1{font-size:30px;line-height:1.2;letter-spacing:-.6px;font-weight:600;margin:va
 h2{font-size:17px;font-weight:600;margin:var(--s-5) 0 var(--s-3);letter-spacing:-.1px}
 .intro{font-size:15px;color:var(--ink-2);line-height:1.7;margin-bottom:var(--s-5);max-width:640px}
 .lead{font-size:18px;line-height:1.6;color:var(--ink);margin:var(--s-2) 0 var(--s-4);font-weight:450}
+/* Phase 6c: the offer's footnote, the first early sign of the Interruption. */
+.offer-note{font-size:13px;color:var(--ink-2);margin:var(--s-4) 0 0}
 .greeting{font-size:17px;color:var(--ink-2);margin:0 0 var(--s-3)}
 .caption{font-size:13px;color:var(--muted);line-height:1.6}
 .hook{display:flex;flex-direction:column;gap:2px;margin:-8px 0 18px;font-size:13px;font-weight:600;color:var(--amber-text)}

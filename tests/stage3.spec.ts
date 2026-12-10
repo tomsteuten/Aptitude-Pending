@@ -79,12 +79,19 @@ test('the end of Stage 2 offers Assignment 3, the night shift, which begins stra
   await page.getByRole('button', { name: 'Begin Assignment 3' }).click();
   await heading(page, 'Night shift');
   await expect(feed(page)).toContainText('Assignment 3 started · night shift.');
+  // Phase 6c: a Service notice arrives as the assignment begins, then stays in the bell, read.
+  await expect(page.locator('.toast')).toContainText('Service notice Scheduled maintenance tonight has been cancelled.');
+  await expect(page.locator('#bell')).toHaveAccessibleName('Notifications');
   await expect(page.locator('#online')).toHaveText('Coordinators online: 1 · you');
   // Stage 2's "brought forward" stays only until the next stage begins.
   await expect(departure(page)).not.toContainText('brought forward');
   await expect(departure(page)).toContainText('22:55');
   await page.reload();
   await heading(page, 'Night shift');
+  await expect(page.locator('.toast')).toHaveCount(0); // a reload never replays a toast
+  await page.locator('#bell').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#bell-panel')).toContainText('Service noticeScheduled maintenance tonight has been cancelled.');
 });
 
 for (const [path, lead] of [['/?t=stage3', "Intake 15 departs tonight. Before it does, coordinator records are checked. You have been assigned tonight's checks."], ['/?t=stage3-declined', 'Your application remains carried forward to Intake 16.']]) {
@@ -323,6 +330,10 @@ test('Stage 3 can be replayed; the departure moves only once each way and the ca
   await page.getByRole('button', { name: 'Replay Assignment 3 from its start' }).click();
   await heading(page, 'Night shift');
   await expect(feed(page)).toContainText('Assignment 3 restarted. Previous checks kept.');
+  await expect(page.locator('.toast', { hasText: 'Scheduled maintenance' })).toHaveCount(0); // phase 6c: the notice comes once
+  await page.locator('#bell').click();
+  await expect(page.locator('#bell-panel').getByText('Scheduled maintenance tonight has been cancelled.')).toHaveCount(1);
+  await page.locator('#bell').click();
   await page.getByRole('button', { name: 'Begin' }).click();
   await page.getByRole('button', { name: 'Continue to record check' }).click();
   await page.getByRole('button', { name: 'Do not confirm' }).click();

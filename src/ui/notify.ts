@@ -23,6 +23,8 @@ export function notifications(s: State): Note[] {
     else if (e.type === 'approved') note('ok', { title: ui.notes.approved, line: notifiedLine(notPlaced(beds).map(i => applicants[i])), toast: true });
     // 0347's message is shown on the page once the Stage 3 departure card is passed (listed read).
     else if (e.type === 'departure-noted' && e.stage === 3 && !out.some(n => n.id.startsWith('c47-'))) note('c47', { title: watcherMessage.from, line: watcherMessage.text, toast: false });
+    // Phase 6c: the first time Assignment 3 begins, a Service notice (toasts on the briefing).
+    else if (e.type === 'stage' && e.stage === 3 && !e.replay && !out.some(n => n.id.startsWith('mt-'))) note('mt', { ...ui.notes.maintenance, toast: true });
     else if (e.type === 'voicemail' && !out.some(n => n.id.startsWith('vm-'))) note('vm', { title: voicemail.missed, line: voicemail.length, toast: false });
     else if (e.type === 'review') note('rv', { ...reviewNote(offerOutcome(s) === false), toast: true });
     // v2: the contact gets in touch after the ending, at 05:52 (listed already read). The bell escapes its text itself.

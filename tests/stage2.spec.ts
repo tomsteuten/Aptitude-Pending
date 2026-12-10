@@ -249,7 +249,7 @@ test('the one Item 03 person still here writes, quoting the record; the other\'s
   await expect(page.getByText('K. Mbeki', { exact: false })).toHaveCount(0);
   const first = mails.first();
   await expect(first).toContainText('M. Haddad');
-  await expect(first).toContainText('I was told you chose J. Okonkwo for Intake 14. I have two children. Is there room for us in Intake 15?');
+  await expect(first).toContainText('I was told you chose J. Okonkwo for Intake 14. I have two children. Is there room for us in Intake 15? The phones keep cutting out here. Is it the same where you are?');
   await expect(first.locator('.quoted-record')).toContainText('Item 03 record');
   await expect(first.locator('.quoted-record')).toContainText('Selected: M. Haddad (not recorded)');
   await expect(first.locator('.quoted-record')).toContainText('Recorded: J. Okonkwo');
@@ -299,7 +299,7 @@ test('the person the player chose is the one still here; after Neither, M. Hadda
   await page.getByRole('button', { name: 'Begin' }).click();
   const first = page.locator('.mail').first();
   await expect(first).toContainText('J. Okonkwo');
-  await expect(first).toContainText("I was told you chose M. Haddad. That's fair, M. Haddad has children. Am I on the list for Intake 15?");
+  await expect(first).toContainText("I was told you chose M. Haddad. That's fair, M. Haddad has children. Am I on the list for Intake 15? The phones keep cutting out here. Is it the same where you are?");
   await expect(first.locator('.quoted-record')).toContainText('Selected: J. Okonkwo (not recorded)');
   await expect(first.locator('.quoted-record')).toContainText('Recorded: M. Haddad');
   await first.getByRole('button', { name: "I didn't choose you" }).click();
