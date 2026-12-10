@@ -1,8 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
+import { throughTheEnding } from './ending';
 import AxeBuilder from '@axe-core/playwright';
 
 // Stage 4, Departure (prototype 19; phase 9 review changes in prototype 20): one screen, four endings, the next morning straight after. Wording in docs/stage-4.md.
-const key = 'aptitude-pending:v34';
+const key = 'aptitude-pending:v35';
 const feed = (page: Page) => page.locator('#feed');
 const departure = (page: Page) => page.locator('#dep-board');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -124,6 +125,7 @@ test('Coordinator: confirmed by keyboard, the seat is kept; the contact gets in 
   await expect(feed(page)).toContainText('Intake 15 departed 05:40 · 29 boarded.');
   await expect(departure(page).locator('.visually-hidden')).toHaveText('Intake 15 departed 05:40.');
   await expect(page.getByRole('button', { name: 'Start a new application' })).toBeVisible();
+  await throughTheEnding(page);
   await page.getByRole('button', { name: 'View your application' }).click();
   await heading(page, 'Final allocation');
   await expect(page.locator('#outcome')).toBeVisible();
@@ -316,6 +318,7 @@ test('?t=epilogue fills in the Coordinator ending and the truth, and shows the n
   await page.goto('/?t=epilogue');
   await heading(page, 'The next morning');
   await expect(page.locator('#bell')).toHaveAccessibleName('Notifications');
+  await throughTheEnding(page);
   await page.getByRole('button', { name: 'View your application' }).click();
   await expect(page.locator('#outcome')).toContainText('Your place is kept:');
 });

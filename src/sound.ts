@@ -10,12 +10,13 @@ const AudioCtor: Ctor | undefined = typeof window !== 'undefined'
 export type Cue = 'print' | 'tick' | 'stamp' | 'notice' | 'joined' | 'flap' | 'buzz';
 type Loop = 'hum' | 'typing' | 'coach';
 const loopNames: Loop[] = ['hum', 'typing', 'coach'];
-type Name = Cue | Loop;
+/** Phase 6b: the operator's message, fetched only when the call is made. */
+type Name = Cue | Loop | 'operator';
 const files: Record<Name, string> = {
-  hum: 'hum-loop', typing: 'typing-loop', coach: 'coach-idle-loop', print: 'print', tick: 'tick', stamp: 'stamp', notice: 'notice', joined: 'joined', flap: 'flap', buzz: 'phone-buzz',
+  hum: 'hum-loop', typing: 'typing-loop', coach: 'coach-idle-loop', print: 'print', tick: 'tick', stamp: 'stamp', notice: 'notice', joined: 'joined', flap: 'flap', buzz: 'phone-buzz', operator: 'operator-not-connected',
 };
 /** Playback levels. The hum sits well below every one-off sound. */
-const levels: Record<Name, number> = { hum: 0.14, typing: 0.2, coach: 0.05, print: 0.42, tick: 0.3, stamp: 0.55, notice: 0.42, joined: 0.36, flap: 0.45, buzz: 0.45 };
+const levels: Record<Name, number> = { hum: 0.14, typing: 0.2, coach: 0.05, print: 0.42, tick: 0.3, stamp: 0.55, notice: 0.42, joined: 0.36, flap: 0.45, buzz: 0.45, operator: 0.6 };
 export const soundUrl = (name: string) => `${import.meta.env.BASE_URL}sound/${name}.mp3`;
 
 let ctx: AudioContext | null = null;
@@ -25,7 +26,7 @@ const loaded = new Map<Name, AudioBuffer>();
 const running = new Map<Loop, { src: AudioBufferSourceNode; gain: GainNode }>();
 const wanted: Record<Loop, boolean> = { hum: false, typing: false, coach: false };
 /** Files fetched as soon as sound may play. The coach waits until the final stage asks for it. */
-const preload = () => (Object.keys(files) as Name[]).filter(n => n !== 'coach');
+const preload = () => (Object.keys(files) as Name[]).filter(n => n !== 'coach' && n !== 'operator');
 let unlocked = false;
 let hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
 
@@ -63,7 +64,7 @@ function load(name: Name): Promise<AudioBuffer | null> {
   return p;
 }
 /** The one-off sounds played so far on this page, in order (for tests). */
-const played: Name[] = [];
+const played: string[] = [];
 function source(name: Name, buf: AudioBuffer, loop: boolean, when = 0, fadeIn = 0) {
   if (!loop) played.push(name);
   const c = ctx!, g = c.createGain();
@@ -108,6 +109,7 @@ export function setSound(value: boolean) {
   offThisPage = !value;
   if (value && unlocked) { context(); for (const n of preload()) void load(n); }
   if (!value && ctx && ctx.state === 'running') void ctx.suspend();
+  if (!value) stopSong();
   syncLoops();
 }
 /** Record "on" as the remembered choice without changing anything else (the first start). */
@@ -142,5 +144,78 @@ export function setHidden(value: boolean) {
   if (value) { if (ctx.state === 'running') void ctx.suspend(); }
   else if (playing() && ctx.state === 'suspended') void ctx.resume();
 }
+document.addEventListener?.('visibilitychange', () => {
+  if (!song || songState !== 'playing') return;
+  if (document.visibilityState === 'hidden') song.pause(); else if (isOn()) void song.play().catch(() => undefined);
+});
+
+// ---- Phase 6b: the call and the credits song (docs/sound.md#phase-6b-the-ending) ------------------------------------------
+/** Start fetching the operator's message (the player has just pressed Call). A missing file plays nothing. */
+export function prefetchOperator() { if (playing()) void load('operator'); }
+/** Play the operator's message if it is ready. Returns its length in ms, or null (missing, still loading, or sound off). */
+export function playOperator(): number | null {
+  if (!playing() || hidden) return null;
+  const c = context(), buf = loaded.get('operator');
+  if (!c || !master || !buf) return null;
+  source('operator', buf, false);
+  return Math.round(buf.duration * 1000);
+}
+/** Two ring tones, made in the browser (no file): 400 and 450 Hz, on 0.4 s, off 0.2 s, on 0.4 s, off 0.5 s. */
+export function ring(count = 2) {
+  if (!playing() || hidden) return;
+  const c = context(); if (!c || !master) return;
+  played.push('ring');
+  const g = c.createGain(); g.gain.value = 0; g.connect(master);
+  const t0 = c.currentTime + 0.05;
+  for (let i = 0; i < count; i++) for (const on of [0, 0.6]) {
+    const t = t0 + i * 1.5 + on;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.06, t + 0.02);
+    g.gain.setValueAtTime(0.06, t + 0.38); g.gain.linearRampToValueAtTime(0, t + 0.4);
+  }
+  const end = t0 + count * 1.5;
+  for (const f of [400, 450]) { const o = c.createOscillator(); o.frequency.value = f; o.connect(g); o.start(t0); o.stop(end); o.onended = () => o.disconnect(); }
+  window.setTimeout(() => g.disconnect(), (end - c.currentTime + 0.5) * 1000);
+}
+
+/** The song streams from a media element (2.5 MB; never decoded whole). It is fetched only once the player presses Call
+ * (or Play credits) with sound on, and that press is what lets it start. */
+let song: HTMLAudioElement | null = null;
+let songState: 'none' | 'primed' | 'playing' | 'stopped' = 'none';
+let fadeTimer = 0;
+const songLevel = 0.6;
+/** Called during the player's press: fetch the song and let this element play later. */
+export function primeSong() {
+  if (!playing()) return;
+  if (!song) {
+    song = new Audio(soundUrl('credits-song'));
+    song.preload = 'auto';
+    song.muted = true;
+    // Playing (muted) during the press is what lets the same element play later, outside it, on every browser.
+    const s = song;
+    void s.play().then(() => { if (songState !== 'playing') s.pause(); }).catch(() => undefined);
+  }
+  if (songState === 'none' || songState === 'stopped') songState = 'primed';
+}
+/** Start the song from the top (the roll has begun). Nothing plays with sound off or without a primed song. */
+export function startSong() {
+  if (!song || !playing()) return;
+  clearInterval(fadeTimer);
+  songState = 'playing';
+  try { song.currentTime = 0; } catch { /* not seekable yet */ }
+  song.muted = false; song.volume = songLevel;
+  if (!hidden) void song.play().catch(() => undefined);
+}
+/** Fade the song out over `ms`, then stop it. With no fade, it stops at once. */
+export function stopSong(ms = 0) {
+  clearInterval(fadeTimer);
+  if (!song || songState !== 'playing') { if (songState === 'primed') songState = 'stopped'; return; }
+  const s = song, steps = Math.max(1, Math.round(ms / 100));
+  let i = 0;
+  const end = () => { clearInterval(fadeTimer); s.pause(); s.volume = songLevel; songState = 'stopped'; };
+  if (!ms) { end(); return; }
+  fadeTimer = window.setInterval(() => { i++; try { s.volume = Math.max(0, songLevel * (1 - i / steps)); } catch { /* volume is fixed (iOS) */ } if (i >= steps) end(); }, 100);
+}
 /** For tests: what is playing now. */
-export const soundState = () => ({ unlocked, on: isOn(), playing: playing(), loops: [...running.keys()], context: ctx?.state ?? 'none', played: [...played], coach: levels.coach });
+export const soundState = () => ({ unlocked, on: isOn(), playing: playing(), loops: [...running.keys()], context: ctx?.state ?? 'none', played: [...played], coach: levels.coach, song: songState });
+/** The credits song is playing (the roll shows "Now playing" and the lyrics only then). */
+export const songPlaying = () => songState === 'playing';

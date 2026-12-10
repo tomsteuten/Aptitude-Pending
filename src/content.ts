@@ -748,3 +748,82 @@ export const summaryScreens: Record<string, string> = {
   's3-brief': 'Assignment 3 brief', 's3-records': 'Coordinator records', 's3-record': 'Record check', 's3-call': 'Missed call', 's3-end': 'Own record',
   's4-final': 'Departure', truth: 'The truth', epilogue: 'The next morning',
 };
+
+// ---- v2 phase 6b: the ending, D then F (docs/stage-4.md#phase-6b-the-ending-d-then-f) ------------------------------
+/** The morning after: the notice, the voicemail "from" the contact, one call, and the outages rolling as credits.
+ * Player-entered text (`name`, `contact`) arrives here unescaped; callers escape it for HTML. */
+export const finale = {
+  notice: {
+    title: 'Notice of a cyber security incident',
+    from: 'Northgate Services · Privacy',
+    time: '07:40',
+    opening: (date: string) => `On ${date} we identified unauthorised access to the system that holds candidate applications. The incident has been contained.`,
+    listTitle: 'Information that may have been accessed:',
+    name: (name: string) => name ? `your name (${name})` : 'your name, if you gave one',
+    contact: (contact: { name: string; relationship: string } | null) => contact ? `your emergency contact (${contact.name}, ${contact.relationship.toLowerCase()})` : 'your emergency contact, if you gave one',
+    signature: (resubmitted: boolean) => `your signature. It was last used at 06:13${resubmitted ? ', on a resubmitted allocation' : ''}.`,
+    responses: 'your responses to the assessment',
+    misuse: 'We have no evidence that this information has been misused. Responses recorded before the incident remain applied.',
+    advice: 'If someone contacts you claiming to be your emergency contact, or to act on their behalf, do not act on their instructions. Contact them on a number you already know.',
+    reference: 'Reference INC-15-0418',
+    /** In the bell and its toast. */
+    noteLine: 'Northgate Services · Privacy',
+  },
+  voicemail: {
+    time: '07:52',
+    missed: (contact: string | null) => `Missed call · ${contact ?? 'Unknown number'}`,
+    label: 'Voicemail',
+    length: (len: string) => `Voicemail · ${len}`,
+    transcribed: 'transcribed automatically',
+    player: (contact: string | null) => `Voicemail from ${contact ?? 'an unknown number'}`,
+    transcript: 'Transcript',
+    words: "It's me. I can't talk long. Whatever they send you this morning, it isn't true. I'm still here. Don't call this number back.",
+  },
+  call: {
+    button: (contact: string | null) => contact ? `Call ${contact}` : 'Call back',
+    calling: (contact: string | null) => contact ? `Calling ${contact}…` : 'Calling back…',
+    operator: 'The number you have called is not connected. Please check the number and try again.',
+    log: (contact: string | null) => contact ? `Call to ${contact}: not connected.` : 'Call back: not connected.',
+  },
+  banner: 'Some features are temporarily unavailable. Your responses have been saved.',
+  /** The header pill from the end of the call. */
+  next: { departs: 'Intake 16 coach departs', short: 'Departs', spoken: 'Intake 16 coach departs: no time given.' },
+  roll: {
+    label: 'Credits',
+    intake: 'Intake 15',
+    departed: (n: number) => `Departed 05:40 · ${n} boarded`,
+    notDeparted: 'Did not depart · 30 remained in the registration hall',
+    remained: 'remained',
+    didNotBoard: 'did not board',
+    reserved: `Reserved · Coordinator ${candidateId}`,
+    contactTitle: 'Emergency contact',
+    contactLine: (contact: string | null) => `${contact ?? 'None given'} · Number not connected`,
+    morning: 'This morning',
+    outages: [
+      ['07:58', 'Your phone network', 'Calls to emergency services are not affected.'],
+      ['08:03', 'Harbour Bank', 'Some services are unavailable. Your money is safe.'],
+      ['08:11', 'Northgate Hospital', 'Planned procedures today are postponed. Please do not attend unless contacted.'],
+      ['08:17', 'Northgate Water', 'Supply is not affected. Please do not call this number.'],
+      ['08:24', 'Northgate Schools', 'Classes will continue as normal until further notice.'],
+      ['08:30', 'Your phone network', 'Some calls may not connect.'],
+      ['08:36', 'Northgate Services', 'Registration hall: please remain where you are.'],
+      ['08:41', 'Northgate Services', 'Some features are temporarily unavailable. Your responses have been saved.'],
+    ] as [string, string, string][],
+    skip: 'Skip credits',
+    play: 'Play credits',
+    again: 'Play credits again',
+    nowPlaying: 'Now playing: Your Responses Have Been Saved',
+    lyrics: 'Lyrics',
+  },
+  last: 'Intake 16 applications are now open.',
+  /** The song's words, without Suno's section tags (docs/ending-options.md#7-the-song-your-responses-have-been-saved). */
+  lyrics: [
+    ['The lights are on in the registration hall,', 'the chairs are stacked in rows along the wall.', 'You filled in every box and signed your name,', 'and darling, we applied them all the same.'],
+    ['Your responses have been saved,', 'your place is being held.', "There's no evidence of misuse,", 'as far as we can tell.', 'Please remain where you are,', 'somebody will call.', 'Your responses have been saved,', 'and that is all.'],
+    ['The coach was waiting there at twenty to six,', 'with every seat in order, every name you picked.', 'The morning came in quiet, came in grey,', 'and someone signed for you along the way.'],
+    ['Your responses have been saved,', 'your place is being held.', "There's no evidence of misuse,", 'as far as we can tell.', 'Please remain where you are,', 'somebody will call.', 'Your responses have been saved,', 'and that is all.'],
+    ['The bank says sorry, all the lines are down,', 'the hospital is closed to all the town.', "The phone rings out for someone who's not there.", 'We thank you for your patience and your care.'],
+    ['Your responses have been saved,', 'your seat is held for you.', "We'll let you know when things are back,", "there's nothing you need do.", 'Please remain where you are,', "we'll call you by your name.", 'Your responses have been saved,', 'all the same.'],
+    ['(ooh, ooh)', 'All the same.'],
+  ],
+};

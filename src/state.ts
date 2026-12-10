@@ -2,8 +2,8 @@
 import { details, aboutQuestions, contactMax, example, items, recordedChoice, cardRecorded, bedCount, applicants, elleryIndex, type ItemId } from './content';
 import { validSignature, type Signature } from './signature';
 
-export const saveVersion = 34;
-export const storageKey = 'aptitude-pending:v34';
+export const saveVersion = 35;
+export const storageKey = 'aptitude-pending:v35';
 export const stage1Screens = ['posting', 'about', 'example', 'avail', 'judge', 'choice', 'receipt', 'rota', 'criterion', 'm1', 'news', 'm2', 'tile', 'm3', 'status', 'offer', 'assignment', 'returned', 'withdrawn'] as const;
 export const stage2Screens = ['s2-brief', 's2-messages', 's2-timetable', 's2-board', 's2-end'] as const;
 export const stage3Screens = ['s3-brief', 's3-records', 's3-record', 's3-call', 's3-end'] as const;
@@ -57,8 +57,9 @@ export type Event =
   | { type: 'departure'; at: number; from: number; to: number; reason: 'stage' | 'away' | 'sharp'; stage: number | null }
   // Stage 2 (prototype 10). Each stage's events follow its 'stage' event; a replay adds another.
   /** 'approved': the player approved this attempt's submitted allocation (since prototype 18), completing Stage 2. */
-  /** 'truth' (v2 phase 4): the contact's words opened, after an ending. */
-  | { type: 'auto' | 'approved' | 'epilogue' | 'truth'; at: number }
+  /** 'truth' (v2 phase 4): the contact's words opened, after an ending. Phase 6b, on the next morning: 'called', the call to the
+   * contact made (recorded when the operator's message ends); 'credits', the credits roll shown. */
+  | { type: 'auto' | 'approved' | 'epilogue' | 'truth' | 'called' | 'credits'; at: number }
   | { type: 'stage'; at: number; stage: 2 | 3 | 4; replay: boolean }
   /** `seenAt`: when the player first pointed at or focused a reply button; the applicant saw the reply from then. */
   | { type: 'replied'; at: number; from: number; chose: boolean; seenAt: number }
@@ -98,7 +99,7 @@ export type Notice = { kind: 'changed'; item: ItemId } | { kind: 'considered'; i
   | { kind: 'away'; duration: number; moved: [number, number] | null };
 
 export interface State {
-  version: 34;
+  version: 35;
   screen: Screen;
   name: string;
   /** The emergency contact's first name, as typed on About you (v2). */
@@ -133,7 +134,7 @@ export interface State {
 export const maxVisits = 400;
 
 export const initial = (now: number): State => ({
-  version: 34, screen: 'posting', name: '', contact: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], noticed: [], response: null, events: [], visits: [['posting', now]],
+  version: 35, screen: 'posting', name: '', contact: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], noticed: [], response: null, events: [], visits: [['posting', now]],
 });
 
 export type Action =
@@ -144,7 +145,7 @@ export type Action =
   | { type: 'example'; value: number }
   | { type: 'answer'; value: number; now: number }
   | { type: 'next'; now: number; considered?: { option: number; ms: number } | null }
-  | { type: 'accept' | 'decline' | 'confirm' | 'withdraw' | 'resume' | 'hidden' | 'comment' | 'second-window' | 'leave-epilogue' | 'begin' | 'truth' | 'epilogue' | 'not-applied'; now: number }
+  | { type: 'accept' | 'decline' | 'confirm' | 'withdraw' | 'resume' | 'hidden' | 'comment' | 'second-window' | 'leave-epilogue' | 'begin' | 'truth' | 'epilogue' | 'not-applied' | 'call' | 'credits'; now: number }
   | { type: 'respond'; response: Signature | null }
   | { type: 'final'; now: number; ending: FinalEnding; to?: number }
   | { type: 'visible'; now: number }
@@ -402,6 +403,15 @@ export function truthSeen(s: State): boolean {
   const end = endedAt(s);
   return end !== null && s.events.some(e => e.type === 'truth' && e.at >= end);
 }
+// ---- Phase 6b: the ending (docs/stage-4.md#phase-6b-the-ending-d-then-f) ----------------------------------------------
+const sinceEnd = (s: State, type: 'called' | 'credits') => { const end = endedAt(s); return end !== null && s.events.some(e => e.type === type && e.at >= end); };
+/** The player called their contact (or called back) from the next morning: once, after the operator's message. */
+export const called = (s: State) => sinceEnd(s, 'called');
+/** The credits roll has been shown since the call. */
+export const creditsShown = (s: State) => sinceEnd(s, 'credits');
+/** The next morning's times, after Intake 15's departure at 05:40: the notice at 07:40, the voicemail at 07:52. */
+export const noticeAt = (end: number) => departedAt(end) + 120 * 60_000;
+export const contactVoicemailAt = (end: number) => departedAt(end) + 132 * 60_000;
 /** The arrival's time: 05:52, after Intake 15's departure at 05:40. */
 export const arrivalAt = (end: number) => departedAt(end) + 12 * 60_000;
 /** Item 03 as the player selected it: 0 M. Haddad, 1 J. Okonkwo, 2 Neither, 3 Refer. */
@@ -450,6 +460,8 @@ function step(s: State, a: Action): State {
       if (truthAvailable(s) || epilogueSeen(s)) return s;
       return { ...s, screen: 'epilogue', epilogueFrom: s.screen, notice: null, events: [...s.events, { type: 'epilogue', at: Math.max(a.now, end) }] };
     }
+    case 'call': return s.screen === 'epilogue' && !called(s) ? { ...s, events: [...s.events, { type: 'called', at: Math.max(a.now, endedAt(s)!) }] } : s;
+    case 'credits': return s.screen === 'epilogue' && called(s) && !creditsShown(s) ? { ...s, events: [...s.events, { type: 'credits', at: Math.max(a.now, endedAt(s)!) }] } : s;
     case 'leave-epilogue': return afterEnding(s) && s.epilogueFrom ? { ...s, screen: s.epilogueFrom, epilogueFrom: null } : s;
     case 'about': {
       const q = aboutQuestions.find(d => d.id === a.id);
@@ -649,7 +661,7 @@ function validEvent(e: unknown): boolean {
     case 'away': return typeof x.duration === 'number' && x.duration > 0;
     case 'offer': return typeof x.accepted === 'boolean';
     case 'example': case 'status': case 'confirmed': case 'withdrawn': case 'resumed': case 'next-candidate': case 'second-window': return true;
-    case 'auto': case 'approved': case 'epilogue': case 'truth': return true;
+    case 'auto': case 'approved': case 'epilogue': case 'truth': case 'called': case 'credits': return true;
     case 'departure': return isTime(x.from) && isTime(x.to) && (x.to as number) < (x.from as number) && (x.reason === 'stage' ? isIndex(x.stage, 6) : x.reason === 'sharp' ? x.stage === 3 : x.reason === 'away' && x.stage === null);
     case 'stage': return (x.stage === 2 || x.stage === 3 || (x.stage === 4 && x.replay === false)) && typeof x.replay === 'boolean';
     case 'final': return finalEndings.includes(x.ending as FinalEnding)
@@ -728,6 +740,12 @@ export function restore(raw: string | null, now: number): State {
     // The truth and the epilogue are shown only after an ending, and only once recorded; the next morning follows the truth when there is one.
     if (s.screen === 'truth' && (endedAt(s) === null || !truthAvailable(s) || !truthSeen(s))) return fresh;
     if (s.screen === 'epilogue' && (endedAt(s) === null || !epilogueSeen(s) || (truthAvailable(s) && !truthSeen(s)))) return fresh;
+    // Phase 6b: one call, from the next morning, then at most one credits roll after it.
+    const index = (t: Event['type']) => s.events.findIndex(e => e.type === t);
+    const many = (t: Event['type']) => s.events.filter(e => e.type === t).length > 1;
+    if (many('called') || many('credits') || (index('credits') >= 0 && !(index('called') >= 0 && index('called') < index('credits')))) return fresh;
+    if (index('called') >= 0 && (!called(s) || !epilogueSeen(s) || index('called') < index('epilogue'))) return fresh;
+    if (index('credits') >= 0 && !creditsShown(s)) return fresh;
     // Once the truth has been opened, the application cannot be resumed.
     const firstTruth = s.events.findIndex(e => e.type === 'truth');
     if (firstTruth >= 0 && s.events.slice(firstTruth).some(e => e.type === 'resumed')) return fresh;
@@ -840,6 +858,14 @@ export function playtestEnding(now: number, zone: string): State {
   let s = playtestStage3(t, zone, true);
   s = reduce(s, { type: 'begin', now: t });
   return reduce(s, { type: 'final', now: t, ending: 'coordinator' });
+}
+
+/** Playtest switch (`?t=credits`): the next morning with the call made and the roll ready, after `from`'s ending (or the
+ * Coordinator ending, seat kept, when there is none). */
+export function playtestCredits(now: number, zone: string, from: State): State {
+  let s = endedAt(from) === null ? playtestEnding(now, zone) : from;
+  if (s.screen !== 'epilogue') { s = reduce(s, { type: 'truth', now }); s = reduce(s, { type: 'epilogue', now }); }
+  return reduce(s, { type: 'call', now });
 }
 
 export const truthEndings = ['coordinator', 'released', 'exchange', 'exchange-ellery', 'unapplied', 'withdraw', 'withdraw-early', 'withdraw-application'] as const;

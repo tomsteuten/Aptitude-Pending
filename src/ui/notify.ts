@@ -1,7 +1,7 @@
 // Notifications: the bell and its list, and toasts. Derived from the event log; only stings and direct messages notify.
 // Stings toast when they happen; messages that arrive while the player is looking at them are listed already read.
-import { ui, cliffhanger, epilogue, senderNames, watcherMessage, voicemail, reviewNote, applicants, notifiedLine, arrival, truth } from '../content';
-import { offerOutcome, notPlaced, endedAt, truthAvailable, newsMethod, arrivalAt, emergencyContact, type State } from '../state';
+import { ui, cliffhanger, epilogue, senderNames, watcherMessage, voicemail, reviewNote, applicants, notifiedLine, arrival, truth, finale } from '../content';
+import { offerOutcome, notPlaced, endedAt, truthAvailable, newsMethod, arrivalAt, emergencyContact, noticeAt, contactVoicemailAt, type State } from '../state';
 import { ellerysLine, chosenName } from '../stages/epilogue';
 import { hhmm, escape } from '../ui';
 import { reducedMotion } from './motion';
@@ -34,6 +34,11 @@ export function notifications(s: State): Note[] {
       const chosen = chosenName(s);
       if (chosen) note('ch', { title: epilogue.chosenFrom(chosen), line: epilogue.chosenLine, toast: false });
       note('ep', { title: epilogue.from, line: ellerysLine(s), toast: false });
+      // Phase 6b: the notice (07:40, unread, with a toast) and the voicemail "from" the contact (07:52, listed read).
+      if (end !== null) {
+        out.push({ id: `in-${noticeAt(end)}`, at: noticeAt(end), title: finale.notice.title, line: finale.notice.noteLine, toast: true });
+        out.push({ id: `cv-${contactVoicemailAt(end)}`, at: contactVoicemailAt(end), title: finale.voicemail.missed(emergencyContact(s)?.name ?? null), line: finale.voicemail.label, toast: false });
+      }
     }
   }
   return out.reverse();

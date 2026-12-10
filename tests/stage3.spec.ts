@@ -1,9 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
+import { throughTheEnding } from './ending';
 import AxeBuilder from '@axe-core/playwright';
 
 // Stage 3, the night shift (prototype 17: the audit and pre-departure checks merged), and the epilogue that follows it.
 // Wording in docs/stage-3.md.
-const key = 'aptitude-pending:v34';
+const key = 'aptitude-pending:v35';
 const feed = (page: Page) => page.locator('#feed');
 const departure = (page: Page) => page.locator('#dep-board');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -382,6 +383,7 @@ test('withdrawing in Stage 3 is an ending: the contact gets in touch, then the n
   await heading(page, 'The next morning');
   // v2: the seat is released to the next applicant, and Ellery takes a seat that costs no one else theirs.
   await expect(page.locator('#ellery-message q')).toHaveText("They gave me your place. I'm going. My neighbour has the bees. I'm sorry it was yours.");
+  await throughTheEnding(page);
   await page.getByRole('button', { name: 'View your application' }).click();
   await heading(page, 'Application withdrawn');
   await expect(page.getByRole('button', { name: 'Resume application' })).toHaveCount(0);
