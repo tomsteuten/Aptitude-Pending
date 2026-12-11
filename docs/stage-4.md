@@ -942,3 +942,14 @@ Pressing it (or the toast, or the bell's item) opens the news, and that press st
 ### For the build session
 
 Wording above is approved. Tests to change or add: the call no longer opens the news; the toast, the bell item and the page button each open it, by keyboard too; the top story is on screen at the first frame (desktop and 390×844); the order (top story, timeline, *Earlier: overnight*, passenger line, advert); the 08:41 line; the collapsed passenger list (closed in the moving news, opens on the still page, Unapplied's *30 remained*); no Pause, Lyrics or Apply in the bar; Close and Esc land on the last line; the bar is one short row on a phone; reload before and during; reduced motion. Remove the Pause tests. Update `tests/ending.ts` (`throughTheEnding`: Call, then *Read Northgate Today*, then Esc).
+
+### Built in phase 6g (12 December 2026)
+
+Decisions made while building, none of them wording:
+
+- **The Breaking toast** carries one button, *Read Northgate Today*, which opens the news, as the page's button does. In the bell, the item's title is the button. It stays unread in the bell until the news has been opened (other notifications are read once their toast has shown); opening the news clears the toast and closes the bell.
+- **The page redraws when the call ends**, so the banner, the call's result and *Read Northgate Today* appear together; the button takes focus.
+- **The moving news starts with the top story at the top of the view** and moves up its own height over the 2½ minutes; the alerts still break in when they reach 60% of the way down the view.
+- **The passenger list** is one line in the moving news. On the page afterwards, and in the still news under reduced motion, it is a disclosure (closed) that opens to every name.
+- **The lyrics** are a disclosure inside the song's line of the small credits on the page.
+- Save unchanged (`v36`): the Breaking notification's id has the existing form, so no new stored field.
