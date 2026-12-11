@@ -782,7 +782,9 @@ export const summaryScreens: Record<string, string> = {
 /** The morning after: the notice, the voicemail "from" the contact, one call, and the morning news (phase 6e).
  * Player-entered text (`name`, `contact`) arrives here unescaped; callers escape it for HTML. */
 /** A headline: the small line above it (a time where there is one, and a section), then the headline. */
-const headline = (small: string, text: string): [string, string] => [small, text];
+const headline = (small: string, text: string, more?: string): Headline => more ? [small, text, more] : [small, text];
+/** The small line, the headline, and (phase 6f) an optional line under it. */
+export type Headline = [string, string] | [string, string, string];
 export const finale = {
   notice: {
     title: 'Notice of a cyber security incident',
@@ -821,51 +823,70 @@ export const finale = {
   /** The header pill from the end of the call. */
   next: { departs: 'Intake 16 coach departs', short: 'Departs', spoken: 'Intake 16 coach departs: no time given.' },
   roll: {
-    /** Phase 6e: the roll is a news bulletin from a fictional local outlet (docs/stage-4.md#phase-6e-the-morning-news). */
+    /** Phase 6e: the roll is a news bulletin from a fictional local outlet (docs/stage-4.md#phase-6e-the-morning-news).
+     * Phase 6f: one timeline that gets worse as it goes, with two of Northgate's own alerts
+     * (docs/stage-4.md#phase-6f-draft-the-morning-news-harder). */
     label: 'Northgate Today',
     dateline: (date: string) => `${date} · This morning`,
-    headlinesTitle: 'Headlines',
+    updating: 'Updated as it happens',
+    overnightTitle: 'Overnight',
     intakeTitle: 'Intake 15 · passenger list',
+    morningTitle: 'This morning',
     departed: (n: number) => `Departed 05:40 · ${n} boarded`,
     notDeparted: 'Did not depart · 30 remained in the registration hall',
     remained: 'remained',
     didNotBoard: 'did not board',
     reserved: `Reserved · Coordinator ${candidateId}`,
-    morning: 'Also this morning',
-    outages: [
-      ['07:58', 'Your phone network', 'Calls to emergency services are not affected.'],
-      ['08:00', 'Colesworths', 'Colesworths Plus is unavailable. Your points are safe.'],
-      ['08:03', 'Harbour Bank', 'Some services are unavailable. Your money is safe.'],
-      ['08:07', 'Northgate Pharmacy', 'Repeat prescriptions are delayed.'],
-      ['08:11', 'Northgate Hospital', 'Planned procedures today are postponed. Please do not attend unless contacted.'],
-      ['08:14', 'Northgate Traffic Control', 'Some signals are not in operation.'],
-      ['08:17', 'Northgate Water', 'Supply is not affected. Please do not call this number.'],
-      ['08:20', 'Northgate Fuel', 'Card payments are unavailable at some sites.'],
-      ['08:24', 'Northgate Schools', 'Classes will continue as normal until further notice.'],
-      ['08:30', 'Your phone network', 'Some calls may not connect.'],
-      ['08:33', 'Northgate Radio', 'Normal programmes will resume shortly.'],
-      ['08:36', 'Northgate Services', 'Registration hall: please remain where you are.'],
-      ['08:41', 'Northgate Services', 'Some features are temporarily unavailable. Your responses have been saved.'],
-    ] as [string, string, string][],
-    /** The headlines, by what happened in this run. Player-entered text arrives unescaped; the caller escapes it. */
+    /** The night, by what happened in this run. Player-entered text arrives unescaped; the caller escapes it. */
     news: {
       departed: (n: number) => headline('05:40 · Transport', `Intake 15 left at 05:40 with ${n} aboard.`),
-      notDeparted: headline('05:40 · Transport', 'Intake 15 did not leave. 30 applicants are still in the registration hall.'),
+      notDeparted: headline('05:40 · Transport', 'Intake 15 did not leave. 30 applicants spent the night in the registration hall.'),
       seatKept: headline('05:40 · Transport', 'One seat was left empty. It was reserved for a coordinator.'),
       seatTaken: (taker: string) => headline('05:40 · Transport', `${taker} was given a coordinator's seat.`),
-      signature: (resubmitted: boolean) => headline('06:13 · Services', `Coordinator ${candidateId}'s signature was used at 06:13${resubmitted ? ', on a resubmitted allocation' : ''}.`),
-      incident: headline('07:40 · Services', 'Northgate Services reports a cyber security incident.'),
-      colesworths: headline('08:00 · Business', 'Colesworths confirms rewards data was accessed.'),
-      haddad: headline('Registration hall', 'Two children were not on the transport list.'),
-      bank: headline('08:03 · Business', 'Harbour Bank: some services are unavailable.'),
-      approvedBy: (name: string) => headline('Services', name ? `A coordinator named ${name} approved the allocation.` : `Coordinator ${candidateId} approved the allocation.`),
-      hospital: headline('08:11 · Health', 'Hospital postpones planned procedures.'),
-      ellery: headline('Community', 'R. Ellery stayed. Someone is feeding the bees.'),
-      signals: headline('08:14 · Transport', 'Some traffic signals are not working.'),
-      contact: (contact: string | null) => headline('08:30 · Phones', contact ? `Calls to ${contact} are not connecting.` : 'Phone networks: some calls may not connect.'),
-      hall: headline('08:36 · Services', 'Registration hall: applicants asked to remain where they are.'),
+      approvedBy: (name: string) => headline('Last night · Services', name ? `A coordinator named ${name} approved the allocation.` : `Coordinator ${candidateId} approved the allocation.`),
+      haddad: headline('Last night · Registration hall', 'Two children were not on the transport list.'),
     },
-    advert: { label: 'Advertisement', title: 'Northgate Services is hiring.', text: 'Allocation coordinators. No experience needed. Coordinators are not subject to allocation.' },
+    /** This morning, 07:40 to 10:20, in order. Each item is a headline (with an optional line under it) or one of the two
+     * alerts, which break in where they stand. */
+    morning: {
+      incident: headline('07:40 · Services', 'Northgate Services reports a cyber security incident.', 'Candidate records were accessed.'),
+      emergencyCalls: headline('07:58 · Phones', 'Calls to emergency services are not affected, says your phone network.'),
+      colesworths: headline('08:00 · Business', 'Colesworths confirms rewards data was accessed.', 'Household details for every member may have been taken.'),
+      bankSafe: headline('08:03 · Business', 'Harbour Bank: "Your money is safe."'),
+      hospital: headline('08:11 · Health', 'Northgate Hospital postpones planned procedures.'),
+      signals: headline('08:14 · Transport', 'Some traffic signals are not working.'),
+      fuel: headline('08:20 · Business', 'Northgate Fuel: cash only.', 'Queues at every site since 06:00.'),
+      contact: (contact: string | null) => headline('08:30 · Phones', contact ? `Calls to ${contact} are not connecting.` : 'Some calls are not connecting.'),
+      radio: headline('08:33 · Northgate', 'Northgate Radio is off air.'),
+      attacks: headline('08:41 · Northgate', 'Cyber attacks hit Harbour Bank, Northgate Hospital, Northgate Water and the phone networks.',
+        'No one has claimed responsibility. Officials cannot confirm they still control their own systems.'),
+      cash: headline('09:05 · Advice', 'Keep cash at home. Fill containers with water now.'),
+      water: headline('09:08 · Health', 'Northgate Water: do not drink tap water until further notice.'),
+      deaths: headline('09:10 · Transport', 'Three dead after traffic signals fail on Harbour Road.'),
+      bankCorrection: headline('09:20 · Correction', 'Harbour Bank now says balances cannot be confirmed.', 'Its statement at 08:03 has been withdrawn.'),
+      noOwner: headline('09:31 · Business', 'Thousands of Harbour Bank accounts show no owner.'),
+      pharmacy: headline('09:34 · Health', 'Northgate Pharmacy cannot match prescriptions to patients.'),
+      patient: headline('09:40 · Health', 'A patient at Northgate Hospital has died after their records could not be found.'),
+      register: headline('09:46 · Services', 'Residents who cannot prove who they are are asked to register at Northgate Services.'),
+      applications: (full: boolean) => headline('09:50 · Services', 'Northgate Services has received 4,000 applications since 07:00.', full ? 'The registration hall is full.' : undefined),
+      voices: headline('09:58 · Advice', 'Do not trust calls or messages from family members\' numbers.', 'Voices can be copied.'),
+      intake13: headline('10:00 · Community', 'Families of Intake 13 have had no contact since departure.'),
+      ellery: headline('10:02 · Community', 'R. Ellery stayed. Someone is feeding the bees.'),
+      everywhere: headline('10:12 · Northgate', 'The same outages are reported in every town Northgate Today can reach.', 'Northgate Today cannot reach national news.'),
+      saved: headline('10:16 · Services', 'Northgate Services: Some features are temporarily unavailable. Your responses have been saved.'),
+      offAir: headline('10:20 · Northgate Today', 'Northgate Today is going off air.', 'Last updated 10:20.'),
+    },
+    /** Northgate's own emergency alerts. They break into the bulletin with a tone over the song (docs/sound.md). */
+    alerts: {
+      travel: { head: 'Northgate emergency alert · 08:52', title: 'Do not travel. Remain where you are.', text: 'Call emergency services only if a life is at risk. Calls may not connect.' },
+      signature: (name: string, resubmitted: boolean) => ({
+        head: `Alert for ${name ? name : `Coordinator ${candidateId}`} · 10:07`,
+        title: `Your signature was used at 06:13${resubmitted ? ', on a resubmitted allocation' : ''}.`,
+        text: 'If this was not you, there is no one to report it to.',
+      }),
+    },
+    advert: { label: 'Advertisement', updated: 'Updated 11:40', title: 'Northgate Services is hiring.', text: 'Allocation coordinators. No experience needed. Coordinators are not subject to allocation.',
+      open: 'Intake 16 applications are now open.' },
     madeBy: ['Aptitude Pending', 'A game by Tom', 'Song: <cite>Your Responses Have Been Saved</cite>, made with Suno', 'Voices and sound effects made with ElevenLabs',
       'Faces are AI-generated; the people are fictional', 'Northgate, its services, Harbour Bank and Colesworths are fictional'],
     apply: 'Apply for Intake 16 →',

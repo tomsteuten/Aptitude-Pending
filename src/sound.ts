@@ -206,8 +206,8 @@ export function startSong(fromTop = true): Promise<boolean> {
   if (!song || !isOn()) return Promise.resolve(false);
   clearInterval(fadeTimer);
   songState = 'playing';
-  if (fromTop) { try { song.currentTime = 0; } catch { /* not seekable yet */ } }
-  song.muted = false; song.volume = songLevel;
+  if (fromTop) { songTarget = songLevel; try { song.currentTime = 0; } catch { /* not seekable yet */ } }
+  song.muted = false; setVolume(song, songTarget);
   if (hidden) return Promise.resolve(true);
   const s = song;
   return s.play().then(() => true, (e: unknown) => {
@@ -219,14 +219,59 @@ export function startSong(fromTop = true): Promise<boolean> {
 /** Fade the song out over `ms`, then stop it. With no fade, it stops at once. */
 export function stopSong(ms = 0) {
   clearInterval(fadeTimer);
-  if (song && songState === 'paused') { song.pause(); song.volume = songLevel; songState = 'stopped'; return; }
+  if (song && songState === 'paused') { song.pause(); setVolume(song, songLevel); songTarget = songLevel; songState = 'stopped'; return; }
   if (!song || songState !== 'playing') { if (songState === 'primed' || songState === 'blocked') songState = 'stopped'; return; }
-  const s = song, steps = Math.max(1, Math.round(ms / 100));
-  let i = 0;
-  const end = () => { clearInterval(fadeTimer); s.pause(); s.volume = songLevel; songState = 'stopped'; };
+  const s = song;
+  const end = () => { clearInterval(fadeTimer); s.pause(); setVolume(s, songLevel); songTarget = songLevel; songState = 'stopped'; };
   if (!ms) { end(); return; }
-  fadeTimer = window.setInterval(() => { i++; try { s.volume = Math.max(0, songLevel * (1 - i / steps)); } catch { /* volume is fixed (iOS) */ } if (i >= steps) end(); }, 100);
+  ramp(s, 0, ms, end);
 }
+/** Phase 6f: the level the song plays at now (0 to 1 of the device volume), for tests and for Resume. */
+let songTarget = songLevel;
+function setVolume(s: HTMLAudioElement, v: number) { try { s.volume = Math.max(0, Math.min(1, v)); } catch { /* volume is fixed (iOS) */ } }
+/** Move the song's volume to `to` over `ms` in steps of 100 ms, then call `done`. */
+function ramp(s: HTMLAudioElement, to: number, ms: number, done?: () => void) {
+  clearInterval(fadeTimer);
+  const from = s.volume, steps = Math.max(1, Math.round(ms / 100));
+  let i = 0;
+  if (!ms) { setVolume(s, to); done?.(); return; }
+  fadeTimer = window.setInterval(() => { i++; setVolume(s, from + (to - from) * (i / steps)); if (i >= steps) { clearInterval(fadeTimer); done?.(); } }, 100);
+}
+/** Phase 6f: an alert breaks in. The song cuts out for the tone (0), then comes back at `level` of its full volume, over
+ * `ms`. With the song not playing, only the level it will resume at changes. */
+export function setSongLevel(level: number, ms = 0) {
+  songTarget = songLevel * level;
+  if (!song || songState !== 'playing') return;
+  ramp(song, songTarget, ms);
+}
+/** The song's level now, as a share of its full volume (tests). */
+export const songLevelNow = () => song && songState === 'playing' ? Math.round((song.volume / songLevel) * 100) / 100 : Math.round((songTarget / songLevel) * 100) / 100;
+
+/** Phase 6f: Northgate's alert tone, made in the browser like the call's rings (no file). Deliberately harsh: a square
+ * wave stepping between two pitches, three bursts. Northgate's own sound, not a copy of a real alert system. Returns how
+ * long it lasts, in ms, or 0 when nothing plays (sound off, not yet allowed, or the tab hidden). */
+export const alertToneMs = 2700;
+export function alertTone(): number {
+  if (!playing() || hidden) return 0;
+  const c = context(); if (!c || !master) return 0;
+  played.push('alert');
+  const g = c.createGain(); g.gain.value = 0; g.connect(master);
+  const o = c.createOscillator(); o.type = 'square'; o.connect(g);
+  const t0 = c.currentTime + 0.05;
+  for (let i = 0; i < 3; i++) {
+    const t = t0 + i * 0.9;
+    o.frequency.setValueAtTime(1180, t); o.frequency.setValueAtTime(880, t + 0.3);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09, t + 0.02);
+    g.gain.setValueAtTime(0.09, t + 0.58); g.gain.linearRampToValueAtTime(0, t + 0.6);
+  }
+  const end = t0 + 2.7;
+  o.start(t0); o.stop(end); o.onended = () => { o.disconnect(); g.disconnect(); if (tone === o) tone = null; };
+  tone = o;
+  return alertToneMs;
+}
+let tone: OscillatorNode | null = null;
+/** Stop an alert tone that is still sounding (Pause, or the bulletin closing). */
+export function stopAlertTone() { if (tone) { try { tone.stop(); } catch { /* already stopped */ } tone = null; } }
 /** Phase 6e: the bulletin's Pause stops the song where it is; Resume carries on from there. */
 export function pauseSong() {
   clearInterval(fadeTimer);
@@ -238,7 +283,7 @@ export function resumeSong(): Promise<boolean> {
   return startSong(false);
 }
 /** For tests: what is playing now. */
-export const soundState = () => ({ unlocked, on: isOn(), playing: playing(), loops: [...running.keys()], context: ctx?.state ?? 'none', played: [...played], coach: levels.coach, song: songState });
+export const soundState = () => ({ unlocked, on: isOn(), playing: playing(), loops: [...running.keys()], context: ctx?.state ?? 'none', played: [...played], coach: levels.coach, song: songState, songLevel: songLevelNow() });
 /** The credits song is playing (the roll shows "Now playing" and the lyrics only then). */
 export const songPlaying = () => songState === 'playing';
 /** The song is wanted for the roll: primed or playing (sound is on and the press fetched it). */

@@ -20,7 +20,7 @@ import { stage2, bindStage2 } from './stages/stage2';
 import { stage3 } from './stages/stage3';
 import { stage4, bindStage4, refreshResponse, responseStroke } from './stages/stage4';
 import { truthStage, revealOnOpen } from './stages/truth';
-import { epilogueStage } from './stages/epilogue';
+import { epilogueStage, rollCues } from './stages/epilogue';
 import type { Context, Stage } from './stages/types';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -422,7 +422,7 @@ function resumeSound() {
 }
 addEventListener('pointerdown', resumeSound);
 addEventListener('keydown', resumeSound);
-if (import.meta.env.DEV) (window as unknown as { __sound: typeof soundState }).__sound = soundState;
+if (import.meta.env.DEV) Object.assign(window, { __sound: soundState, __rollCues: rollCues });
 
 console.info(consoleLine);
 document.title = titles.normal;

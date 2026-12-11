@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { throughTheEnding } from './ending';
 
-// v2 phase 6b: the ending, D then F. Wording in docs/stage-4.md#phase-6b-the-ending-d-then-f.
+// v2 phase 6b: the ending, D then F. Wording in docs/stage-4.md#phase-6b-the-ending-d-then-f (the morning news: news.spec.ts).
 const key = 'aptitude-pending:v36';
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 const roll = (page: Page) => page.getByRole('dialog', { name: 'Northgate Today' });
@@ -130,11 +130,11 @@ test('the call, by keyboard: ringing, the operator, then the banner, the header,
   await heading(page, 'Final allocation');
 });
 
-test('the roll lists the approved beds and the outages, then the last line; Esc skips it', async ({ page }) => {
+test('the roll lists the approved beds and the morning, then the last line; Esc skips it', async ({ page }) => {
   await toMorning(page);
   await call(page);
   await expect(roll(page).locator('#roll-title')).toHaveText('Northgate Today');
-  await expect(roll(page).locator('.roll-bar .dateline')).toHaveText(/^\w{3} \d{1,2} \w{3} · This morning$/);
+  await expect(roll(page).locator('.roll-bar .dateline')).toHaveText(/^\w{3} \d{1,2} \w{3} · This morning · Updated as it happens$/);
   await expect(roll(page)).toContainText('Now playing: Your Responses Have Been Saved');
   await expect(roll(page).getByText('Lyrics')).toBeVisible();
   await expect(roll(page).locator('.roll-sub').first()).toHaveText('Departed 05:40 · 29 boarded');
@@ -145,18 +145,18 @@ test('the roll lists the approved beds and the outages, then the last line; Esc 
   expect(lines[29]).toBe('C-30 · Reserved · Coordinator 0418');
   await expect(roll(page).locator('.advert')).toContainText('Northgate Services is hiring.');
   await expect(roll(page).locator('.made-by')).toContainText('Your Responses Have Been Saved');
-  const outages = await roll(page).locator('.outages li').allTextContents();
-  expect(outages).toHaveLength(13);
-  expect(outages[0]).toBe('07:58 · Your phone network Calls to emergency services are not affected.');
-  expect(outages[1]).toBe('08:00 · Colesworths Colesworths Plus is unavailable. Your points are safe.');
-  expect(outages.map(o => o.slice(0, 5))).toEqual([...outages.map(o => o.slice(0, 5))].sort()); // phase 6d: still in time order
-  expect(outages.join(' ')).toContain('Northgate Traffic Control Some signals are not in operation.');
-  expect(outages[12]).toBe('08:41 · Northgate Services Some features are temporarily unavailable. Your responses have been saved.');
+  // Phase 6f: the outages are folded into one timeline, 07:40 to 10:20, with two alerts.
+  await expect(roll(page).locator('.outages')).toHaveCount(0);
+  const morning = roll(page).locator('.this-morning .timeline > li');
+  await expect(morning).toHaveCount(27);
+  await expect(morning.first()).toContainText('07:40 · Services');
+  await expect(morning.last()).toContainText('Northgate Today is going off air.');
+  await expect(roll(page).locator('[data-alert]')).toHaveCount(2);
   await page.keyboard.press('Escape');
   await expect(roll(page)).toHaveCount(0);
   await expect(page.locator('#credits .passengers li')).toHaveCount(30);
-  await expect(page.locator('#credits .outages li')).toHaveCount(13);
-  expect(await page.locator('#credits .headlines li').count()).toBeGreaterThanOrEqual(11);
+  await expect(page.locator('#credits .this-morning .timeline > li')).toHaveCount(27);
+  expect(await page.locator('#credits .headlines li').count()).toBeGreaterThanOrEqual(25);
   await expect(page.locator('#credits')).not.toContainText(/credits/i);
   await expect(page.getByRole('button', { name: 'Read the news again' })).toBeVisible();
 });
@@ -164,7 +164,9 @@ test('the roll lists the approved beds and the outages, then the last line; Esc 
 test('the roll ends by itself, and the last line stands alone', async ({ page }) => {
   await toMorning(page);
   await call(page);
-  await page.clock.runFor(99_000);
+  // Phase 6f: the bulletin runs about 2½ minutes (150 s) from when it opens.
+  const { elapsed } = await page.evaluate(() => (window as unknown as { __rollCues: () => { elapsed: number } }).__rollCues());
+  await page.clock.runFor(149_000 - elapsed);
   await expect(roll(page)).toBeVisible();
   await page.clock.runFor(2000);
   await expect(roll(page)).toHaveCount(0);
@@ -222,7 +224,7 @@ test('a withdrawal on About you: no contact, an unknown number, Call back', asyn
   await page.getByRole('button', { name: 'Call back' }).click();
   await expect(page.locator('#dial')).toContainText('Calling back…');
   await page.clock.runFor(10_000);
-  expect(await news(page)).toContain('Phone networks: some calls may not connect.');
+  expect(await news(page)).toContain('Some calls are not connecting.');
   await expect(page.locator('#feed')).toContainText('Call back: not connected.');
 });
 
@@ -355,7 +357,9 @@ test('sound off: nothing plays or is fetched, and every line is still shown', as
   expect(st.played).not.toContain('ring');
   expect(st.song).toBe('none');
   await expect(roll(page).locator('.now-playing')).toHaveCount(0);
-  await expect(roll(page).locator('.outages li')).toHaveCount(13);
+  await expect(roll(page).locator('.this-morning .headline')).toHaveCount(25);
+  await expect(roll(page).locator('[data-alert]')).toHaveCount(2);
+  expect(st.played).not.toContain('alert');
   await expect(page.locator('#operator')).toBeAttached();
 });
 

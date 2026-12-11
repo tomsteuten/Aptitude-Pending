@@ -37,6 +37,8 @@ Don't relabel it *New game*: that would skip the last line and the player's reco
 
 ## Rules
 
+*Partly superseded (owner, 11 December 2026): advice aimed at the reader, deaths reported plainly, naming the cyber attacks, and Northgate's own emergency alerts are now allowed in the morning news. See [`stage-4.md`](stage-4.md#phase-6f-draft-the-morning-news-harder). Still standing: fictional organisations only, not styled like a real broadcaster, and never saying what the coaches are for or where they go.*
+
 - **The outlet is fictional** and not styled like any real broadcaster: no red banner, no ticker that copies a real channel, no real presenter names. **Nothing styled like an emergency alert.**
 - **Headlines state facts; no advice** (no *"stock up"*, no *"keep cash at home"*).
 - Fictional organisations only: Northgate's own services, Harbour Bank, Colesworths, and the made-up phone network (*"Your phone network"*).

@@ -722,3 +722,175 @@ In this order; a headline whose condition is not met is left out (10 to 13 in a 
 - *"Intake 16 applications are now open."*, the brief's last item, stays only as the last line, after the bulletin, so it is said once; the bulletin's last item is the coordinators advert above, which points at it.
 - The brief's *"Coordinator 0418's signature approved Intake 16 at 06:13"* would explain 06:13, which phase 6b keeps unexplained, so the headline only says the signature was used.
 - The passenger list stays (after the headlines), so the player's results are all still there. The roll's *Emergency contact* block (*{contact} · Number not connected*) becomes the 08:30 headline, so it is said once.
+
+## Phase 6f (draft): the morning news, harder
+
+**Approved by the owner, 11 December 2026 (answers at the end). Built** (save unchanged, `v36`; `package.json` 1.3.0; decisions made while building at the end). It replaces phase 6e's bulletin. It follows the rules the owner changed on 11 December (`CLAUDE.md`, *The morning news can be hard*): the attack is named, deaths are reported plainly, instructions speak straight to the reader, and Northgate's own emergency alerts break in. Still: fictional organisations only, and nothing says the coaches and the attack are one plan.
+
+**The shape.** The night, the passenger list, then one timeline from 07:40 to 10:20 that gets worse as it goes. Reassurances are made early and broken later. Two alerts break in. The outlet goes off air, and the Service's advert, timed after it, is the last thing still updating. Then the line alone in silence. Phase 6e's separate *Also this morning* list is folded into the timeline. Everything that varies by run is marked ⟨…⟩.
+
+### Masthead
+
+> **Northgate Today**
+> {date} · This morning · *Updated as it happens*
+
+### Overnight
+
+> 05:40 · TRANSPORT
+> **Intake 15 left at 05:40 with {n} aboard.**
+> ⟨Unapplied: **Intake 15 did not leave. 30 applicants spent the night in the registration hall.**⟩
+>
+> 05:40 · TRANSPORT
+> ⟨Seat kept: **One seat was left empty. It was reserved for a coordinator.**⟩
+> ⟨Seat taken: **{taker} was given a coordinator's seat.**⟩
+>
+> LAST NIGHT · SERVICES
+> ⟨The player approved an allocation: **A coordinator named {name} approved the allocation.** (No name: **Coordinator 0418 approved the allocation.**)⟩
+>
+> LAST NIGHT · REGISTRATION HALL
+> ⟨M. Haddad still here: **Two children were not on the transport list.**⟩
+
+### Intake 15 · passenger list
+
+As in phase 6e (every bed, in order), scrolling past like a list of names, with the song still at full volume.
+
+### This morning
+
+> 07:40 · SERVICES
+> **Northgate Services reports a cyber security incident.** Candidate records were accessed.
+>
+> 07:58 · PHONES
+> **Calls to emergency services are not affected, says your phone network.**
+>
+> 08:00 · BUSINESS
+> **Colesworths confirms rewards data was accessed.** Household details for every member may have been taken.
+>
+> 08:03 · BUSINESS
+> **Harbour Bank: "Your money is safe."**
+>
+> 08:11 · HEALTH
+> **Northgate Hospital postpones planned procedures.**
+>
+> 08:14 · TRANSPORT
+> **Some traffic signals are not working.**
+>
+> 08:20 · BUSINESS
+> **Northgate Fuel: cash only.** Queues at every site since 06:00.
+>
+> 08:30 · PHONES
+> ⟨Contact: **Calls to {contact} are not connecting.**⟩ ⟨None given: **Some calls are not connecting.**⟩
+>
+> 08:33 · NORTHGATE
+> **Northgate Radio is off air.**
+>
+> 08:41 · NORTHGATE
+> **Cyber attacks hit Harbour Bank, Northgate Hospital, Northgate Water and the phone networks.** No one has claimed responsibility. Officials cannot confirm they still control their own systems.
+
+**Alert 1** (breaks in; see *The alerts* below):
+
+> **NORTHGATE EMERGENCY ALERT · 08:52**
+> **Do not travel. Remain where you are.**
+> Call emergency services only if a life is at risk. Calls may not connect.
+
+> 09:05 · ADVICE
+> **Keep cash at home. Fill containers with water now.**
+>
+> 09:08 · HEALTH
+> **Northgate Water: do not drink tap water until further notice.**
+>
+> 09:10 · TRANSPORT
+> **Three dead after traffic signals fail on Harbour Road.**
+>
+> 09:20 · CORRECTION
+> **Harbour Bank now says balances cannot be confirmed.** Its statement at 08:03 has been withdrawn.
+>
+> 09:31 · BUSINESS
+> **Thousands of Harbour Bank accounts show no owner.**
+>
+> 09:34 · HEALTH
+> **Northgate Pharmacy cannot match prescriptions to patients.**
+>
+> 09:40 · HEALTH
+> **A patient at Northgate Hospital has died after their records could not be found.**
+>
+> 09:46 · SERVICES
+> **Residents who cannot prove who they are are asked to register at Northgate Services.**
+>
+> 09:50 · SERVICES
+> **Northgate Services has received 4,000 applications since 07:00.**
+> ⟨Unapplied: **…since 07:00. The registration hall is full.**⟩
+>
+> 09:58 · ADVICE
+> **Do not trust calls or messages from family members' numbers.** Voices can be copied.
+>
+> 10:00 · COMMUNITY
+> **Families of Intake 13 have had no contact since departure.**
+>
+> 10:02 · COMMUNITY
+> ⟨R. Ellery did not leave: **R. Ellery stayed. Someone is feeding the bees.**⟩
+
+**Alert 2**, addressed to the player:
+
+> **ALERT FOR {NAME} · 10:07**
+> **Your signature was used at 06:13.**
+> If this was not you, there is no one to report it to.
+> ⟨No name: **ALERT FOR COORDINATOR 0418**.⟩ ⟨Unapplied: **Your signature was used at 06:13, on a resubmitted allocation.**⟩
+
+> 10:12 · NORTHGATE
+> **The same outages are reported in every town Northgate Today can reach.** Northgate Today cannot reach national news.
+>
+> 10:16 · SERVICES
+> **Northgate Services: Some features are temporarily unavailable. Your responses have been saved.**
+>
+> 10:20 · NORTHGATE TODAY
+> **Northgate Today is going off air.**
+> *Last updated 10:20.*
+
+### The advert
+
+> ADVERTISEMENT · *Updated 11:40*
+> **Northgate Services is hiring.**
+> Allocation coordinators. No experience needed. Coordinators are not subject to allocation.
+> **Intake 16 applications are now open.**
+
+Then the real credits in small type (unchanged from phase 6e), then the last line alone in silence, the same words as the advert's last line: **Intake 16 applications are now open.**
+
+### The alerts
+
+- They break into the bulletin: full width, in the outlet's own alert style (a heavy band, capitals, the alert's time). Northgate's own design, not a copy of a real alert system.
+- An alert tone sounds over the song, made in the browser like the call's rings (`docs/sound.md`). With sound off it is silent. The text is always on screen and announced to screen readers.
+- **Alert 1:** the song cuts out for the tone, then comes back quieter.
+- **Alert 2:** the song cuts out for the tone, then comes back very quiet and fades out under the advert. The last line is in silence, as before.
+- Under reduced motion: no flashing or movement, but the tone still sounds with sound on.
+- Pause stops the tones with everything else.
+
+### What changes from phase 6e
+
+- *Also this morning* (13 outages) is folded into the timeline. Kept, rewritten or made worse: the phone network, Colesworths, Harbour Bank, the pharmacy, the hospital, traffic signals, water, fuel, radio, the Service's last line. Dropped: Northgate Schools (*"Classes will continue as normal"*), whose reassurance is weaker than the rest.
+- The 06:13 headline moves into Alert 2, addressed to the player, so it is said once and lands harder.
+- The registration hall's *"please remain where you are"* becomes Alert 1's *"Remain where you are."*
+- The advert ends with *"Intake 16 applications are now open."*, so the last line is an echo, as the owner first drafted it.
+
+### Decided by the owner (11 December 2026)
+
+1. **Length:** about 2½ minutes (`rollMs` 150 s), still inside the 3:30 song, so the headlines can be read. *Apply for Intake 16 →* still appears after 15 s. (Claude's judgement, as asked.)
+2. **Alert 2 and the song:** the song comes back very quiet and fades under the advert.
+3. **"4,000 applications"** stays: a concrete number lands harder than a vague one. (Claude's judgement, as asked.)
+4. **"Voices can be copied."** stays.
+5. **Mara:** in, as *"Families of Intake 13 have had no contact since departure."* (10:00), just before Ellery's line. It doesn't say where the coach goes.
+
+### For the build session
+
+- Wording is approved: build it as written. Tests: every variant (departed or not, seat kept or taken, name or none, M. Haddad, R. Ellery, contact or none, Unapplied's alert line), both alerts (on screen, announced, the tone with sound on, silent with sound off, Pause stops them), the song's level after each alert, *Apply for Intake 16 →* by keyboard, Pause, Esc, reduced motion, a reload during the bulletin, and phone 390×844. Update `tests/news.spec.ts` and `tests/ending.spec.ts` (outages are no longer a separate list). Save format unchanged unless State/Event change. `package.json` 1.3.0.
+
+### Built in phase 6f (11 December 2026)
+
+Decisions made while building, none of them wording:
+
+- **When an alert breaks in:** as it scrolls to about 60% of the way down the screen, so it is on screen when the tone sounds. Under reduced motion nothing moves or flashes, and the tone (with sound on) and the announcement come at the same moments, so they still arrive part-way through the song.
+- **The song around the alerts:** it cuts out for the tone, then comes back over 1½ seconds: to about half its level after Alert 1 (*quieter*), and to about a sixth after Alert 2 (*very quiet*). It then fades out from when the advert comes up (between 25 and 8 seconds before the end), and the last line is in silence, as before.
+- **The tone:** made in the browser (no file): three harsh bursts, each stepping between two pitches, about 2.7 seconds in all. Deliberately not the two-tone signal real alert systems use. Pause cuts it off; with sound off nothing plays.
+- **The alert band:** the page's dark ink with an orange-red edge above and below, the alert's time and heading in capitals, the instruction large and in capitals. It spans the bulletin's column, not the whole screen, so nothing scrolls sideways on a phone. It flashes three times as it breaks in (not under reduced motion). Screen readers hear its whole text once, from an alert region in the bulletin.
+- **Alert 2's name:** the player's first name as typed, shown in capitals by style (read as typed), so it appears twice in the bulletin: in the night's approval line and in the alert, as the draft has it.
+- **The small lines** (*Candidate records were accessed.*, *Last updated 10:20.* and the others) sit under their headline in lighter type. The advert's label reads *Advertisement · Updated 11:40*, and its last line is in bold.
+- **The still list** on the page after the bulletin has the same three blocks (*Overnight*, the passenger list, *This morning* with both alerts in place) and the advert.
