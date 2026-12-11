@@ -751,3 +751,7 @@ Owner, 12 December 2026 (the safeguard; the whole change is in [`stage-4.md`](st
 > I confirm that the information I have given is accurate, and I accept that my responses may be applied. I understand that the Service does not apply a decision about a person without the approval of a named human coordinator.
 
 It reads as compliance boilerplate on a first play. The truth explains it: the Service cannot act on a person without a human's approval, so it recruits people who will approve.
+
+## Review fixes: Item 09
+
+Record the tile the player selected in Item 09 and show that tile under **Recorded responses**. The application log says *“Item 09 recorded.”* In the ranking, the outline-only card still marks the player as *Not offered*. Items 03 and 08 are the two altered responses. Existing saves keep their recorded responses.

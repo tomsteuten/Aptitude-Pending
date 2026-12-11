@@ -1003,3 +1003,10 @@ The notice's item (*"your signature. It was last used at 06:13."*) is unchanged,
 ### Unchanged
 
 Save format (`v36`). `package.json` 1.5.0. The rules in `CLAUDE.md` and the bible change with this section: *"Left open for good"* now keeps only where the coach goes; the link between the Service and the attack may be hinted through the signature, never stated.
+
+## Review fixes: the signature and Unapplied
+
+- **Short truth after withdrawing during the application:** “You walked away. You never approved Intake 15. I signed for it. You had no place, so you're still here.”
+- **Unapplied, for both drawn and typed responses:** “You made your own mark. It couldn't be applied. You stopped Intake 15. Someone has to answer for it, and that's me. They've put me on the next coach. Don't come to the departure point. Please.” Once *Response could not be applied* appears, the frozen graphic remains decorative and *Submitting response…* ceases to be visible or announced.
+- **The morning:** The notice lists signature reuse and the bulletin runs the personal 10:07 alert only if the player supplied a signature. In Unapplied, the notice reads *“your signature. It was last used at 06:13 on a separate allocation.”* The alert reads *“Your signature approved a separate allocation at 06:13.”* Intake 15 remains unprocessed.
+- **Overnight in Northgate Today:** If the player approved the Stage 2 bed list, report *“A coordinator named {name} approved the bed list.”* Without a name, use *“Coordinator 0418 approved the bed list.”*
