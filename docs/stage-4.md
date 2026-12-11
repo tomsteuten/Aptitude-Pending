@@ -725,7 +725,7 @@ In this order; a headline whose condition is not met is left out (10 to 13 in a 
 
 ## Phase 6f (draft): the morning news, harder
 
-**Approved by the owner, 11 December 2026 (answers at the end). Not built yet.** It replaces phase 6e's bulletin once built. It follows the rules the owner changed on 11 December (`CLAUDE.md`, *The morning news can be hard*): the attack is named, deaths are reported plainly, instructions speak straight to the reader, and Northgate's own emergency alerts break in. Still: fictional organisations only, and nothing says the coaches and the attack are one plan.
+**Approved by the owner, 11 December 2026 (answers at the end). Built** (save unchanged, `v36`; `package.json` 1.3.0; decisions made while building at the end). It replaces phase 6e's bulletin. It follows the rules the owner changed on 11 December (`CLAUDE.md`, *The morning news can be hard*): the attack is named, deaths are reported plainly, instructions speak straight to the reader, and Northgate's own emergency alerts break in. Still: fictional organisations only, and nothing says the coaches and the attack are one plan.
 
 **The shape.** The night, the passenger list, then one timeline from 07:40 to 10:20 that gets worse as it goes. Reassurances are made early and broken later. Two alerts break in. The outlet goes off air, and the Service's advert, timed after it, is the last thing still updating. Then the line alone in silence. Phase 6e's separate *Also this morning* list is folded into the timeline. Everything that varies by run is marked ⟨…⟩.
 
@@ -882,3 +882,15 @@ Then the real credits in small type (unchanged from phase 6e), then the last lin
 ### For the build session
 
 - Wording is approved: build it as written. Tests: every variant (departed or not, seat kept or taken, name or none, M. Haddad, R. Ellery, contact or none, Unapplied's alert line), both alerts (on screen, announced, the tone with sound on, silent with sound off, Pause stops them), the song's level after each alert, *Apply for Intake 16 →* by keyboard, Pause, Esc, reduced motion, a reload during the bulletin, and phone 390×844. Update `tests/news.spec.ts` and `tests/ending.spec.ts` (outages are no longer a separate list). Save format unchanged unless State/Event change. `package.json` 1.3.0.
+
+### Built in phase 6f (11 December 2026)
+
+Decisions made while building, none of them wording:
+
+- **When an alert breaks in:** as it scrolls to about 60% of the way down the screen, so it is on screen when the tone sounds. Under reduced motion nothing moves or flashes, and the tone (with sound on) and the announcement come at the same moments, so they still arrive part-way through the song.
+- **The song around the alerts:** it cuts out for the tone, then comes back over 1½ seconds: to about half its level after Alert 1 (*quieter*), and to about a sixth after Alert 2 (*very quiet*). It then fades out from when the advert comes up (between 25 and 8 seconds before the end), and the last line is in silence, as before.
+- **The tone:** made in the browser (no file): three harsh bursts, each stepping between two pitches, about 2.7 seconds in all. Deliberately not the two-tone signal real alert systems use. Pause cuts it off; with sound off nothing plays.
+- **The alert band:** the page's dark ink with an orange-red edge above and below, the alert's time and heading in capitals, the instruction large and in capitals. It spans the bulletin's column, not the whole screen, so nothing scrolls sideways on a phone. It flashes three times as it breaks in (not under reduced motion). Screen readers hear its whole text once, from an alert region in the bulletin.
+- **Alert 2's name:** the player's first name as typed, shown in capitals by style (read as typed), so it appears twice in the bulletin: in the night's approval line and in the alert, as the draft has it.
+- **The small lines** (*Candidate records were accessed.*, *Last updated 10:20.* and the others) sit under their headline in lighter type. The advert's label reads *Advertisement · Updated 11:40*, and its last line is in bold.
+- **The still list** on the page after the bulletin has the same three blocks (*Overnight*, the passenger list, *This morning* with both alerts in place) and the advert.
