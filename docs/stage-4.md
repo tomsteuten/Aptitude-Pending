@@ -894,3 +894,51 @@ Decisions made while building, none of them wording:
 - **Alert 2's name:** the player's first name as typed, shown in capitals by style (read as typed), so it appears twice in the bulletin: in the night's approval line and in the alert, as the draft has it.
 - **The small lines** (*Candidate records were accessed.*, *Last updated 10:20.* and the others) sit under their headline in lighter type. The advert's label reads *Advertisement · Updated 11:40*, and its last line is in bold.
 - **The still list** on the page after the bulletin has the same three blocks (*Overnight*, the passenger list, *This morning* with both alerts in place) and the advert.
+
+## Phase 6g: the handoff, and a news page that hooks
+
+Owner, 12 December 2026, after a playtest: the only person shown the news said they would have closed it straight away. On a phone it opened on a half-empty screen, the controls took a third of the screen and the biggest button was an exit, and it began with the slow part (the player's night, then a list of names). Phase 6g fixes the way in, the order and the controls. Everything else in phase 6f stays: the alerts, the tone, the song cut and brought back quieter, the deaths, the outlet going off air, the advert and the last line in silence. Where this section and phase 6f disagree, this section wins.
+
+### 1. The handoff: a deliberate step
+
+The news no longer opens by itself when the call ends. When the operator's message ends, as now: the banner (*"Some features are temporarily unavailable. Your responses have been saved."*), the header (*Intake 16 coach departs —*) and the log line. Then a news notification arrives, as a toast and in the bell (unread):
+
+> **Northgate Today · Breaking**
+> Cyber attacks hit Harbour Bank, Northgate Hospital and the phone networks.
+
+Under the operator's words on the page, in place of the old automatic roll, one button, which takes focus:
+
+> **[Read Northgate Today]**
+
+Pressing it (or the toast, or the bell's item) opens the news, and that press starts the song. After the news has been read once, the button reads **[Read Northgate Today again]**. A reload before it is pressed offers the button again; nothing is recorded until the news opens (the `credits` event, as now).
+
+### 2. The order: lead with the attacks
+
+1. **The top story**, set large, at the top of the screen from the first frame (no blank opening):
+   > TOP STORY
+   > **Cyber attacks hit Northgate.**
+   > Harbour Bank, Northgate Hospital, Northgate Water and the phone networks. No one has claimed responsibility.
+2. **This morning**: phase 6f's timeline, 07:40 to 10:20, unchanged, both alerts in place, ending *"Northgate Today is going off air. Last updated 10:20."* The 08:41 item, which the top story now carries, becomes:
+   > 08:41 · NORTHGATE
+   > **Officials cannot confirm they still control their own systems.**
+3. **Earlier: overnight**: phase 6f's *Overnight* items, unchanged (the departure or not, the seat, the coordinator's name, M. Haddad's children), read after the outlet has gone off air, like the archive of a page that has stopped.
+4. **The passenger list, collapsed** to one line under *Earlier: overnight*: **Intake 15 passenger list · {n} aboard** (Unapplied: **· 30 remained**). In the moving news it is only that line. On the still page afterwards it opens to show every name, as before.
+5. **The advert**, then the real credits in small type, then the last line alone in silence, as in phase 6f.
+
+### 3. The controls: as little as possible
+
+- **The bar** is one slim row: **Northgate Today** and, under it in small type, *{date} · This morning · Updated as it happens* and *Now playing: Your Responses Have Been Saved*; and at the right, a small **Close**. On a phone it fits in one short row.
+- **No Pause, no Lyrics, no Apply for Intake 16 in the bar** (owner's decision: it rolls like film credits). The news ends by itself on the last line; **Close** (or Esc) ends it early and lands on the last line, as *Apply for Intake 16 →* did.
+- **The lyrics** move to the still page after the news, as a **Lyrics** disclosure beside the song's credit in the small type.
+- If the browser refuses to start the song, **[Play the song]** still appears in the bar in place of *Now playing*, as now.
+- **Reduced motion** (the player's device asks for it): the news is a still list they scroll themselves, as now, with *Close*. The tone still sounds with sound on, and the alerts are announced at the same moments as in the moving version.
+
+### Unchanged
+
+- Length about 2½ minutes; speed set so the top story is on screen at once and the advert arrives as the song fades.
+- Save format unchanged (`v36`) unless the toast needs a new stored notification id; if so, `restore()` accepts it. `package.json` 1.4.0.
+- `?t=credits` now opens at the call, and one press plays the call; a second press (*Read Northgate Today*) plays the news and the last line.
+
+### For the build session
+
+Wording above is approved. Tests to change or add: the call no longer opens the news; the toast, the bell item and the page button each open it, by keyboard too; the top story is on screen at the first frame (desktop and 390×844); the order (top story, timeline, *Earlier: overnight*, passenger line, advert); the 08:41 line; the collapsed passenger list (closed in the moving news, opens on the still page, Unapplied's *30 remained*); no Pause, Lyrics or Apply in the bar; Close and Esc land on the last line; the bar is one short row on a phone; reload before and during; reduced motion. Remove the Pause tests. Update `tests/ending.ts` (`throughTheEnding`: Call, then *Read Northgate Today*, then Esc).
