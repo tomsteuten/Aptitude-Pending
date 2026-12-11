@@ -722,3 +722,156 @@ In this order; a headline whose condition is not met is left out (10 to 13 in a 
 - *"Intake 16 applications are now open."*, the brief's last item, stays only as the last line, after the bulletin, so it is said once; the bulletin's last item is the coordinators advert above, which points at it.
 - The brief's *"Coordinator 0418's signature approved Intake 16 at 06:13"* would explain 06:13, which phase 6b keeps unexplained, so the headline only says the signature was used.
 - The passenger list stays (after the headlines), so the player's results are all still there. The roll's *Emergency contact* block (*{contact} · Number not connected*) becomes the 08:30 headline, so it is said once.
+
+## Phase 6f (draft): the morning news, harder
+
+**Draft for the owner to mark up (11 December 2026). Not built.** It replaces phase 6e's bulletin once built. It follows the rules the owner changed on 11 December (`CLAUDE.md`, *The morning news can be hard*): the attack is named, deaths are reported plainly, instructions speak straight to the reader, and Northgate's own emergency alerts break in. Still: fictional organisations only, and nothing says the coaches and the attack are one plan.
+
+**The shape.** The night, the passenger list, then one timeline from 07:40 to 10:20 that gets worse as it goes. Reassurances are made early and broken later. Two alerts break in. The outlet goes off air, and the Service's advert, timed after it, is the last thing still updating. Then the line alone in silence. Phase 6e's separate *Also this morning* list is folded into the timeline. Everything that varies by run is marked ⟨…⟩.
+
+### Masthead
+
+> **Northgate Today**
+> {date} · This morning · *Updated as it happens*
+
+### Overnight
+
+> 05:40 · TRANSPORT
+> **Intake 15 left at 05:40 with {n} aboard.**
+> ⟨Unapplied: **Intake 15 did not leave. 30 applicants spent the night in the registration hall.**⟩
+>
+> 05:40 · TRANSPORT
+> ⟨Seat kept: **One seat was left empty. It was reserved for a coordinator.**⟩
+> ⟨Seat taken: **{taker} was given a coordinator's seat.**⟩
+>
+> LAST NIGHT · SERVICES
+> ⟨The player approved an allocation: **A coordinator named {name} approved the allocation.** (No name: **Coordinator 0418 approved the allocation.**)⟩
+>
+> LAST NIGHT · REGISTRATION HALL
+> ⟨M. Haddad still here: **Two children were not on the transport list.**⟩
+
+### Intake 15 · passenger list
+
+As in phase 6e (every bed, in order), scrolling past like a list of names, with the song still at full volume.
+
+### This morning
+
+> 07:40 · SERVICES
+> **Northgate Services reports a cyber security incident.** Candidate records were accessed.
+>
+> 07:58 · PHONES
+> **Calls to emergency services are not affected, says your phone network.**
+>
+> 08:00 · BUSINESS
+> **Colesworths confirms rewards data was accessed.** Household details for every member may have been taken.
+>
+> 08:03 · BUSINESS
+> **Harbour Bank: "Your money is safe."**
+>
+> 08:11 · HEALTH
+> **Northgate Hospital postpones planned procedures.**
+>
+> 08:14 · TRANSPORT
+> **Some traffic signals are not working.**
+>
+> 08:20 · BUSINESS
+> **Northgate Fuel: cash only.** Queues at every site since 06:00.
+>
+> 08:30 · PHONES
+> ⟨Contact: **Calls to {contact} are not connecting.**⟩ ⟨None given: **Some calls are not connecting.**⟩
+>
+> 08:33 · NORTHGATE
+> **Northgate Radio is off air.**
+>
+> 08:41 · NORTHGATE
+> **Cyber attacks hit Harbour Bank, Northgate Hospital, Northgate Water and the phone networks.** No one has claimed responsibility. Officials cannot confirm they still control their own systems.
+
+**Alert 1** (breaks in; see *The alerts* below):
+
+> **NORTHGATE EMERGENCY ALERT · 08:52**
+> **Do not travel. Remain where you are.**
+> Call emergency services only if a life is at risk. Calls may not connect.
+
+> 09:05 · ADVICE
+> **Keep cash at home. Fill containers with water now.**
+>
+> 09:08 · HEALTH
+> **Northgate Water: do not drink tap water until further notice.**
+>
+> 09:10 · TRANSPORT
+> **Three dead after traffic signals fail on Harbour Road.**
+>
+> 09:20 · CORRECTION
+> **Harbour Bank now says balances cannot be confirmed.** Its statement at 08:03 has been withdrawn.
+>
+> 09:31 · BUSINESS
+> **Thousands of Harbour Bank accounts show no owner.**
+>
+> 09:34 · HEALTH
+> **Northgate Pharmacy cannot match prescriptions to patients.**
+>
+> 09:40 · HEALTH
+> **A patient at Northgate Hospital has died after their records could not be found.**
+>
+> 09:46 · SERVICES
+> **Residents who cannot prove who they are are asked to register at Northgate Services.**
+>
+> 09:50 · SERVICES
+> **Northgate Services has received 4,000 applications since 07:00.**
+> ⟨Unapplied: **…since 07:00. The registration hall is full.**⟩
+>
+> 09:58 · ADVICE
+> **Do not trust calls or messages from family members' numbers.** Voices can be copied.
+>
+> 10:02 · COMMUNITY
+> ⟨R. Ellery did not leave: **R. Ellery stayed. Someone is feeding the bees.**⟩
+
+**Alert 2**, addressed to the player:
+
+> **ALERT FOR {NAME} · 10:07**
+> **Your signature was used at 06:13.**
+> If this was not you, there is no one to report it to.
+> ⟨No name: **ALERT FOR COORDINATOR 0418**.⟩ ⟨Unapplied: **Your signature was used at 06:13, on a resubmitted allocation.**⟩
+
+> 10:12 · NORTHGATE
+> **The same outages are reported in every town Northgate Today can reach.** Northgate Today cannot reach national news.
+>
+> 10:16 · SERVICES
+> **Northgate Services: Some features are temporarily unavailable. Your responses have been saved.**
+>
+> 10:20 · NORTHGATE TODAY
+> **Northgate Today is going off air.**
+> *Last updated 10:20.*
+
+### The advert
+
+> ADVERTISEMENT · *Updated 11:40*
+> **Northgate Services is hiring.**
+> Allocation coordinators. No experience needed. Coordinators are not subject to allocation.
+> **Intake 16 applications are now open.**
+
+Then the real credits in small type (unchanged from phase 6e), then the last line alone in silence, the same words as the advert's last line: **Intake 16 applications are now open.**
+
+### The alerts
+
+- They break into the bulletin: full width, in the outlet's own alert style (a heavy band, capitals, the alert's time). Northgate's own design, not a copy of a real alert system.
+- An alert tone sounds over the song, made in the browser like the call's rings (`docs/sound.md`). With sound off it is silent. The text is always on screen and announced to screen readers.
+- **Alert 1:** the song cuts out for the tone, then comes back quieter.
+- **Alert 2:** the song cuts out and does not come back. The end of the bulletin, the advert and the last line play in silence. *(Owner to decide: this cuts the song short. Alternative: it comes back very quiet and fades under the advert.)*
+- Under reduced motion: no flashing or movement, but the tone still sounds with sound on.
+- Pause stops the tones with everything else.
+
+### What changes from phase 6e
+
+- *Also this morning* (13 outages) is folded into the timeline. Kept, rewritten or made worse: the phone network, Colesworths, Harbour Bank, the pharmacy, the hospital, traffic signals, water, fuel, radio, the Service's last line. Dropped: Northgate Schools (*"Classes will continue as normal"*), whose reassurance is weaker than the rest.
+- The 06:13 headline moves into Alert 2, addressed to the player, so it is said once and lands harder.
+- The registration hall's *"please remain where you are"* becomes Alert 1's *"Remain where you are."*
+- The advert ends with *"Intake 16 applications are now open."*, so the last line is an echo, as the owner first drafted it.
+
+### Open for the owner
+
+1. **Length.** About 24 items plus the passenger list. At phase 6e's speed (100 s) that's too fast to read. Suggested: about 2½ minutes, still inside the 3:30 song. *Apply for Intake 16 →* still appears after 15 s.
+2. **Alert 2 and the song:** cut it for good, or bring it back very quietly?
+3. **"4,000 applications"**: the number, or a vaguer *"Applications to Northgate Services have passed the number of seats."*
+4. **"Voices can be copied."** This ties the contact's voicemail to the attack, close to saying the voicemail was fake. The bible leaves open whether the truth came from the contact. Keep it, or end the line at *"family members' numbers."*?
+5. **Mara (Ellery's sister, Intake 13):** still left out. A line such as *"Families of Intake 13 have had no contact since departure."* would be strong, but it starts to answer what the coaches do.
