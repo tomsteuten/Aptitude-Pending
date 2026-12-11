@@ -779,8 +779,10 @@ export const summaryScreens: Record<string, string> = {
 };
 
 // ---- v2 phase 6b: the ending, D then F (docs/stage-4.md#phase-6b-the-ending-d-then-f) ------------------------------
-/** The morning after: the notice, the voicemail "from" the contact, one call, and the outages rolling as credits.
+/** The morning after: the notice, the voicemail "from" the contact, one call, and the morning news (phase 6e).
  * Player-entered text (`name`, `contact`) arrives here unescaped; callers escape it for HTML. */
+/** A headline: the small line above it (a time where there is one, and a section), then the headline. */
+const headline = (small: string, text: string): [string, string] => [small, text];
 export const finale = {
   notice: {
     title: 'Notice of a cyber security incident',
@@ -819,16 +821,17 @@ export const finale = {
   /** The header pill from the end of the call. */
   next: { departs: 'Intake 16 coach departs', short: 'Departs', spoken: 'Intake 16 coach departs: no time given.' },
   roll: {
-    label: 'Credits',
-    intake: 'Intake 15',
+    /** Phase 6e: the roll is a news bulletin from a fictional local outlet (docs/stage-4.md#phase-6e-the-morning-news). */
+    label: 'Northgate Today',
+    dateline: (date: string) => `${date} · This morning`,
+    headlinesTitle: 'Headlines',
+    intakeTitle: 'Intake 15 · passenger list',
     departed: (n: number) => `Departed 05:40 · ${n} boarded`,
     notDeparted: 'Did not depart · 30 remained in the registration hall',
     remained: 'remained',
     didNotBoard: 'did not board',
     reserved: `Reserved · Coordinator ${candidateId}`,
-    contactTitle: 'Emergency contact',
-    contactLine: (contact: string | null) => `${contact ?? 'None given'} · Number not connected`,
-    morning: 'This morning',
+    morning: 'Also this morning',
     outages: [
       ['07:58', 'Your phone network', 'Calls to emergency services are not affected.'],
       ['08:00', 'Colesworths', 'Colesworths Plus is unavailable. Your points are safe.'],
@@ -844,9 +847,32 @@ export const finale = {
       ['08:36', 'Northgate Services', 'Registration hall: please remain where you are.'],
       ['08:41', 'Northgate Services', 'Some features are temporarily unavailable. Your responses have been saved.'],
     ] as [string, string, string][],
-    skip: 'Skip credits',
-    play: 'Play credits',
-    again: 'Play credits again',
+    /** The headlines, by what happened in this run. Player-entered text arrives unescaped; the caller escapes it. */
+    news: {
+      departed: (n: number) => headline('05:40 · Transport', `Intake 15 left at 05:40 with ${n} aboard.`),
+      notDeparted: headline('05:40 · Transport', 'Intake 15 did not leave. 30 applicants are still in the registration hall.'),
+      seatKept: headline('05:40 · Transport', 'One seat was left empty. It was reserved for a coordinator.'),
+      seatTaken: (taker: string) => headline('05:40 · Transport', `${taker} was given a coordinator's seat.`),
+      signature: (resubmitted: boolean) => headline('06:13 · Services', `Coordinator ${candidateId}'s signature was used at 06:13${resubmitted ? ', on a resubmitted allocation' : ''}.`),
+      incident: headline('07:40 · Services', 'Northgate Services reports a cyber security incident.'),
+      colesworths: headline('08:00 · Business', 'Colesworths confirms rewards data was accessed.'),
+      haddad: headline('Registration hall', 'Two children were not on the transport list.'),
+      bank: headline('08:03 · Business', 'Harbour Bank: some services are unavailable.'),
+      approvedBy: (name: string) => headline('Services', name ? `A coordinator named ${name} approved the allocation.` : `Coordinator ${candidateId} approved the allocation.`),
+      hospital: headline('08:11 · Health', 'Hospital postpones planned procedures.'),
+      ellery: headline('Community', 'R. Ellery stayed. Someone is feeding the bees.'),
+      signals: headline('08:14 · Transport', 'Some traffic signals are not working.'),
+      contact: (contact: string | null) => headline('08:30 · Phones', contact ? `Calls to ${contact} are not connecting.` : 'Phone networks: some calls may not connect.'),
+      hall: headline('08:36 · Services', 'Registration hall: applicants asked to remain where they are.'),
+    },
+    advert: { label: 'Advertisement', title: 'Northgate Services is hiring.', text: 'Allocation coordinators. No experience needed. Coordinators are not subject to allocation.' },
+    madeBy: ['Aptitude Pending', 'A game by Tom', 'Song: <cite>Your Responses Have Been Saved</cite>, made with Suno', 'Voices and sound effects made with ElevenLabs',
+      'Faces are AI-generated; the people are fictional', 'Northgate, its services, Harbour Bank and Colesworths are fictional'],
+    apply: 'Apply for Intake 16 →',
+    pause: 'Pause',
+    resume: 'Resume',
+    play: 'Read the morning news',
+    again: 'Read the news again',
     nowPlaying: 'Now playing: Your Responses Have Been Saved',
     playSong: 'Play the song',
     lyrics: 'Lyrics',

@@ -647,3 +647,78 @@ This is where the Colesworths field on the Stage 2 records and the player's own 
 > 08:41 · Northgate Services · Some features are temporarily unavailable. Your responses have been saved.
 
 The roll's length stays tied to the song; the list is just denser. Phase 6e reworks the roll as news.
+
+## Phase 6e: the morning news
+
+Owner, 10 December 2026 ([`handover-phase-6e.md`](handover-phase-6e.md)); the owner took every recommended default on 11 December. The credits roll becomes a news bulletin from a fictional local outlet, **Northgate Today**, under the same song. Its hook is that the player's own night is in the news, mixed in with the outages. Everything else on the next morning is unchanged: the notice, the voicemail, the call, the banner, the header, and the last line in silence.
+
+The outlet is plain type on the portal's own background: no red banner, no ticker, no presenter, nothing styled like an emergency alert. Headlines state facts and give no advice. They never say what the Interruption is or where the coach goes.
+
+### The bulletin
+
+It plays over the page as the roll did (same length, the song fading under the end), and afterwards stands on the page as a still list.
+
+> **Northgate Today**
+> {date} · This morning
+>
+> *(the headlines, below, each with a small line above it: a time where there is one, and a section)*
+>
+> **Intake 15 · passenger list**
+> Departed 05:40 · {n} boarded — the beds, as the roll listed them (the variants of phase 6b's first block are unchanged)
+>
+> **Also this morning**
+> the 13 outages of phase 6d, unchanged, time · who · line
+>
+> *Advertisement*
+> **Northgate Services is hiring.** Allocation coordinators. No experience needed. Coordinators are not subject to allocation.
+>
+> *(small type)* Aptitude Pending · A game by Tom · Song: *Your Responses Have Been Saved*, made with Suno · Voices and sound effects made with ElevenLabs · Faces are AI-generated; the people are fictional · Northgate, its services, Harbour Bank and Colesworths are fictional.
+
+`{date}` is the morning's date, as the notice gives it (*Sun 30 Nov*).
+
+### The headlines
+
+In this order; a headline whose condition is not met is left out (10 to 13 in a run; 13 with `?t=credits`).
+
+| Small line | Headline | When |
+|---|---|---|
+| 05:40 · Transport | **Intake 15 left at 05:40 with {n} aboard.** | Every ending but Unapplied. {n} as the passenger list counts it. |
+| 05:40 · Transport | **Intake 15 did not leave. 30 applicants are still in the registration hall.** | Unapplied |
+| 05:40 · Transport | **One seat was left empty. It was reserved for a coordinator.** | Coordinator, seat kept |
+| 05:40 · Transport | **{taker} was given a coordinator's seat.** | Seat C-30 went to someone (place released, Exchange, a withdrawal after the offer) |
+| 06:13 · Services | **Coordinator 0418's signature was used at 06:13.** (Unapplied: *…at 06:13, on a resubmitted allocation.*) | Always |
+| 07:40 · Services | **Northgate Services reports a cyber security incident.** | Always |
+| 08:00 · Business | **Colesworths confirms rewards data was accessed.** | Always |
+| Registration hall | **Two children were not on the transport list.** | M. Haddad is the Item 03 person still here (Item 03 answered, and J. Okonkwo was recorded) |
+| 08:03 · Business | **Harbour Bank: some services are unavailable.** | Always |
+| Services | **A coordinator named {name} approved the allocation.** (No name given: **Coordinator 0418 approved the allocation.**) | The player approved an allocation in Stage 2 |
+| 08:11 · Health | **Hospital postpones planned procedures.** | Always |
+| Community | **R. Ellery stayed. Someone is feeding the bees.** | R. Ellery did not leave on Intake 15 |
+| 08:14 · Transport | **Some traffic signals are not working.** | Always |
+| 08:30 · Phones | **Calls to {contact} are not connecting.** (No contact given: **Phone networks: some calls may not connect.**) | Always |
+| 08:36 · Services | **Registration hall: applicants asked to remain where they are.** | Always |
+
+- `{name}` is the first name the player typed, escaped, as the notice gives it. It appears once in the bulletin and never in *Send this to Tom*.
+- `{contact}` is the contact as typed, escaped.
+- 06:13 is still never explained: the headline only says the signature was used.
+
+### The controls
+
+- The button that opens it, before it has played: **[Read the morning news]**; afterwards: **[Read the news again]**. The still list on the page is headed **Northgate Today**. The word *credits* is gone from the page.
+- In the bar at the top, beside *Now playing* and *Lyrics* (as before): **[Pause]**, always there. Pressed, the bulletin and the song stop where they are, and it reads **[Resume]**.
+- **[Apply for Intake 16 →]** appears in the bar after about 15 seconds of the bulletin (the first few headlines), not straight away. It ends the bulletin early and lands on the last line, as *Skip credits* did. Esc still does the same at any time.
+- **Reduced motion:** a still list the player scrolls, as before. *Apply for Intake 16 →* is there at once (nothing moves, so there is nothing to wait for), and *Pause* stops the song.
+- The dialog is named **Northgate Today**.
+
+### Unchanged
+
+- The `credits` event keeps its name; the save format does not change (`v36`).
+- `?t=credits` keeps its name and does the same thing.
+- **Summary:** the line after *The truth* reads *The call: made / not made · Morning news: shown / not shown*.
+- Sound: the song plays as before; every headline is on screen.
+
+### Decided while building
+
+- *"Intake 16 applications are now open."*, the brief's last item, stays only as the last line, after the bulletin, so it is said once; the bulletin's last item is the coordinators advert above, which points at it.
+- The brief's *"Coordinator 0418's signature approved Intake 16 at 06:13"* would explain 06:13, which phase 6b keeps unexplained, so the headline only says the signature was used.
+- The passenger list stays (after the headlines), so the player's results are all still there. The roll's *Emergency contact* block (*{contact} · Number not connected*) becomes the 08:30 headline, so it is said once.

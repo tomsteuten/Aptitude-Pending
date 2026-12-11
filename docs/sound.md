@@ -72,7 +72,7 @@ Three new recordings, each with an on-screen equivalent. None is in the sound pa
 |---|---|---|---|
 | `voicemail-contact.mp3` | The voicemail "from" the contact (9.2 s) | On the next morning, by its own player (`preload="metadata"`) | The transcript, always shown. If the file cannot load: no player and no length |
 | `operator-not-connected.mp3` | Two ring tones, then the operator's message (9.0 s; the words from 4.4 s) | On the next morning, with sound on | *Calling {contact}…*, then the same words, shown as they are spoken |
-| `credits-song.mp3` | *Your Responses Have Been Saved* (3:30; the roll uses the opening and fades it) | When *Call* is pressed, with sound on (2.5 MB, streamed) | *Now playing: Your Responses Have Been Saved* and a **Lyrics** disclosure |
+| `credits-song.mp3` | *Your Responses Have Been Saved* (3:30; the morning news (phase 6e) uses the opening and fades it; *Pause* pauses it) | When *Call* is pressed, with sound on (2.5 MB, streamed) | *Now playing: Your Responses Have Been Saved* and a **Lyrics** disclosure |
 
 - If the operator recording has not loaded when *Call* is pressed, the browser plays two ring tones of its own (no file), and the recording's words follow from 4.4 s in if it has arrived by then.
 - The voicemail plays when pressed, whatever the game-sound setting, as Ellery's does. The operator and the song follow the game-sound setting: with sound off the call and the roll are silent and every line is still shown.

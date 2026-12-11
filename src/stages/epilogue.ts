@@ -9,7 +9,7 @@ import {
   cleanName, type Event, type State,
 } from '../state';
 import { button, shortDate, restartLink, escape, pad } from '../ui';
-import { soundUrl, prefetchOperator, playOperator, operatorReady, ring, primeSong, startSong, stopSong, songWanted } from '../sound';
+import { soundUrl, prefetchOperator, playOperator, operatorReady, ring, primeSong, startSong, stopSong, songWanted, pauseSong, resumeSong } from '../sound';
 import { reducedMotion } from '../ui/motion';
 import type { Context } from './types';
 import type { Stage } from './types';
@@ -142,10 +142,30 @@ function call(ctx: Context) {
   }, whole !== null ? Math.min(operatorSpeechAt, whole) : ringMs);
 }
 
-/** 4. The quiet: the roll. The same list is the overlay that rolls and, afterwards, the still list on the page. */
+/** 4. The quiet: the morning news (phase 6e, docs/stage-4.md#phase-6e-the-morning-news). The same list is the bulletin
+ * that rolls over the page and, afterwards, the still list on the page. */
+export function headlines(s: State): [string, string][] {
+  const n = finale.roll.news, k = ending(s), holder = placeHolder(s), out: [string, string][] = [];
+  if (k === 'unapplied') out.push(n.notDeparted);
+  else {
+    out.push(n.departed(boardedCount(s)));
+    if (seatKept(s)) out.push(n.seatKept);
+    else if (typeof holder === 'number') out.push(n.seatTaken(applicants[holder]));
+  }
+  out.push(n.signature(k === 'unapplied'), n.incident, n.colesworths);
+  // M. Haddad is still here, with two children, unless the player chose J. Okonkwo for Intake 14.
+  if (choiceSelected(s) !== null && stayer(s) === 0) out.push(n.haddad);
+  out.push(n.bank);
+  if (recordedAllocation(s) !== null) out.push(n.approvedBy(escape(cleanName(s.name))));
+  out.push(n.hospital);
+  if (!elleryBoarded(s)) out.push(n.ellery);
+  out.push(n.signals, n.contact(contactHtml(s)), n.hall);
+  return out;
+}
+const dateline = (s: State) => finale.roll.dateline(shortDate(departedAt(endedAt(s) ?? Date.now())));
 function rollList(s: State, level: 2 | 3) {
   const r = finale.roll, h = `h${level}`;
-  const block = (title: string, body: string) => `<section class="roll-block"><${h}>${title}</${h}>${body}</section>`;
+  const block = (title: string, body: string, cls = '') => `<section class="roll-block${cls}"><${h}>${title}</${h}>${body}</section>`;
   let first: string;
   if (ending(s) === 'unapplied') {
     first = `<p class="roll-sub">${r.notDeparted}</p><ul>${applicants.map(a => `<li>${a} · ${r.remained}</li>`).join('')}</ul>`;
@@ -157,20 +177,33 @@ function rollList(s: State, level: 2 | 3) {
     else if (typeof holder === 'number') lines.push(`${bedName(29)} · ${applicants[holder]}`);
     first = `<p class="roll-sub">${r.departed(boardedCount(s))}</p><ul>${lines.map(l => `<li>${l}</li>`).join('')}</ul>`;
   }
-  return `<div class="roll-list">${block(r.intake, first)}${block(r.contactTitle, `<p>${r.contactLine(contactHtml(s))}</p>`)}
-    ${block(r.morning, `<ul class="outages">${r.outages.map(([t, who, line]) => `<li><span class="when"><time>${t}</time> · <span class="who">${who}</span></span> <span class="said">${line}</span></li>`).join('')}</ul>`)}</div>`;
+  const news = headlines(s).map(([small, line]) => `<li><span class="kicker">${small}</span> <span class="headline">${line}</span></li>`).join('');
+  return `<div class="roll-list news">${block(r.headlinesTitle, `<ol class="headlines">${news}</ol>`, ' headlines-block')}${block(r.intakeTitle, first, ' passengers')}
+    ${block(r.morning, `<ul class="outages">${r.outages.map(([t, who, line]) => `<li><span class="when"><time>${t}</time> · <span class="who">${who}</span></span> <span class="said">${line}</span></li>`).join('')}</ul>`)}
+    <section class="roll-block advert" aria-label="${r.advert.label}"><p class="ad-label">${r.advert.label}</p><p class="ad-title">${r.advert.title}</p><p>${r.advert.text}</p></section>
+    <ul class="made-by">${r.madeBy.map(m => `<li>${m}</li>`).join('')}</ul></div>`;
 }
 function credits(s: State) {
   if (!called(s)) return '';
   const r = finale.roll;
   return `<section class="credits" id="credits" aria-labelledby="credits-title"><h2 id="credits-title">${r.label}</h2>
-    ${creditsShown(s) ? rollList(s, 3) : ''}<div class="actions">${button(creditsShown(s) ? r.again : r.play, 'play-credits', !creditsShown(s))}</div></section>`;
+    ${creditsShown(s) ? `<p class="dateline">${dateline(s)}</p>${rollList(s, 3)}` : ''}<div class="actions">${button(creditsShown(s) ? r.again : r.play, 'play-credits', !creditsShown(s))}</div></section>`;
 }
 
-/** How long the roll takes, and the song's fade under the last outage. */
-export const rollMs = 100_000, fadeMs = 8000;
+/** How long the bulletin takes, the song's fade under its end, and when *Apply for Intake 16* appears (after the first few
+ * headlines). */
+export const rollMs = 100_000, fadeMs = 8000, applyMs = 15_000;
 let roll: HTMLElement | null = null;
 let rollTimers: number[] = [];
+/** The bulletin's own clock, so Pause stops everything where it is: time played so far, and when it last (re)started. */
+let played = 0, since = 0, paused = false;
+let anim: Animation | null = null;
+let cues: { at: number; run: () => void; done: boolean }[] = [];
+function schedule() {
+  rollTimers.forEach(t => clearTimeout(t)); rollTimers = [];
+  since = Date.now();
+  for (const c of cues) if (!c.done) rollTimers.push(window.setTimeout(() => { c.done = true; c.run(); }, Math.max(0, c.at - played)));
+}
 const lyricsHtml = () => finale.lyrics.map(v => `<p>${v.join('<br>')}</p>`).join('');
 function openRoll(ctx: Context, record: boolean) {
   if (roll) return;
@@ -181,24 +214,48 @@ function openRoll(ctx: Context, record: boolean) {
   const el = document.createElement('div');
   el.className = `roll${still ? ' still' : ''}`;
   el.id = 'roll';
-  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', r.label); el.tabIndex = -1;
-  el.innerHTML = `<div class="roll-bar">${song ? `<p class="now-playing">${r.nowPlaying}</p><details class="lyrics"><summary>${r.lyrics}</summary><div class="lyrics-text">${lyricsHtml()}</div></details>` : ''}
-    <button type="button" class="secondary" data-roll="skip">${r.skip}</button></div>
-    <div class="roll-view"><h2 class="visually-hidden">${r.label}</h2><div class="roll-track">${rollList(s, 3)}</div></div>`;
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'roll-title'); el.tabIndex = -1;
+  el.innerHTML = `<div class="roll-bar"><div class="masthead"><h2 class="outlet" id="roll-title">${r.label}</h2><p class="dateline">${dateline(s)}</p></div>
+    <div class="roll-controls">${song ? `<p class="now-playing">${r.nowPlaying}</p><details class="lyrics"><summary>${r.lyrics}</summary><div class="lyrics-text">${lyricsHtml()}</div></details>` : ''}
+    <button type="button" class="secondary" data-roll="pause">${r.pause}</button>
+    <button type="button" class="primary" data-roll="apply"${still ? '' : ' hidden'}>${r.apply}</button></div></div>
+    <div class="roll-view"><div class="roll-track">${rollList(s, 3)}</div></div>`;
   document.body.append(el);
   roll = el;
   const app = document.querySelector<HTMLElement>('#app'); if (app) app.inert = true;
-  el.querySelector('[data-roll="skip"]')!.addEventListener('click', closeRoll);
+  el.querySelector('[data-roll="apply"]')!.addEventListener('click', closeRoll);
+  el.querySelector('[data-roll="pause"]')!.addEventListener('click', togglePause);
   document.addEventListener('keydown', escape_);
   el.focus();
+  played = 0; paused = false; anim = null;
+  cues = [{ at: rollMs - fadeMs, run: () => stopSong(fadeMs), done: false }];
   if (!still) {
     const view = el.querySelector<HTMLElement>('.roll-view')!, track = el.querySelector<HTMLElement>('.roll-track')!;
     if (typeof track.animate === 'function') {
-      track.animate([{ transform: `translateY(${view.clientHeight}px)` }, { transform: `translateY(-${track.scrollHeight}px)` }], { duration: rollMs, easing: 'linear', fill: 'forwards' });
+      anim = track.animate([{ transform: `translateY(${view.clientHeight}px)` }, { transform: `translateY(-${track.scrollHeight}px)` }], { duration: rollMs, easing: 'linear', fill: 'forwards' });
     }
-    rollTimers.push(window.setTimeout(closeRoll, rollMs));
+    cues.push({ at: applyMs, run: () => { const b = roll?.querySelector<HTMLElement>('[data-roll="apply"]'); if (b) b.hidden = false; }, done: false });
+    cues.push({ at: rollMs, run: closeRoll, done: false });
   }
-  rollTimers.push(window.setTimeout(() => stopSong(fadeMs), rollMs - fadeMs));
+  schedule();
+}
+/** Pause stops the bulletin and the song where they are; Resume carries on from there. */
+function togglePause() {
+  if (!roll) return;
+  const b = roll.querySelector<HTMLButtonElement>('[data-roll="pause"]')!;
+  if (!paused) {
+    paused = true; played += Date.now() - since;
+    rollTimers.forEach(t => clearTimeout(t)); rollTimers = [];
+    anim?.pause(); pauseSong();
+    b.textContent = finale.roll.resume;
+  } else {
+    paused = false;
+    anim?.play();
+    schedule();
+    // Resumed during the fade: the song fades over what is left of it.
+    void resumeSong().then(ok => { if (ok && played > rollMs - fadeMs) stopSong(Math.max(0, rollMs - played)); });
+    b.textContent = finale.roll.pause;
+  }
 }
 /** The browser refused to start the song: the player's own press starts it. */
 function offerSong(el: HTMLElement) {
@@ -211,10 +268,11 @@ function offerSong(el: HTMLElement) {
   });
 }
 function escape_(e: KeyboardEvent) { if (e.key === 'Escape' && roll) { e.preventDefault(); closeRoll(); } }
-/** The roll ends or is skipped: the song stops, and the last line stands alone in silence. */
+/** The bulletin ends, or the player applies for Intake 16: the song stops, and the last line stands alone in silence. */
 function closeRoll() {
   if (!roll) return;
   rollTimers.forEach(t => clearTimeout(t)); rollTimers = [];
+  cues = []; anim = null; paused = false;
   stopSong();
   document.removeEventListener('keydown', escape_);
   roll.remove(); roll = null;
