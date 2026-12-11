@@ -1,6 +1,6 @@
 // The next morning, after the truth: what happened overnight, the Item 03 person still here, and Ellery's line.
 // Wording in docs/stage-4.md#the-next-morning and #the-next-morning-v2.
-import { candidateId, ellery, epilogue as text, coordinatorLog, applicants, elleryIndex, senderNames, share, finale, bedName, emergency } from '../content';
+import { candidateId, ellery, epilogue as text, coordinatorLog, applicants, elleryIndex, senderNames, share, finale, bedName, emergency, type Headline } from '../content';
 import { runSummary } from '../summary';
 import { portrait } from '../portrait';
 import {
@@ -9,7 +9,7 @@ import {
   cleanName, type Event, type State,
 } from '../state';
 import { button, shortDate, restartLink, escape, pad } from '../ui';
-import { soundUrl, prefetchOperator, playOperator, operatorReady, ring, primeSong, startSong, stopSong, songWanted, pauseSong, resumeSong } from '../sound';
+import { soundUrl, prefetchOperator, playOperator, operatorReady, ring, primeSong, startSong, stopSong, songWanted, pauseSong, resumeSong, setSongLevel, alertTone, alertToneMs, stopAlertTone } from '../sound';
 import { reducedMotion } from '../ui/motion';
 import type { Context } from './types';
 import type { Stage } from './types';
@@ -142,27 +142,46 @@ function call(ctx: Context) {
   }, whole !== null ? Math.min(operatorSpeechAt, whole) : ringMs);
 }
 
-/** 4. The quiet: the morning news (phase 6e, docs/stage-4.md#phase-6e-the-morning-news). The same list is the bulletin
- * that rolls over the page and, afterwards, the still list on the page. */
-export function headlines(s: State): [string, string][] {
-  const n = finale.roll.news, k = ending(s), holder = placeHolder(s), out: [string, string][] = [];
+/** 4. The quiet: the morning news (phase 6e, docs/stage-4.md#phase-6e-the-morning-news; made harder in phase 6f,
+ * docs/stage-4.md#phase-6f-draft-the-morning-news-harder). The same lists are the bulletin that rolls over the page and,
+ * afterwards, the still list on the page. Player-entered text is escaped here. */
+type Item = { kind: 'news'; line: Headline } | { kind: 'alert'; id: 'travel' | 'signature'; head: string; title: string; text: string };
+/** The night: the departure, the seat, the approval, the two children. */
+export function overnight(s: State): Headline[] {
+  const n = finale.roll.news, k = ending(s), holder = placeHolder(s), out: Headline[] = [];
   if (k === 'unapplied') out.push(n.notDeparted);
   else {
     out.push(n.departed(boardedCount(s)));
     if (seatKept(s)) out.push(n.seatKept);
     else if (typeof holder === 'number') out.push(n.seatTaken(applicants[holder]));
   }
-  out.push(n.signature(k === 'unapplied'), n.incident, n.colesworths);
+  if (recordedAllocation(s) !== null) out.push(n.approvedBy(escape(cleanName(s.name))));
   // M. Haddad is still here, with two children, unless the player chose J. Okonkwo for Intake 14.
   if (choiceSelected(s) !== null && stayer(s) === 0) out.push(n.haddad);
-  out.push(n.bank);
-  if (recordedAllocation(s) !== null) out.push(n.approvedBy(escape(cleanName(s.name))));
-  out.push(n.hospital);
-  if (!elleryBoarded(s)) out.push(n.ellery);
-  out.push(n.signals, n.contact(contactHtml(s)), n.hall);
   return out;
 }
+/** This morning, 07:40 to 10:20: one timeline that gets worse as it goes, with the two alerts where they break in. */
+export function morning(s: State): Item[] {
+  const m = finale.roll.morning, a = finale.roll.alerts, k = ending(s);
+  const news = (line: Headline): Item => ({ kind: 'news', line });
+  const sig = a.signature(escape(cleanName(s.name)), k === 'unapplied');
+  return [
+    ...[m.incident, m.emergencyCalls, m.colesworths, m.bankSafe, m.hospital, m.signals, m.fuel, m.contact(contactHtml(s)), m.radio, m.attacks].map(news),
+    { kind: 'alert', id: 'travel', ...a.travel },
+    ...[m.cash, m.water, m.deaths, m.bankCorrection, m.noOwner, m.pharmacy, m.patient, m.register, m.applications(k === 'unapplied'), m.voices, m.intake13].map(news),
+    ...(elleryBoarded(s) ? [] : [news(m.ellery)]),
+    { kind: 'alert', id: 'signature', ...sig },
+    ...[m.everywhere, m.saved, m.offAir].map(news),
+  ];
+}
+/** Every headline in order (the night, then this morning), without the alerts. */
+export const headlines = (s: State): Headline[] => [...overnight(s), ...morning(s).flatMap(i => i.kind === 'news' ? [i.line] : [])];
+const headlineHtml = ([small, line, more]: Headline) =>
+  `<li><span class="kicker">${small}</span> <span class="headline">${line}</span>${more ? ` <span class="more">${more}</span>` : ''}</li>`;
+const alertHtml = (i: Extract<Item, { kind: 'alert' }>) => `<li class="alert-item"><div class="news-alert" data-alert="${i.id}">
+  <p class="alert-head">${i.head}</p><p class="alert-title">${i.title}</p><p class="alert-text">${i.text}</p></div></li>`;
 const dateline = (s: State) => finale.roll.dateline(shortDate(departedAt(endedAt(s) ?? Date.now())));
+const datelineHtml = (s: State) => `${dateline(s)} · <em>${finale.roll.updating}</em>`;
 function rollList(s: State, level: 2 | 3) {
   const r = finale.roll, h = `h${level}`;
   const block = (title: string, body: string, cls = '') => `<section class="roll-block${cls}"><${h}>${title}</${h}>${body}</section>`;
@@ -177,26 +196,34 @@ function rollList(s: State, level: 2 | 3) {
     else if (typeof holder === 'number') lines.push(`${bedName(29)} · ${applicants[holder]}`);
     first = `<p class="roll-sub">${r.departed(boardedCount(s))}</p><ul>${lines.map(l => `<li>${l}</li>`).join('')}</ul>`;
   }
-  const news = headlines(s).map(([small, line]) => `<li><span class="kicker">${small}</span> <span class="headline">${line}</span></li>`).join('');
-  return `<div class="roll-list news">${block(r.headlinesTitle, `<ol class="headlines">${news}</ol>`, ' headlines-block')}${block(r.intakeTitle, first, ' passengers')}
-    ${block(r.morning, `<ul class="outages">${r.outages.map(([t, who, line]) => `<li><span class="when"><time>${t}</time> · <span class="who">${who}</span></span> <span class="said">${line}</span></li>`).join('')}</ul>`)}
-    <section class="roll-block advert" aria-label="${r.advert.label}"><p class="ad-label">${r.advert.label}</p><p class="ad-title">${r.advert.title}</p><p>${r.advert.text}</p></section>
+  const night = overnight(s).map(headlineHtml).join('');
+  const today = morning(s).map(i => i.kind === 'news' ? headlineHtml(i.line) : alertHtml(i)).join('');
+  const ad = r.advert;
+  return `<div class="roll-list news">${block(r.overnightTitle, `<ol class="headlines">${night}</ol>`, ' headlines-block overnight')}${block(r.intakeTitle, first, ' passengers')}
+    ${block(r.morningTitle, `<ol class="headlines timeline">${today}</ol>`, ' headlines-block this-morning')}
+    <section class="roll-block advert" aria-label="${ad.label}"><p class="ad-label">${ad.label} · <em>${ad.updated}</em></p><p class="ad-title">${ad.title}</p><p>${ad.text}</p><p class="ad-open"><strong>${ad.open}</strong></p></section>
     <ul class="made-by">${r.madeBy.map(m => `<li>${m}</li>`).join('')}</ul></div>`;
 }
 function credits(s: State) {
   if (!called(s)) return '';
   const r = finale.roll;
   return `<section class="credits" id="credits" aria-labelledby="credits-title"><h2 id="credits-title">${r.label}</h2>
-    ${creditsShown(s) ? `<p class="dateline">${dateline(s)}</p>${rollList(s, 3)}` : ''}<div class="actions">${button(creditsShown(s) ? r.again : r.play, 'play-credits', !creditsShown(s))}</div></section>`;
+    ${creditsShown(s) ? `<p class="dateline">${datelineHtml(s)}</p>${rollList(s, 3)}` : ''}<div class="actions">${button(creditsShown(s) ? r.again : r.play, 'play-credits', !creditsShown(s))}</div></section>`;
 }
 
-/** How long the bulletin takes, the song's fade under its end, and when *Apply for Intake 16* appears (after the first few
- * headlines). */
-export const rollMs = 100_000, fadeMs = 8000, applyMs = 15_000;
+/** How long the bulletin takes (phase 6f: about 2½ minutes, inside the 3:30 song), the song's shortest fade under its
+ * end, and when *Apply for Intake 16* appears (after the first few headlines). */
+export const rollMs = 150_000, fadeMs = 8000, applyMs = 15_000;
+/** Phase 6f: after each alert's tone the song comes back at this share of its full volume, over `alertBackMs`. */
+export const alertLevels = { travel: 0.45, signature: 0.15 } as const, alertBackMs = 1500;
+/** An alert breaks in when its top reaches this share of the way down the view. */
+const breakAt = 0.6;
 let roll: HTMLElement | null = null;
 let rollTimers: number[] = [];
 /** The bulletin's own clock, so Pause stops everything where it is: time played so far, and when it last (re)started. */
 let played = 0, since = 0, paused = false;
+/** When the song starts to fade out: as the advert comes up, and at least `fadeMs` before the end. */
+let fadeFrom = rollMs - fadeMs;
 let anim: Animation | null = null;
 let cues: { at: number; run: () => void; done: boolean }[] = [];
 function schedule() {
@@ -205,6 +232,22 @@ function schedule() {
   for (const c of cues) if (!c.done) rollTimers.push(window.setTimeout(() => { c.done = true; c.run(); }, Math.max(0, c.at - played)));
 }
 const lyricsHtml = () => finale.lyrics.map(v => `<p>${v.join('<br>')}</p>`).join('');
+/** When an element of the track reaches `breakAt` of the view, in ms from the start of the bulletin. The same moments are
+ * used under reduced motion, where nothing moves, so the alerts still break in at about the same point in the song. */
+function arrives(view: HTMLElement, track: HTMLElement, item: HTMLElement) {
+  const vh = view.clientHeight, th = track.scrollHeight, top = item.getBoundingClientRect().top - track.getBoundingClientRect().top;
+  return Math.round(Math.min(rollMs, Math.max(0, rollMs * ((1 - breakAt) * vh + top) / (vh + th))));
+}
+/** Phase 6f: an alert breaks in. Its words are already on screen; it is announced, it marks itself (no flash under reduced
+ * motion), and with sound on the tone sounds over the song, which cuts out and comes back quieter. */
+function breakIn(id: keyof typeof alertLevels) {
+  const box = roll?.querySelector<HTMLElement>(`[data-alert="${id}"]`), live = roll?.querySelector<HTMLElement>('#roll-alert');
+  if (!box || !live) return;
+  box.classList.add('breaking');
+  live.textContent = [...box.querySelectorAll('p')].map(p => p.textContent).join(' ');
+  setSongLevel(0);
+  alertTone();
+}
 function openRoll(ctx: Context, record: boolean) {
   if (roll) return;
   if (record) ctx.send({ type: 'credits', now: ctx.now() }, true);
@@ -215,10 +258,11 @@ function openRoll(ctx: Context, record: boolean) {
   el.className = `roll${still ? ' still' : ''}`;
   el.id = 'roll';
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'roll-title'); el.tabIndex = -1;
-  el.innerHTML = `<div class="roll-bar"><div class="masthead"><h2 class="outlet" id="roll-title">${r.label}</h2><p class="dateline">${dateline(s)}</p></div>
+  el.innerHTML = `<div class="roll-bar"><div class="masthead"><h2 class="outlet" id="roll-title">${r.label}</h2><p class="dateline">${datelineHtml(s)}</p></div>
     <div class="roll-controls">${song ? `<p class="now-playing">${r.nowPlaying}</p><details class="lyrics"><summary>${r.lyrics}</summary><div class="lyrics-text">${lyricsHtml()}</div></details>` : ''}
     <button type="button" class="secondary" data-roll="pause">${r.pause}</button>
     <button type="button" class="primary" data-roll="apply"${still ? '' : ' hidden'}>${r.apply}</button></div></div>
+    <p id="roll-alert" class="visually-hidden" role="alert" aria-live="assertive"></p>
     <div class="roll-view"><div class="roll-track">${rollList(s, 3)}</div></div>`;
   document.body.append(el);
   roll = el;
@@ -228,9 +272,20 @@ function openRoll(ctx: Context, record: boolean) {
   document.addEventListener('keydown', escape_);
   el.focus();
   played = 0; paused = false; anim = null;
-  cues = [{ at: rollMs - fadeMs, run: () => stopSong(fadeMs), done: false }];
+  const view = el.querySelector<HTMLElement>('.roll-view')!, track = el.querySelector<HTMLElement>('.roll-track')!;
+  const ad = el.querySelector<HTMLElement>('.advert');
+  fadeFrom = Math.min(rollMs - fadeMs, ad ? Math.max(rollMs - 25_000, arrives(view, track, ad)) : rollMs - fadeMs);
+  cues = [{ at: fadeFrom, run: () => stopSong(rollMs - fadeFrom), done: false }];
+  alertAt = {};
+  for (const id of ['travel', 'signature'] as const) {
+    const box = el.querySelector<HTMLElement>(`[data-alert="${id}"]`);
+    if (!box) continue;
+    const at = Math.min(arrives(view, track, box), fadeFrom - alertToneMs - alertBackMs - 500);
+    alertAt[id] = at;
+    cues.push({ at, run: () => breakIn(id), done: false });
+    cues.push({ at: at + alertToneMs + 200, run: () => setSongLevel(alertLevels[id], alertBackMs), done: false });
+  }
   if (!still) {
-    const view = el.querySelector<HTMLElement>('.roll-view')!, track = el.querySelector<HTMLElement>('.roll-track')!;
     if (typeof track.animate === 'function') {
       anim = track.animate([{ transform: `translateY(${view.clientHeight}px)` }, { transform: `translateY(-${track.scrollHeight}px)` }], { duration: rollMs, easing: 'linear', fill: 'forwards' });
     }
@@ -239,6 +294,9 @@ function openRoll(ctx: Context, record: boolean) {
   }
   schedule();
 }
+/** For tests: when each alert breaks in, and when the song starts to fade, in ms from the start of the bulletin. */
+export const rollCues = () => ({ fadeFrom, alerts: { ...alertAt }, elapsed: roll ? played + (paused ? 0 : Date.now() - since) : null });
+let alertAt: Partial<Record<keyof typeof alertLevels, number>> = {};
 /** Pause stops the bulletin and the song where they are; Resume carries on from there. */
 function togglePause() {
   if (!roll) return;
@@ -246,14 +304,14 @@ function togglePause() {
   if (!paused) {
     paused = true; played += Date.now() - since;
     rollTimers.forEach(t => clearTimeout(t)); rollTimers = [];
-    anim?.pause(); pauseSong();
+    anim?.pause(); pauseSong(); stopAlertTone();
     b.textContent = finale.roll.resume;
   } else {
     paused = false;
     anim?.play();
     schedule();
     // Resumed during the fade: the song fades over what is left of it.
-    void resumeSong().then(ok => { if (ok && played > rollMs - fadeMs) stopSong(Math.max(0, rollMs - played)); });
+    void resumeSong().then(ok => { if (ok && played > fadeFrom) stopSong(Math.max(0, rollMs - played)); });
     b.textContent = finale.roll.pause;
   }
 }
@@ -273,7 +331,7 @@ function closeRoll() {
   if (!roll) return;
   rollTimers.forEach(t => clearTimeout(t)); rollTimers = [];
   cues = []; anim = null; paused = false;
-  stopSong();
+  stopSong(); stopAlertTone();
   document.removeEventListener('keydown', escape_);
   roll.remove(); roll = null;
   const app = document.querySelector<HTMLElement>('#app'); if (app) app.inert = false;
