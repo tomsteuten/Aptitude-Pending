@@ -725,7 +725,7 @@ In this order; a headline whose condition is not met is left out (10 to 13 in a 
 
 ## Phase 6f (draft): the morning news, harder
 
-**Draft for the owner to mark up (11 December 2026). Not built.** It replaces phase 6e's bulletin once built. It follows the rules the owner changed on 11 December (`CLAUDE.md`, *The morning news can be hard*): the attack is named, deaths are reported plainly, instructions speak straight to the reader, and Northgate's own emergency alerts break in. Still: fictional organisations only, and nothing says the coaches and the attack are one plan.
+**Approved by the owner, 11 December 2026 (answers at the end). Not built yet.** It replaces phase 6e's bulletin once built. It follows the rules the owner changed on 11 December (`CLAUDE.md`, *The morning news can be hard*): the attack is named, deaths are reported plainly, instructions speak straight to the reader, and Northgate's own emergency alerts break in. Still: fictional organisations only, and nothing says the coaches and the attack are one plan.
 
 **The shape.** The night, the passenger list, then one timeline from 07:40 to 10:20 that gets worse as it goes. Reassurances are made early and broken later. Two alerts break in. The outlet goes off air, and the Service's advert, timed after it, is the last thing still updating. Then the line alone in silence. Phase 6e's separate *Also this morning* list is folded into the timeline. Everything that varies by run is marked ⟨…⟩.
 
@@ -823,6 +823,9 @@ As in phase 6e (every bed, in order), scrolling past like a list of names, with 
 > 09:58 · ADVICE
 > **Do not trust calls or messages from family members' numbers.** Voices can be copied.
 >
+> 10:00 · COMMUNITY
+> **Families of Intake 13 have had no contact since departure.**
+>
 > 10:02 · COMMUNITY
 > ⟨R. Ellery did not leave: **R. Ellery stayed. Someone is feeding the bees.**⟩
 
@@ -857,7 +860,7 @@ Then the real credits in small type (unchanged from phase 6e), then the last lin
 - They break into the bulletin: full width, in the outlet's own alert style (a heavy band, capitals, the alert's time). Northgate's own design, not a copy of a real alert system.
 - An alert tone sounds over the song, made in the browser like the call's rings (`docs/sound.md`). With sound off it is silent. The text is always on screen and announced to screen readers.
 - **Alert 1:** the song cuts out for the tone, then comes back quieter.
-- **Alert 2:** the song cuts out and does not come back. The end of the bulletin, the advert and the last line play in silence. *(Owner to decide: this cuts the song short. Alternative: it comes back very quiet and fades under the advert.)*
+- **Alert 2:** the song cuts out for the tone, then comes back very quiet and fades out under the advert. The last line is in silence, as before.
 - Under reduced motion: no flashing or movement, but the tone still sounds with sound on.
 - Pause stops the tones with everything else.
 
@@ -868,10 +871,14 @@ Then the real credits in small type (unchanged from phase 6e), then the last lin
 - The registration hall's *"please remain where you are"* becomes Alert 1's *"Remain where you are."*
 - The advert ends with *"Intake 16 applications are now open."*, so the last line is an echo, as the owner first drafted it.
 
-### Open for the owner
+### Decided by the owner (11 December 2026)
 
-1. **Length.** About 24 items plus the passenger list. At phase 6e's speed (100 s) that's too fast to read. Suggested: about 2½ minutes, still inside the 3:30 song. *Apply for Intake 16 →* still appears after 15 s.
-2. **Alert 2 and the song:** cut it for good, or bring it back very quietly?
-3. **"4,000 applications"**: the number, or a vaguer *"Applications to Northgate Services have passed the number of seats."*
-4. **"Voices can be copied."** This ties the contact's voicemail to the attack, close to saying the voicemail was fake. The bible leaves open whether the truth came from the contact. Keep it, or end the line at *"family members' numbers."*?
-5. **Mara (Ellery's sister, Intake 13):** still left out. A line such as *"Families of Intake 13 have had no contact since departure."* would be strong, but it starts to answer what the coaches do.
+1. **Length:** about 2½ minutes (`rollMs` 150 s), still inside the 3:30 song, so the headlines can be read. *Apply for Intake 16 →* still appears after 15 s. (Claude's judgement, as asked.)
+2. **Alert 2 and the song:** the song comes back very quiet and fades under the advert.
+3. **"4,000 applications"** stays: a concrete number lands harder than a vague one. (Claude's judgement, as asked.)
+4. **"Voices can be copied."** stays.
+5. **Mara:** in, as *"Families of Intake 13 have had no contact since departure."* (10:00), just before Ellery's line. It doesn't say where the coach goes.
+
+### For the build session
+
+- Wording is approved: build it as written. Tests: every variant (departed or not, seat kept or taken, name or none, M. Haddad, R. Ellery, contact or none, Unapplied's alert line), both alerts (on screen, announced, the tone with sound on, silent with sound off, Pause stops them), the song's level after each alert, *Apply for Intake 16 →* by keyboard, Pause, Esc, reduced motion, a reload during the bulletin, and phone 390×844. Update `tests/news.spec.ts` and `tests/ending.spec.ts` (outages are no longer a separate list). Save format unchanged unless State/Event change. `package.json` 1.3.0.
