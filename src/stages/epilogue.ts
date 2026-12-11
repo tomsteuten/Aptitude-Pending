@@ -9,8 +9,9 @@ import {
   cleanName, type Event, type State,
 } from '../state';
 import { button, shortDate, restartLink, escape, pad } from '../ui';
-import { soundUrl, prefetchOperator, playOperator, operatorReady, ring, primeSong, startSong, stopSong, songWanted, pauseSong, resumeSong, setSongLevel, alertTone, alertToneMs, stopAlertTone } from '../sound';
+import { soundUrl, prefetchOperator, playOperator, operatorReady, ring, primeSong, startSong, stopSong, songWanted, setSongLevel, alertTone, alertToneMs, stopAlertTone } from '../sound';
 import { reducedMotion } from '../ui/motion';
+import { bellOpen, toggleBell, clearToasts } from '../ui/notify';
 import type { Context } from './types';
 import type { Stage } from './types';
 
@@ -136,8 +137,9 @@ function call(ctx: Context) {
     callTimer = window.setTimeout(() => {
       phase = 'idle';
       if (ctx.state().screen !== 'epilogue') return;
-      ctx.send({ type: 'call', now: ctx.now() }, false);
-      if (called(ctx.state())) openRoll(ctx, true);
+      // The page redraws with the banner, the call's result and (phase 6g) Read Northgate Today, which takes focus.
+      ctx.send({ type: 'call', now: ctx.now() }, true);
+      document.querySelector<HTMLElement>('#credits [data-action="play-credits"]')?.focus();
     }, Math.max(0, ms) + 400);
   }, whole !== null ? Math.min(operatorSpeechAt, whole) : ringMs);
 }
@@ -182,46 +184,55 @@ const alertHtml = (i: Extract<Item, { kind: 'alert' }>) => `<li class="alert-ite
   <p class="alert-head">${i.head}</p><p class="alert-title">${i.title}</p><p class="alert-text">${i.text}</p></div></li>`;
 const dateline = (s: State) => finale.roll.dateline(shortDate(departedAt(endedAt(s) ?? Date.now())));
 const datelineHtml = (s: State) => `${dateline(s)} · <em>${finale.roll.updating}</em>`;
-function rollList(s: State, level: 2 | 3) {
+/** The news, in order (phase 6g): the top story, this morning, *Earlier: overnight*, the passenger list (one line), the
+ * advert and the credits. `page` is the still list on the page afterwards: the passenger list opens there, and the lyrics
+ * sit beside the song's credit. */
+function rollList(s: State, level: 2 | 3, page = false) {
   const r = finale.roll, h = `h${level}`;
   const block = (title: string, body: string, cls = '') => `<section class="roll-block${cls}"><${h}>${title}</${h}>${body}</section>`;
-  let first: string;
-  if (ending(s) === 'unapplied') {
-    first = `<p class="roll-sub">${r.notDeparted}</p><ul>${applicants.map(a => `<li>${a} · ${r.remained}</li>`).join('')}</ul>`;
-  } else {
+  const unapplied = ending(s) === 'unapplied';
+  let lines: string[];
+  if (unapplied) lines = applicants.map(a => `${a} · ${r.remained}`);
+  else {
     const beds = withdrewBeforeOffer(s) ? autoBoard() : recordedAllocation(s) ?? autoBoard();
-    const lines = beds.flatMap((a, i) => a === null ? [] : [`${bedName(i)} · ${applicants[a]}${a === elleryIndex ? ` · ${r.didNotBoard}` : ''}`]);
+    lines = beds.flatMap((a, i) => a === null ? [] : [`${bedName(i)} · ${applicants[a]}${a === elleryIndex ? ` · ${r.didNotBoard}` : ''}`]);
     const holder = placeHolder(s);
     if (seatKept(s)) lines.push(`${bedName(29)} · ${r.reserved}`);
     else if (typeof holder === 'number') lines.push(`${bedName(29)} · ${applicants[holder]}`);
-    first = `<p class="roll-sub">${r.departed(boardedCount(s))}</p><ul>${lines.map(l => `<li>${l}</li>`).join('')}</ul>`;
   }
+  const line = r.passengers(unapplied ? null : boardedCount(s));
+  // In the moving news the list is only its line; on the page (and in the still news) it opens to every name.
+  const passengers = level === 3 && (page || reducedMotion())
+    ? `<details class="passengers"><summary>${line}</summary><p class="roll-sub">${unapplied ? r.notDeparted : r.departed(boardedCount(s))}</p><ul>${lines.map(l => `<li>${l}</li>`).join('')}</ul></details>`
+    : `<p class="passengers passengers-line">${line}</p>`;
   const night = overnight(s).map(headlineHtml).join('');
   const today = morning(s).map(i => i.kind === 'news' ? headlineHtml(i.line) : alertHtml(i)).join('');
-  const ad = r.advert;
-  return `<div class="roll-list news">${block(r.overnightTitle, `<ol class="headlines">${night}</ol>`, ' headlines-block overnight')}${block(r.intakeTitle, first, ' passengers')}
+  const ad = r.advert, top = r.top;
+  const madeBy = r.madeBy.map((m, i) => `<li>${m}${page && i === 2 ? ` <details class="lyrics"><summary>${r.lyrics}</summary><div class="lyrics-text">${lyricsHtml()}</div></details>` : ''}</li>`).join('');
+  return `<div class="roll-list news"><section class="roll-block top-story" aria-labelledby="top-story-${page ? 'page' : 'roll'}"><p class="top-label">${top.label}</p>
+    <${h} class="top-title" id="top-story-${page ? 'page' : 'roll'}">${top.title}</${h}><p class="top-text">${top.text}</p></section>
     ${block(r.morningTitle, `<ol class="headlines timeline">${today}</ol>`, ' headlines-block this-morning')}
+    ${block(r.overnightTitle, `<ol class="headlines">${night}</ol>${passengers}`, ' headlines-block overnight')}
     <section class="roll-block advert" aria-label="${ad.label}"><p class="ad-label">${ad.label} · <em>${ad.updated}</em></p><p class="ad-title">${ad.title}</p><p>${ad.text}</p><p class="ad-open"><strong>${ad.open}</strong></p></section>
-    <ul class="made-by">${r.madeBy.map(m => `<li>${m}</li>`).join('')}</ul></div>`;
+    <ul class="made-by">${madeBy}</ul></div>`;
 }
 function credits(s: State) {
   if (!called(s)) return '';
   const r = finale.roll;
   return `<section class="credits" id="credits" aria-labelledby="credits-title"><h2 id="credits-title">${r.label}</h2>
-    ${creditsShown(s) ? `<p class="dateline">${datelineHtml(s)}</p>${rollList(s, 3)}` : ''}<div class="actions">${button(creditsShown(s) ? r.again : r.play, 'play-credits', !creditsShown(s))}</div></section>`;
+    ${creditsShown(s) ? `<p class="dateline">${datelineHtml(s)}</p>${rollList(s, 3, true)}` : ''}<div class="actions">${button(creditsShown(s) ? r.again : r.play, 'play-credits', !creditsShown(s))}</div></section>`;
 }
 
-/** How long the bulletin takes (phase 6f: about 2½ minutes, inside the 3:30 song), the song's shortest fade under its
- * end, and when *Apply for Intake 16* appears (after the first few headlines). */
-export const rollMs = 150_000, fadeMs = 8000, applyMs = 15_000;
+/** How long the bulletin takes (phase 6f: about 2½ minutes, inside the 3:30 song), and the song's shortest fade under its end. */
+export const rollMs = 150_000, fadeMs = 8000;
 /** Phase 6f: after each alert's tone the song comes back at this share of its full volume, over `alertBackMs`. */
 export const alertLevels = { travel: 0.45, signature: 0.15 } as const, alertBackMs = 1500;
 /** An alert breaks in when its top reaches this share of the way down the view. */
 const breakAt = 0.6;
 let roll: HTMLElement | null = null;
 let rollTimers: number[] = [];
-/** The bulletin's own clock, so Pause stops everything where it is: time played so far, and when it last (re)started. */
-let played = 0, since = 0, paused = false;
+/** When the bulletin started. Phase 6g: no Pause; it rolls like film credits. */
+let since = 0;
 /** When the song starts to fade out: as the advert comes up, and at least `fadeMs` before the end. */
 let fadeFrom = rollMs - fadeMs;
 let anim: Animation | null = null;
@@ -229,14 +240,15 @@ let cues: { at: number; run: () => void; done: boolean }[] = [];
 function schedule() {
   rollTimers.forEach(t => clearTimeout(t)); rollTimers = [];
   since = Date.now();
-  for (const c of cues) if (!c.done) rollTimers.push(window.setTimeout(() => { c.done = true; c.run(); }, Math.max(0, c.at - played)));
+  for (const c of cues) if (!c.done) rollTimers.push(window.setTimeout(() => { c.done = true; c.run(); }, Math.max(0, c.at)));
 }
 const lyricsHtml = () => finale.lyrics.map(v => `<p>${v.join('<br>')}</p>`).join('');
-/** When an element of the track reaches `breakAt` of the view, in ms from the start of the bulletin. The same moments are
- * used under reduced motion, where nothing moves, so the alerts still break in at about the same point in the song. */
+/** When an element of the track reaches `breakAt` of the view, in ms from the start of the bulletin. Phase 6g: the track
+ * starts at the top of the view (the top story is there from the first frame) and moves up its own height. The same moments
+ * are used under reduced motion, where nothing moves, so the alerts still break in at about the same point in the song. */
 function arrives(view: HTMLElement, track: HTMLElement, item: HTMLElement) {
   const vh = view.clientHeight, th = track.scrollHeight, top = item.getBoundingClientRect().top - track.getBoundingClientRect().top;
-  return Math.round(Math.min(rollMs, Math.max(0, rollMs * ((1 - breakAt) * vh + top) / (vh + th))));
+  return Math.round(Math.min(rollMs, Math.max(0, rollMs * (top - breakAt * vh) / th)));
 }
 /** Phase 6f: an alert breaks in. Its words are already on screen; it is announced, it marks itself (no flash under reduced
  * motion), and with sound on the tone sounds over the song, which cuts out and comes back quieter. */
@@ -251,6 +263,8 @@ function breakIn(id: keyof typeof alertLevels) {
 function openRoll(ctx: Context, record: boolean) {
   if (roll) return;
   if (record) ctx.send({ type: 'credits', now: ctx.now() }, true);
+  if (bellOpen()) toggleBell(ctx.state(), () => undefined, false);
+  clearToasts(); // the Breaking toast has done its job
   const s = ctx.state(), still = reducedMotion(), r = finale.roll;
   const song = songWanted();
   void startSong().then(ok => { if (!ok && song && roll === el) offerSong(el); });
@@ -258,20 +272,18 @@ function openRoll(ctx: Context, record: boolean) {
   el.className = `roll${still ? ' still' : ''}`;
   el.id = 'roll';
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'roll-title'); el.tabIndex = -1;
-  el.innerHTML = `<div class="roll-bar"><div class="masthead"><h2 class="outlet" id="roll-title">${r.label}</h2><p class="dateline">${datelineHtml(s)}</p></div>
-    <div class="roll-controls">${song ? `<p class="now-playing">${r.nowPlaying}</p><details class="lyrics"><summary>${r.lyrics}</summary><div class="lyrics-text">${lyricsHtml()}</div></details>` : ''}
-    <button type="button" class="secondary" data-roll="pause">${r.pause}</button>
-    <button type="button" class="primary" data-roll="apply"${still ? '' : ' hidden'}>${r.apply}</button></div></div>
+  el.innerHTML = `<div class="roll-bar"><div class="masthead"><h2 class="outlet" id="roll-title">${r.label}</h2><p class="dateline">${datelineHtml(s)}</p>
+    ${song ? `<p class="now-playing">${r.nowPlaying}</p>` : ''}</div>
+    <button type="button" class="secondary roll-close" data-roll="close">${r.close}</button></div>
     <p id="roll-alert" class="visually-hidden" role="alert" aria-live="assertive"></p>
     <div class="roll-view"><div class="roll-track">${rollList(s, 3)}</div></div>`;
   document.body.append(el);
   roll = el;
   const app = document.querySelector<HTMLElement>('#app'); if (app) app.inert = true;
-  el.querySelector('[data-roll="apply"]')!.addEventListener('click', closeRoll);
-  el.querySelector('[data-roll="pause"]')!.addEventListener('click', togglePause);
+  el.querySelector('[data-roll="close"]')!.addEventListener('click', closeRoll);
   document.addEventListener('keydown', escape_);
   el.focus();
-  played = 0; paused = false; anim = null;
+  anim = null;
   const view = el.querySelector<HTMLElement>('.roll-view')!, track = el.querySelector<HTMLElement>('.roll-track')!;
   const ad = el.querySelector<HTMLElement>('.advert');
   fadeFrom = Math.min(rollMs - fadeMs, ad ? Math.max(rollMs - 25_000, arrives(view, track, ad)) : rollMs - fadeMs);
@@ -287,34 +299,15 @@ function openRoll(ctx: Context, record: boolean) {
   }
   if (!still) {
     if (typeof track.animate === 'function') {
-      anim = track.animate([{ transform: `translateY(${view.clientHeight}px)` }, { transform: `translateY(-${track.scrollHeight}px)` }], { duration: rollMs, easing: 'linear', fill: 'forwards' });
+      anim = track.animate([{ transform: 'translateY(0)' }, { transform: `translateY(-${track.scrollHeight}px)` }], { duration: rollMs, easing: 'linear', fill: 'forwards' });
     }
-    cues.push({ at: applyMs, run: () => { const b = roll?.querySelector<HTMLElement>('[data-roll="apply"]'); if (b) b.hidden = false; }, done: false });
     cues.push({ at: rollMs, run: closeRoll, done: false });
   }
   schedule();
 }
 /** For tests: when each alert breaks in, and when the song starts to fade, in ms from the start of the bulletin. */
-export const rollCues = () => ({ fadeFrom, alerts: { ...alertAt }, elapsed: roll ? played + (paused ? 0 : Date.now() - since) : null });
+export const rollCues = () => ({ fadeFrom, alerts: { ...alertAt }, elapsed: roll ? Date.now() - since : null });
 let alertAt: Partial<Record<keyof typeof alertLevels, number>> = {};
-/** Pause stops the bulletin and the song where they are; Resume carries on from there. */
-function togglePause() {
-  if (!roll) return;
-  const b = roll.querySelector<HTMLButtonElement>('[data-roll="pause"]')!;
-  if (!paused) {
-    paused = true; played += Date.now() - since;
-    rollTimers.forEach(t => clearTimeout(t)); rollTimers = [];
-    anim?.pause(); pauseSong(); stopAlertTone();
-    b.textContent = finale.roll.resume;
-  } else {
-    paused = false;
-    anim?.play();
-    schedule();
-    // Resumed during the fade: the song fades over what is left of it.
-    void resumeSong().then(ok => { if (ok && played > fadeFrom) stopSong(Math.max(0, rollMs - played)); });
-    b.textContent = finale.roll.pause;
-  }
-}
 /** The browser refused to start the song: the player's own press starts it. */
 function offerSong(el: HTMLElement) {
   const label = el.querySelector('.now-playing');
@@ -326,11 +319,11 @@ function offerSong(el: HTMLElement) {
   });
 }
 function escape_(e: KeyboardEvent) { if (e.key === 'Escape' && roll) { e.preventDefault(); closeRoll(); } }
-/** The bulletin ends, or the player applies for Intake 16: the song stops, and the last line stands alone in silence. */
+/** The bulletin ends, or the player closes it (Close or Esc): the song stops, and the last line stands alone in silence. */
 function closeRoll() {
   if (!roll) return;
   rollTimers.forEach(t => clearTimeout(t)); rollTimers = [];
-  cues = []; anim = null; paused = false;
+  cues = []; anim = null;
   stopSong(); stopAlertTone();
   document.removeEventListener('keydown', escape_);
   roll.remove(); roll = null;

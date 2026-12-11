@@ -767,3 +767,28 @@ table.allocated-beds th,table.allocated-beds td{padding:6px 12px}
 @keyframes alert-break{0%{background:var(--alert)}100%{background:var(--ink)}}
 .roll.still .news-alert.breaking{animation:none}
 .ad-open{margin-top:var(--s-2)!important}
+
+/* v2 phase 6g: a news page that hooks. A slim bar (title, the small lines, a small Close), and a top story set large at the
+ * top of the view from the first frame. The passenger list is one line; on the page it opens to every name. */
+.roll .roll-bar{flex-wrap:nowrap;padding:var(--s-2) max(16px,4%);gap:var(--s-3)}
+.roll .masthead{min-width:0}
+.roll .outlet{font-size:18px}
+.roll .dateline,.roll .now-playing{margin:0;align-self:flex-start;font-size:12px;line-height:1.35;color:var(--muted)}
+.roll .now-playing[data-roll="song"]{align-self:flex-start;min-height:32px;padding:0 var(--s-2);margin-top:2px;font-size:13px}
+.roll-close{flex-shrink:0;min-height:36px;padding:0 var(--s-3);font-size:14px}
+.roll .roll-list{padding-top:var(--s-4)}
+.top-story{padding-bottom:var(--s-4);border-bottom:2px solid var(--ink)}
+.top-label{margin:0 0 var(--s-1)!important;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--alert)}
+.roll .roll-block .top-title,.roll-block .top-title{margin:0 0 var(--s-2);font-size:clamp(30px,7vw,48px);line-height:1.08;font-weight:800;letter-spacing:-.5px}
+.credits .roll-block .top-title{font-size:clamp(24px,5vw,32px)}
+.top-text{font-size:clamp(17px,2.4vw,21px);line-height:1.4;color:var(--ink-2)}
+.credits .top-text{font-size:17px}
+.passengers-line{margin-top:var(--s-2)!important;font-size:15px;font-weight:600;color:var(--ink-2)}
+details.passengers{margin-top:var(--s-2)}
+details.passengers>summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center;font-size:15px;font-weight:600;color:var(--brand-ink)}
+details.passengers ul{columns:2 14em;column-gap:var(--s-5)}
+.made-by .lyrics{display:inline-block;vertical-align:middle}
+.made-by .lyrics summary{display:inline-flex;font-size:12px}
+.made-by .lyrics[open]{display:block}
+.note-action{all:unset;cursor:pointer;color:var(--brand-ink);text-decoration:underline;text-underline-offset:2px}
+.note-action:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:2px}

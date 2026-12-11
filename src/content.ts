@@ -825,12 +825,17 @@ export const finale = {
   roll: {
     /** Phase 6e: the roll is a news bulletin from a fictional local outlet (docs/stage-4.md#phase-6e-the-morning-news).
      * Phase 6f: one timeline that gets worse as it goes, with two of Northgate's own alerts
-     * (docs/stage-4.md#phase-6f-draft-the-morning-news-harder). */
+     * (docs/stage-4.md#phase-6f-draft-the-morning-news-harder). Phase 6g: it opens on a top story, the night follows the
+     * morning as *Earlier: overnight*, and the passenger list is one line (docs/stage-4.md#phase-6g-the-handoff-and-a-news-page-that-hooks). */
     label: 'Northgate Today',
+    /** Phase 6g: the notification that hands over to the news when the call ends (toast and bell). */
+    breaking: { title: 'Northgate Today · Breaking', line: 'Cyber attacks hit Harbour Bank, Northgate Hospital and the phone networks.' },
+    top: { label: 'Top story', title: 'Cyber attacks hit Northgate.', text: 'Harbour Bank, Northgate Hospital, Northgate Water and the phone networks. No one has claimed responsibility.' },
     dateline: (date: string) => `${date} · This morning`,
     updating: 'Updated as it happens',
-    overnightTitle: 'Overnight',
-    intakeTitle: 'Intake 15 · passenger list',
+    overnightTitle: 'Earlier: overnight',
+    /** The passenger list, collapsed to one line. */
+    passengers: (n: number | null) => `Intake 15 passenger list · ${n === null ? '30 remained' : `${n} aboard`}`,
     morningTitle: 'This morning',
     departed: (n: number) => `Departed 05:40 · ${n} boarded`,
     notDeparted: 'Did not depart · 30 remained in the registration hall',
@@ -858,8 +863,7 @@ export const finale = {
       fuel: headline('08:20 · Business', 'Northgate Fuel: cash only.', 'Queues at every site since 06:00.'),
       contact: (contact: string | null) => headline('08:30 · Phones', contact ? `Calls to ${contact} are not connecting.` : 'Some calls are not connecting.'),
       radio: headline('08:33 · Northgate', 'Northgate Radio is off air.'),
-      attacks: headline('08:41 · Northgate', 'Cyber attacks hit Harbour Bank, Northgate Hospital, Northgate Water and the phone networks.',
-        'No one has claimed responsibility. Officials cannot confirm they still control their own systems.'),
+      attacks: headline('08:41 · Northgate', 'Officials cannot confirm they still control their own systems.'),
       cash: headline('09:05 · Advice', 'Keep cash at home. Fill containers with water now.'),
       water: headline('09:08 · Health', 'Northgate Water: do not drink tap water until further notice.'),
       deaths: headline('09:10 · Transport', 'Three dead after traffic signals fail on Harbour Road.'),
@@ -889,11 +893,9 @@ export const finale = {
       open: 'Intake 16 applications are now open.' },
     madeBy: ['Aptitude Pending', 'A game by Tom', 'Song: <cite>Your Responses Have Been Saved</cite>, made with Suno', 'Voices and sound effects made with ElevenLabs',
       'Faces are AI-generated; the people are fictional', 'Northgate, its services, Harbour Bank and Colesworths are fictional'],
-    apply: 'Apply for Intake 16 →',
-    pause: 'Pause',
-    resume: 'Resume',
-    play: 'Read the morning news',
-    again: 'Read the news again',
+    close: 'Close',
+    play: 'Read Northgate Today',
+    again: 'Read Northgate Today again',
     nowPlaying: 'Now playing: Your Responses Have Been Saved',
     playSong: 'Play the song',
     lyrics: 'Lyrics',

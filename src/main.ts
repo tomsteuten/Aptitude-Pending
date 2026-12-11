@@ -45,7 +45,12 @@ function send(action: Action, redraw = true) {
   const added = state.events.slice(before);
   // Stings arrive as toasts when they happen; a reload never replays them, but the bell keeps them.
   // A sting's toast is read as soon as its page has been shown: the count only ever means something not yet seen.
-  for (const n of notifications(state).reverse()) if (!notesBefore.has(n.id) && n.toast && !state.read.includes(n.id)) { toast(n, () => undefined); markRead([n.id]); }
+  // A note with an action (phase 6g: Northgate Today · Breaking) stays unread in the bell until it has done it.
+  for (const n of notifications(state).reverse()) if (!notesBefore.has(n.id) && n.toast && !state.read.includes(n.id)) {
+    const act = n.action;
+    toast(n, () => undefined, act ? { label: act.label, run: () => { stageOf(state).click?.(act.name, document.body, ctx); } } : undefined);
+    if (!act) markRead([n.id]);
+  }
   const online = onlineCount(state);
   if (added.length || online !== onlineBefore) {
     announceEvents(added, online !== onlineBefore ? `${ui.online(online)}.` : '');
