@@ -367,3 +367,20 @@ test('a reload during the news shows the still page with the button reading Read
   await expect(page.getByRole('button', { name: 'Read Northgate Today again' })).toBeVisible();
   await expect(page.locator('#last-line')).toBeVisible();
 });
+
+test('the news holds still for 3 seconds before it scrolls, and the song starts at once', async ({ page }) => {
+  await toNews(page, '', true);
+  await expect.poll(async () => (await sound(page)).song).toBe('playing');
+  const at = (ms: number) => page.evaluate(t => {
+    const a = document.getAnimations().find(x => (x.effect as KeyframeEffect | null)?.target instanceof Element && ((x.effect as KeyframeEffect).target as Element).matches('#roll .roll-track'))!;
+    a.currentTime = t;
+    return { y: new DOMMatrix(getComputedStyle((a.effect as KeyframeEffect).target as Element).transform).m42, delay: a.effect!.getTiming().delay, end: a.effect!.getComputedTiming().endTime };
+  }, ms);
+  const still = await at(2900);
+  expect(still.delay).toBe(3000);
+  expect(still.end).toBe(150_000); // the bulletin is still 2½ minutes
+  expect(still.y).toBe(0);
+  expect((await at(5000)).y).toBeLessThan(0);
+  // The alerts break in after the hold, as before.
+  expect((await cues(page)).alerts.travel).toBeGreaterThan(3000);
+});

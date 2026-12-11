@@ -225,6 +225,9 @@ function credits(s: State) {
 
 /** How long the bulletin takes (phase 6f: about 2½ minutes, inside the 3:30 song), and the song's shortest fade under its end. */
 export const rollMs = 150_000, fadeMs = 8000;
+/** The news holds still this long before it scrolls, so the top story is read first; the song starts at once. The scroll
+ * runs over the rest of `rollMs`. */
+export const holdMs = 3000;
 /** Phase 6f: after each alert's tone the song comes back at this share of its full volume, over `alertBackMs`. */
 export const alertLevels = { travel: 0.45, signature: 0.15 } as const, alertBackMs = 1500;
 /** An alert breaks in when its top reaches this share of the way down the view. */
@@ -248,7 +251,7 @@ const lyricsHtml = () => finale.lyrics.map(v => `<p>${v.join('<br>')}</p>`).join
  * are used under reduced motion, where nothing moves, so the alerts still break in at about the same point in the song. */
 function arrives(view: HTMLElement, track: HTMLElement, item: HTMLElement) {
   const vh = view.clientHeight, th = track.scrollHeight, top = item.getBoundingClientRect().top - track.getBoundingClientRect().top;
-  return Math.round(Math.min(rollMs, Math.max(0, rollMs * (top - breakAt * vh) / th)));
+  return Math.round(Math.min(rollMs, holdMs + Math.max(0, (rollMs - holdMs) * (top - breakAt * vh) / th)));
 }
 /** Phase 6f: an alert breaks in. Its words are already on screen; it is announced, it marks itself (no flash under reduced
  * motion), and with sound on the tone sounds over the song, which cuts out and comes back quieter. */
@@ -299,7 +302,7 @@ function openRoll(ctx: Context, record: boolean) {
   }
   if (!still) {
     if (typeof track.animate === 'function') {
-      anim = track.animate([{ transform: 'translateY(0)' }, { transform: `translateY(-${track.scrollHeight}px)` }], { duration: rollMs, easing: 'linear', fill: 'forwards' });
+      anim = track.animate([{ transform: 'translateY(0)' }, { transform: `translateY(-${track.scrollHeight}px)` }], { delay: holdMs, duration: rollMs - holdMs, easing: 'linear', fill: 'both' });
     }
     cues.push({ at: rollMs, run: closeRoll, done: false });
   }
