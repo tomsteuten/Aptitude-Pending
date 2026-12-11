@@ -950,6 +950,7 @@ Decisions made while building, none of them wording:
 - **The Breaking toast** carries one button, *Read Northgate Today*, which opens the news, as the page's button does. In the bell, the item's title is the button. It stays unread in the bell until the news has been opened (other notifications are read once their toast has shown); opening the news clears the toast and closes the bell.
 - **The page redraws when the call ends**, so the banner, the call's result and *Read Northgate Today* appear together; the button takes focus.
 - **The moving news starts with the top story at the top of the view** and moves up its own height over the 2½ minutes; the alerts still break in when they reach 60% of the way down the view.
+- **It holds still for 3 seconds before it moves** (owner, 12 December 2026: scrolling straight away made the top story easy to miss). The song starts at once; the whole bulletin still lasts 2½ minutes, so the scroll runs over the rest and the alerts and the song's fade keep their places. Under reduced motion nothing moves anyway.
 - **The passenger list** is one line in the moving news. On the page afterwards, and in the still news under reduced motion, it is a disclosure (closed) that opens to every name.
 - **The lyrics** are a disclosure inside the song's line of the small credits on the page.
 - Save unchanged (`v36`): the Breaking notification's id has the existing form, so no new stored field.
