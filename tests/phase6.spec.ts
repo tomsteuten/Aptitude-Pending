@@ -52,3 +52,15 @@ test('About you asks for an adult emergency contact, and offers Son or daughter'
   await expect(relationship.getByRole('radio', { name: 'Son or daughter' })).toBeVisible();
   await expect(relationship.getByRole('radio', { name: 'Child', exact: true })).toHaveCount(0);
 });
+
+// Phase 6h: the safeguard, in four places (docs/stage-4.md#phase-6h-the-safeguard-one-story-not-two).
+test('the declaration states the safeguard as boilerplate, and fits a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start application' }).click();
+  const declaration = page.getByRole('group', { name: 'Declaration' });
+  await expect(declaration).toContainText('I accept that my responses may be applied. I understand that the Service does not apply a decision about a person without the approval of a named human coordinator.');
+  expect(await fits(page)).toBe(true);
+  // Nobody says "AI", anywhere in the game's wording.
+  expect(await page.evaluate(() => /\bAI\b/.test(document.body.innerText.replace(/AI-generated/g, '')))).toBe(false);
+});

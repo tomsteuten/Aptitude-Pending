@@ -50,7 +50,7 @@ export function truthParagraphs(s: State): string[] {
   const closing = t.closing[relationship](s.name ? `, ${escape(s.name)}` : '');
   // Phase 4b: a withdrawal during the application. Only what has happened: Items 03 and 08 if answered, no offer.
   if (withdrewBeforeOffer(s)) return [
-    newsMethod(s) === 3 ? t.firstRelayed(c) : t.first(c), t.posting, t.coach,
+    newsMethod(s) === 3 ? t.firstRelayed(c) : t.first(c), t.posting, t.coach, t.safeguard,
     ...(sel === null ? [] : [item03]), ...(applied(s, 'm2') ? [t.scored] : []),
     t.endings.application, closing,
   ];
@@ -58,6 +58,7 @@ export function truthParagraphs(s: State): string[] {
     newsMethod(s) === 3 ? t.firstRelayed(c) : t.first(c),
     t.posting,
     t.coach,
+    `${t.safeguard} ${t.credential}`,
     item03,
     t.scored,
     `${t.reserved}${everMoved(s) ? ` ${t.moved}` : ''}`,

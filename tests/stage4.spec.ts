@@ -66,7 +66,7 @@ test('the end of Stage 3 opens Departure: the checks, the Service, the player\'s
   const service = page.getByRole('region', { name: 'From the Service' });
   await expect(service).toContainText('A place is a seat on the coach. The departure has moved earlier all evening because the Interruption is coming sooner.');
   await expect(service).not.toContainText('protection');
-  await expect(service.locator('.service-key')).toHaveText('We do not choose. You choose. We apply.');
+  await expect(service.locator('.service-key')).toHaveText('We do not choose. You choose. We apply. We cannot apply what no one has approved.');
   await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Confirm the final allocation', 'Give your place', 'Draw a response instead', 'Withdraw your application']);
   await expect(choice(page, 'Confirm the final allocation')).toContainText('Intake 15 leaves as you approved it. Your place stays yours.');
   // The choices come before the bed list (prototype 20).

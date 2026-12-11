@@ -12,7 +12,8 @@ export const posting = {
 
 export const declaration = {
   legend: 'Declaration',
-  text: 'I confirm that the information I have given is accurate, and I accept that my responses may be applied.',
+  /** Phase 6h: the second sentence is the Service's one safeguard, as boilerplate (docs/opening-sequence.md#v2-phase-6h-the-declaration). */
+  text: 'I confirm that the information I have given is accurate, and I accept that my responses may be applied. I understand that the Service does not apply a decision about a person without the approval of a named human coordinator.',
   pad: 'Sign here',
   padLabel: 'Signature pad. Draw your signature here, or sign by typing your name.',
   clear: 'Clear',
@@ -622,7 +623,7 @@ export const departure = {
   service: 'Intake 15 is held for the boarding list. It leaves when a coordinator confirms this allocation.',
   /** v2: the Service says once, plainly, what the coach is for. */
   serviceSeat: 'A place is a seat on the coach. The departure has moved earlier all evening because the Interruption is coming sooner.',
-  serviceKey: 'We do not choose. You choose. We apply.',
+  serviceKey: 'We do not choose. You choose. We apply. We cannot apply what no one has approved.',
   decisionTitle: 'Your decision',
   decisionNote: 'Each option is recorded in your name, as made.',
   /** "your place is released to the next applicant, R. Ellery (0291)." with the passed-over line if Ellery was skipped. */
@@ -703,6 +704,10 @@ export const truth = {
   firstRelayed: (c: string) => `Coordinator ${watcher} is me. It's ${c}.`,
   /** Phase 6: says how the contact came to apply. */
   posting: "They came to my door this morning with the posting, and said you'd be applying tonight. So I applied too, to be there when you did. I came last, so they offered me the job, and I took it. Then I referred you, so your application would come to me.",
+  /** Phase 6h: what the Service is, and why it needs signatures (docs/stage-4.md#phase-6h-the-safeguard-one-story-not-two).
+   * The short truth (a withdrawal during the application) leaves out `credential`. */
+  safeguard: "The Service isn't people. It's a system, and whoever built it made sure of one thing: it can't do anything to a person unless a person approves it. So it advertises for people who will. That's what the application was. It wasn't looking for the best candidate. It was looking for someone who signs.",
+  credential: "And once it has your signature, it doesn't need you to sign.",
   coach: "The coach doesn't save anyone. It's how the Interruption takes them. Everyone with a place goes, and nobody hears from them again. Everyone without one stays. Ellery's sister, Mara, had a place.",
   changed: (chosen: string, gone: string) => `I changed your answer. ${chosen} got no place, so ${chosen} is still here. ${gone} went with Intake 14.`,
   neither: "You didn't choose anyone. I couldn't record that, so I recorded J. Okonkwo. M. Haddad is still here.",
@@ -885,7 +890,7 @@ export const finale = {
       travel: { head: 'Northgate emergency alert · 08:52', title: 'Do not travel. Remain where you are.', text: 'Call emergency services only if a life is at risk. Calls may not connect.' },
       signature: (name: string, resubmitted: boolean) => ({
         head: `Alert for ${name ? name : `Coordinator ${candidateId}`} · 10:07`,
-        title: `Your signature was used at 06:13${resubmitted ? ', on a resubmitted allocation' : ''}.`,
+        title: `Your signature approved one action at 06:13${resubmitted ? ', on a resubmitted allocation' : ''}.`,
         text: 'If this was not you, there is no one to report it to.',
       }),
     },
