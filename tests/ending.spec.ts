@@ -224,7 +224,7 @@ test('a withdrawal on About you: no contact, an unknown number, Call back', asyn
   await page.getByRole('button', { name: 'Call back' }).click();
   await expect(page.locator('#dial')).toContainText('Calling back…');
   await page.clock.runFor(10_000);
-  expect(await news(page)).toContain('Phone networks: some calls may not connect.');
+  expect(await news(page)).toContain('Some calls are not connecting.');
   await expect(page.locator('#feed')).toContainText('Call back: not connected.');
 });
 
