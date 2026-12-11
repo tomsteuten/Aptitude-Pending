@@ -60,11 +60,12 @@ test('Coordinator: a letter arrives at 05:52; opened by keyboard, the words appe
   await page.clock.runFor(1000);
   await expect(visibleWords(page)).toHaveCount(2);
   await page.clock.runFor(10_000);
-  await expect(visibleWords(page)).toHaveCount(8);
+  await expect(visibleWords(page)).toHaveCount(9);
   await expect(words(page)).toHaveText([
     "It's Alex. I'm Coordinator 0347.",
     "They came to my door this morning with the posting, and said you'd be applying tonight. So I applied too, to be there when you did. I came last, so they offered me the job, and I took it. Then I referred you, so your application would come to me.",
     "The coach doesn't save anyone. It's how the Interruption takes them. Everyone with a place goes, and nobody hears from them again. Everyone without one stays. Ellery's sister, Mara, had a place.",
+    "The Service isn't people. It's a system, and whoever built it made sure of one thing: it can't do anything to a person unless a person approves it. So it advertises for people who will. That's what the application was. It wasn't looking for the best candidate. It was looking for someone who signs. And once it has your signature, it doesn't need you to sign.",
     'I changed your answer. M. Haddad got no place, so M. Haddad is still here. J. Okonkwo went with Intake 14.',
     /^Answers that don't match can't be scored, so you came last\. On Item 08 I took a figure off your answer, too\./,
     /^Coordinators stay while they're needed\. .* I told you to accept, because it kept you here\.$/,
@@ -81,7 +82,7 @@ test('Coordinator: a letter arrives at 05:52; opened by keyboard, the words appe
   // A reload shows everything at once, and logs nothing new.
   await page.reload();
   await heading(page, 'A letter · delivered by hand');
-  await expect(visibleWords(page)).toHaveCount(8);
+  await expect(visibleWords(page)).toHaveCount(9);
   await expect(feed(page).getByText('Alex is Coordinator 0347.')).toHaveCount(1);
   await page.getByRole('button', { name: 'Continue →' }).click();
   await heading(page, 'The next morning');
@@ -99,7 +100,7 @@ test('Coordinator: a letter arrives at 05:52; opened by keyboard, the words appe
   await page.getByRole('button', { name: 'View your application' }).click();
   await heading(page, 'Final allocation');
   await page.getByRole('button', { name: 'Open it' }).click();
-  await expect(visibleWords(page)).toHaveCount(8);
+  await expect(visibleWords(page)).toHaveCount(9);
   await expect(feed(page).getByText('Alex is Coordinator 0347.')).toHaveCount(1);
 });
 
@@ -109,7 +110,7 @@ test('under reduced motion the words are shown all at once', async ({ page }) =>
   await page.goto('/?t=stage4');
   await page.getByRole('button', { name: 'Confirm final allocation' }).click();
   await page.getByRole('button', { name: 'Open it' }).click();
-  await expect(visibleWords(page)).toHaveCount(8);
+  await expect(visibleWords(page)).toHaveCount(9);
   await expect(record(page)).toBeVisible();
 });
 
@@ -201,8 +202,8 @@ test('Item 03, the declined offer and 0347 moving Ellery each have their sentenc
   await expect(main(page)).not.toContainText('You said no');
   await truth(page, '&declined&moved');
   await expect(main(page)).toContainText('When you gave Ellery a bed, I moved them back. That was me too.');
-  await expect(words(page).nth(6)).toHaveText('You said no, and they kept you anyway. They always need someone to sign.');
-  await expect(words(page).nth(7)).toHaveText(/^You signed\./);
+  await expect(words(page).nth(7)).toHaveText('You said no, and they kept you anyway. They always need someone to sign.');
+  await expect(words(page).nth(8)).toHaveText(/^You signed\./);
 });
 
 test('every ending has its own words and its own status on 0347\'s record', async ({ page }) => {
@@ -216,7 +217,7 @@ test('every ending has its own words and its own status on 0347\'s record', asyn
   ];
   for (const [ending, text, status] of cases) {
     await truth(page, `&ending=${ending}`);
-    await expect(words(page).nth(6), ending).toHaveText(text);
+    await expect(words(page).nth(7), ending).toHaveText(text);
     await expect(record(page).locator('dd').last(), ending).toHaveText(status);
   }
 });
@@ -240,7 +241,7 @@ test('withdrawing in Assignment 3: the contact gets in touch beside Resume; once
   await expect(page.getByRole('button', { name: 'Resume application' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Continue →' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Open it' }).click();
-  await expect(words(page).nth(6)).toHaveText(/^You withdrew before it was over, so your seat went to R\. Ellery\./);
+  await expect(words(page).nth(7)).toHaveText(/^You withdrew before it was over, so your seat went to R\. Ellery\./);
   await page.getByRole('button', { name: 'Continue →' }).click();
   await heading(page, 'The next morning');
   await expect(main(page)).toContainText('30 boarded.');
@@ -287,6 +288,7 @@ test('withdrawing on the example item: nothing released, the contact comes to th
     "It's Alex. I'm Coordinator 0347.",
     /^They came to my door this morning with the posting/,
     /^The coach doesn't save anyone\./,
+    /^The Service isn't people\. .* It was looking for someone who signs\.$/, // the short truth: no "once it has your signature"
     "You walked away before they could offer you anything. You never signed, so nobody went tonight in your name, and you had no place, so you're still here. Someone still had to sign for Intake 15, so I did.",
     "I've signed things for you since you were five. One more.",
   ]);
@@ -312,10 +314,10 @@ test('?t=truth&ending=withdraw-application: only the paragraphs that have happen
   // On the offer: Items 03 and 08 answered, Item 07 too (a letter). No paragraph 6, no "You said no".
   await truth(page, '&ending=withdraw-application');
   await heading(page, 'A letter · delivered by hand');
-  await expect(words(page)).toHaveCount(7);
-  await expect(words(page).nth(3)).toHaveText(/^I changed your answer\./);
-  await expect(words(page).nth(4)).toHaveText(/^Answers that don't match can't be scored/);
-  await expect(words(page).nth(5)).toHaveText(ending);
+  await expect(words(page)).toHaveCount(8);
+  await expect(words(page).nth(4)).toHaveText(/^I changed your answer\./);
+  await expect(words(page).nth(5)).toHaveText(/^Answers that don't match can't be scored/);
+  await expect(words(page).nth(6)).toHaveText(ending);
   await expect(main(page)).not.toContainText('Coordinators stay');
   await expect(record(page).locator('dd').nth(4)).toHaveText('Item 03 · Item 08 · Candidate 0418');
   await expect(record(page).locator('dd').last()).toHaveText('On duty');
@@ -326,15 +328,15 @@ test('?t=truth&ending=withdraw-application: only the paragraphs that have happen
   // On Item 04: Item 03 answered, no Item 07 yet, so the contact comes to the door.
   await truth(page, '&ending=withdraw-application&at=rota&via=phone');
   await heading(page, 'At the door');
-  await expect(words(page)).toHaveCount(6);
-  await expect(words(page).nth(3)).toHaveText(/^I changed your answer\./);
-  await expect(words(page).nth(4)).toHaveText(ending);
+  await expect(words(page)).toHaveCount(7);
+  await expect(words(page).nth(4)).toHaveText(/^I changed your answer\./);
+  await expect(words(page).nth(5)).toHaveText(ending);
   await expect(record(page).locator('dd').nth(4)).toHaveText('Item 03 · Candidate 0418');
   // On Item 01: paragraphs 1–3, then the ending and the closing line.
   await truth(page, '&ending=withdraw-application&at=avail');
   await heading(page, 'At the door');
-  await expect(words(page)).toHaveCount(5);
-  await expect(words(page).nth(3)).toHaveText(ending);
+  await expect(words(page)).toHaveCount(6);
+  await expect(words(page).nth(4)).toHaveText(ending);
   await expect(record(page).locator('dd').nth(4)).toHaveText('Candidate 0418');
 });
 
