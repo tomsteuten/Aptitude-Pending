@@ -678,7 +678,7 @@ It plays over the page as the roll did (same length, the song fading under the e
 
 ### The headlines
 
-In this order; a headline whose condition is not met is left out (11 or 12 in a run).
+In this order; a headline whose condition is not met is left out (10 to 13 in a run; 13 with `?t=credits`).
 
 | Small line | Headline | When |
 |---|---|---|
@@ -721,4 +721,4 @@ In this order; a headline whose condition is not met is left out (11 or 12 in a 
 
 - *"Intake 16 applications are now open."*, the brief's last item, stays only as the last line, after the bulletin, so it is said once; the bulletin's last item is the coordinators advert above, which points at it.
 - The brief's *"Coordinator 0418's signature approved Intake 16 at 06:13"* would explain 06:13, which phase 6b keeps unexplained, so the headline only says the signature was used.
-- The passenger list stays (after the headlines), so the player's results are all still there.
+- The passenger list stays (after the headlines), so the player's results are all still there. The roll's *Emergency contact* block (*{contact} · Number not connected*) becomes the 08:30 headline, so it is said once.
