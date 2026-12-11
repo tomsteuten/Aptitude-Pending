@@ -238,6 +238,9 @@ test('Unapplied: a typed response hangs, then cannot be applied; the departure s
   await page.clock.fastForward(2500);
   await expect(page.locator('#not-applied')).toHaveText('Response could not be applied.');
   await expect(page.locator('#not-applied')).toBeFocused();
+  await expect(outcome.getByRole('progressbar')).toHaveCount(0);
+  await expect(outcome.getByText('Submitting response…')).toBeHidden();
+  await expect(outcome.locator('.bar')).toBeVisible();
   await expect(page.locator('#outcome')).toContainText('Intake 15: unprocessed. Departure: —.');
   await expect(page.locator('#outcome .records-line')).toHaveText("Tonight you confirmed neither record: not R. Ellery's, not your own.");
   await expect(page.locator('#outcome')).not.toContainText('Kept on file');
@@ -245,6 +248,8 @@ test('Unapplied: a typed response hangs, then cannot be applied; the departure s
   await expect(departure(page).locator('.dep-time')).toHaveText('—');
   await page.reload();
   await expect(page.locator('#not-applied')).toBeVisible();
+  await expect(outcome.getByRole('progressbar')).toHaveCount(0);
+  await expect(outcome.getByText('Submitting response…')).toBeHidden();
   await expect(page.locator('#arrival')).toHaveText('You have a letter. 05:52'); // the same time, though nothing departed
   await morning(page).click();
   await heading(page, 'The next morning');

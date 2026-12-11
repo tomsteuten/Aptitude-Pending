@@ -523,7 +523,7 @@ test('Item 08 is recorded with one figure fewer, which removes a place', async (
   await expect(page.locator('.tile-receipt strong')).toHaveText('3 figures');
 });
 
-test('Item 09: every card is the player, and the outline-only card is recorded and shown beside Not offered', async ({ page }) => {
+test('Item 09 records the selected card and keeps the outline in the ranking', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await page.getByRole('textbox', { name: /^First name/ }).fill('Sam');
@@ -550,9 +550,13 @@ test('Item 09: every card is the player, and the outline-only card is recorded a
   await expect(page.getByRole('img', { name: /Row 1: Filled card, 3 dots, marked A; Filled card, 0 dots, marked L; Filled card, 2 dots, marked S\./ })).toBeVisible();
   await page.getByRole('radio', { name: 'Option D: Filled card, 2 dots, marked S' }).check();
   await page.getByRole('button', { name: 'Submit response' }).click();
-  await expect(feed(page)).toContainText('Item 09 recorded: outline only.');
-  await expect(page.locator('dl.fields').last()).toContainText('Outline-only card, 2 dots, marked S');
-  await expect(page.getByRole('row', { name: /31 Candidate 0418 · Sam \(you\) Not offered/ }).locator('svg.mini')).toBeVisible();
+  await expect(feed(page)).toContainText('Item 09 recorded.');
+  const response = page.locator('dl.fields').last().locator('dd').last();
+  const rankTile = page.getByRole('row', { name: /31 Candidate 0418 · Sam \(you\) Not offered/ }).locator('svg.mini rect').first();
+  await expect(response).toContainText('Filled card, 2 dots, marked S');
+  await expect(rankTile).toHaveAttribute('fill-opacity', '0');
+  await page.reload();
+  await expect(response).toContainText('Filled card, 2 dots, marked S');
   await page.screenshot({ path: 'test-results/status-cards.png', fullPage: true });
 });
 

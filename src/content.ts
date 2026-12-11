@@ -170,9 +170,8 @@ export function cardItem(dependants: number, letter: string): { grid: Grid; opti
       card('solid', dependants, letter), card('hollow', cols[1], letter), card('mid', cols[0], letter)],
   };
 }
-/** Item 09 is always recorded as the outline-only card, whatever was selected. */
-export const cardRecorded = 2;
-export const cardApplied = 'Item 09 recorded: outline only.';
+/** The outline-only card used for the player's ranking illustration. */
+export const outlineCardOption = 2;
 
 // ---- Prototype 08: Day 1 polish --------------------------------------------------------------
 /** Ellery's mark on Item 08's grid (row 1, column 1). */
@@ -721,12 +720,12 @@ export const truth = {
     kept: (n: number, rule: string) => `You signed. ${n} went tonight, in the order you chose: ${rule}. You're still here, and so am I, until they're done with us. I'm sorry. I couldn't find a way that didn't cost anyone.`,
     released: (taker: string | null, ellery: boolean, n: number) => `You told them the truth about yourself, so they released your seat. ${taker === null ? 'Nobody was left to take it.' : `It went to ${taker}.${ellery ? ` ${followsMara}` : ''}`} ${n} went tonight, in your order. But you'll never be on a coach.`,
     exchange: (taker: string, again: string, ellery: boolean) => `You gave your seat to ${taker}. ${again} went tonight.${ellery ? ` ${followsMara}` : ''} You don't have a seat any more. You'll never be on a coach.`,
-    unapplied: "You drew your own mark. It couldn't be applied, so nobody went tonight. Thirty people are still here because of you. Someone has to answer for it, and that's me. They've put me on the next coach. Don't come to the departure point. Please.",
+    unapplied: "You made your own mark. It couldn't be applied. You stopped Intake 15. Someone has to answer for it, and that's me. They've put me on the next coach. Don't come to the departure point. Please.",
     withdraw: (taker: string | null, again: string, ellery: boolean) => taker === null
       ? "You withdrew. Nobody was left to take your seat. You're not a coordinator any more, and you'll never have a seat."
       : `You withdrew, so your seat went to ${taker}. You're not a coordinator any more, and you'll never have a seat. It cost ${again}.${ellery ? ` ${followsMara}` : ''}`,
     /** Phase 4b: a withdrawal during the application, before the offer was answered. */
-    application: "You walked away before they could offer you anything. You never signed, so nobody went tonight in your name, and you had no place, so you're still here. Someone still had to sign for Intake 15, so I did.",
+    application: "You walked away. You never approved Intake 15. I signed for it. You had no place, so you're still here.",
     withdrawEarly: (taker: string | null, again: string, ellery: boolean) => taker === null
       ? "You withdrew before it was over. Nobody was left to take your seat. Someone still had to sign for Intake 15, so I did. You'll never have a seat now."
       : `You withdrew before it was over, so your seat went to ${taker}. Someone still had to sign for Intake 15, so I did. You'll never have a seat now. It cost ${again}.${ellery ? ` ${followsMara}` : ''}`,
@@ -800,7 +799,7 @@ export const finale = {
     name: (name: string) => name ? `your name (${name})` : 'your name, if you gave one',
     contact: (contact: { name: string; relationship: string } | null) => contact ? `your emergency contact (${contact.name}, ${contact.relationship.toLowerCase()})` : 'your emergency contact, if you gave one',
     household: 'your household data (Colesworths Plus)',
-    signature: (resubmitted: boolean) => `your signature. It was last used at 06:13${resubmitted ? ', on a resubmitted allocation' : ''}.`,
+    signature: (unapplied: boolean) => `your signature. It was last used at 06:13${unapplied ? ' on a separate allocation' : ''}.`,
     responses: 'your responses to the assessment',
     misuse: 'We have no evidence that this information has been misused. Responses recorded before the incident remain applied.',
     advice: 'If someone contacts you claiming to be your emergency contact, or to act on their behalf, do not act on their instructions. Contact them on a number you already know.',
@@ -853,7 +852,7 @@ export const finale = {
       notDeparted: headline('05:40 · Transport', 'Intake 15 did not leave. 30 applicants spent the night in the registration hall.'),
       seatKept: headline('05:40 · Transport', 'One seat was left empty. It was reserved for a coordinator.'),
       seatTaken: (taker: string) => headline('05:40 · Transport', `${taker} was given a coordinator's seat.`),
-      approvedBy: (name: string) => headline('Last night · Services', name ? `A coordinator named ${name} approved the allocation.` : `Coordinator ${candidateId} approved the allocation.`),
+      approvedBy: (name: string) => headline('Last night · Services', name ? `A coordinator named ${name} approved the bed list.` : `Coordinator ${candidateId} approved the bed list.`),
       haddad: headline('Last night · Registration hall', 'Two children were not on the transport list.'),
     },
     /** This morning, 07:40 to 10:20, in order. Each item is a headline (with an optional line under it) or one of the two
@@ -888,9 +887,9 @@ export const finale = {
     /** Northgate's own emergency alerts. They break into the bulletin with a tone over the song (docs/sound.md). */
     alerts: {
       travel: { head: 'Northgate emergency alert · 08:52', title: 'Do not travel. Remain where you are.', text: 'Call emergency services only if a life is at risk. Calls may not connect.' },
-      signature: (name: string, resubmitted: boolean) => ({
+      signature: (name: string, unapplied: boolean) => ({
         head: `Alert for ${name ? name : `Coordinator ${candidateId}`} · 10:07`,
-        title: `Your signature approved one action at 06:13${resubmitted ? ', on a resubmitted allocation' : ''}.`,
+        title: unapplied ? 'Your signature approved a separate allocation at 06:13.' : 'Your signature approved one action at 06:13.',
         text: 'If this was not you, there is no one to report it to.',
       }),
     },

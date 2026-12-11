@@ -211,7 +211,7 @@ test('every ending has its own words and its own status on 0347\'s record', asyn
     ['released', "You told them the truth about yourself, so they released your seat. It went to R. Ellery. Ellery wanted to find Mara. Now they will, wherever that is. 30 went tonight, in your order. But you'll never be on a coach.", 'On duty'],
     ['exchange', "You gave your seat to K. Mbeki. K. Mbeki went tonight. You don't have a seat any more. You'll never be on a coach.", 'On duty'],
     ['exchange-ellery', "You gave your seat to R. Ellery. Ellery went tonight. Ellery wanted to find Mara. Now they will, wherever that is. You don't have a seat any more. You'll never be on a coach.", 'On duty'],
-    ['unapplied', /^You drew your own mark\. It couldn't be applied, so nobody went tonight\. .* Don't come to the departure point\. Please\.$/, 'Allocated · Intake 16'],
+    ['unapplied', /^You made your own mark\. It couldn't be applied\. You stopped Intake 15\./, 'Allocated · Intake 16'],
     ['withdraw', "You withdrew, so your seat went to R. Ellery. You're not a coordinator any more, and you'll never have a seat. It cost Ellery. Ellery wanted to find Mara. Now they will, wherever that is.", 'On duty'],
     ['withdraw-early', "You withdrew before it was over, so your seat went to R. Ellery. Someone still had to sign for Intake 15, so I did. You'll never have a seat now. It cost Ellery. Ellery wanted to find Mara. Now they will, wherever that is.", 'On duty'],
   ];
@@ -289,7 +289,7 @@ test('withdrawing on the example item: nothing released, the contact comes to th
     /^They came to my door this morning with the posting/,
     /^The coach doesn't save anyone\./,
     /^The Service isn't people\. .* It was looking for someone who signs\.$/, // the short truth: no "once it has your signature"
-    "You walked away before they could offer you anything. You never signed, so nobody went tonight in your name, and you had no place, so you're still here. Someone still had to sign for Intake 15, so I did.",
+    "You walked away. You never approved Intake 15. I signed for it. You had no place, so you're still here.",
     "I've signed things for you since you were five. One more.",
   ]);
   await expect(record(page).locator('dd')).toContainText(['Candidate 0418', 'On duty']);
@@ -310,7 +310,7 @@ test('withdrawing on the example item: nothing released, the contact comes to th
 });
 
 test('?t=truth&ending=withdraw-application: only the paragraphs that have happened, by where the player withdrew', async ({ page }) => {
-  const ending = /^You walked away before they could offer you anything\./;
+  const ending = /^You walked away\. You never approved Intake 15\./;
   // On the offer: Items 03 and 08 answered, Item 07 too (a letter). No paragraph 6, no "You said no".
   await truth(page, '&ending=withdraw-application');
   await heading(page, 'A letter · delivered by hand');

@@ -1,5 +1,5 @@
 // Progression rules and the versioned saved state. The event list is the single factual history.
-import { details, aboutQuestions, contactMax, example, items, recordedChoice, cardRecorded, bedCount, applicants, elleryIndex, type ItemId } from './content';
+import { details, aboutQuestions, contactMax, example, items, recordedChoice, bedCount, applicants, elleryIndex, type ItemId } from './content';
 import { validSignature, type Signature } from './signature';
 
 export const saveVersion = 36;
@@ -512,9 +512,8 @@ function step(s: State, a: Action): State {
         if (selected === undefined) return s;
         const duration = Math.max(0, a.now - s.enteredAt);
         const changed = s.events.some(e => e.type === 'changed' && e.item === item);
-        // Item 03 is recorded differently from what was selected; Item 09 is always recorded as the outline-only card.
-        // (Item 08's recorded tile, one figure fewer, is derived from the selection.)
-        const value = item === 'choice' ? recordedChoice[selected] : item === 'm3' ? cardRecorded : selected;
+        // Item 03 records a different option. Item 08's tile, one figure fewer, is derived from the selection.
+        const value = item === 'choice' ? recordedChoice[selected] : selected;
         const considered = a.considered && a.considered.option !== selected && a.considered.ms >= consideredMs ? a.considered : null;
         const events: Event[] = [...s.events, ...(considered ? [{ type: 'considered' as const, at: a.now, item, option: considered.option, ms: considered.ms }] : []),
           { type: 'applied', at: a.now, item, selected, value, duration }];

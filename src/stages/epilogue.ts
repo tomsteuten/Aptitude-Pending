@@ -71,7 +71,7 @@ function notice(s: State, end: number) {
     t.name(escape(name)),
     t.contact(c ? { name: escape(c.name), relationship: emergency.relationship.options[c.relationship] } : null),
     t.household,
-    t.signature(ending(s) === 'unapplied'),
+    ...(s.signature ? [t.signature(ending(s) === 'unapplied')] : []),
     t.responses,
   ];
   return `<article class="mail notice-mail" id="notice-mail" aria-labelledby="notice-title"><div class="mail-head"><span class="mail-from">
@@ -162,17 +162,19 @@ export function overnight(s: State): Headline[] {
   if (choiceSelected(s) !== null && stayer(s) === 0) out.push(n.haddad);
   return out;
 }
-/** This morning, 07:40 to 10:20: one timeline that gets worse as it goes, with the two alerts where they break in. */
+/** This morning, 07:40 to 10:20, with alerts where they break in. */
 export function morning(s: State): Item[] {
   const m = finale.roll.morning, a = finale.roll.alerts, k = ending(s);
   const news = (line: Headline): Item => ({ kind: 'news', line });
-  const sig = a.signature(escape(cleanName(s.name)), k === 'unapplied');
+  const signatureAlert: Item[] = s.signature
+    ? [{ kind: 'alert', id: 'signature', ...a.signature(escape(cleanName(s.name)), k === 'unapplied') }]
+    : [];
   return [
     ...[m.incident, m.emergencyCalls, m.colesworths, m.bankSafe, m.hospital, m.signals, m.fuel, m.contact(contactHtml(s)), m.radio, m.attacks].map(news),
     { kind: 'alert', id: 'travel', ...a.travel },
     ...[m.cash, m.water, m.deaths, m.bankCorrection, m.noOwner, m.pharmacy, m.patient, m.register, m.applications(k === 'unapplied'), m.voices, m.intake13].map(news),
     ...(elleryBoarded(s) ? [] : [news(m.ellery)]),
-    { kind: 'alert', id: 'signature', ...sig },
+    ...signatureAlert,
     ...[m.everywhere, m.saved, m.offAir].map(news),
   ];
 }

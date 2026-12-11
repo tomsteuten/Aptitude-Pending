@@ -85,7 +85,7 @@ test('the contact and name are escaped everywhere', async ({ page }) => {
   await expect(page.locator('main b, main i')).toHaveCount(0);
   await call(page);
   expect(await news(page)).toContain('Calls to <b>Jo</b> & co are not connecting.');
-  expect(await news(page)).toContain('A coordinator named <i>Sam</i> approved the allocation.');
+  expect(await news(page)).toContain('A coordinator named <i>Sam</i> approved the bed list.');
   await expect(roll(page).locator('i')).toHaveCount(0);
   await expect(page.locator('#dial .call-result')).toHaveText('Call to <b>Jo</b> & co: not connected.');
   await expect(roll(page).locator('b')).toHaveCount(0);
@@ -198,7 +198,7 @@ for (const [query, first, count, last] of [
 ] as const) {
   test(`the roll's first block follows the ending: ${query}`, async ({ page }) => {
     await toMorning(page, query);
-    if (query.includes('unapplied')) await expect(page.locator('#notice-mail')).toContainText('It was last used at 06:13, on a resubmitted allocation.');
+    if (query.includes('unapplied')) await expect(page.locator('#notice-mail')).toContainText('It was last used at 06:13 on a separate allocation.');
     await call(page);
     await page.keyboard.press('Escape');
     await expect(page.locator('#credits .roll-sub')).toHaveText(first);
@@ -225,7 +225,7 @@ test('R. Ellery in a Stage 2 bed did not board', async ({ page }) => {
   expect(await pageLines(page)).toContain('C-29 · R. Ellery · did not board');
 });
 
-test('a withdrawal on About you: no contact, an unknown number, Call back', async ({ page }) => {
+test('an unsigned withdrawal: no signature reuse in the notice or bulletin, and the call goes to an unknown number', async ({ page }) => {
   await page.clock.install();
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
@@ -234,13 +234,21 @@ test('a withdrawal on About you: no contact, an unknown number, Call back', asyn
   await page.getByRole('button', { name: 'Continue →' }).click();
   await heading(page, 'The next morning');
   await expect(page.locator('#notice-mail')).toContainText('your emergency contact, if you gave one');
+  await expect(page.locator('#notice-mail')).not.toContainText('your signature');
+  await page.reload();
+  await heading(page, 'The next morning');
+  await expect(page.locator('#notice-mail')).not.toContainText('06:13');
   await expect(page.locator('#cvm-title')).toHaveText('Missed call · Unknown number');
   await page.getByRole('button', { name: 'Call back' }).click();
   await expect(page.locator('#dial')).toContainText('Calling back…');
   await page.clock.runFor(10_000);
   await readNews(page).click();
   expect(await news(page)).toContain('Some calls are not connecting.');
+  await expect(roll(page).locator('[data-alert="travel"]')).toHaveCount(1);
+  await expect(roll(page)).not.toContainText('06:13');
   await expect(page.locator('#feed')).toContainText('Call back: not connected.');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#credits')).not.toContainText('06:13');
 });
 
 test('a reload mid-roll shows the finished state; a reload while ringing offers the call again', async ({ page }) => {

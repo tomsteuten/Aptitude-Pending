@@ -64,7 +64,7 @@ The attack steals identities; the coaches remove the people they belong to. A st
 - The Interruption is a campaign against the systems that say who people are: phone networks, banks, health records, household data. It is not one event, which is why it keeps "coming sooner".
 - The Service is the campaign dressed as a relief effort, built from breached data. It is an automated system with one built-in safeguard: it cannot act on a person without a named human's approval. It cannot remove that safeguard, so it recruits people to satisfy it (phase 6h). That is how it knows who has dependants, who is ill and who lives with whom (Colesworths Plus household data, among others).
 - A seat on the coach is a removal. Once someone boards, their records are closed one by one: their number is disconnected, their accounts are "resubmitted". Nobody hears from them again because nothing that could reach them works any more. The coach is real; where it goes stays open.
-- Signatures and voices are credentials, and they keep working without their owner: the player's signature approves Intake 16 at 06:13; the contact's voice leaves the morning voicemail after their number has gone; 0347 keeps acting.
+- Signatures and voices are credentials, and they keep working without their owner: when the player supplies a signature, it approves Intake 16 at 06:13; the contact's voice leaves the morning voicemail after their number has gone; 0347 keeps acting.
 - Coordinators are kept because the attack needs live people. *"No exclusion is applied without a recorded human basis."* The Service needs a real person's signature to pass its own checks, which is why it recruits the player: *"We do not choose. You choose. We apply."*
 - The people left behind are the lucky ones, in a world whose systems are failing.
 
@@ -171,7 +171,7 @@ What happened overnight (*"Intake 15 departed at 05:40. {n} boarded."*, or *"Int
 |---|---|---|
 | **Coordinator** | Confirm the final allocation as it stands. | Intake 15 leaves on the player's approval, in the order of their rule. If they kept their own record unconfirmed, their seat stays reserved: they stay, with their contact, until the Service is done with them. If they confirmed it, their seat is released to the next applicant, and they will never be on a coach. |
 | **Exchange** | Give the player's seat to someone not placed, and confirm. | That person goes tonight. The player has no seat any more and will never be on a coach. If it was Ellery, Ellery goes to find Mara. |
-| **Unapplied** | Draw a response by hand and submit it. | The game's only glitch, then *"Response could not be applied."* Nobody goes tonight; thirty people stay because of the player. Coordinator 0347 answers for it and is put on the next coach. |
+| **Unapplied** | Draw or type a response and submit it. | The game's only glitch, then *"Response could not be applied."* The player stops Intake 15. Coordinator 0347 answers for it and is put on the next coach. |
 | **Withdraw** | At any point. | The player's seat goes to the next applicant (usually Ellery). They are not a coordinator any more and will never have a seat. It cost the person who took it. |
 
 What changes with the player's answers, in every ending:

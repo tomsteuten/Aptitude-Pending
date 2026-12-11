@@ -155,7 +155,7 @@ function outcome(s: State) {
     const shown = notApplied(s);
     return `<section class="outcome" id="outcome" tabindex="-1" aria-labelledby="outcome-title"><h2 id="outcome-title">${t.draw.typedLabel}</h2>
     ${responseFigure(f.response!)}
-    <div class="submitting${shown ? ' stopped' : ''}" id="submitting"><span class="spinner" aria-hidden="true"></span><span class="submitting-text">${t.outcome.submitting}</span>
+    <div class="submitting${shown ? ' stopped' : ''}" id="submitting"${shown ? ' aria-hidden="true"' : ''}><span class="spinner" aria-hidden="true"></span><span class="submitting-text">${t.outcome.submitting}</span>
       <div class="bar" role="progressbar" aria-label="${t.outcome.submitting}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><span></span></div></div>
     <div id="unapplied-result">${shown ? unappliedResult(s) : ''}</div></section>`;
   }
@@ -189,7 +189,9 @@ function watchHang(ctx: Context) {
     ctx.send({ type: 'not-applied', now: ctx.now() }, false);
     const s = ctx.state();
     if (!notApplied(s)) { watchHang(ctx); return; }
-    document.querySelector('#submitting')?.classList.add('stopped');
+    const submitting = document.querySelector('#submitting');
+    submitting?.classList.add('stopped');
+    submitting?.setAttribute('aria-hidden', 'true');
     const slot = document.querySelector('#unapplied-result');
     if (slot) slot.innerHTML = unappliedResult(s);
     document.querySelector<HTMLElement>('#not-applied')?.focus();
