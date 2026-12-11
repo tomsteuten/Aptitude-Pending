@@ -1010,3 +1010,11 @@ Save format (`v36`). `package.json` 1.5.0. The rules in `CLAUDE.md` and the bibl
 - **Unapplied, for both drawn and typed responses:** “You made your own mark. It couldn't be applied. You stopped Intake 15. Someone has to answer for it, and that's me. They've put me on the next coach. Don't come to the departure point. Please.” Once *Response could not be applied* appears, the frozen graphic remains decorative and *Submitting response…* ceases to be visible or announced.
 - **The morning:** The notice lists signature reuse and the bulletin runs the personal 10:07 alert only if the player supplied a signature. In Unapplied, the notice reads *“your signature. It was last used at 06:13 on a separate allocation.”* The alert reads *“Your signature approved a separate allocation at 06:13.”* Intake 15 remains unprocessed.
 - **Overnight in Northgate Today:** If the player approved the Stage 2 bed list, report *“A coordinator named {name} approved the bed list.”* Without a name, use *“Coordinator 0418 approved the bed list.”*
+
+## Story coherence: approval and attribution
+
+- **The coach:** Replace the claim that everyone with a place goes with *“The people who boarded never came back.”* A reserved seat and a refused bed do not put anyone on the coach.
+- **The safeguard:** The long truth follows the existing explanation with *“The Service can put your signature on a record. It still needs someone to approve the decision.”* The short truth still omits that follow-up.
+- **Item 03:** 0347 tells the player *“I changed your answer and approved it myself. The record carried your signature.”* Keep the outcome for Haddad and Okonkwo. For *Neither* or *Refer*, use *“You didn't choose anyone. I recorded J. Okonkwo and approved it myself. The record carried your signature. M. Haddad is still here. J. Okonkwo went with Intake 14.”*
+- **Withdraw at Departure:** Add *“I confirmed the boarding list after you withdrew.”* This applies whether C-30 is taken or left empty.
+- **The morning:** For anyone who supplied a signature, the privacy notice says *“your signature. It appears on a record filed at 06:13.”* The alert says *“Your signature appears on a record filed at 06:13.”* In Unapplied, both say *“a separate allocation record”*. The record is evidence of attribution. The authority behind the later decision stays open.
