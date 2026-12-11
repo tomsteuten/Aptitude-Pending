@@ -1,7 +1,7 @@
 // Stage 1 (Day 1) — the application. Wording in docs/opening-sequence.md.
 import {
   candidateId, nextCandidateId, posting, details, emergency, contactMax, example, items, choiceOutcome, criterionNames, rankReason, applicants, ellery, offer,
-  rotationItem, countItem, recordedCountTile, countApplied, cardItem, cardApplied, changedComment, recordedAsApplied, postingDetails, nextStage, deadline,
+  rotationItem, countItem, recordedCountTile, countApplied, cardItem, outlineCardOption, changedComment, recordedAsApplied, postingDetails, nextStage, deadline,
   declaration, cliffhanger, elleryAnnotation, ui, itemCount, recordedLine, availabilityShared, type Item,
   departure, departureLog, applicantName,
 } from '../content';
@@ -29,9 +29,8 @@ function activity(e: Event, s: State): string[] | null {
       if (e.item === 'criterion') return [`Intake 15 criterion: ${criterionNames[e.value]}. Basis: Item 05.`, availabilityShared];
       // Item 02 is the last item before Item 03: answering it is what changes the header from the closing time to the coach.
       if (e.item === 'judge') return [recordedLine(itemNumber(e.item)), `<strong>${deadline.closing.named(clock(closingAt(startedAt(s) ?? e.at), e.at))}</strong>`];
-      if (e.item === 'm1' || items.find(i => i.id === e.item)?.ordinary) return [recordedLine(itemNumber(e.item))];
       if (e.item === 'm2') return countApplied;
-      return [cardApplied];
+      return [recordedLine(itemNumber(e.item))];
     case 'status': return ['Eligibility review: 31 of 31.'];
     case 'changed': return [`Item ${itemNumber(e.item)} changed. Both kept.`];
     // A long absence that moved departure is followed by its departure event.
@@ -125,9 +124,9 @@ function receiptPage(s: State) {
 // ---- Matrix items ------------------------------------------------------------------------------
 const playerInitial = (s: State) => /^[A-Za-z]/.test(s.name) ? s.name[0].toUpperCase() : '?';
 const matrixFor = (s: State, id: string) => id === 'm1' ? rotationItem : id === 'm2' ? countItem : cardItem(s.about.dependants ?? 0, playerInitial(s));
-/** The tile recorded for a matrix item: Item 08 loses a figure; Item 09 is always the outline-only card. */
-function recordedTile(s: State, id: string): Tile | null {
-  const e = applied(s, id as Item['id']);
+/** The tile recorded for a matrix item. Item 08 loses a figure. */
+function recordedTile(s: State, id: Item['id']): Tile | null {
+  const e = applied(s, id);
   if (!e) return null;
   return id === 'm2' ? recordedCountTile(e.selected) : matrixFor(s, id).options[e.value];
 }
@@ -162,7 +161,10 @@ export function rankingTable(rows: Row[], caption: string) {
   <tbody>${rows.map(([rank, who, place, mark]) => rank === '…' ? '<tr class="gap"><td colspan="3">…</td></tr>' : `<tr class="${mark ? 'mark' : ''}"><td>${rank}</td><td>${who}</td><td>${place}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
-const ownRow = (s: State): Row => { const t = recordedTile(s, 'm3'); return ['31', `<span class="with-tile">${t ? tileSvg(t, 'tile mini') : ''}Candidate ${candidateId} · ${you(s)}</span>`, 'Not offered', true]; };
+function ownRow(s: State): Row {
+  const outline = matrixFor(s, 'm3').options[outlineCardOption];
+  return ['31', `<span class="with-tile">${tileSvg(outline, 'tile mini')}Candidate ${candidateId} · ${you(s)}</span>`, 'Not offered', true];
+}
 
 function statusPage(s: State, notice: string) {
   const c = criterion(s)!;

@@ -71,7 +71,7 @@ test('the night is the run itself, then one timeline from 07:40 to 10:20 that ge
   expect(await night(page)).toEqual([
     'Intake 15 left at 05:40 with 29 aboard.',
     'One seat was left empty. It was reserved for a coordinator.',
-    'A coordinator named Sam approved the allocation.',
+    'A coordinator named Sam approved the bed list.',
     'Two children were not on the transport list.',
   ]);
   expect(await today(page)).toEqual(morning);
@@ -103,13 +103,13 @@ test('the night is the run itself, then one timeline from 07:40 to 10:20 that ge
 
 for (const [query, has, hasNot, signature] of [
   ['&ending=unapplied', ['Intake 15 did not leave. 30 applicants spent the night in the registration hall.', 'R. Ellery stayed. Someone is feeding the bees.'],
-    ['Intake 15 left at 05:40', 'One seat was left empty'], 'Your signature approved one action at 06:13, on a resubmitted allocation.'],
+    ['Intake 15 left at 05:40', 'One seat was left empty'], 'Your signature approved a separate allocation at 06:13.'],
   ['&ending=released', ["R. Ellery was given a coordinator's seat.", 'Intake 15 left at 05:40 with 30 aboard.'], ['R. Ellery stayed', 'One seat was left empty'], null],
   ['&ending=exchange-ellery', ["R. Ellery was given a coordinator's seat."], ['R. Ellery stayed'], null],
   ['&ending=exchange', ["K. Mbeki was given a coordinator's seat.", 'R. Ellery stayed. Someone is feeding the bees.'], ['One seat was left empty'], null],
-  ['&chose=okonkwo', ['A coordinator named Sam approved the allocation.'], ['Two children were not on the transport list.'], null],
+  ['&chose=okonkwo', ['A coordinator named Sam approved the bed list.'], ['Two children were not on the transport list.'], null],
   ['&chose=neither', ['Two children were not on the transport list.'], [], null],
-  ['&ending=withdraw-application', ['Intake 15 left at 05:40 with 29 aboard.'], ['approved the allocation', 'coordinator\'s seat', 'One seat was left empty'], null],
+  ['&ending=withdraw-application', ['Intake 15 left at 05:40 with 29 aboard.'], ['approved the bed list', 'coordinator\'s seat', 'One seat was left empty'], null],
 ] as const) {
   test(`the news follows the run: ${query}`, async ({ page }) => {
     await toNews(page, query);
@@ -133,7 +133,7 @@ test('no first name: the coordinator and the alert are 0418', async ({ page }) =
   await page.getByRole('button', { name: /^Call / }).click();
   await page.clock.runFor(10_000);
   await readNews(page).click();
-  expect(await news(page)).toContain('Coordinator 0418 approved the allocation.');
+  expect(await news(page)).toContain('Coordinator 0418 approved the bed list.');
   await expect(alert(page, 'signature').locator('.alert-head')).toHaveText('Alert for Coordinator 0418 · 10:07');
 });
 
