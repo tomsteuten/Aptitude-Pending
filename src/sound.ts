@@ -183,7 +183,7 @@ export function ring(count = 2) {
 /** The song streams from a media element (2.5 MB; never decoded whole). It is fetched only once the player presses Call
  * (or Play credits) with sound on, and that press is what lets it start. */
 let song: HTMLAudioElement | null = null;
-let songState: 'none' | 'primed' | 'playing' | 'blocked' | 'stopped' = 'none';
+let songState: 'none' | 'primed' | 'playing' | 'paused' | 'blocked' | 'stopped' = 'none';
 let fadeTimer = 0;
 const songLevel = 0.6;
 /** Called during the player's press: fetch the song and let this element play later. It follows only the player's sound
@@ -219,12 +219,23 @@ export function startSong(fromTop = true): Promise<boolean> {
 /** Fade the song out over `ms`, then stop it. With no fade, it stops at once. */
 export function stopSong(ms = 0) {
   clearInterval(fadeTimer);
+  if (song && songState === 'paused') { song.pause(); song.volume = songLevel; songState = 'stopped'; return; }
   if (!song || songState !== 'playing') { if (songState === 'primed' || songState === 'blocked') songState = 'stopped'; return; }
   const s = song, steps = Math.max(1, Math.round(ms / 100));
   let i = 0;
   const end = () => { clearInterval(fadeTimer); s.pause(); s.volume = songLevel; songState = 'stopped'; };
   if (!ms) { end(); return; }
   fadeTimer = window.setInterval(() => { i++; try { s.volume = Math.max(0, songLevel * (1 - i / steps)); } catch { /* volume is fixed (iOS) */ } if (i >= steps) end(); }, 100);
+}
+/** Phase 6e: the bulletin's Pause stops the song where it is; Resume carries on from there. */
+export function pauseSong() {
+  clearInterval(fadeTimer);
+  if (!song || songState !== 'playing') return;
+  song.pause(); songState = 'paused';
+}
+export function resumeSong(): Promise<boolean> {
+  if (songState !== 'paused') return Promise.resolve(false);
+  return startSong(false);
 }
 /** For tests: what is playing now. */
 export const soundState = () => ({ unlocked, on: isOn(), playing: playing(), loops: [...running.keys()], context: ctx?.state ?? 'none', played: [...played], coach: levels.coach, song: songState });

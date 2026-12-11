@@ -684,13 +684,13 @@ table.allocated-beds th,table.allocated-beds td{padding:6px 12px}
 @keyframes dial-pulse{0%,100%{opacity:.25}50%{opacity:1}}
 .operator{margin:0;padding:12px 14px;background:var(--surface-3);border-radius:var(--r-2);font-size:15px;line-height:1.5}
 .credits{margin:var(--s-6) 0 0;padding-top:var(--s-4);border-top:1px solid var(--line)}
-.credits>h2{margin:0 0 var(--s-3);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.credits>h2{margin:0 0 var(--s-3);font-size:22px;letter-spacing:-.3px;color:var(--ink)}
 .roll-list{display:flex;flex-direction:column;gap:var(--s-5)}
 .roll-block h3{margin:0 0 4px;font-size:16px}
 .roll-block p{margin:0 0 var(--s-2)}
 .roll-sub{color:var(--muted);font-size:14px}
 .roll-block ul{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.7}
-.credits .roll-block ul:not(.outages){columns:2 14em;column-gap:var(--s-5)}
+.credits .passengers ul{columns:2 14em;column-gap:var(--s-5)}
 .outages time{font-variant-numeric:tabular-nums}
 .outages .who{font-weight:600}
 .last{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:var(--s-5)}
@@ -716,6 +716,28 @@ table.allocated-beds th,table.allocated-beds td{padding:6px 12px}
 .roll .outages .when,.roll .outages .said{display:block}
 .credits .outages .said::before{content:'· '}
 .call-result{margin:0 0 var(--s-2);font-weight:600;color:var(--ink-2)}
+/* v2 phase 6e: the morning news, Northgate Today. Plain type on the portal's background: a local paper, not a broadcaster. */
+.roll-bar{justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.masthead{display:flex;flex-direction:column;gap:2px;margin-right:auto}
+.outlet{margin:0;font-size:22px;line-height:1.1;font-weight:700;letter-spacing:-.3px}
+.dateline{margin:0;font-size:13px;color:var(--muted)}
+.credits .dateline{margin:-8px 0 var(--s-4)}
+.roll-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--s-2) var(--s-3)}
+.roll-controls .now-playing{margin:0}
+.roll-controls [hidden]{display:none}
+.roll-track{text-align:left}
+.headlines{margin:0;padding:0;list-style:none}
+.headlines li{margin:0 0 var(--s-4);padding-bottom:var(--s-3);border-bottom:1px solid var(--line)}
+.headlines li:last-child{border-bottom:0}
+.kicker{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums}
+.headline{display:block;font-size:17px;line-height:1.35;font-weight:600}
+.roll .headline{font-size:clamp(19px,2.6vw,24px)}
+.roll .headlines li{margin-bottom:var(--s-5)}
+.credits .headlines{columns:1}
+.advert{padding:var(--s-3) var(--s-4);border:1px solid var(--line-strong);border-radius:var(--r-2)}
+.ad-label{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.ad-title{font-weight:700;font-size:17px}
+.made-by{margin:0;padding:0;list-style:none;font-size:12px;line-height:1.7;color:var(--muted)}
 
 /* v2 phase 6d: the delivery report on the undelivered Item 03 thread (docs/ui.md). */
 .delivery-report{margin-top:var(--s-2,8px);padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--line-strong);border-radius:var(--r-2,8px);background:var(--bg)}

@@ -82,7 +82,7 @@ function choices(s: State): string[] {
   if (f) out.push(`Departure: ${f.ending === 'coordinator' ? 'confirmed the final allocation'
     : f.ending === 'exchange' ? `gave bed C-30 to ${applicants[f.to!]}` : f.response?.kind === 'typed' ? 'typed a response' : 'drew a response'}`);
   if (about) out.push(`The truth: ${truthSeen(s) ? 'opened' : 'not opened'}`);
-  if (s.events.some(e => e.type === 'epilogue')) out.push(`The call: ${called(s) ? 'made' : 'not made'} · Credits: ${creditsShown(s) ? 'shown' : 'not shown'}`);
+  if (s.events.some(e => e.type === 'epilogue')) out.push(`The call: ${called(s) ? 'made' : 'not made'} · Morning news: ${creditsShown(s) ? 'shown' : 'not shown'}`);
   return out;
 }
 
