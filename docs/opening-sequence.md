@@ -743,3 +743,11 @@ Every option card carries the same letter (the player's initial); only shade and
 > Option C: Outline-only card, 0 dots, marked A
 
 The grid reads the same way (*"Row 1: Filled card, 3 dots, marked A; Filled card, 0 dots, marked L; …"*). Shades: *Filled*, *Half-filled*, *Outline-only*. The tiles are drawn as before: the letter sits in a small name tag at the card's top left, the option letter at the tile's top right.
+
+## v2 phase 6h: the declaration
+
+Owner, 12 December 2026 (the safeguard; the whole change is in [`stage-4.md`](stage-4.md#phase-6h-the-safeguard-one-story-not-two)). The declaration on About you gains a second sentence, in the same plain type:
+
+> I confirm that the information I have given is accurate, and I accept that my responses may be applied. I understand that the Service does not apply a decision about a person without the approval of a named human coordinator.
+
+It reads as compliance boilerplate on a first play. The truth explains it: the Service cannot act on a person without a human's approval, so it recruits people who will approve.

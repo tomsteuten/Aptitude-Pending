@@ -953,3 +953,52 @@ Decisions made while building, none of them wording:
 - **The passenger list** is one line in the moving news. On the page afterwards, and in the still news under reduced motion, it is a disclosure (closed) that opens to every name.
 - **The lyrics** are a disclosure inside the song's line of the small credits on the page.
 - Save unchanged (`v36`): the Breaking notification's id has the existing form, so no new stored field.
+
+## Phase 6h: the safeguard (one story, not two)
+
+Owner, 12 December 2026. The game began as one story (a secretive Service that takes the people who board its coaches) and ended on another (cyber attacks across Northgate). Phase 6h makes them one story, without naming it outright:
+
+- **The Service is a system, not people.** Whoever built it gave it one safeguard: it cannot do anything to a person unless a named human approves it. That is why the coach is "held for the boarding list" when time runs out, and why it recruits coordinators.
+- **The application is how it finds approvers.** It is not looking for the best candidate; it is looking for someone who signs.
+- **A signature is a credential.** Once the Service has it, it no longer needs its owner. The morning's attacks carry approvals, the player's among them.
+
+No one in the game says "AI". The contact describes what the Service does, and the player names it. Where the coach goes stays open for good; whether the attack is the Service's own is hinted (by the signature), never stated. Four lines change, in four places; nothing else is new (no screen, person or mechanic).
+
+### 1. Stage 1, About you: the declaration
+
+The safeguard first appears as boilerplate, a second sentence under the signature:
+
+> I confirm that the information I have given is accurate, and I accept that my responses may be applied. **I understand that the Service does not apply a decision about a person without the approval of a named human coordinator.**
+
+(Not bold in the game: the same plain type as the first sentence. Bold here only marks what is new.) Wording in [`opening-sequence.md`](opening-sequence.md#v2-phase-6h-the-declaration).
+
+### 2. Departure: From the Service
+
+The Service's one plain block gains one sentence, in the same bold line:
+
+> **We do not choose. You choose. We apply. We cannot apply what no one has approved.**
+
+It explains why the coach waits for the player, and is still the Service speaking only as "We".
+
+### 3. The truth: a new paragraph, after the coach
+
+After *"The coach doesn't save anyone…"* (paragraph 3), in every frame:
+
+> *The Service isn't people. It's a system, and whoever built it made sure of one thing: it can't do anything to a person unless a person approves it. So it advertises for people who will. That's what the application was. It wasn't looking for the best candidate. It was looking for someone who signs. And once it has your signature, it doesn't need you to sign.*
+
+In the short truth (a withdrawal during the application, where the player never signed an allocation) the paragraph ends at *"…someone who signs."*
+
+The truth gains one paragraph (nine in the default run).
+
+### 4. The morning: the signature alert
+
+Alert 2 in *Northgate Today* (phase 6f) says what the signature did, without saying what the action was:
+
+> **Your signature approved one action at 06:13.**
+> ⟨Unapplied: **Your signature approved one action at 06:13, on a resubmitted allocation.**⟩
+
+The notice's item (*"your signature. It was last used at 06:13."*) is unchanged, so the alert adds the new fact in one place. 06:13 is still never explained beyond this.
+
+### Unchanged
+
+Save format (`v36`). `package.json` 1.5.0. The rules in `CLAUDE.md` and the bible change with this section: *"Left open for good"* now keeps only where the coach goes; the link between the Service and the attack may be hinted through the signature, never stated.
