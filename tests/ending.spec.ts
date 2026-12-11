@@ -7,6 +7,7 @@ const key = 'aptitude-pending:v36';
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 const roll = (page: Page) => page.getByRole('dialog', { name: 'Northgate Today' });
 const callButton = (page: Page) => page.getByRole('button', { name: /^Call / });
+const readNews = (page: Page) => page.locator('#app').getByRole('button', { name: 'Read Northgate Today', exact: true });
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 type SoundState = { played: string[]; song: string; playing: boolean };
 const sound = (page: Page) => page.evaluate(() => (window as unknown as { __sound: () => SoundState }).__sound());
@@ -23,10 +24,12 @@ async function toMorning(page: Page, query = '') {
   await page.getByRole('button', { name: 'Continue →' }).click();
   await heading(page, 'The next morning');
 }
-/** Call, and wait through the rings and the operator's words (the recording is 9 s; without it, about 3 s + 3 s). */
+/** Call, and wait through the rings and the operator's words (the recording is 9 s; without it, about 3 s + 3 s), then
+ * (phase 6g) open the news with Read Northgate Today. */
 async function call(page: Page) {
   await callButton(page).click();
   await page.clock.runFor(10_000);
+  await readNews(page).click();
   await expect(roll(page)).toBeVisible();
 }
 /** Put a save in place and open it, without the page's own save on leaving overwriting it. */
@@ -34,7 +37,12 @@ async function put(page: Page, value: unknown) {
   await page.evaluate(([k, v]) => { localStorage.setItem(k, v); Storage.prototype.setItem = () => {}; }, [key, JSON.stringify(value)]);
   await page.goto('/');
 }
-const rollLines = (page: Page) => roll(page).locator('.passengers li').allTextContents();
+/** Phase 6g: the passenger list is one line in the news; on the page afterwards it opens to every name. */
+async function pageLines(page: Page) {
+  const list = page.locator('#credits details.passengers');
+  if (!(await list.evaluate(d => (d as HTMLDetailsElement).open))) await list.locator('summary').click();
+  return list.locator('li').allTextContents();
+}
 const news = (page: Page) => roll(page).locator('.headlines .headline').allTextContents();
 
 test('after Ellery the notice lists what the player typed, then the voicemail and one Call button; the notice toasts and stays in the bell', async ({ page }) => {
@@ -95,22 +103,26 @@ test('the call, by keyboard: ringing, the operator, then the banner, the header,
   await expect(page.locator('#operator')).toHaveText('The number you have called is not connected. Please check the number and try again.');
   await expect(roll(page)).toHaveCount(0);
   await page.clock.runFor(5500);
-  await expect(roll(page)).toBeVisible();
-  await expect(roll(page)).toBeFocused();
+  // Phase 6g: the news does not open by itself. Read Northgate Today takes focus, and Breaking toasts and waits in the bell.
+  await expect(roll(page)).toHaveCount(0);
+  await expect(readNews(page)).toBeFocused();
+  const breaking = page.locator('#toasts .toast', { hasText: 'Northgate Today · Breaking' });
+  await expect(breaking).toContainText('Cyber attacks hit Harbour Bank, Northgate Hospital and the phone networks.');
+  await expect(page.locator('#bell')).toHaveAccessibleName(/1 unread/);
   await expect(page.locator('#service-banner')).toHaveText('Some features are temporarily unavailable. Your responses have been saved.');
   await expect(page.locator('#dep-board .visually-hidden')).toHaveText('Intake 16 coach departs: no time given.');
   await expect(page.locator('#dep-board .dep-long')).toHaveText('Intake 16 coach departs');
   await expect(page.locator('#dep-board .dep-time')).toHaveText('—');
   await expect(page.locator('#feed')).toContainText('Call to Alex: not connected.');
-  // The morning news: Lyrics, Pause, then (after the first few headlines) Apply for Intake 16, by keyboard.
-  await expect(roll(page).getByRole('button', { name: 'Apply for Intake 16 →' })).toBeHidden();
+  await expect(page.locator('#dial')).toContainText('Call to Alex: not connected.');
+  // The morning news, by keyboard: Read Northgate Today, then Close (its only control).
+  await page.keyboard.press('Enter');
+  await expect(roll(page)).toBeVisible();
+  await expect(roll(page)).toBeFocused();
+  await expect(page.locator('#bell')).toHaveAccessibleName('Notifications');
   await page.keyboard.press('Tab');
-  await expect(roll(page).getByText('Lyrics')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(roll(page).getByRole('button', { name: 'Pause' })).toBeFocused();
+  await expect(roll(page).getByRole('button', { name: 'Close' })).toBeFocused();
   await page.clock.runFor(15_000);
-  await page.keyboard.press('Tab');
-  await expect(roll(page).getByRole('button', { name: 'Apply for Intake 16 →' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(roll(page)).toHaveCount(0);
   await expect(page.locator('#last-line')).toHaveText('Intake 16 applications are now open.');
@@ -130,19 +142,13 @@ test('the call, by keyboard: ringing, the operator, then the banner, the header,
   await heading(page, 'Final allocation');
 });
 
-test('the roll lists the approved beds and the morning, then the last line; Esc skips it', async ({ page }) => {
+test('the news lists the morning and the approved beds, then the last line; Esc skips it', async ({ page }) => {
   await toMorning(page);
   await call(page);
   await expect(roll(page).locator('#roll-title')).toHaveText('Northgate Today');
   await expect(roll(page).locator('.roll-bar .dateline')).toHaveText(/^\w{3} \d{1,2} \w{3} · This morning · Updated as it happens$/);
   await expect(roll(page)).toContainText('Now playing: Your Responses Have Been Saved');
-  await expect(roll(page).getByText('Lyrics')).toBeVisible();
-  await expect(roll(page).locator('.roll-sub').first()).toHaveText('Departed 05:40 · 29 boarded');
-  const lines = await rollLines(page);
-  expect(lines).toHaveLength(30);
-  expect(lines[0]).toBe('C-01 · A. Moreau');
-  expect(lines[28]).toBe('C-29 · K. Mbeki');
-  expect(lines[29]).toBe('C-30 · Reserved · Coordinator 0418');
+  await expect(roll(page).locator('.passengers')).toHaveText('Intake 15 passenger list · 29 aboard');
   await expect(roll(page).locator('.advert')).toContainText('Northgate Services is hiring.');
   await expect(roll(page).locator('.made-by')).toContainText('Your Responses Have Been Saved');
   // Phase 6f: the outages are folded into one timeline, 07:40 to 10:20, with two alerts.
@@ -154,11 +160,16 @@ test('the roll lists the approved beds and the morning, then the last line; Esc 
   await expect(roll(page).locator('[data-alert]')).toHaveCount(2);
   await page.keyboard.press('Escape');
   await expect(roll(page)).toHaveCount(0);
-  await expect(page.locator('#credits .passengers li')).toHaveCount(30);
+  await expect(page.locator('#credits .roll-sub')).toHaveText('Departed 05:40 · 29 boarded');
+  const lines = await pageLines(page);
+  expect(lines).toHaveLength(30);
+  expect(lines[0]).toBe('C-01 · A. Moreau');
+  expect(lines[28]).toBe('C-29 · K. Mbeki');
+  expect(lines[29]).toBe('C-30 · Reserved · Coordinator 0418');
   await expect(page.locator('#credits .this-morning .timeline > li')).toHaveCount(27);
   expect(await page.locator('#credits .headlines li').count()).toBeGreaterThanOrEqual(25);
   await expect(page.locator('#credits')).not.toContainText(/credits/i);
-  await expect(page.getByRole('button', { name: 'Read the news again' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Read Northgate Today again' })).toBeVisible();
 });
 
 test('the roll ends by itself, and the last line stands alone', async ({ page }) => {
@@ -172,7 +183,7 @@ test('the roll ends by itself, and the last line stands alone', async ({ page })
   await expect(roll(page)).toHaveCount(0);
   await expect(page.locator('#last-line')).toBeFocused();
   // Read the news again plays it once more, without recording anything new.
-  await page.getByRole('button', { name: 'Read the news again' }).click();
+  await page.getByRole('button', { name: 'Read Northgate Today again' }).click();
   await expect(roll(page)).toBeVisible();
   await page.keyboard.press('Escape');
   const v = JSON.parse(await page.evaluate(k => localStorage.getItem(k)!, key));
@@ -189,8 +200,9 @@ for (const [query, first, count, last] of [
     await toMorning(page, query);
     if (query.includes('unapplied')) await expect(page.locator('#notice-mail')).toContainText('It was last used at 06:13, on a resubmitted allocation.');
     await call(page);
-    await expect(roll(page).locator('.roll-sub').first()).toHaveText(first);
-    const lines = await rollLines(page);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#credits .roll-sub')).toHaveText(first);
+    const lines = await pageLines(page);
     expect(lines).toHaveLength(count);
     expect(lines[lines.length - 1]).toBe(last);
     if (query.includes('unapplied')) expect(lines.every(l => l.endsWith(' · remained'))).toBe(true);
@@ -207,8 +219,10 @@ test('R. Ellery in a Stage 2 bed did not board', async ({ page }) => {
   sub.beds[28] = 29;
   await put(page, v);
   await call(page);
-  await expect(roll(page).locator('.roll-sub').first()).toHaveText('Departed 05:40 · 28 boarded');
-  expect(await rollLines(page)).toContain('C-29 · R. Ellery · did not board');
+  await expect(roll(page).locator('.passengers')).toHaveText('Intake 15 passenger list · 28 aboard');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#credits .roll-sub')).toHaveText('Departed 05:40 · 28 boarded');
+  expect(await pageLines(page)).toContain('C-29 · R. Ellery · did not board');
 });
 
 test('a withdrawal on About you: no contact, an unknown number, Call back', async ({ page }) => {
@@ -224,6 +238,7 @@ test('a withdrawal on About you: no contact, an unknown number, Call back', asyn
   await page.getByRole('button', { name: 'Call back' }).click();
   await expect(page.locator('#dial')).toContainText('Calling back…');
   await page.clock.runFor(10_000);
+  await readNews(page).click();
   expect(await news(page)).toContain('Some calls are not connecting.');
   await expect(page.locator('#feed')).toContainText('Call back: not connected.');
 });
@@ -235,20 +250,30 @@ test('a reload mid-roll shows the finished state; a reload while ringing offers 
   await page.goto('/'); // a reload, without the playtest switch
   await expect(page.getByRole('button', { name: 'Call Alex' })).toBeVisible();
   await expect(page.locator('#service-banner')).toHaveCount(0);
-  await call(page);
+  // Phase 6g: a reload after the call, before Read Northgate Today, offers the button again; nothing is recorded yet.
+  await callButton(page).click();
+  await page.clock.runFor(10_000);
+  await expect(readNews(page)).toBeVisible();
+  await page.goto('/');
+  await expect(readNews(page)).toBeVisible();
+  await expect(roll(page)).toHaveCount(0);
+  await expect(page.locator('#last-line')).toHaveCount(0);
+  expect(JSON.parse(await page.evaluate(k => localStorage.getItem(k)!, key)).events.some((e: { type: string }) => e.type === 'credits')).toBe(false);
+  await readNews(page).click();
+  await expect(roll(page)).toBeVisible();
   await page.goto('/');
   await heading(page, 'The next morning');
   await expect(roll(page)).toHaveCount(0);
   await expect(page.locator('#service-banner')).toBeVisible();
   await expect(page.locator('#operator')).toBeVisible();
   await expect(callButton(page)).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Read the news again' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Read Northgate Today again' })).toBeVisible();
   await expect(page.locator('#last-line')).toHaveText('Intake 16 applications are now open.');
   await expect(page.locator('#dep-board .visually-hidden')).toHaveText('Intake 16 coach departs: no time given.');
 });
 
 for (const [w, h] of [[1280, 900], [390, 844]]) {
-  test(`?t=credits opens the morning at the call, in view and focused, and one press plays the ending (${w}×${h})`, async ({ page }) => {
+  test(`?t=credits opens the morning at the call, in view and focused; one press plays the call, a second the news (${w}×${h})`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await page.clock.install();
     await page.goto('/?t=credits');
@@ -259,6 +284,8 @@ for (const [w, h] of [[1280, 900], [390, 844]]) {
     await expect(page.locator('#service-banner')).toHaveCount(0);
     await page.keyboard.press('Enter');
     await page.clock.runFor(10_000);
+    await expect(readNews(page)).toBeInViewport();
+    await page.keyboard.press('Enter');
     await expect(roll(page)).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('#last-line')).toBeFocused();
@@ -270,7 +297,7 @@ for (const [w, h] of [[1280, 900], [390, 844]]) {
   });
 }
 
-test('a save with the call made but no roll yet offers Read the morning news', async ({ page }) => {
+test('a save with the call made but no roll yet offers Read Northgate Today', async ({ page }) => {
   await page.clock.install();
   await page.goto('/?t=credits');
   await call(page);
@@ -280,7 +307,7 @@ test('a save with the call made but no roll yet offers Read the morning news', a
   await heading(page, 'The next morning');
   await expect(callButton(page)).toHaveCount(0);
   await expect(page.locator('#last-line')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Read the morning news' }).click();
+  await page.locator('#app').getByRole('button', { name: 'Read Northgate Today', exact: true }).click();
   await expect(roll(page)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#last-line')).toBeFocused();
@@ -295,8 +322,9 @@ test('under reduced motion the roll is a still list', async ({ page }) => {
   expect(await page.evaluate(() => document.getAnimations().filter(a => (a.effect as KeyframeEffect | null)?.target?.closest?.('#roll')).length)).toBe(0);
   await expect(roll(page).locator('.roll-track')).toHaveCSS('transform', 'none');
   await expect(roll(page).getByText('08:41')).toBeAttached();
-  // Nothing moves, so Apply for Intake 16 is there at once.
-  await roll(page).getByRole('button', { name: 'Apply for Intake 16 →' }).click();
+  // Phase 6g: the passenger list opens here, as on the page; Close ends it.
+  await expect(roll(page).locator('details.passengers')).toBeAttached();
+  await roll(page).getByRole('button', { name: 'Close' }).click();
   await expect(roll(page)).toHaveCount(0);
   await expect(page.locator('#last-line')).toBeFocused();
 });
@@ -318,14 +346,18 @@ test('sound on: the operator recording is fetched on the next morning and rings 
   const st = await sound(page);
   expect(st.played).toContain('operator');
   expect(st.played).not.toContain('ring'); // the recording holds its own two rings
-  // The words appear when they are spoken, 4.4 s in, and the roll follows the end of the recording (9 s).
+  // The words appear when they are spoken, 4.4 s in, and Read Northgate Today follows the end of the recording (9 s).
   await page.clock.runFor(4000);
   await expect(page.locator('#operator')).toHaveCount(0);
   await page.clock.runFor(1000);
   await expect(page.locator('#operator')).toBeVisible();
   await page.clock.runFor(3000);
-  await expect(roll(page)).toHaveCount(0);
+  await expect(readNews(page)).toHaveCount(0);
   await page.clock.runFor(2000);
+  await expect(readNews(page)).toBeVisible();
+  await expect(roll(page)).toHaveCount(0);
+  expect((await sound(page)).song).not.toBe('playing'); // the press starts the song
+  await readNews(page).click();
   await expect(roll(page)).toBeVisible();
   expect((await sound(page)).song).toBe('playing');
   await page.keyboard.press('Escape');
@@ -340,6 +372,7 @@ test('without the operator recording, the browser rings and the words follow aft
   await page.clock.runFor(3100);
   await expect(page.locator('#operator')).toBeVisible();
   await page.clock.runFor(3500);
+  await readNews(page).click();
   await expect(roll(page)).toBeVisible();
 });
 
@@ -351,6 +384,7 @@ test('sound off: nothing plays or is fetched, and every line is still shown', as
   await page.clock.runFor(3100);
   await expect(page.locator('#operator')).toBeVisible();
   await page.clock.runFor(3500);
+  await readNews(page).click();
   await expect(roll(page)).toBeVisible();
   expect(urls.filter(u => /operator-not-connected|credits-song/.test(u))).toEqual([]);
   const st = await sound(page);
@@ -401,9 +435,9 @@ test('it fits a phone at 390×844, during and after the roll, with no serious ax
   expect(await fits(page)).toBe(true);
   const box = await roll(page).boundingBox();
   expect(box!.width).toBeLessThanOrEqual(390);
-  await expect(roll(page).getByRole('button', { name: 'Pause' })).toBeInViewport();
+  await expect(roll(page).getByRole('button', { name: 'Close' })).toBeInViewport();
+  await expect(roll(page).locator('.top-title')).toBeInViewport();
   await page.clock.runFor(15_000);
-  await expect(roll(page).getByRole('button', { name: 'Apply for Intake 16 →' })).toBeInViewport();
   await expect(roll(page).locator('.headline').first()).toBeVisible();
   let results = await new AxeBuilder({ page }).include('#roll').analyze();
   expect(results.violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => v.id)).toEqual([]);
@@ -440,14 +474,14 @@ test('if the browser refuses to start the song, the roll offers Play the song, w
 });
 
 test('the song follows only the sound choice: it starts even before any other sound has', async ({ page }) => {
-  // Read the morning news (a save with the call made but no roll) is the page's first press: the song starts with it.
+  // Read Northgate Today (a save with the call made but no roll) is the page's first press: the song starts with it.
   await page.clock.install();
   await page.goto('/?t=credits');
   await call(page);
   await page.keyboard.press('Escape');
   const v = JSON.parse(await page.evaluate(k => localStorage.getItem(k)!, key));
   await put(page, { ...v, events: v.events.filter((e: { type: string }) => e.type !== 'credits') });
-  await page.getByRole('button', { name: 'Read the morning news' }).focus();
+  await page.locator('#app').getByRole('button', { name: 'Read Northgate Today', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(roll(page).locator('.now-playing')).toHaveText('Now playing: Your Responses Have Been Saved');
   expect((await sound(page)).song).toBe('playing');

@@ -89,7 +89,7 @@ Use judgement with these (see "How to read these instructions"). The bible and `
   - Photos are attachments, opened on request. The player never leaves the portal.
 - **Tone.** Plain, deliberate and polite. Nothing that reads as a bug, with two exceptions: the Unapplied ending's freeze, and the morning news's emergency alerts, which break into the bulletin and cut across the song. No villain speeches. The Service never says "I", and explains itself only once, plainly, at Departure. The truth is a person speaking plainly, never the Service. Outlined means out.
 - **Sound.** On by default from the player's first click (Start application), nothing loaded before it. The sound button turns it off, and an "off" choice is remembered and respected. Every sound has an on-screen equivalent (see `docs/sound.md`).
-- **The morning news can be hard.** The game is for the owner, family and friends, and it is fiction. In the morning news (after the truth), anything goes that serves the dread: naming the cyber attacks, deaths reported plainly (no gore), instructions aimed straight at the reader (*"Keep cash at home."*), and Northgate's own emergency alerts. Organisations stay fictional (hard rule), and nothing says the coaches and the attack are one plan.
+- **The morning news can be hard.** The game is for the owner, family and friends, and it is fiction. In the morning news (after the truth), anything goes that serves the dread: naming the cyber attacks, deaths reported plainly (no gore), instructions aimed straight at the reader (*"Keep cash at home."*), and Northgate's own emergency alerts. It rolls like film credits, with no Pause (owner, 12 December 2026); players whose device asks for reduced motion get a still list. Organisations stay fictional (hard rule), and nothing says the coaches and the attack are one plan.
 - **Only people judge fun.** Automated checks look for bugs, broken flow and readability on a phone. They never judge whether something is fun, boring or well paced.
 
 ## Playtest switches
@@ -97,7 +97,7 @@ Use judgement with these (see "How to read these instructions"). The bible and `
 - `?t=stage2` / `?t=stage2-declined` open Stage 2 straight away, filling in Stage 1 (accepted or declined) if needed. `?t=stage3` / `?t=stage3-declined` do the same for Stage 3, filling in every earlier stage. `?t=stage4` / `?t=stage4-declined` open the final stage, *Departure*. Keep one such switch per stage.
 - `?t=truth` opens the truth straight away, with variants (`&ending=`, `&via=`, `&rel=`, `&chose=`, `&declined`, `&moved`, `&at=`; listed in `docs/stage-4.md`). It starts a fresh run each time.
 - `?t=epilogue` shows the next-morning page straight away, filling in an ending (and the truth) if needed.
-- `?t=credits` opens the next morning at the call to the contact (not yet made), scrolled to *Call {contact}*, so one press plays the call, the morning news and the last line. It fills in an ending (and the truth) if needed.
+- `?t=credits` opens the next morning at the call to the contact (not yet made), scrolled to *Call {contact}*, so one press plays the call; a second press (*Read Northgate Today*) plays the morning news and the last line. It fills in an ending (and the truth) if needed.
 - `?dev` adds the *Skip ▸* button (`public/dev-skip.js`), remembered for the tab; `?nodev` turns it off. It answers the current screen with any valid answer and presses its continue button.
 - Endings offer "Start a new application".
 - Anything that waits on the clock gets a switch, so the owner never has to wait.

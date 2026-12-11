@@ -1,13 +1,14 @@
 // Notifications: the bell and its list, and toasts. Derived from the event log; only stings and direct messages notify.
 // Stings toast when they happen; messages that arrive while the player is looking at them are listed already read.
 import { ui, messagePage, cliffhanger, epilogue, senderNames, watcherMessage, voicemail, reviewNote, applicants, notifiedLine, arrival, truth, finale } from '../content';
-import { offerOutcome, notPlaced, intake14Placed, endedAt, truthAvailable, newsMethod, arrivalAt, emergencyContact, noticeAt, contactVoicemailAt, type State } from '../state';
+import { offerOutcome, notPlaced, intake14Placed, endedAt, truthAvailable, newsMethod, arrivalAt, emergencyContact, noticeAt, contactVoicemailAt, creditsShown, type State } from '../state';
 import { ellerysLine, chosenName } from '../stages/epilogue';
 import { hhmm, escape } from '../ui';
 import { reducedMotion } from './motion';
 import { cue } from '../sound';
 
-export interface Note { id: string; at: number; title: string; line: string; toast: boolean }
+/** `action` (phase 6g): the note does something when pressed, in its toast and in the bell (a stage click action). */
+export interface Note { id: string; at: number; title: string; line: string; toast: boolean; action?: { label: string; name: string } }
 
 export function notifications(s: State): Note[] {
   const out: Note[] = [];
@@ -36,6 +37,8 @@ export function notifications(s: State): Note[] {
       const c = emergencyContact(s)!.name, at = arrivalAt(end);
       out.push({ id: `ar-${at}`, at, title: arrival.lines[newsMethod(s)](c), line: truth.eyebrow(c), toast: false });
     }
+    // Phase 6g: when the call ends, Northgate Today breaks the news; pressing it opens the news.
+    else if (e.type === 'called') note('nb', { ...finale.roll.breaking, toast: true, action: { label: finale.roll.play, name: 'play-credits' } });
     else if (e.type === 'epilogue') {
       const chosen = chosenName(s);
       if (chosen) note('ch', { title: epilogue.chosenFrom(chosen), line: epilogue.chosenLine, toast: false });
@@ -50,7 +53,8 @@ export function notifications(s: State): Note[] {
   notDelivered();
   return out.reverse();
 }
-export const isUnread = (s: State, n: Note) => n.toast && !s.read.includes(n.id);
+/** A note with an action stays unread until it has done it (phase 6g: the news has been opened). */
+export const isUnread = (s: State, n: Note) => n.toast && !s.read.includes(n.id) && !(n.action && creditsShown(s));
 export const unreadCount = (s: State) => notifications(s).filter(n => isUnread(s, n)).length;
 
 // ---- Bell ------------------------------------------------------------------------------------------
@@ -61,7 +65,7 @@ const icon = '<svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true" focu
 function panel(s: State) {
   const list = notifications(s);
   return `<h2 id="bell-title" class="bell-title">${ui.bellTitle}</h2>${list.length ? `<ol class="bell-list">${list.map(n => `<li class="${isUnread(s, n) ? 'unread' : ''}">
-    <span class="note-title">${escape(n.title)}${isUnread(s, n) ? ` <span class="unread-tag">${ui.unread}</span>` : ''}</span><span class="note-line">${escape(n.line)}</span><time datetime="${new Date(n.at).toISOString()}">${hhmm(n.at)}</time></li>`).join('')}</ol>`
+    <span class="note-title">${n.action ? `<button type="button" class="note-action" data-action="${n.action.name}">${escape(n.title)}</button>` : escape(n.title)}${isUnread(s, n) ? ` <span class="unread-tag">${ui.unread}</span>` : ''}</span><span class="note-line">${escape(n.line)}</span><time datetime="${new Date(n.at).toISOString()}">${hhmm(n.at)}</time></li>`).join('')}</ol>`
     : `<p class="empty">${ui.bellEmpty}</p>`}`;
 }
 export function bell(s: State) {
