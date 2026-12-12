@@ -551,7 +551,7 @@ test("Intake 14's departure is one fixed time on the timetable; 0347's record an
   await cont(page).click();
   await next(page).click();
   await page.getByRole('button', { name: 'Do not confirm' }).click();
-  await expect(page.locator('#cliffhanger .message .caption')).toHaveText(/^Sent \d{2}:\d{2}$/);
+  await expect(page.locator('#cliffhanger .message .caption')).toHaveText(/^Received \d{2}:\d{2}$/);
 });
 
 // ---- v2 phase 6d: the signs of the Interruption ------------------------------------------------------------

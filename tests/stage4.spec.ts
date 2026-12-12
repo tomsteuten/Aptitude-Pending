@@ -224,6 +224,7 @@ test('Unapplied: a typed response hangs, then cannot be applied; the departure s
   await expect(submit).toBeEnabled();
   await page.reload(); // the draft is kept
   await expect(page.getByLabel('Your response')).toHaveValue('<b>no</b>');
+  await page.clock.pauseAt(evening(20, 0)); // keep the submission pending until the test advances the clock
   await page.getByRole('button', { name: 'Submit response' }).click();
   const outcome = page.locator('#outcome');
   await expect(outcome).toContainText('Written response: “<b>no</b>”. It follows no listed rule.');
