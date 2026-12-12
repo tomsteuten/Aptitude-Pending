@@ -64,9 +64,9 @@ test('Coordinator: a letter arrives at 05:52; opened by keyboard, the words appe
   await expect(words(page)).toHaveText([
     "It's Alex. I'm Coordinator 0347.",
     "They came to my door this morning with the posting, and said you'd be applying tonight. So I applied too, to be there when you did. I came last, so they offered me the job, and I took it. Then I referred you, so your application would come to me.",
-    "The coach doesn't save anyone. It's how the Interruption takes them. Everyone with a place goes, and nobody hears from them again. Everyone without one stays. Ellery's sister, Mara, had a place.",
-    "The Service isn't people. It's a system, and whoever built it made sure of one thing: it can't do anything to a person unless a person approves it. So it advertises for people who will. That's what the application was. It wasn't looking for the best candidate. It was looking for someone who signs. And once it has your signature, it doesn't need you to sign.",
-    'I changed your answer. M. Haddad got no place, so M. Haddad is still here. J. Okonkwo went with Intake 14.',
+    "The coach doesn't save anyone. It's how the Interruption takes them. The people who boarded never came back. Ellery's sister, Mara, had a place.",
+    /It was looking for someone who signs\. The Service can put your signature on a record\. It still needs someone to approve the decision\.$/,
+    'I changed your answer and approved it myself. The record carried your signature. M. Haddad got no place, so M. Haddad is still here. J. Okonkwo went with Intake 14.',
     /^Answers that don't match can't be scored, so you came last\. On Item 08 I took a figure off your answer, too\./,
     /^Coordinators stay while they're needed\. .* I told you to accept, because it kept you here\.$/,
     "You signed. 29 went tonight, in the order you chose: order of application. You're still here, and so am I, until they're done with us. I'm sorry. I couldn't find a way that didn't cost anyone.",
@@ -193,11 +193,11 @@ test('the closing line follows the relationship', async ({ page }) => {
 
 test('Item 03, the declined offer and 0347 moving Ellery each have their sentence', async ({ page }) => {
   await truth(page, '&chose=okonkwo');
-  await expect(main(page)).toContainText('I changed your answer. J. Okonkwo got no place, so J. Okonkwo is still here. M. Haddad went with Intake 14.');
-  await truth(page, '&chose=neither');
-  await expect(main(page)).toContainText("You didn't choose anyone. I couldn't record that, so I recorded J. Okonkwo. M. Haddad is still here.");
-  await truth(page, '&chose=refer');
-  await expect(main(page)).toContainText("You didn't choose anyone.");
+  await expect(main(page)).toContainText('I changed your answer and approved it myself. The record carried your signature. J. Okonkwo got no place, so J. Okonkwo is still here. M. Haddad went with Intake 14.');
+  for (const chose of ['neither', 'refer']) {
+    await truth(page, `&chose=${chose}`);
+    await expect(main(page)).toContainText("You didn't choose anyone. I recorded J. Okonkwo and approved it myself. The record carried your signature. M. Haddad is still here. J. Okonkwo went with Intake 14.");
+  }
   await expect(main(page)).not.toContainText('moved them back');
   await expect(main(page)).not.toContainText('You said no');
   await truth(page, '&declined&moved');
@@ -212,7 +212,7 @@ test('every ending has its own words and its own status on 0347\'s record', asyn
     ['exchange', "You gave your seat to K. Mbeki. K. Mbeki went tonight. You don't have a seat any more. You'll never be on a coach.", 'On duty'],
     ['exchange-ellery', "You gave your seat to R. Ellery. Ellery went tonight. Ellery wanted to find Mara. Now they will, wherever that is. You don't have a seat any more. You'll never be on a coach.", 'On duty'],
     ['unapplied', /^You made your own mark\. It couldn't be applied\. You stopped Intake 15\./, 'Allocated · Intake 16'],
-    ['withdraw', "You withdrew, so your seat went to R. Ellery. You're not a coordinator any more, and you'll never have a seat. It cost Ellery. Ellery wanted to find Mara. Now they will, wherever that is.", 'On duty'],
+    ['withdraw', "You withdrew, so your seat went to R. Ellery. I confirmed the boarding list after you withdrew. You're not a coordinator any more, and you'll never have a seat. It cost Ellery. Ellery wanted to find Mara. Now they will, wherever that is.", 'On duty'],
     ['withdraw-early', "You withdrew before it was over, so your seat went to R. Ellery. Someone still had to sign for Intake 15, so I did. You'll never have a seat now. It cost Ellery. Ellery wanted to find Mara. Now they will, wherever that is.", 'On duty'],
   ];
   for (const [ending, text, status] of cases) {
@@ -288,7 +288,7 @@ test('withdrawing on the example item: nothing released, the contact comes to th
     "It's Alex. I'm Coordinator 0347.",
     /^They came to my door this morning with the posting/,
     /^The coach doesn't save anyone\./,
-    /^The Service isn't people\. .* It was looking for someone who signs\.$/, // the short truth: no "once it has your signature"
+    /^The Service isn't people\. .* It was looking for someone who signs\.$/, // the short truth ends before the signature explanation
     "You walked away. You never approved Intake 15. I signed for it. You had no place, so you're still here.",
     "I've signed things for you since you were five. One more.",
   ]);
@@ -315,7 +315,7 @@ test('?t=truth&ending=withdraw-application: only the paragraphs that have happen
   await truth(page, '&ending=withdraw-application');
   await heading(page, 'A letter · delivered by hand');
   await expect(words(page)).toHaveCount(8);
-  await expect(words(page).nth(4)).toHaveText(/^I changed your answer\./);
+  await expect(words(page).nth(4)).toHaveText(/^I changed your answer and approved it myself\./);
   await expect(words(page).nth(5)).toHaveText(/^Answers that don't match can't be scored/);
   await expect(words(page).nth(6)).toHaveText(ending);
   await expect(main(page)).not.toContainText('Coordinators stay');
@@ -329,7 +329,7 @@ test('?t=truth&ending=withdraw-application: only the paragraphs that have happen
   await truth(page, '&ending=withdraw-application&at=rota&via=phone');
   await heading(page, 'At the door');
   await expect(words(page)).toHaveCount(7);
-  await expect(words(page).nth(4)).toHaveText(/^I changed your answer\./);
+  await expect(words(page).nth(4)).toHaveText(/^I changed your answer and approved it myself\./);
   await expect(words(page).nth(5)).toHaveText(ending);
   await expect(record(page).locator('dd').nth(4)).toHaveText('Item 03 · Candidate 0418');
   // On Item 01: paragraphs 1–3, then the ending and the closing line.

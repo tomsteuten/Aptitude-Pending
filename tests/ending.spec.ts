@@ -52,7 +52,7 @@ test('after Ellery the notice lists what the player typed, then the voicemail an
   await expect(mail).toContainText('From: Northgate Services · Privacy · 07:40');
   await expect(mail).toContainText('your name (Sam)');
   await expect(mail).toContainText('your emergency contact (Alex, son or daughter)');
-  await expect(mail).toContainText('your signature. It was last used at 06:13.');
+  await expect(mail).toContainText('your signature. It appears on a record filed at 06:13.');
   await expect(mail.locator('li')).toContainText(['your name', 'your emergency contact', 'your household data (Colesworths Plus)', 'your signature']); // phase 6d
   await expect(mail).toContainText('Contact them on a number you already know.');
   await expect(mail).toContainText('Reference INC-15-0418');
@@ -198,7 +198,7 @@ for (const [query, first, count, last] of [
 ] as const) {
   test(`the roll's first block follows the ending: ${query}`, async ({ page }) => {
     await toMorning(page, query);
-    if (query.includes('unapplied')) await expect(page.locator('#notice-mail')).toContainText('It was last used at 06:13 on a separate allocation.');
+    if (query.includes('unapplied')) await expect(page.locator('#notice-mail')).toContainText('It appears on a separate allocation record filed at 06:13.');
     await call(page);
     await page.keyboard.press('Escape');
     await expect(page.locator('#credits .roll-sub')).toHaveText(first);

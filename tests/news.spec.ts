@@ -91,7 +91,7 @@ test('the night is the run itself, then one timeline from 07:40 to 10:20 that ge
   expect(order.indexOf('travel')).toBe(order.indexOf('08:41') + 1);
   expect(order.indexOf('signature')).toBe(order.indexOf('10:02') + 1);
   await expect(alert(page, 'travel')).toHaveText(/Northgate emergency alert · 08:52\s*Do not travel. Remain where you are.\s*Call emergency services only if a life is at risk. Calls may not connect./);
-  await expect(alert(page, 'signature')).toHaveText(/Alert for Sam · 10:07\s*Your signature approved one action at 06:13.\s*If this was not you, there is no one to report it to./);
+  await expect(alert(page, 'signature')).toHaveText(/Alert for Sam · 10:07\s*Your signature appears on a record filed at 06:13\.\s*If this was not you, there is no one to report it to\./);
   // The advert, timed after the outlet went off air, ends with the last line's words.
   await expect(roll(page).locator('.advert')).toContainText('Advertisement · Updated 11:40');
   await expect(roll(page).locator('.advert .ad-open')).toHaveText('Intake 16 applications are now open.');
@@ -103,7 +103,7 @@ test('the night is the run itself, then one timeline from 07:40 to 10:20 that ge
 
 for (const [query, has, hasNot, signature] of [
   ['&ending=unapplied', ['Intake 15 did not leave. 30 applicants spent the night in the registration hall.', 'R. Ellery stayed. Someone is feeding the bees.'],
-    ['Intake 15 left at 05:40', 'One seat was left empty'], 'Your signature approved a separate allocation at 06:13.'],
+    ['Intake 15 left at 05:40', 'One seat was left empty'], 'Your signature appears on a separate allocation record filed at 06:13.'],
   ['&ending=released', ["R. Ellery was given a coordinator's seat.", 'Intake 15 left at 05:40 with 30 aboard.'], ['R. Ellery stayed', 'One seat was left empty'], null],
   ['&ending=exchange-ellery', ["R. Ellery was given a coordinator's seat."], ['R. Ellery stayed'], null],
   ['&ending=exchange', ["K. Mbeki was given a coordinator's seat.", 'R. Ellery stayed. Someone is feeding the bees.'], ['One seat was left empty'], null],
@@ -117,7 +117,7 @@ for (const [query, has, hasNot, signature] of [
     for (const h of has) expect(lines).toContain(h);
     for (const h of hasNot) expect(lines.some(l => l.includes(h))).toBe(false);
     for (const h of always) expect(lines).toContain(h);
-    await expect(alert(page, 'signature').locator('.alert-title')).toHaveText(signature ?? 'Your signature approved one action at 06:13.');
+    await expect(alert(page, 'signature').locator('.alert-title')).toHaveText(signature ?? 'Your signature appears on a record filed at 06:13.');
     const applications = roll(page).locator('.this-morning li', { hasText: '4,000 applications' });
     if (query.includes('unapplied')) await expect(applications).toContainText('The registration hall is full.');
     else await expect(applications).not.toContainText('full');
@@ -172,7 +172,7 @@ test('sound on: each alert is announced, sounds its tone over the song, and the 
   await expect.poll(async () => (await sound(page)).songLevel).toBe(0.45);
   // Alert 2, addressed to the player: the song comes back very quiet.
   await runTo(page, c.alerts.signature);
-  await expect(live(page)).toHaveText(/Alert for Sam · 10:07 Your signature approved one action at 06:13./);
+  await expect(live(page)).toHaveText(/Alert for Sam · 10:07 Your signature appears on a record filed at 06:13\./);
   expect((await sound(page)).played.filter(p => p === 'alert')).toHaveLength(2);
   expect((await sound(page)).songLevel).toBe(0);
   await runTo(page, c.alerts.signature + 4600);
@@ -287,7 +287,7 @@ test('a reload during the bulletin shows the still list, alerts included, with R
   await expect(page.locator('#credits .top-title')).toHaveText('Cyber attacks hit Northgate.');
   await expect(page.locator('#credits .overnight .headline').first()).toHaveText('Intake 15 left at 05:40 with 29 aboard.');
   await expect(page.locator('#credits [data-alert="travel"]')).toContainText('Do not travel. Remain where you are.');
-  await expect(page.locator('#credits [data-alert="signature"]')).toContainText('Your signature approved one action at 06:13.');
+  await expect(page.locator('#credits [data-alert="signature"]')).toContainText('Your signature appears on a record filed at 06:13.');
   await expect(page.locator('#credits .advert')).toContainText('Northgate Services is hiring.');
   await page.getByRole('button', { name: 'Read Northgate Today again' }).click();
   await expect(roll(page)).toBeVisible();

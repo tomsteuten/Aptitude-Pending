@@ -301,7 +301,10 @@ test("Withdraw at Departure after confirming Ellery's record: Ellery is passed o
   await page.locator('aside').getByRole('button', { name: 'Withdraw application' }).click();
   await expect(main(page)).toContainText('No one was left to take it. Bed C-30 is empty. R. Ellery (0291) was passed over: you confirmed their record.');
   await expect(main(page).locator('.records-line')).toHaveText("Tonight you confirmed R. Ellery's record, not your own.");
-  await morning(page).click();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.getByRole('button', { name: 'Open it' }).click();
+  await expect(page.locator('#truth-words')).toContainText('I confirmed the boarding list after you withdrew.');
+  await page.getByRole('button', { name: 'Continue →' }).click();
   await expect(main(page)).toContainText('29 boarded.');
   await expect(ellerysNote(page).locator('q')).toHaveText("They passed me over. You'd confirmed my record. 0419 took over at six.");
 });
