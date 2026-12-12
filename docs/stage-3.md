@@ -258,10 +258,10 @@ The other two records are unchanged.
 
 ### 0347's message
 
-> **Message from Coordinator 0347** · Sent {HH:MM}
+> **Message from Coordinator 0347** · Received {HH:MM}
 > “It's fine here. You'll see. Accept.”
 
-`{HH:MM}` is the time it arrives. The odd timestamp (sent before 0347's departure) and *Allocated · departed with Intake 14 at {HH:MM}* are gone. The stage's open question is now the message itself: who 0347 is, and where *here* is. The bell lists it as before.
+`{HH:MM}` is the time it arrives. Labelling it *Received* leaves open when it was sent, which allows the advice to arrive after the player has answered the offer. The stage's open question is the message itself: who 0347 is, and where *here* is. The bell also lists it.
 
 ### Ellery's record check
 

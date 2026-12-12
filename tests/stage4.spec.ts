@@ -224,6 +224,7 @@ test('Unapplied: a typed response hangs, then cannot be applied; the departure s
   await expect(submit).toBeEnabled();
   await page.reload(); // the draft is kept
   await expect(page.getByLabel('Your response')).toHaveValue('<b>no</b>');
+  await page.clock.pauseAt(evening(20, 0)); // keep the submission pending until the test advances the clock
   await page.getByRole('button', { name: 'Submit response' }).click();
   const outcome = page.locator('#outcome');
   await expect(outcome).toContainText('Written response: “<b>no</b>”. It follows no listed rule.');
@@ -301,7 +302,10 @@ test("Withdraw at Departure after confirming Ellery's record: Ellery is passed o
   await page.locator('aside').getByRole('button', { name: 'Withdraw application' }).click();
   await expect(main(page)).toContainText('No one was left to take it. Bed C-30 is empty. R. Ellery (0291) was passed over: you confirmed their record.');
   await expect(main(page).locator('.records-line')).toHaveText("Tonight you confirmed R. Ellery's record, not your own.");
-  await morning(page).click();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.getByRole('button', { name: 'Open it' }).click();
+  await expect(page.locator('#truth-words')).toContainText('I confirmed the boarding list after you withdrew.');
+  await page.getByRole('button', { name: 'Continue →' }).click();
   await expect(main(page)).toContainText('29 boarded.');
   await expect(ellerysNote(page).locator('q')).toHaveText("They passed me over. You'd confirmed my record. 0419 took over at six.");
 });

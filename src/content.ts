@@ -519,7 +519,7 @@ export const recordsPage = {
 export const watcherMessage = {
   from: `Message from Coordinator ${watcher}`,
   text: "It's fine here. You'll see. Accept.",
-  meta: (sent: string) => `Sent ${sent}`,
+  meta: (received: string) => `Received ${received}`,
 };
 /** The record check, used twice: Candidate 0291's record, then the player's own (the sting). */
 export const recordCheck = {
@@ -706,10 +706,10 @@ export const truth = {
   /** Phase 6h: what the Service is, and why it needs signatures (docs/stage-4.md#phase-6h-the-safeguard-one-story-not-two).
    * The short truth (a withdrawal during the application) leaves out `credential`. */
   safeguard: "The Service isn't people. It's a system, and whoever built it made sure of one thing: it can't do anything to a person unless a person approves it. So it advertises for people who will. That's what the application was. It wasn't looking for the best candidate. It was looking for someone who signs.",
-  credential: "And once it has your signature, it doesn't need you to sign.",
-  coach: "The coach doesn't save anyone. It's how the Interruption takes them. Everyone with a place goes, and nobody hears from them again. Everyone without one stays. Ellery's sister, Mara, had a place.",
-  changed: (chosen: string, gone: string) => `I changed your answer. ${chosen} got no place, so ${chosen} is still here. ${gone} went with Intake 14.`,
-  neither: "You didn't choose anyone. I couldn't record that, so I recorded J. Okonkwo. M. Haddad is still here.",
+  credential: 'The Service can put your signature on a record. It still needs someone to approve the decision.',
+  coach: "The coach doesn't save anyone. It's how the Interruption takes them. The people who boarded never came back. Ellery's sister, Mara, had a place.",
+  changed: (chosen: string, gone: string) => `I changed your answer and approved it myself. The record carried your signature. ${chosen} got no place, so ${chosen} is still here. ${gone} went with Intake 14.`,
+  neither: "You didn't choose anyone. I recorded J. Okonkwo and approved it myself. The record carried your signature. M. Haddad is still here. J. Okonkwo went with Intake 14.",
   scored: "Answers that don't match can't be scored, so you came last. On Item 08 I took a figure off your answer, too. That was a seat on Intake 15. Without it there'd have been a seat for everyone, you included. Last is safe. And last is who they offer the job to.",
   reserved: "Coordinators stay while they're needed. Your seat is only reserved for when they're done with you. Ellery knew. That's why they told you not to accept. I told you to accept, because it kept you here.",
   moved: 'When you gave Ellery a bed, I moved them back. That was me too.',
@@ -722,8 +722,8 @@ export const truth = {
     exchange: (taker: string, again: string, ellery: boolean) => `You gave your seat to ${taker}. ${again} went tonight.${ellery ? ` ${followsMara}` : ''} You don't have a seat any more. You'll never be on a coach.`,
     unapplied: "You made your own mark. It couldn't be applied. You stopped Intake 15. Someone has to answer for it, and that's me. They've put me on the next coach. Don't come to the departure point. Please.",
     withdraw: (taker: string | null, again: string, ellery: boolean) => taker === null
-      ? "You withdrew. Nobody was left to take your seat. You're not a coordinator any more, and you'll never have a seat."
-      : `You withdrew, so your seat went to ${taker}. You're not a coordinator any more, and you'll never have a seat. It cost ${again}.${ellery ? ` ${followsMara}` : ''}`,
+      ? "You withdrew. Nobody was left to take your seat. I confirmed the boarding list after you withdrew. You're not a coordinator any more, and you'll never have a seat."
+      : `You withdrew, so your seat went to ${taker}. I confirmed the boarding list after you withdrew. You're not a coordinator any more, and you'll never have a seat. It cost ${again}.${ellery ? ` ${followsMara}` : ''}`,
     /** Phase 4b: a withdrawal during the application, before the offer was answered. */
     application: "You walked away. You never approved Intake 15. I signed for it. You had no place, so you're still here.",
     withdrawEarly: (taker: string | null, again: string, ellery: boolean) => taker === null
@@ -789,6 +789,7 @@ export const summaryScreens: Record<string, string> = {
 const headline = (small: string, text: string, more?: string): Headline => more ? [small, text, more] : [small, text];
 /** The small line, the headline, and (phase 6f) an optional line under it. */
 export type Headline = [string, string] | [string, string, string];
+const signatureRecord = (unapplied: boolean) => `a ${unapplied ? 'separate allocation record' : 'record'} filed at 06:13`;
 export const finale = {
   notice: {
     title: 'Notice of a cyber security incident',
@@ -799,7 +800,7 @@ export const finale = {
     name: (name: string) => name ? `your name (${name})` : 'your name, if you gave one',
     contact: (contact: { name: string; relationship: string } | null) => contact ? `your emergency contact (${contact.name}, ${contact.relationship.toLowerCase()})` : 'your emergency contact, if you gave one',
     household: 'your household data (Colesworths Plus)',
-    signature: (unapplied: boolean) => `your signature. It was last used at 06:13${unapplied ? ' on a separate allocation' : ''}.`,
+    signature: (unapplied: boolean) => `your signature. It appears on ${signatureRecord(unapplied)}.`,
     responses: 'your responses to the assessment',
     misuse: 'We have no evidence that this information has been misused. Responses recorded before the incident remain applied.',
     advice: 'If someone contacts you claiming to be your emergency contact, or to act on their behalf, do not act on their instructions. Contact them on a number you already know.',
@@ -889,7 +890,7 @@ export const finale = {
       travel: { head: 'Northgate emergency alert · 08:52', title: 'Do not travel. Remain where you are.', text: 'Call emergency services only if a life is at risk. Calls may not connect.' },
       signature: (name: string, unapplied: boolean) => ({
         head: `Alert for ${name ? name : `Coordinator ${candidateId}`} · 10:07`,
-        title: unapplied ? 'Your signature approved a separate allocation at 06:13.' : 'Your signature approved one action at 06:13.',
+        title: `Your signature appears on ${signatureRecord(unapplied)}.`,
         text: 'If this was not you, there is no one to report it to.',
       }),
     },

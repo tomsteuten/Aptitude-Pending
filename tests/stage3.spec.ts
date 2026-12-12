@@ -282,9 +282,9 @@ test("the sting: the player's own record, the reservation struck through; then 0
   const message = page.locator('#cliffhanger .message');
   await expect(message).toContainText('Message from Coordinator 0347');
   await expect(message.locator('q')).toHaveText("It's fine here. You'll see. Accept.");
-  // v2: sent when it arrives; the odd timestamp and 0347's departure are gone.
-  await expect(message.locator('.caption')).toHaveText(/^Sent \d{2}:\d{2}$/);
-  const sent = await message.locator('.caption').textContent();
+  // The system records when the message arrives.
+  await expect(message.locator('.caption')).toHaveText(/^Received \d{2}:\d{2}$/);
+  const received = await message.locator('.caption').textContent();
   await expect(page.getByRole('heading', { name: 'Final allocation: now.' })).toBeVisible();
   await expect(page.locator('#cliffhanger')).toContainText('Intake 15 · 19:20 · held for the boarding list');
   await expect(departure(page)).toContainText('held for the boarding list');
@@ -296,7 +296,7 @@ test("the sting: the player's own record, the reservation struck through; then 0
   await page.reload();
   await expect(page.getByRole('button', { name: 'Confirm accuracy' })).toHaveCount(0);
   await expect(page.locator('#cliffhanger .message')).toBeVisible();
-  await expect(page.locator('#cliffhanger .message .caption')).toHaveText(sent!); // the time it arrived, kept
+  await expect(page.locator('#cliffhanger .message .caption')).toHaveText(received!);
   await expect(page.getByRole('heading', { name: 'Final allocation: now.' })).toBeVisible();
 });
 
@@ -551,7 +551,7 @@ test("Intake 14's departure is one fixed time on the timetable; 0347's record an
   await cont(page).click();
   await next(page).click();
   await page.getByRole('button', { name: 'Do not confirm' }).click();
-  await expect(page.locator('#cliffhanger .message .caption')).toHaveText(/^Sent \d{2}:\d{2}$/);
+  await expect(page.locator('#cliffhanger .message .caption')).toHaveText(/^Received \d{2}:\d{2}$/);
 });
 
 // ---- v2 phase 6d: the signs of the Interruption ------------------------------------------------------------
