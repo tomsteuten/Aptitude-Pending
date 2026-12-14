@@ -83,13 +83,13 @@ s{text-decoration-thickness:1.5px}
 .dep-move .amber{font-size:14px;display:block}
 .dep-card.show{animation:card-in .45s ease-out both}
 /* With the phone open on the right, the card centres on the town that is still showing. */
-body:has(#panel.mode-phone:not([hidden])) .dep-card{left:calc((100vw - 464px) / 2)}
+body:has(#panel.mode-phone:not([hidden])) .dep-card{left:calc((340px + 100vw - 464px) / 2)}
 @keyframes card-in{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
 
 .toasts{position:fixed;right:14px;top:70px;display:grid;gap:8px;z-index:45;width:min(360px,calc(100vw - 28px))}
 body:has(#panel.mode-news:not([hidden])) .toasts,body:has(#panel.mode-truth:not([hidden])) .toasts{display:none}
 /* With the phone open, toasts sit beside it rather than over its tabs. */
-body:has(#panel.mode-phone:not([hidden])) .toasts{right:478px;width:min(360px,calc(100vw - 500px))}
+body:has(#panel.mode-phone:not([hidden])) .toasts{right:478px;top:176px;width:min(360px,calc(100vw - 500px))}
 .toast{position:relative;background:#fff;color:var(--ink);border-radius:var(--r-3);padding:12px 40px 12px 14px;box-shadow:var(--shadow-3);display:grid;gap:4px;font-size:14px;border-left:4px solid var(--brand);transition:opacity .8s}
 .toast span{color:var(--ink-2)}
 .toast .btn{justify-self:start;margin-top:4px}
@@ -336,6 +336,7 @@ audio{width:100%}
   .talk-text{font-size:16px}
   .mode-phone .panel-frame{margin:0;height:100%;border-radius:0;border:0}
   body:has(#panel.mode-phone:not([hidden])) .dep-card{left:50%}
+  .toast .btn,.toast-x{min-height:44px;min-width:44px}
   .toasts,body:has(#panel.mode-phone:not([hidden])) .toasts{top:auto;bottom:112px;right:8px;width:calc(100vw - 16px)}
   .mode-sheet .panel-frame,.mode-truth .panel-frame{width:100vw;max-height:100%;height:100%;border-radius:0}
   .board{grid-template-columns:1fr}

@@ -3,6 +3,7 @@
 Newest first. Read SPEC.md and PLAN.md first.
 
 ## 2026-12-14
+- M7 re-review: every finding confirmed fixed except one regression, now fixed: Escape pressed with focus outside a dialog re-sent itself until the stack overflowed (page errors; the test now also checks for page errors and fails without the fix). Two overlaps the fixes introduced are also fixed: with the phone open, the departure card sits between the sidebar and the phone and toasts sit below it. Phone toast buttons are 44 px.
 - M7: independent review (a separate reviewer played Acts 1–4, the endings, the truth and the morning at 1280 and 390). No blockers. Fixed, each with a test in `tests/town/review.spec.ts` (three checked to fail without their fix):
   - Coordinator 0347 took the door prompt at the Centre and 17 Allotment Lane, and pressing it did nothing. 0347 is no longer something to talk to, and leaves away from you.
   - Act 4 didn't point at the final action. The task now reads *Open the final allocation at the departure point*, and on arrival the prompt offers it first.

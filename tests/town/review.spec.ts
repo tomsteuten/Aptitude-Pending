@@ -97,6 +97,8 @@ test('In person: the contact at the door is labelled with their name only, befor
 });
 
 test('Dialogs hold focus: Tab wraps inside the phone, and Escape closes it even from outside', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(String(e)));
   await start(page);
   await openPhone(page);
   for (let i = 0; i < 30; i++) {
@@ -106,6 +108,12 @@ test('Dialogs hold focus: Tab wraps inside the phone, and Escape closes it even 
   await page.locator('#hud-main').evaluate(el => (el as HTMLElement).focus());
   await page.keyboard.press('Escape');
   await expect(page.locator('#panel')).toBeHidden();
+  // In the truth Escape does nothing, quietly.
+  await start(page, '?t=truth');
+  await page.locator('#hud-main').evaluate(el => (el as HTMLElement).focus());
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#panel')).toBeVisible();
+  expect(errors).toEqual([]);
 });
 
 test('About you: errors are focused and scrolled into view', async ({ page }) => {

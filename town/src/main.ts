@@ -321,7 +321,7 @@ class Game implements PanelHost {
     const inField = (e: Event) => { const t = e.target as HTMLElement; return t.closest('input, textarea, select, [contenteditable]') !== null; };
     // Dialogs hold focus: Tab wraps inside the open one, and Escape reaches it even if focus had wandered out.
     window.addEventListener('keydown', e => {
-      if (e.key !== 'Tab' && e.key !== 'Escape') return;
+      if (!e.isTrusted || (e.key !== 'Tab' && e.key !== 'Escape')) return; // our own re-sent Escape passes through
       const modal = [$('#talk'), $('#places'), $('#panel')].find(m => m && !m.hidden) as HTMLElement | undefined;
       if (!modal) return;
       const inside = modal.contains(document.activeElement);
