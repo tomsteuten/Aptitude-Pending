@@ -71,7 +71,7 @@ for (const [label, size] of [['desk', { width: 1280, height: 800 }], ['phone', {
     await shot('morning-town');
     await openPhone(page);
     await p.getByRole('tab', { name: /Messages/ }).click();
-    await p.getByRole('button', { name: /Missed call/ }).click();
+    await p.getByRole('button', { name: /Missed call/ }).first().click();
     await p.getByRole('button', { name: /^Call / }).click();
     await p.getByRole('button', { name: 'Read Northgate Today' }).click();
     await shot('news');

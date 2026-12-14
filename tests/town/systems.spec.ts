@@ -165,3 +165,30 @@ test('Only the game’s own files are requested, and the console stays clean (AC
   expect(errors).toEqual([]);
   expect((await state(page)).act).toBe(6);
 });
+
+test('Opening the phone clears the toast that asked you to open it', async ({ page }) => {
+  await start(page);
+  await expect(page.locator('#toasts')).toContainText('A job near you');
+  await openPhone(page);
+  await expect(page.locator('#toasts')).not.toContainText('A job near you');
+});
+
+test('At the west edge, the player is never under the objectives panel (desktop)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await start(page, '?t=act3');
+  await walkTo(page, /allotments/);
+  await page.waitForTimeout(300);
+  const aside = (await page.locator('#hud-main').boundingBox())!;
+  const [x0] = await playerAt(page);
+  expect(x0).toBeLessThan(10);
+  const [sx] = await page.evaluate(() => (window as unknown as { __town: { onScreen(): [number, number] } }).__town.onScreen());
+  expect(sx).toBeGreaterThan(aside.x + aside.width);
+});
+
+test('Phone: the departure pill still says something after the coach has gone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await start(page, '?t=morning');
+  await expect(page.locator('#dep')).toHaveText(/\S/);
+  await expect(page.locator('#dep .dep-short')).toBeVisible();
+  await expect(page.locator('#dep .dep-short')).toHaveText('Departed');
+});

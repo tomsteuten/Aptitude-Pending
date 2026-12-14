@@ -8,7 +8,7 @@ import { makeActor, update, stepPlayer, walkTo, place, frameOf, moving, facing, 
 import { fresh, load, save, clear, clock, held, addLog, moveDeparture, type State, type EndingKind } from './state';
 import * as story from './story';
 import { Panels, type PanelHost } from './panels';
-import { esc, announce, toast, talk, talking, endTalk, reducedMotion, $ } from './ui';
+import { esc, announce, toast, talk, talking, endTalk, clearPhoneToasts, reducedMotion, $ } from './ui';
 import * as sound from './sound';
 
 const lights: Record<number, Light> = { 1: 'dusk', 2: 'night', 3: 'late', 4: 'predawn', 5: 'predawn', 6: 'morning' };
@@ -69,7 +69,7 @@ class Game implements PanelHost {
       <section class="title-screen" id="title" aria-labelledby="title-h"></section>`;
     this.r = new Renderer($('#town') as HTMLCanvasElement);
     this.panels = new Panels(this);
-    const resize = () => this.r.resize(window.innerWidth, window.innerHeight);
+    const resize = () => { this.r.resize(window.innerWidth, window.innerHeight); this.inset(); };
     window.addEventListener('resize', resize); resize();
     this.r.follow((this.player.x + 0.5) * TILE, (this.player.y + 0.5) * TILE, 1);
     this.bind();
@@ -115,7 +115,7 @@ class Game implements PanelHost {
     if (name === 'bees') return;
     sound.play(name === 'ring' ? 'buzz' : name);
   }
-  openPhone(view = 'main') { endTalk(); this.closePlaces(); this.panels.open('phone', view); this.hud(); }
+  openPhone(view = 'main') { endTalk(); this.closePlaces(); clearPhoneToasts(); this.panels.open('phone', view); this.hud(); }
   openPanel(view: string) {
     endTalk(); this.closePlaces();
     if (view === 'truth') {
@@ -417,7 +417,8 @@ class Game implements PanelHost {
     const last = s.moves[s.moves.length - 1];
     if (s.act >= 5) {
       const done = s.ending?.kind === 'unapplied' ? 'Intake 15 did not depart' : s.ending?.kind === 'early' && s.act === 5 ? 'Intake 15 is being prepared' : C.deadline.departed;
-      dep.innerHTML = `<span class="dep-full">${done}</span>`;
+      const short = s.ending?.kind === 'unapplied' ? 'Did not depart' : s.ending?.kind === 'early' && s.act === 5 ? 'Being prepared' : 'Departed';
+      dep.innerHTML = `<span class="dep-full">${done}</span><span class="dep-short">${short}</span>`;
       dep.setAttribute('aria-label', `${done}.`);
     } else if (!s.named) {
       dep.innerHTML = `<span class="dep-full">${C.deadline.closing.open} <strong>${clock(s.dep)}</strong> ${C.deadline.closing.yourTime}</span><span class="dep-short">${C.deadline.closing.openShort} <strong>${clock(s.dep)}</strong></span>`;
@@ -443,6 +444,12 @@ class Game implements PanelHost {
     // The badge's number is part of the button's name (no aria-label, so the visible words and the name agree).
     badge.hidden = n === 0; badge.innerHTML = `<span class="visually-hidden">, </span>${n}<span class="visually-hidden"> unread</span>`;
     document.body.dataset.act = String(s.act);
+    this.inset();
+  }
+  /** Let the camera pan past the west edge so nothing stands under the objectives panel (desktop only). */
+  private inset() {
+    const aside = $('#hud-main');
+    this.r.insetLeft = window.innerWidth > 700 && aside ? Math.max(0, aside.getBoundingClientRect().right + 12) : 0;
   }
   private prompt(it: story.Interactable | null) {
     const id = it ? it.id + it.label : '';
@@ -496,6 +503,8 @@ class Game implements PanelHost {
     requestAnimationFrame(tt => this.frame(tt));
   }
   /** Average frame cost (ms), for TEST_RESULTS.md. */
+  /** The player's position on screen, in CSS px (for tests). */
+  onScreen() { return [((this.player.x + 0.5) * TILE - this.r.camX) * this.r.zoom, ((this.player.y + 0.5) * TILE - this.r.camY) * this.r.zoom]; }
   frameCost() { return this.frameTimes.reduce((a, b) => a + b, 0) / Math.max(1, this.frameTimes.length); }
 
   private arrived() {
@@ -572,5 +581,5 @@ const game = new Game();
 game.mount();
 if (game.s.flags.truthAuto && game.s.act === 5) { delete game.s.flags.truthAuto; window.setTimeout(() => game.openPanel('truth'), 50); }
 // For tests and playtesting only: read-only views of the state and the frame cost.
-(window as unknown as { __town: unknown }).__town = { state: () => game.s, player: () => [game.player.tx, game.player.ty], frameCost: () => game.frameCost(), buildings: () => buildings.length, W, H };
+(window as unknown as { __town: unknown }).__town = { state: () => game.s, player: () => [game.player.tx, game.player.ty], onScreen: () => game.onScreen(), frameCost: () => game.frameCost(), buildings: () => buildings.length, W, H };
 void byId;

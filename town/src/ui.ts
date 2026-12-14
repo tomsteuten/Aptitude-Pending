@@ -24,6 +24,7 @@ export function toast(title: string, line = '', action?: { label: string; run: (
   if (!box) return;
   const t = document.createElement('div');
   t.className = 'toast';
+  if (action && /phone/i.test(action.label)) t.dataset.phone = '1';
   t.innerHTML = `<strong>${title}</strong>${line ? `<span>${line}</span>` : ''}`;
   if (action) {
     const b = document.createElement('button');
@@ -40,6 +41,9 @@ export function toast(title: string, line = '', action?: { label: string; run: (
   window.setTimeout(() => t.classList.add('fade'), 9000);
   window.setTimeout(() => t.remove(), 10000);
 }
+
+/** Opening the phone answers every toast that asks you to open it. */
+export function clearPhoneToasts() { document.querySelectorAll('#toasts [data-phone]').forEach(t => t.remove()); }
 
 // ---- Conversations -----------------------------------------------------------------------------------------------
 export interface Line { who: string; text: string; portrait?: string | null; outlined?: boolean; note?: string }

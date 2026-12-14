@@ -232,6 +232,8 @@ export class Renderer {
   private lg = this.light.getContext('2d')!;
   zoom = 3;
   camX = 0; camY = 0;
+  /** CSS px on the left covered by the objectives panel: the camera may pan this far past the map's west edge. */
+  insetLeft = 0;
   private dpr = 1;
   cssW = 0; cssH = 0;
   constructor(canvas: HTMLCanvasElement) {
@@ -251,7 +253,7 @@ export class Renderer {
   get viewH() { return this.cssH / this.zoom; }
   /** Centre the camera on a point in world pixels, clamped to the map. */
   follow(wx: number, wy: number, ease: number) {
-    const tx = Math.max(0, Math.min(W * TILE - this.viewW, wx - this.viewW / 2));
+    const tx = Math.max(-this.insetLeft / this.zoom, Math.min(W * TILE - this.viewW, wx - this.viewW / 2));
     const ty = Math.max(0, Math.min(H * TILE - this.viewH, wy - this.viewH / 2));
     this.camX += (tx - this.camX) * ease; this.camY += (ty - this.camY) * ease;
     if (Math.abs(tx - this.camX) < 0.05) this.camX = tx;
@@ -267,7 +269,7 @@ export class Renderer {
     const g = this.g, k = this.zoom * this.dpr;
     const cx = Math.round(this.camX * k) / k, cy = Math.round(this.camY * k) / k;
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.fillStyle = '#10141c'; g.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    g.fillStyle = '#26361f'; g.fillRect(0, 0, this.canvas.width, this.canvas.height); // fields beyond the town's edge
     g.imageSmoothingEnabled = false;
     g.setTransform(k, 0, 0, k, -cx * k, -cy * k);
     g.drawImage(staticLayer, 0, 0);
