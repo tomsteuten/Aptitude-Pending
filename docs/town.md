@@ -98,6 +98,8 @@ The original's ranking, *31 of 31*, the reason (*Two responses could not be scor
 
 ## Act 2 — Orientation (night)
 
+Coordinator 0347 is seen across the street in each act, labelled *Coordinator 0347 · on duty*, and leaves (away from you) before you reach them. They are never offered as someone to talk to.
+
 Objectives (*This assignment*):
 
 1. **Report to the Allocation Centre.** At the door: the registration hall photograph (attachment) and the briefing (original wording).
@@ -138,7 +140,7 @@ Ellery at the hives *(new)*: *They've asked you to check my record, haven't they
 
 ## Act 4 — Departure (pre-dawn)
 
-At the departure point the coach is idling, door open. Its panel is the original's *Final allocation* (board, *Records checked tonight*, *From the Service*, *Your decision* with four options). Endings and their outcome lines are the original's.
+At the departure point the coach is idling, door open. Objective: **Open the final allocation at the departure point.** Standing there, the prompt offers *Open the final allocation* before anything else in reach (the timetable, the sign). Its panel is the original's *Final allocation* (board, *Records checked tonight*, *From the Service*, *Your decision* with four options). Endings and their outcome lines are the original's.
 
 - Unapplied: the town glitches once (the only glitch), then *Response could not be applied.* The coach's engine stops.
 - After any ending: **Go home.** *(new)*
@@ -149,7 +151,7 @@ Original wording (paragraphs, ending lines, closing lines, 0347's record). The f
 
 - In writing: *There is a letter in your letterbox.* (E · Open the letter)
 - By phone: your phone rings as you reach your door: *Voicemail · {contact} · transcribed*.
-- In person: **{contact}** is standing at your door. Label *{contact} · Coordinator 0347*. (E · Talk to {contact})
+- In person: **{contact}** is standing at your door. Label *{contact}* (only their name: the truth says who they are). (E · Talk to {contact})
 - Through someone else: *Message from Coordinator 0347 · on behalf of {contact}*, delivered to your phone at your door.
 
 Then **Sleep** → the morning.
