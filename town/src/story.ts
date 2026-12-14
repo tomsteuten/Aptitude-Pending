@@ -73,7 +73,7 @@ export function npcs(s: State): NpcSpec[] {
     if (goneIdx !== 0 || !f.goneWalking) out.push({ id: 'haddad', name: 'M. Haddad', look: L.haddad, x: 18, y: 8, dir: 0 });
     out.push({ id: 'sami', name: 'Sami', look: L.sami, x: 16, y: 8, dir: 1 }, { id: 'leila', name: 'Leila', look: L.leila, x: 17, y: 9, dir: 3 });
     if (goneIdx !== 1 || !f.goneWalking) out.push({ id: 'okonkwo', name: 'J. Okonkwo', look: { ...L.okonkwo, bag: '#5a4a3a' }, x: 17, y: 20, dir: 0 });
-    steward(52, 9);
+    steward(51, 9);
     if (sel03(s) !== undefined && !f.watcherSeen1) out.push({ id: 'watcher', name: 'Coordinator 0347', look: L.watcher, x: 14, y: 14 - 2, dir: 3, label: C.watcherLabel, avoid: true });
   }
   if (s.act === 2) {
@@ -83,12 +83,12 @@ export function npcs(s: State): NpcSpec[] {
     for (const r of C.residents) out.push({ id: r.id, name: r.name, look: L[r.id], x: r.spot[0], y: r.spot[1], dir: r.dir, label: C.applicantLabel(r.name),
       outline: f.approved && C.applicants.indexOf(r.name) === leftOver(s) });
     out.push({ id: 'ellery', name: C.ellery, look: L.ellery, x: 6, y: 27, dir: 0, label: `${C.ellery} · Candidate 0291`, outline: f.approved && !elleryPlaced(s) });
-    steward(52, 9);
+    steward(51, 9);
     if (!f.watcherSeen2) out.push({ id: 'watcher', name: 'Coordinator 0347', look: L.watcher, x: 56, y: 12, dir: 1, label: C.watcherLabel, avoid: true });
   }
   if (s.act === 3) {
     if (!f.voicemail) out.push({ id: 'ellery', name: C.ellery, look: L.ellery, x: 6, y: 27, dir: 3, label: `${C.ellery} · Candidate 0291`, outline: !elleryPlaced(s) });
-    steward(52, 9);
+    steward(51, 9);
     if (!f.watcherSeen3) out.push({ id: 'watcher', name: 'Coordinator 0347', look: L.watcher, x: 20, y: 30, dir: 1, label: C.watcherLabel, avoid: true });
   }
   if (s.act === 4) {
@@ -224,7 +224,7 @@ async function talkStayer(g: GameApi) {
   s.flags.replied = true; s.flags.repliedChose = choice === 0;
   addLog(s, C.stage2Log.replied(who));
   g.save(); g.refresh();
-  await talk({ lines: [{ who: 'You', text: choice === 0 ? C.messagePage.chose : C.messagePage.didNot, portrait: null }, said(who, C.answerBack(st, choice === 0))] });
+  await talk({ lines: [{ ...said(who, C.answerBack(st, choice === 0)), note: `You said: ${choice === 0 ? C.messagePage.chose : C.messagePage.didNot}.` }] });
 }
 async function talkResident(g: GameApi, name: string) {
   const s = g.s, i = C.applicants.indexOf(name);

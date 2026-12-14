@@ -92,7 +92,7 @@ s{text-decoration-thickness:1.5px}
 .toast-x{position:absolute;top:4px;right:4px;width:36px;height:36px;border:0;background:none;font-size:20px;color:var(--muted);border-radius:50%}
 
 /* ---- Conversations ---- */
-.talk{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);width:min(680px,calc(100vw - 24px));z-index:30;background:#fbfaf6;color:var(--ink);border-radius:var(--r-3);box-shadow:var(--shadow-3);border:1px solid #d8d3c4}
+.talk{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);width:min(680px,calc(100vw - 24px));z-index:50;background:#fbfaf6;color:var(--ink);border-radius:var(--r-3);box-shadow:var(--shadow-3);border:1px solid #d8d3c4}
 .talk-inner{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:16px 18px}
 .talk-title{margin:0;font-size:12px;color:var(--muted)}
 .talk-who{margin:0;font-weight:700;color:var(--brand-strong)}

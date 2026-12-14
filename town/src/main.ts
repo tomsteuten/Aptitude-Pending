@@ -152,6 +152,7 @@ class Game implements PanelHost {
     if (reducedMotion()) {
       const t = walkable(x, y, (a, b) => this.occupied(a, b, this.player)) ? [x, y] : nearestWalkable(x, y, (a, b) => this.occupied(a, b, this.player));
       if (t) { place(this.player, t[0], t[1]); this.r.follow((t[0] + 0.5) * TILE, (t[1] + 0.5) * TILE, 1); this.save(); announce(C.hud.arrived(name)); this.arrived(); }
+      ($('#town') as HTMLElement).focus({ preventScroll: true });
       return;
     }
     if (walkTo(this.player, x, y, this.blockerFor(this.player), () => { announce(C.hud.arrived(name)); })) { this.target = [x, y]; announce(C.hud.walking(name)); }
@@ -320,11 +321,12 @@ class Game implements PanelHost {
       if (this.busy()) return;
       const onTown = e.target === document.body || (e.target as HTMLElement).id === 'town';
       if (e.key in keys) {
-        if (!onTown) return;
         e.preventDefault();
         const d = keys[e.key];
         this.held = [d, ...this.held.filter(x => x !== d)];
         this.player.path = []; this.target = null; this.pending = null;
+        // A quick tap still takes one step, even if the key is up before the next frame.
+        if (!e.repeat && this.player.x === this.player.tx && this.player.y === this.player.ty) stepPlayer(this.player, d, (x, y) => this.occupied(x, y, this.player));
         return;
       }
       if ((e.key === 'e' || e.key === 'E' || (onTown && (e.key === 'Enter' || e.key === ' ')))) { e.preventDefault(); this.interact(); return; }

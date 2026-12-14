@@ -210,10 +210,10 @@ export const morning = {
 
 export const places: { id: string; name: string; x: number; y: number }[] = [
   { id: 'home', name: 'Your flat (3 Canal Row)', x: 9, y: 7 },
-  { id: 'centre', name: 'Allocation Centre, Market Square', x: 53, y: 9 },
+  { id: 'centre', name: 'Allocation Centre, Market Square', x: 53, y: 8 },
   { id: 'haddad', name: "M. Haddad's house (12 Wren Street)", x: 19, y: 8 },
   { id: 'launderette', name: "J. Okonkwo's flat (the launderette)", x: 18, y: 20 },
-  { id: 'allotments', name: 'The allotments (Ellery’s hives)', x: 10, y: 30 },
+  { id: 'allotments', name: 'The allotments (Ellery’s hives)', x: 6, y: 28 },
   { id: 'h0402', name: '17 Allotment Lane', x: 16, y: 33 },
   { id: 'phonebox', name: 'Phone box, High Street', x: 28, y: 21 },
   { id: 'departure', name: 'Departure point, Northgate Services', x: 45, y: 34 },

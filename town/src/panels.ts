@@ -218,7 +218,7 @@ export class Panels {
   // ---- Act 2 -----------------------------------------------------------------------------------------------------------
   private act2(): string {
     const s = this.s, b = C.briefing;
-    const top = !s.flags.reported ? `<section class="card next"><p class="eyebrow">${C.nextStage.title}</p><p><strong>Report to the Allocation Centre, Market Square.</strong></p>${walkBtn(53, 9, 'the Allocation Centre')}</section>` : '';
+    const top = !s.flags.reported ? `<section class="card next"><p class="eyebrow">${C.nextStage.title}</p><p><strong>Report to the Allocation Centre, Market Square.</strong></p>${walkBtn(53, 8, 'the Allocation Centre')}</section>` : '';
     return `${top}<p class="eyebrow">Assignment 2 · ${b.title}</p><h2 id="panel-title" tabindex="-1">${b.title}</h2>
       <p>${declinedOr(s, b.accepted, b.declined)}</p>${rows([['Places', b.places(!story.declined(s))], ['Intake 15', `Coach departs ${clock(s.dep)}${held(s) ? `, ${C.deadline.held}` : ''}`]])}
       ${this.objectiveList()}${s.flags.msgEllery1 ? this.elleryCard() : ''}${this.withdrawBlock()}`;
@@ -260,7 +260,7 @@ export class Panels {
     const cards = C.coordinatorRecords.map(r => {
       const seen = r.id === '0291' ? s.flags.rec0291 : r.id === '0402' ? s.flags.rec0402 : true;
       const face = r.name ? portrait(r.name, r.out, 48) : `<span class="portrait none${r.out ? ' out' : ''}" aria-hidden="true">${r.id}</span>`;
-      const where = r.id === '0291' ? walkBtn(10, 30, 'the allotments') : r.id === '0402' ? walkBtn(16, 33, '17 Allotment Lane') : '';
+      const where = r.id === '0291' ? walkBtn(6, 28, 'the allotments') : r.id === '0402' ? walkBtn(16, 33, '17 Allotment Lane') : '';
       return `<li class="record-row">${face}<span><strong>Candidate ${r.id}${r.name ? ` · ${r.name}` : ''}</strong><br/><span class="muted">${r.summary}</span></span>
         ${seen ? btn(p.open, 'view', `record:${r.id}`, 'secondary small') : `<span class="muted small">${r.id === '0291' ? 'In person: the allotments' : 'In person: 17 Allotment Lane'}</span>${where}`}</li>`;
     }).join('');
@@ -714,10 +714,10 @@ export class Panels {
   private async drawSubmit() {
     const s = this.s, d = C.departure.outcome;
     let resp = '';
-    if (this.typed) { const t = (this.el.querySelector<HTMLInputElement>('#f-resp')?.value ?? '').trim(); if (t) resp = d.written(esc(t.slice(0, 120))); }
+    if (this.typed) { const t = (this.el.querySelector<HTMLInputElement>('#f-resp')?.value ?? '').trim(); if (t) resp = d.written(t.slice(0, 120)); }
     else if (this.pad && this.pad.strokes.length) resp = d.drawn(this.pad.strokes.length);
     if (!resp) { const e = this.el.querySelector<HTMLElement>('#resp-error'); if (e) e.hidden = false; return; }
-    s.response = resp.replace(/<[^>]+>/g, '').slice(0, 200);
+    s.response = resp.slice(0, 200); // kept as typed; escaped wherever it is shown
     this.g.save();
     this.close();
     await this.g.glitch();
