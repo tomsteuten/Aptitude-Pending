@@ -32,6 +32,16 @@ The beats, exact wording and logic are in [`docs/opening-sequence.md`](docs/open
 
 Saves are local to the browser and origin under `aptitude-pending:v31`; older saves start fresh. With storage disabled, the tab remains playable but cannot retain progress after reload.
 
+## Northgate: the town edition (`/town/`)
+
+A second, full version of the game set in a small 2D town at night: you walk Northgate, talk to the people your answers affect, and use the same portal on your phone. Same story, same four endings, the same truth from your emergency contact. It is a separate page of the same build, so it deploys with the original.
+
+- Play: https://tomsteuten.github.io/Aptitude-Pending/town/ (after a merge to `main`); locally `npm run dev`, then http://127.0.0.1:5173/Aptitude-Pending/town/
+- Controls: arrows or WASD to walk, tap/click to walk somewhere, E or Enter to talk or use, P the phone, M places. *Where am I?* says where you are in words.
+- Spec, plan, progress and results: [`SPEC.md`](SPEC.md), [`PLAN.md`](PLAN.md), [`PROGRESS.md`](PROGRESS.md), [`TEST_RESULTS.md`](TEST_RESULTS.md). Wording: [`docs/town.md`](docs/town.md). Code: `town/src/`; tests: `tests/town/`.
+- Playtest switches: `?fresh`, `?t=act2|act3|act4|truth|morning`, with `&news=0-3`, `&rel=0-5`, `&chose=`, `&declined`, `&ending=`, `&ellery=confirmed`, `&own=confirmed`, `&name=`, `&contact=`.
+- Saves: `aptitude-pending-town-v1` in localStorage, separate from the original's.
+
 ## Structure
 
 - `docs/story-bible.md`: the world, characters, secret and five-day plan (spoilers).

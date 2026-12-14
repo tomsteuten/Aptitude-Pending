@@ -1,0 +1,21 @@
+# Progress — town edition
+
+Newest first. Read SPEC.md and PLAN.md first.
+
+## 2026-12-14
+- M7 re-review: every finding confirmed fixed except one regression, now fixed: Escape pressed with focus outside a dialog re-sent itself until the stack overflowed (page errors; the test now also checks for page errors and fails without the fix). Two overlaps the fixes introduced are also fixed: with the phone open, the departure card sits between the sidebar and the phone and toasts sit below it. Phone toast buttons are 44 px.
+- M7: independent review (a separate reviewer played Acts 1–4, the endings, the truth and the morning at 1280 and 390). No blockers. Fixed, each with a test in `tests/town/review.spec.ts` (three checked to fail without their fix):
+  - Coordinator 0347 took the door prompt at the Centre and 17 Allotment Lane, and pressing it did nothing. 0347 is no longer something to talk to, and leaves away from you.
+  - Act 4 didn't point at the final action. The task now reads *Open the final allocation at the departure point*, and on arrival the prompt offers it first.
+  - On desktop the phone covered the departure pill (Item 03's change happened out of sight) and the "brought forward" card. Panels now open below the header; the card centres on the visible town.
+  - Stale toasts: Act 1 toasts lingered into Act 2, the phone box kept ringing after it was answered, toasts covered the phone's tabs, the Places list and (later found) the news. Toasts from an earlier act clear; answering the phone box clears its toast; toasts sit beside the phone on desktop, above the HUD buttons on a phone, below Places, and never over the news or the truth.
+  - Tab during *Northgate Today* skipped to the end and left a blank screen. Tabbing into the bulletin now hands it to the reader where it stands.
+  - The contact at your door was labelled *Coordinator 0347* before the truth. Now only their name.
+  - Dialogs now hold focus (Tab wraps) and Escape reaches them from anywhere; About you errors are focused and scrolled into view; endings no longer repeat their headline; the Item 03 receipt keeps name and time on one line; phone objective buttons are 44 px; *Go home* ticks once you are home.
+  - Also found while fixing: *Where am I?* said "You are on outside your flat". Places now read naturally (*on*, *in*, *at*).
+  - Not changed: "beds" beside "seats" (the original game's wording in `src/content.ts`, shared with the live game); name labels sometimes over sprites (labels avoid each other, not sprites); the task list is in both the sidebar and the phone (by design: the phone is the portal's record); a `?t=` switch left in the URL re-applies on reload (playtest only); playing in the early morning makes the times read oddly (the original game behaves the same way).
+- M6: systems tests (`tests/town/systems.spec.ts`): keyboard and WASD walking, walls, tapping to walk, real Places walks, broken saves, reload, phone 390×844 layout and target sizes, axe on title/town/phone/About you/places/conversation/truth/morning/news, Where am I?, frame cost, own-origin network and a clean console.
+  - Fixes found by those tests: a quick key tap made mid-step was lost (now queued); the sound button had no name before the game started; the Phone button's name didn't match its label once messages were unread; the news section headings were below contrast; the town page had no favicon (two 404s in the console).
+- M3–M5: Acts 2–4, the four endings (plus withdrawals), the truth by Item 07's delivery and the morning (notice, voicemail, call, *Northgate Today*). Journey tests in `act2`, `act3` and `endings` specs. Fixed: the written response was escaped twice on the outcome screen; conversations opened behind the phone.
+- M1–M2: the town (60×42 tiles), movement, lighting, the phone portal and Act 1 end to end.
+- M0: spec, plan and wording written.
