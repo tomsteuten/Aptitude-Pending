@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const version: string = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
 
@@ -12,4 +13,9 @@ function build(): string {
 export default defineConfig({
   base: '/Aptitude-Pending/',
   define: { __BUILD__: JSON.stringify(build()), __VERSION__: JSON.stringify(version) },
+  // Two games: the original at /, the town edition (Northgate) at /town/ (SPEC.md).
+  build: { rollupOptions: { input: {
+    main: fileURLToPath(new URL('./index.html', import.meta.url)),
+    town: fileURLToPath(new URL('./town/index.html', import.meta.url)),
+  } } },
 });
