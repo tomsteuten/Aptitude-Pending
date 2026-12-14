@@ -42,8 +42,9 @@ Notices you can read (by act):
 
 - Before Item 03: *Applications close 23:59 (your time)*; on a phone *Closes 23:59*.
 - From Item 03: *Intake 15 coach departs 23:59* (phone: *Departs 23:59*); moves as ~~old~~ → new, with the card *Intake 15's departure has been brought forward.*
+- After Departure: *Intake 15 departed* (phone: *Departed*); after the Unapplied ending *Intake 15 did not depart* (*Did not depart*); after withdrawing before the offer, *Intake 15 is being prepared* (*Being prepared*).
 - Objectives heading: *This evening* (Act 1), *This assignment* (Acts 2–3), *Departure* (Act 4). Each item has **Walk there** where it has a place. *(new)*
-- Buttons: **Phone** (with an unread count, *Phone, 2 unread*), **Places**, **Where am I?**, **Sound off/on**. *(new)*
+- Buttons: **Phone** (with an unread count, read out as *Phone, 2 unread*), **Places**, **Where am I?**, **Sound off/on**. *(new)*
 - Interaction prompt: *E · Talk to M. Haddad*, *E · Read the notice*, *E · Knock*, *E · Answer the phone*. On a phone the prompt is a button. *(new)*
 - *Where am I?*: *You are on Wren Street, outside number 12. Nearby: M. Haddad (talk), the allotment gate is south-west.* *(new)*
 
