@@ -143,4 +143,15 @@ test.describe('Town edition · Departure, the truth and the morning', () => {
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await expect(page.locator('#panel')).toContainText('Voicemail · Alex · transcribed');
   });
+
+  test('The truth closes on a line that depends on who the contact is (six relationships)', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.clock.setFixedTime(evening());
+    const lines = ["I wasn't losing you to a form, Sam.", "I've signed things for you since you were five, Sam. One more.", "You looked after me when I was small, Sam. I'm not small now. My turn.", "You'd have done it for me, Sam. You'd have been worse at it.", 'You put me down as your emergency, Sam. So I treated it as one.', 'You put my name down, Sam. I took it seriously.'];
+    for (const [rel, line] of lines.entries()) {
+      await page.goto(`${TOWN}?t=truth&rel=${rel}`);
+      await page.getByRole('button', { name: 'Continue', exact: true }).click();
+      await expect(page.locator('#panel')).toContainText(line);
+    }
+  });
 });
