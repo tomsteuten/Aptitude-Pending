@@ -46,7 +46,7 @@ Notices you can read (by act):
 - Objectives heading: *This evening* (Act 1), *This assignment* (Acts 2–3), *Departure* (Act 4). Each item has **Walk there** where it has a place. *(new)*
 - Buttons: **Phone** (with an unread count, read out as *Phone, 2 unread*), **Places**, **Where am I?**, **Sound off/on**. *(new)*
 - Interaction prompt: *E · Talk to M. Haddad*, *E · Read the notice*, *E · Knock*, *E · Answer the phone*. On a phone the prompt is a button. *(new)*
-- *Where am I?*: *You are on Wren Street, outside number 12. Nearby: M. Haddad (talk), the allotment gate is south-west.* *(new)*
+- *Where am I?*: *You are on Wren Street. In reach: M. Haddad (press E). Nearby: 12 Wren Street, right here; the allotments, south-west.* Places read naturally: *on* a street, *in* Market Square, *at* the allotments, *outside your flat on Canal Row*. *(new)*
 
 ## Act 1 — The application
 

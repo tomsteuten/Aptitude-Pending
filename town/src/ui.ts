@@ -24,6 +24,7 @@ export function toast(title: string, line = '', action?: { label: string; run: (
   if (!box) return;
   const t = document.createElement('div');
   t.className = 'toast';
+  t.dataset.at = String(Date.now());
   if (action && /phone/i.test(action.label)) t.dataset.phone = '1';
   t.innerHTML = `<strong>${title}</strong>${line ? `<span>${line}</span>` : ''}`;
   if (action) {
@@ -41,6 +42,11 @@ export function toast(title: string, line = '', action?: { label: string; run: (
   window.setTimeout(() => t.classList.add('fade'), 9000);
   window.setTimeout(() => t.remove(), 10000);
 }
+
+/** A new act: toasts from the last one are stale (those made in the last moment belong to the new act). */
+export function clearOldToasts() { const now = Date.now(); document.querySelectorAll<HTMLElement>('#toasts .toast').forEach(t => { if (now - Number(t.dataset.at) > 1500) t.remove(); }); }
+/** Remove the toasts that say a given thing (when it stops being true). */
+export function dismissToast(text: string) { document.querySelectorAll('#toasts .toast').forEach(t => { if (t.textContent?.includes(text)) t.remove(); }); }
 
 /** Opening the phone answers every toast that asks you to open it. */
 export function clearPhoneToasts() { document.querySelectorAll('#toasts [data-phone]').forEach(t => t.remove()); }

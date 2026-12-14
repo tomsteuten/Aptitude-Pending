@@ -76,15 +76,20 @@ s{text-decoration-thickness:1.5px}
 .badge{background:var(--amber);color:var(--amber-ink);border-radius:var(--r-pill);font-size:11px;font-weight:750;padding:1px 7px;line-height:1.5}
 .hud-btn .badge{position:absolute;top:-4px;right:-4px}
 
-.dep-card{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:20;background:#fff;color:var(--ink);border-radius:var(--r-3);padding:12px 20px;box-shadow:var(--shadow-3);border-top:4px solid var(--amber);text-align:center;min-width:280px}
+.dep-card{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:46;background:#fff;color:var(--ink);border-radius:var(--r-3);padding:12px 20px;box-shadow:var(--shadow-3);border-top:4px solid var(--amber);text-align:center;min-width:280px}
 .dep-card .eyebrow{margin:0 0 4px}
 .dep-move{margin:0;font-size:22px;font-variant-numeric:tabular-nums}
 .dep-move s{color:var(--muted)}
 .dep-move .amber{font-size:14px;display:block}
 .dep-card.show{animation:card-in .45s ease-out both}
+/* With the phone open on the right, the card centres on the town that is still showing. */
+body:has(#panel.mode-phone:not([hidden])) .dep-card{left:calc((100vw - 464px) / 2)}
 @keyframes card-in{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
 
 .toasts{position:fixed;right:14px;top:70px;display:grid;gap:8px;z-index:45;width:min(360px,calc(100vw - 28px))}
+body:has(#panel.mode-news:not([hidden])) .toasts,body:has(#panel.mode-truth:not([hidden])) .toasts{display:none}
+/* With the phone open, toasts sit beside it rather than over its tabs. */
+body:has(#panel.mode-phone:not([hidden])) .toasts{right:478px;width:min(360px,calc(100vw - 500px))}
 .toast{position:relative;background:#fff;color:var(--ink);border-radius:var(--r-3);padding:12px 40px 12px 14px;box-shadow:var(--shadow-3);display:grid;gap:4px;font-size:14px;border-left:4px solid var(--brand);transition:opacity .8s}
 .toast span{color:var(--ink-2)}
 .toast .btn{justify-self:start;margin-top:4px}
@@ -122,6 +127,8 @@ s{text-decoration-thickness:1.5px}
 .panel-frame{background:var(--bg);color:var(--ink);display:flex;flex-direction:column;box-shadow:var(--shadow-3);overflow:hidden}
 .mode-phone .panel-frame{width:min(440px,100vw);height:calc(100% - 24px);margin:12px;border-radius:26px;border:6px solid #14171d}
 .mode-sheet{justify-content:center;align-items:center}
+/* The phone and building panels open below the header, so the departure pill and its moves stay in sight. */
+.panel.mode-phone,.panel.mode-sheet{top:56px}
 .mode-sheet .panel-frame{width:min(860px,calc(100vw - 24px));max-height:calc(100% - 24px);border-radius:var(--r-3)}
 .mode-truth{justify-content:center;align-items:center;background:rgb(6 8 12/.75)}
 .mode-truth .panel-frame{width:min(680px,calc(100vw - 24px));max-height:calc(100% - 24px);border-radius:var(--r-3);background:#f6f2e8}
@@ -182,7 +189,8 @@ s{text-decoration-thickness:1.5px}
 .presence-dot{width:8px;height:8px;border-radius:50%;background:#4a5ba3;box-shadow:0 0 0 3px rgb(74 91 163/.25)}
 .receipt{background:#fff;border:1px solid var(--line);border-radius:var(--r-3);padding:12px 16px;margin:12px 0}
 .receipt-head{margin:0 0 8px;font-size:13px;color:var(--muted)}
-.version{margin:6px 0;display:grid;gap:2px}
+.version{margin:6px 0}
+.version .v-label{display:block;margin-bottom:2px}
 .v-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:0}
 .version.old s{color:var(--muted)}
 .tiles-receipt{display:flex;gap:20px;flex-wrap:wrap}
@@ -289,7 +297,7 @@ audio{width:100%}
 .made-by .last{font-size:20px;color:#fff;margin:30px 0 16px}
 
 /* Places */
-.places{position:fixed;inset:0;z-index:35;display:grid;place-items:center;background:rgb(6 8 12/.5)}
+.places{position:fixed;inset:0;z-index:48;display:grid;place-items:center;background:rgb(6 8 12/.5)}
 .places-card{background:#fff;border-radius:var(--r-3);padding:18px 20px;width:min(420px,calc(100vw - 24px));max-height:calc(100% - 40px);overflow:auto;box-shadow:var(--shadow-3)}
 .places-card h2{margin:0;font-size:20px}
 .places-card ul{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
@@ -318,6 +326,7 @@ audio{width:100%}
   .pill{padding:0 10px;font-size:12px}
   .hud-objectives{left:8px;right:8px;top:62px;width:auto;padding:8px 12px;max-height:44vh}
   .obj-toggle{display:inline-block}
+  .obj-toggle,.hud-objectives .mini{min-height:44px;min-width:44px}
   .hud-objectives:not(.open) .obj-list li:not(.next){display:none}
   .hud-btn .lbl{font-size:13px}
   .hud-btn{padding:0 12px}
@@ -326,6 +335,8 @@ audio{width:100%}
   .talk .portrait{width:48px;height:48px}
   .talk-text{font-size:16px}
   .mode-phone .panel-frame{margin:0;height:100%;border-radius:0;border:0}
+  body:has(#panel.mode-phone:not([hidden])) .dep-card{left:50%}
+  .toasts,body:has(#panel.mode-phone:not([hidden])) .toasts{top:auto;bottom:112px;right:8px;width:calc(100vw - 16px)}
   .mode-sheet .panel-frame,.mode-truth .panel-frame{width:100vw;max-height:100%;height:100%;border-radius:0}
   .board{grid-template-columns:1fr}
   .seats{grid-template-columns:1fr 1fr}

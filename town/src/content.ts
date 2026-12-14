@@ -194,7 +194,6 @@ export const truthTown = {
   atDoor: (c: string) => `${c} is standing at your door.`,
   relayed: 'A message has arrived on your phone.',
   sleep: 'Sleep until morning →',
-  contactLabel: (c: string) => `${c} · Coordinator 0347`,
 };
 
 export const morning = {

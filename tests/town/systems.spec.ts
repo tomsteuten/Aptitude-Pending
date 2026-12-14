@@ -133,7 +133,7 @@ test('The canvas has a text equivalent and Where am I? says where you are in wor
   await start(page);
   await expect(page.locator('#town')).toHaveAttribute('aria-label', /.+/);
   await page.locator('#btn-where').click();
-  await expect(page.locator('#announce')).toContainText(/Moss Lane|Wren Street|High Street|Canal Row|Home|outside/i);
+  await expect(page.locator('#announce')).toContainText(/^You are (on|in|at|outside) /);
 });
 
 test('Frame cost stays low while walking at night (AC10)', async ({ page }) => {

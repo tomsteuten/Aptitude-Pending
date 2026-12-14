@@ -1,7 +1,7 @@
 // The story in the town: who is where in each act, what can be used, the objectives, and every state change.
 import * as C from './content';
 import { addLog, clock, moveDeparture, notPlaced, held, type State, type EndingKind } from './state';
-import { esc, talk, toast, announce, type Line } from './ui';
+import { esc, talk, toast, announce, dismissToast, type Line } from './ui';
 import { byId, propById } from './map';
 import type { Look } from './sprites';
 
@@ -22,7 +22,8 @@ export interface GameApi {
 }
 
 export interface NpcSpec { id: string; name: string; look: Look; x: number; y: number; dir: number; label?: string; outline?: boolean; avoid?: boolean }
-export interface Interactable { id: string; label: string; tiles: [number, number][]; run: () => void; name: string }
+/** `first`: offered before anything else in reach (the act's one thing to do). */
+export interface Interactable { id: string; label: string; tiles: [number, number][]; run: () => void; name: string; first?: boolean }
 export interface Objective { text: string; done?: boolean; optional?: boolean; place?: [number, number]; phone?: string }
 
 // ---- Derived facts ---------------------------------------------------------------------------------------------------
@@ -96,7 +97,7 @@ export function npcs(s: State): NpcSpec[] {
     if (!f.watcherSeen4) out.push({ id: 'watcher', name: 'Coordinator 0347', look: L.watcher, x: 56, y: 32, dir: 1, label: C.watcherLabel, avoid: true });
   }
   if (s.act === 5 && (s.answers.news ?? 0) === 2 && !f.truthOpened)
-    out.push({ id: 'contact', name: s.contact || 'Your contact', look: L.watcher, x: 10, y: 6, dir: 1, label: C.truthTown.contactLabel(s.contact || 'Your contact') });
+    out.push({ id: 'contact', name: s.contact || 'Your contact', look: L.watcher, x: 10, y: 6, dir: 1, label: s.contact || 'Your contact' });
   if (s.act === 6) {
     const st = C.item03People[stay];
     out.push({ id: st.id, name: st.name, look: stay === 1 ? L.okonkwo : L.haddad, x: st.spot[0] + (stay === 0 ? 2 : 0), y: st.spot[1], dir: 0 });
@@ -167,7 +168,7 @@ export function interactables(g: GameApi): Interactable[] {
     person('next', C.morning.next, () => void npcTalk(g, [said(C.morning.next, C.morning.nextLine, null)]));
   }
   person('steward', C.steward.name, () => void npcTalk(g, [said(C.steward.name, [C.steward.act1, C.steward.act2, C.steward.act3, C.steward.act4][Math.min(3, s.act - 1)], null)]));
-  person('watcher', 'Coordinator 0347', () => {});
+  // Coordinator 0347 is never something to talk to: they leave before you reach them.
 
   // Doors
   door('home', s.act === 5 ? C.prompt.enter('your flat') : C.prompt.enter('your flat'), () => homeDoor(g));
@@ -302,6 +303,7 @@ async function phoneBox(g: GameApi) {
   const s = g.s;
   if (s.flags.ringing) {
     s.flags.ringing = false; s.flags.voicemail = true; s.times.voicemail = Date.now();
+    dismissToast(C.phoneBox.ringing);
     addLog(s, C.stage3Log.voicemail, true);
     g.save(); g.refresh();
     g.openPhone('voicemail');
@@ -332,6 +334,7 @@ async function gate(g: GameApi) {
 export function arriveHome(g: GameApi) {
   const s = g.s, m = s.answers.news ?? 0;
   if (s.act !== 5 || s.flags.truthOpened) return;
+  if (!s.flags.home) { s.flags.home = true; g.save(); g.refresh(); }
   if (m === 0) { if (!s.flags.letterSeen) { s.flags.letterSeen = true; g.save(); toast(C.truthTown.letterbox, '', { label: C.prompt.letter, run: () => g.openPanel('truth') }); announce(C.truthTown.letterbox); g.refresh(); } return; }
   if (m === 2) return; // they are at the door: talk to them
   if (!s.flags.truthRang) {
@@ -378,8 +381,8 @@ export function objectives(s: State): Objective[] {
       ...(s.checks.ellery !== null ? [{ text: f.voicemail ? 'Answer the phone box on High Street' : 'The phone box on High Street is ringing', done: !!f.voicemail, place: P('phonebox') } as Objective] : []),
       ...(f.voicemail ? [{ text: 'Review your own record', done: s.checks.own !== null, phone: 'check:0418' } as Objective] : []),
     ];
-    case 4: return [{ text: 'Go to the departure point', done: false, place: P('departure') }];
-    case 5: return [{ text: C.truthTown.goHome.replace('.', ''), done: !!f.truthOpened, place: P('home') }];
+    case 4: return [{ text: 'Open the final allocation at the departure point', done: false, place: P('departure') }];
+    case 5: return [{ text: C.truthTown.goHome.replace('.', ''), done: !!(f.home || f.truthOpened), place: P('home') }];
     case 6: return [
       { text: 'Read the notice on your phone', done: !!f.noticeRead, phone: 'notice' },
       { text: `Listen to the voicemail`, done: !!f.morningVoicemail, phone: 'voicemail-contact' },

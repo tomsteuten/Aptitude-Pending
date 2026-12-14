@@ -74,7 +74,7 @@ export async function answer(page: Page, index = 0) {
   await p.getByRole('button', { name: 'Submit answer' }).click();
 }
 /** The whole application, from a fresh start to the offer answered. `choice` is Item 03's option; `news` Item 07's. */
-export async function application(page: Page, { choice = 0, news = 0, accept = true, name = 'Sam', contact = 'Alex', relationship = 'Friend' } = {}) {
+export async function application(page: Page, { choice = 0, news = 0, accept = true as boolean | null, name = 'Sam', contact = 'Alex', relationship = 'Friend' } = {}) {
   await openPhone(page);
   const p = page.locator('#panel');
   await p.getByRole('button', { name: 'Start application' }).click();
@@ -91,5 +91,6 @@ export async function application(page: Page, { choice = 0, news = 0, accept = t
   await answer(page, 2); // 08
   await p.getByRole('button', { name: 'See your result' }).click();
   await p.getByRole('button', { name: 'Continue' }).click();
+  if (accept === null) return; // stop at the offer
   await p.getByRole('button', { name: accept ? 'Accept the offer' : 'Decline' }).click();
 }

@@ -8,7 +8,7 @@ import { makeActor, update, stepPlayer, walkTo, place, frameOf, moving, facing, 
 import { fresh, load, save, clear, clock, held, addLog, moveDeparture, type State, type EndingKind } from './state';
 import * as story from './story';
 import { Panels, type PanelHost } from './panels';
-import { esc, announce, toast, talk, talking, endTalk, clearPhoneToasts, reducedMotion, $ } from './ui';
+import { esc, announce, toast, talk, talking, endTalk, clearPhoneToasts, clearOldToasts, reducedMotion, $ } from './ui';
 import * as sound from './sound';
 
 const lights: Record<number, Light> = { 1: 'dusk', 2: 'night', 3: 'late', 4: 'predawn', 5: 'predawn', 6: 'morning' };
@@ -257,6 +257,7 @@ class Game implements PanelHost {
         const a = this.actors.get(it.id.slice(4));
         it.tiles = a && a.alpha > 0.5 && !a.id.startsWith('walk') ? [[a.tx, a.ty]] : [];
       }
+      if (this.s.act === 4 && (it.id === 'coach' || it.id === 'prop:depsign')) it.first = true;
       if (it.id === 'coach' && this.coach && !this.coach.leaving) {
         for (let y = coachBay.y; y < coachBay.y + coachBay.h; y++) for (let x = coachBay.x; x < coachBay.x + coachBay.w; x++) it.tiles.push([x, y]);
       }
@@ -275,7 +276,7 @@ class Game implements PanelHost {
     for (const it of this.interactables()) for (const [x, y] of it.tiles) {
       const dx = x - px, dy = y - py;
       if (Math.max(Math.abs(dx), Math.abs(dy)) > 1 || (dx === 0 && dy === 0)) continue;
-      const d = (dx === fx && dy === fy ? 0 : 1) + Math.abs(dx) + Math.abs(dy) * 0.9 - (it.id.startsWith('npc:') ? 1 : 0);
+      const d = (dx === fx && dy === fy ? 0 : 1) + Math.abs(dx) + Math.abs(dy) * 0.9 - (it.id.startsWith('npc:') ? 1 : 0) - (it.first ? 4 : 0);
       if (d < bd) { bd = d; best = it; }
     }
     return best;
@@ -318,6 +319,24 @@ class Game implements PanelHost {
   private bind() {
     const keys: Record<string, number> = { ArrowDown: 0, s: 0, S: 0, ArrowLeft: 1, a: 1, A: 1, ArrowRight: 2, d: 2, D: 2, ArrowUp: 3, w: 3, W: 3 };
     const inField = (e: Event) => { const t = e.target as HTMLElement; return t.closest('input, textarea, select, [contenteditable]') !== null; };
+    // Dialogs hold focus: Tab wraps inside the open one, and Escape reaches it even if focus had wandered out.
+    window.addEventListener('keydown', e => {
+      if (e.key !== 'Tab' && e.key !== 'Escape') return;
+      const modal = [$('#talk'), $('#places'), $('#panel')].find(m => m && !m.hidden) as HTMLElement | undefined;
+      if (!modal) return;
+      const inside = modal.contains(document.activeElement);
+      if (e.key === 'Escape') {
+        if (!inside) { e.preventDefault(); modal.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); }
+        return;
+      }
+      const items = [...modal.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), textarea, select, [tabindex]:not([tabindex="-1"]), audio[controls]')].filter(el => el.offsetParent !== null || el === document.activeElement);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (!inside || (e.shiftKey && document.activeElement === first) || (!e.shiftKey && document.activeElement === last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    }, true);
     window.addEventListener('keydown', e => {
       if (inField(e) || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Escape' && !$('#places')!.hidden) { this.closePlaces(); return; }
@@ -398,7 +417,7 @@ class Game implements PanelHost {
       return { it, d: Math.hypot(x - px, y - py), dir: direction(x - px, y - py) };
     }).filter(n => n.d < 9 && !n.it.id.startsWith('prop:hive2')).sort((a, b) => a.d - b.d).slice(0, 4);
     const here = this.reachable();
-    const text = `You are on ${areaName(px, py)}.${here ? ` In reach: ${here.name} (press E).` : ''}${near.length ? ` Nearby: ${near.map(n => `${n.it.name}, ${n.dir === 'here' ? 'right here' : n.dir}`).join('; ')}.` : ''}`;
+    const text = `You are ${areaName(px, py)}.${here ? ` In reach: ${here.name} (press E).` : ''}${near.length ? ` Nearby: ${near.map(n => `${n.it.name}, ${n.dir === 'here' ? 'right here' : n.dir}`).join('; ')}.` : ''}`;
     announce(text);
     toast(esc(C.hud.where), esc(text));
   }
@@ -443,6 +462,7 @@ class Game implements PanelHost {
     const badge = $('#phone-badge')!;
     // The badge's number is part of the button's name (no aria-label, so the visible words and the name agree).
     badge.hidden = n === 0; badge.innerHTML = `<span class="visually-hidden">, </span>${n}<span class="visually-hidden"> unread</span>`;
+    if (document.body.dataset.act && document.body.dataset.act !== String(s.act)) clearOldToasts();
     document.body.dataset.act = String(s.act);
     this.inset();
   }
@@ -503,6 +523,8 @@ class Game implements PanelHost {
     requestAnimationFrame(tt => this.frame(tt));
   }
   /** Average frame cost (ms), for TEST_RESULTS.md. */
+  /** The name labels drawn over people (for tests: the canvas has no text to read). */
+  labels() { return [...this.actors.values()].filter(a => a.alpha > 0).map(a => a.label ?? a.name); }
   /** The player's position on screen, in CSS px (for tests). */
   onScreen() { return [((this.player.x + 0.5) * TILE - this.r.camX) * this.r.zoom, ((this.player.y + 0.5) * TILE - this.r.camY) * this.r.zoom]; }
   frameCost() { return this.frameTimes.reduce((a, b) => a + b, 0) / Math.max(1, this.frameTimes.length); }
@@ -521,8 +543,10 @@ class Game implements PanelHost {
     const s = this.s, key = `watcherSeen${s.act === 1 ? 1 : s.act}`;
     s.flags[key] = true;
     this.save();
-    const exits: Record<number, [number, number]> = { 1: [12, 3], 2: [53, 8], 3: [16, 33], 4: [54, 34] };
-    const [ex, ey] = exits[s.act] ?? [53, 8];
+    // Away from the player, never onto a door they are using: the farthest of a few street corners.
+    const exits: Record<number, [number, number][]> = { 1: [[12, 3], [12, 30]], 2: [[58, 16], [41, 2], [58, 8]], 3: [[38, 31], [12, 31], [12, 22]], 4: [[57, 40], [41, 40], [41, 28]] };
+    const far = (exits[s.act] ?? exits[2]).map(([x, y]) => ({ x, y, d: Math.hypot(x - this.player.x, y - this.player.y) })).sort((a, b) => b.d - a.d);
+    const { x: ex, y: ey } = far[0];
     w.speed = 4;
     walkTo(w, ex, ey, this.blockerFor(w), () => { w.fade = -2; });
     window.setTimeout(() => { if (w.alpha > 0) w.fade = -1.2; }, 1800);
@@ -581,5 +605,5 @@ const game = new Game();
 game.mount();
 if (game.s.flags.truthAuto && game.s.act === 5) { delete game.s.flags.truthAuto; window.setTimeout(() => game.openPanel('truth'), 50); }
 // For tests and playtesting only: read-only views of the state and the frame cost.
-(window as unknown as { __town: unknown }).__town = { state: () => game.s, player: () => [game.player.tx, game.player.ty], onScreen: () => game.onScreen(), frameCost: () => game.frameCost(), buildings: () => buildings.length, W, H };
+(window as unknown as { __town: unknown }).__town = { state: () => game.s, player: () => [game.player.tx, game.player.ty], onScreen: () => game.onScreen(), labels: () => game.labels(), frameCost: () => game.frameCost(), buildings: () => buildings.length, W, H };
 void byId;

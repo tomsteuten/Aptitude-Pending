@@ -151,15 +151,16 @@ export const propById = (id: string) => props.find(p => p.id === id)!;
 
 // ---- Areas, for "Where am I?" --------------------------------------------------------------------------------
 const areas: [Rect, string][] = [
-  [R(42, 9, 17, 8), 'Market Square'], [R(43, 28, 16, 13), 'the departure point at Northgate Services'],
-  [R(3, 22, 7, 18), 'the allotments'], [R(27, 21, 12, 8), 'the green'],
-  [R(13, 8, 28, 4), 'Wren Street'], [R(2, 17, 40, 4), 'High Street'], [R(42, 17, 17, 5), 'High Street, by Colesworths'],
-  [R(10, 2, 4, 32), 'Canal Row'], [R(13, 30, 28, 4), 'Allotment Lane'], [R(39, 0, 4, 42), 'Station Road'],
+  [R(42, 9, 17, 8), 'in Market Square'], [R(43, 28, 16, 13), 'at the departure point, Northgate Services'],
+  [R(3, 22, 7, 18), 'at the allotments'], [R(27, 21, 12, 8), 'on the green'],
+  [R(13, 8, 28, 4), 'on Wren Street'], [R(2, 17, 40, 4), 'on High Street'], [R(42, 17, 17, 5), 'on High Street, by Colesworths'],
+  [R(10, 2, 4, 32), 'on Canal Row'], [R(13, 30, 28, 4), 'on Allotment Lane'], [R(39, 0, 4, 42), 'on Station Road'],
   [R(3, 2, 7, 9), 'outside your flat on Canal Row'],
 ];
+/** Where a tile is, as a phrase that follows "You are" ("on Wren Street", "at the allotments"). */
 export function areaName(x: number, y: number): string {
   for (const [r, n] of areas) if (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) return n;
-  return 'a quiet corner of Northgate';
+  return 'in a quiet corner of Northgate';
 }
 export function direction(dx: number, dy: number): string {
   const ns = dy < -2 ? 'north' : dy > 2 ? 'south' : '';

@@ -45,6 +45,8 @@ export class Panels {
   open(mode: Mode, view = 'main') {
     if (!this.mode) this.opener = document.activeElement as HTMLElement | null;
     this.mode = mode; this.view = view; this.tab = 'main';
+    // The news and the truth fill the screen: nothing from before them should sit on top.
+    if (mode === 'news' || mode === 'truth') document.querySelectorAll('#toasts .toast').forEach(t => t.remove());
     this.boardPick = null;
     this.render(true);
   }
@@ -147,7 +149,7 @@ export class Panels {
       `<label class="option"><input type="radio" name="${q.id}" value="${i}" ${cur === i ? 'checked' : ''} data-q="${idx}"/><span>${o}</span></label>`).join('')}</div></fieldset>`;
     return `<p class="eyebrow">Application · Candidate ${C.candidateId}</p><h2 id="panel-title" tabindex="-1">About you</h2>
       <form id="about" novalidate>
-        <div class="error-summary" id="about-errors" role="alert" hidden></div>
+        <div class="error-summary" id="about-errors" role="alert" tabindex="-1" hidden></div>
         <label class="field"><span>Your first name</span><input id="f-name" autocomplete="given-name" maxlength="30" value="${esc(s.name)}"/></label>
         ${C.details.map((q, i) => radios(q, i, s.details[i])).join('')}
         <fieldset class="q"><legend>${C.emergency.legend}</legend><p class="hint" id="contact-hint">${C.emergency.hint}</p>
@@ -476,8 +478,11 @@ export class Panels {
     if (s.checks.ellery === 'confirmed') kept.push(o.elleryFile);
     if (s.checks.own === 'confirmed') kept.push(o.ownFile);
     if (e.kind === 'unapplied' && kept.length) lines.push(o.keptOnFile(kept));
-    return `<p class="eyebrow">${C.departure.title}</p><h2 id="panel-title" tabindex="-1">${e.kind === 'unapplied' ? o.notApplied : e.kind === 'withdraw' || e.kind === 'early' ? 'Application withdrawn' : o.confirmed(at)}</h2>
-      ${lines.filter(Boolean).map(l => `<p>${l}</p>`).join('')}<p>${C.departure.records(s.checks.ellery === 'confirmed', s.checks.own === 'confirmed')}</p>
+    const head = e.kind === 'unapplied' ? o.notApplied : e.kind === 'withdraw' || e.kind === 'early' ? 'Application withdrawn' : o.confirmed(at);
+    // The heading is said once: a line that only repeats it is left out.
+    const plain = (t: string) => t.replace(/<[^>]+>/g, '').trim().replace(/\.$/, '');
+    return `<p class="eyebrow">${C.departure.title}</p><h2 id="panel-title" tabindex="-1">${head}</h2>
+      ${lines.filter(l => l && plain(l) !== plain(head)).map(l => `<p>${l}</p>`).join('')}<p>${C.departure.records(s.checks.ellery === 'confirmed', s.checks.own === 'confirmed')}</p>
       <section class="card next"><p><strong>${C.truthTown.goHome}</strong></p>${walkBtn(9, 7, 'your flat')}</section>`;
   }
 
@@ -584,6 +589,16 @@ export class Panels {
     roll.style.setProperty('--roll-distance', `${Math.max(0, roll.scrollHeight - roll.clientHeight)}px`);
     roll.classList.add('rolling');
     roll.addEventListener('animationend', () => roll.classList.add('done'));
+    // Tabbing into the bulletin hands it to the reader: the roll ends where it stands and the page scrolls normally,
+    // so focus never lands on something rolled off screen.
+    roll.addEventListener('focusin', () => {
+      if (roll.classList.contains('done')) return;
+      const inner = roll.firstElementChild as HTMLElement | null;
+      const y = inner ? -new DOMMatrixReadOnly(getComputedStyle(inner).transform).m42 : 0;
+      roll.classList.add('done');
+      roll.scrollTop = y;
+      (document.activeElement as HTMLElement | null)?.scrollIntoView({ block: 'nearest' });
+    });
   }
 
   // ---- Forms ---------------------------------------------------------------------------------------------------------------------
@@ -604,7 +619,7 @@ export class Panels {
     const box = form.querySelector<HTMLElement>('#about-errors')!;
     if (errors.length) {
       box.innerHTML = `<p><strong>Check your answers</strong></p><ul>${errors.map(e => `<li>${e}</li>`).join('')}</ul>`;
-      box.hidden = false; box.focus?.();
+      box.hidden = false; box.focus({ preventScroll: true }); box.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
       return;
     }
     s.name = name; s.contact = contact; s.details = details; s.relationship = rel; s.sig = sig;

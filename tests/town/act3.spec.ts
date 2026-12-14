@@ -35,6 +35,7 @@ test.describe('Town edition · Act 3, the night shift', () => {
     await walkTo(page, /Phone box/);
     await page.keyboard.press('ArrowUp');
     await use(page, 'Answer the phone');
+    await expect(page.locator('#toasts')).not.toContainText('is ringing');
     await expect(p).toContainText("Don't confirm anything tonight. The answer they can't use — draw it yourself.");
     await expect(p.locator('audio')).toHaveAttribute('src', /voicemail-mix\.mp3$/);
     // Your own record: the reservation struck through to Under review.
