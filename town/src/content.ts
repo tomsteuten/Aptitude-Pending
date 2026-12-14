@@ -17,7 +17,6 @@ export const title = {
 
 export const hud = {
   phone: 'Phone',
-  phoneUnread: (n: number) => `Phone, ${n} unread`,
   places: 'Places',
   where: 'Where am I?',
   walk: 'Walk there',

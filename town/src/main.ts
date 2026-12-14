@@ -24,6 +24,8 @@ class Game implements PanelHost {
   coach: Coach | null = null;
   started = false;
   private held: number[] = [];
+  /** A quick tap made mid-step: taken as the next step, so no press is lost. */
+  private queued: number | null = null;
   private target: [number, number] | null = null;
   private last = 0;
   private glitchUntil = 0;
@@ -71,6 +73,7 @@ class Game implements PanelHost {
     window.addEventListener('resize', resize); resize();
     this.r.follow((this.player.x + 0.5) * TILE, (this.player.y + 0.5) * TILE, 1);
     this.bind();
+    this.soundButton();
     this.titleScreen();
     this.syncActors();
     this.hud();
@@ -326,7 +329,10 @@ class Game implements PanelHost {
         this.held = [d, ...this.held.filter(x => x !== d)];
         this.player.path = []; this.target = null; this.pending = null;
         // A quick tap still takes one step, even if the key is up before the next frame.
-        if (!e.repeat && this.player.x === this.player.tx && this.player.y === this.player.ty) stepPlayer(this.player, d, (x, y) => this.occupied(x, y, this.player));
+        if (!e.repeat) {
+          if (this.player.x === this.player.tx && this.player.y === this.player.ty) stepPlayer(this.player, d, (x, y) => this.occupied(x, y, this.player));
+          else this.queued = d;
+        }
         return;
       }
       if ((e.key === 'e' || e.key === 'E' || (onTown && (e.key === 'Enter' || e.key === ' ')))) { e.preventDefault(); this.interact(); return; }
@@ -334,7 +340,7 @@ class Game implements PanelHost {
       if (e.key === 'm' || e.key === 'M') { e.preventDefault(); this.openPlaces(); }
     });
     window.addEventListener('keyup', e => { if (e.key in keys) this.held = this.held.filter(x => x !== keys[e.key]); });
-    window.addEventListener('blur', () => { this.held = []; });
+    window.addEventListener('blur', () => { this.held = []; this.queued = null; });
     const canvas = $('#town') as HTMLCanvasElement;
     canvas.addEventListener('pointerdown', e => {
       if (this.busy()) return;
@@ -400,7 +406,6 @@ class Game implements PanelHost {
     const b = $('#sound')!, on = sound.isOn();
     b.setAttribute('aria-pressed', String(on));
     b.textContent = on ? C.ui.soundOn : C.ui.soundOff;
-    b.setAttribute('aria-label', on ? 'Sound is on. Turn sound off' : 'Sound is off. Turn sound on');
   }
 
   // ---- The HUD ----------------------------------------------------------------------------------------------------------
@@ -435,8 +440,8 @@ class Game implements PanelHost {
       <ol class="obj-list" id="obj-list">${list.map(item).join('')}</ol>`;
     const n = this.panels?.unread() ?? 0;
     const badge = $('#phone-badge')!;
-    badge.hidden = n === 0; badge.textContent = String(n);
-    $('#btn-phone')!.setAttribute('aria-label', n ? C.hud.phoneUnread(n) : C.hud.phone);
+    // The badge's number is part of the button's name (no aria-label, so the visible words and the name agree).
+    badge.hidden = n === 0; badge.innerHTML = `<span class="visually-hidden">, </span>${n}<span class="visually-hidden"> unread</span>`;
     document.body.dataset.act = String(s.act);
   }
   private prompt(it: story.Interactable | null) {
@@ -452,8 +457,10 @@ class Game implements PanelHost {
     this.last = t;
     const t0 = performance.now();
     const s = this.s;
-    if (this.started && !this.busy() && this.held.length && this.player.path.length === 0) {
-      if (stepPlayer(this.player, this.held[0], (x, y) => this.occupied(x, y, this.player))) this.target = null;
+    const want = this.held.length ? this.held[0] : this.queued;
+    if (this.started && !this.busy() && want !== null && this.player.path.length === 0 && !moving(this.player)) {
+      this.queued = null;
+      if (stepPlayer(this.player, want, (x, y) => this.occupied(x, y, this.player))) this.target = null;
     }
     const wasMoving = moving(this.player);
     update(this.player, dt, (x, y) => this.occupied(x, y, this.player));

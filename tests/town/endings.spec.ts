@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { start, walkTo, use, state, TOWN, evening } from './helpers';
 
 async function finalAllocation(page: Page, query = '?t=act4') {
@@ -53,6 +54,8 @@ test.describe('Town edition · Departure, the truth and the morning', () => {
     await expect(p).toContainText('Intake 15 left at 05:40 with 29 aboard.');
     await expect(p).toContainText('Intake 16 applications are now open.');
     await expect(p.getByRole('button', { name: 'Start a new application' })).toBeVisible();
+    const serious = (await new AxeBuilder({ page }).analyze()).violations.filter(v => v.impact === 'serious' || v.impact === 'critical');
+    expect(serious.map(v => `news: ${v.id} ${v.nodes.map(n => n.target.join(' ')).join(', ')}`)).toEqual([]);
   });
 
   test('Coordinator, own record confirmed: the seat is released to Ellery', async ({ page }) => {
