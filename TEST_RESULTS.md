@@ -7,8 +7,8 @@ Run on 14 December 2026 in the cloud container (headless Chromium, Playwright). 
 | Suite | Result |
 |---|---|
 | `npm run build` (`tsc --noEmit` + Vite, both pages) | Pass. `dist/town/index.html` + `town-*.js` (≈128 kB, 43 kB gzip). |
-| Full suite `npm test` (the original game + the town edition) | **296 passed**, 0 failed, 0 flaky (5.7 min); town specs re-run after later fixes, see below. |
-| `tests/town/` (act1, act2, act3, endings, systems) | 33 passed; `shots.spec.ts` (2) runs only with `SHOTS=<folder>`. |
+| Full suite `npm test` (the original game + the town edition) | **313 passed**, 0 failed, 0 flaky (5.9 min), after the review fixes. |
+| `tests/town/` (act1, act2, act3, endings, systems, review) | 46 passed; `shots.spec.ts` (2) runs only with `SHOTS=<folder>`. |
 
 ## Acceptance criteria
 
@@ -25,7 +25,7 @@ Run on 14 December 2026 in the cloud container (headless Chromium, Playwright). 
 | AC9 phone 390×844 | `systems` › no horizontal scroll, HUD buttons ≥ 44 px and on screen, phone app and conversation fit; screenshots below | Pass |
 | AC10 frame cost < 8 ms | Measured walking at night (Act 3, darkness + lamps): **1.24 ms** at 1280×800, **0.95 ms** at 390×844 (average JS frame time). Test asserts < 8 ms. | Pass |
 | AC11 existing game unaffected | Full suite: all original specs pass | Pass |
-| AC12 visual review + independent reviewer | Scripted playthrough at 1280 and 390 (18 screens each) looked at; fixes below. Independent review: see PROGRESS.md. | See PROGRESS.md |
+| AC12 visual review + independent reviewer | Scripted playthrough at 1280 and 390 (18 screens each) looked at; fixes below. Independent review: 6 major and 7 minor findings, fixed with tests (`review.spec.ts`), re-reviewed; see PROGRESS.md. | Pass |
 
 ## Found by looking at the screenshots, and fixed
 
