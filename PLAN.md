@@ -20,6 +20,6 @@ Milestones for the town edition. Each ends with build + tests green and a commit
 - [x] P0: baseline screenshot audit, specify essential/deferred work; commit wording separately before code.
 - [x] P1: guidance, town terminology, clock handling, resident context, reliable movement saves and reading pauses. Build/full suite green, then commit.
 - [x] P2: original pixel art, label placement, reduced-motion-aware weather and ambient life, footsteps/doors/spatial sound. Build/full suite green, visual QA and measured frame cost, then commit.
-- [ ] P3: fresh read-only review, fix and re-check findings, final evidence, minor version bump, PR/merge/deployment verification. No claim of human fun/pacing validation.
+- [x] P3: fresh read-only review, fix and re-check findings, final evidence, minor version bump, PR/merge/deployment verification. No claim of human fun/pacing validation.
 
-P3 verification, independent re-review, release evidence and version 1.11.0 are complete; publication and exact-SHA deployment verification remain.
+P3 complete: PR #66 merged as `c0b1660`; **Deploy to GitHub Pages** succeeded for that exact SHA, and both games were then checked on the live site (see PROGRESS.md, 2026-12-15 live verification).
