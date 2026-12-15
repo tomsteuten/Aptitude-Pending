@@ -208,3 +208,5 @@ Footsteps distinguish pavement and grass; doors have a quiet latch cue. Bees and
 The Northgate Today bar keeps **Sound on / Sound off** beside **Close**, so the song can be muted and resumed without leaving the bulletin. Turning it on after opening the news with sound off starts the song from the beginning. The bulletin never restarts when sound changes.
 
 While **Coordinator 0347 is viewing this board**, board edits and **Sign here to approve the allocation** are briefly unavailable. The one intervention finishes before a human can approve. Reloading during the intervention completes it once and clears the viewing status. Once approved, the boarding list cannot be changed by a delayed intervention. After 0347's move the player may place Ellery again, as before.
+
+While a panel is open, departure changes remain in the fixed header and Log. The temporary departure card appears only over the town, below the objectives on a phone. It clears when an ending is reached, so an old move cannot cover the truth or the morning.
