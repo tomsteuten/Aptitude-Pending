@@ -2,6 +2,8 @@
 
 Play: https://tomsteuten.github.io/Aptitude-Pending/town/ . The original portal remains at https://tomsteuten.github.io/Aptitude-Pending/ . Both are built and deployed together; the original runtime source is unchanged.
 
+Release pull request: [#66](https://github.com/tomsteuten/Aptitude-Pending/pull/66). Deployment outcome and the exact workflow run are recorded on that PR.
+
 ## Player changes
 
 - More detailed coach, house entrances, shop canopies, skylights and wet roads; restrained drizzle and idle turns, with still scenes under reduced motion.

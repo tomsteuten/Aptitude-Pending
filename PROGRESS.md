@@ -10,7 +10,7 @@ Art/audio: original detailed coach, facades/entrances/canopies/skylights, wet ro
 
 Independent review used a fresh agent given only production URL, SPEC and read-only rule. Found one Major (quick sign changes an approved board), one Minor (36px phone controls), then another Minor on re-check (first Tab escaped Controls from its heading). All fixed, tested, and confirmed fixed in final fresh-context re-check; no outstanding Blocker/Major/Minor reported. Evidence under `docs/evidence/review-*`. The intervention completes before signing, resolves once on reload, and the second Ellery placement remains the player's decision. All new regressions were verified to fail when fixes were temporarily removed; tests were strengthened to check each Tab, not just the final focus position.
 
-Live Pages host remains blocked with CONNECT 403. GitHub Pages configuration is GitHub Actions (`workflow`); latest observed deploys all used the correct workflow. No PR/merge/deployment yet. Planned deferred scope and phone validation limitations are explicit in `docs/town-release.md`.
+Live Pages host remains blocked with CONNECT 403. GitHub Pages configuration is GitHub Actions (`workflow`); latest observed deploys all used the correct workflow. Release branch pushed and [PR #66](https://github.com/tomsteuten/Aptitude-Pending/pull/66) opened; GitGuardian passed and GitHub reports the PR mergeable. Normal merge and exact-SHA deployment verification follow. Planned deferred scope and phone validation limitations are explicit in `docs/town-release.md`.
 
 
 Newest first. Read SPEC.md and PLAN.md first.

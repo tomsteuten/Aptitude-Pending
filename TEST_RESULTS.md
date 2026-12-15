@@ -12,7 +12,7 @@ Verified 15 December 2026 in Cloud, Chromium, at desktop 1280×800 and phone 390
 | Independent review / re-check | One Major and two Minor from independent review, plus a Minor departure-card finding from the author’s capture audit; all fixed and confirmed fixed in fresh production contexts. No outstanding confirmed Blocker/Major/Minor. [Report](docs/town-review.md). |
 | Frame cost (average measured JavaScript frame time) | **2.45 ms** desktop, **1.75 ms** phone, below 8 ms. This is not a GPU frame-time or real-device FPS claim. |
 | Original portal | All original tests retained; runtime source, public assets, root HTML and Vite configuration unchanged. The package/build version advances to 1.11.0. |
-| Pages configuration | GitHub API reports `build_type: workflow`. Only the correct Deploy to GitHub Pages workflow observed. Final deployment is linked from the PR/release outcome. |
+| Pages configuration | GitHub API reports `build_type: workflow`. Only the correct Deploy to GitHub Pages workflow observed. Exact-SHA deployment outcome is recorded on [PR #66](https://github.com/tomsteuten/Aptitude-Pending/pull/66). |
 
 ## Acceptance coverage
 
