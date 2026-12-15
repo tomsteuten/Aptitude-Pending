@@ -19,3 +19,10 @@ Newest first. Read SPEC.md and PLAN.md first.
 - M3–M5: Acts 2–4, the four endings (plus withdrawals), the truth by Item 07's delivery and the morning (notice, voicemail, call, *Northgate Today*). Journey tests in `act2`, `act3` and `endings` specs. Fixed: the written response was escaped twice on the outcome screen; conversations opened behind the phone.
 - M1–M2: the town (60×42 tiles), movement, lighting, the phone portal and Act 1 end to end.
 - M0: spec, plan and wording written.
+
+
+## 2026-12-15 — polish baseline
+
+Working branch: `codex/town-polish`, based on `8b597e1`. Local screenshot journeys: 2 passed (28s), 36 screenshots inspected, including all acts via playtest switches. Evidence: `artifacts/before/`. This is not an uninterrupted full-game run. Live navigation at both viewports failed with `ERR_TUNNEL_CONNECTION_FAILED`; host allowlist change did not complete. Workspace temporarily disconnected (502), then recovered with branch and artifacts intact.
+
+Audit: long labels clip the phone viewport and sit over other sprites; coach has a flat strip-like silhouette; roofs repeat without distinctive entrances; town uses bed wording beside seats; fresh starts before 04:00 anchor the past day; useful navigation controls are explained only at title. NPCs provide little optional context, footsteps/door sounds absent, ambient sound has no stereo position. Static art is plain, not a functional blocker. Walkable interiors, Item 09 and a more complex board are explicitly deferred in SPEC. Neither automated nor agent review establishes fun or pacing.
