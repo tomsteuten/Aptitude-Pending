@@ -1,5 +1,16 @@
 # Progress — town edition
 
+## 2026-12-15 — 1.11.0 live verification (P3 closed)
+
+PR #66 merged as `c0b1660`. **Deploy to GitHub Pages** ran for that exact SHA and succeeded; no *pages build and deployment* run appeared. This session's network allows the Pages host, so the live site was checked in a browser for the first time:
+
+- `/` and `/town/` at 1280×800 and 390×844: HTTP 200, no console or page errors, no requests outside `tomsteuten.github.io`, no horizontal scroll.
+- `tests/town/journey.spec.ts` against the live site: **2 passed** (full evening to morning by keyboard at 1280, by touch at 390). Screenshots inspected; the phone board's grey portrait squares were images still loading at capture time (all 64 portraits return 200).
+- `tests/assessment.spec.ts` + `tests/truth.spec.ts` against the live site: **60 passed, 2 failed by design** (both read `window.__sound`, which exists only in the dev build).
+- Added `playwright.live.config.ts` and `scripts/live-proxy.mjs` so this check can be repeated (test tooling only; no runtime change).
+
+Still unverified: Safari/iPhone, real-device audio, screen readers, and anything about fun or pacing.
+
 ## 2026-12-15 — release candidate 1.11.0 (verified)
 
 Build passed. Final configured two-worker suite: **334 passed, 2 existing SHOTS-gated specs skipped (12.5m)**. The separate screenshot/uninterrupted journey run passed **all 4 checks (55.8s)**. All 50 release captures inspected at 1280×800 and 390×844; before/after WebP evidence and run history are in `TEST_RESULTS.md`. No runtime changes after these passing runs. Latest logs: `/tmp/northgate-final-full.log` and `/tmp/northgate-final-shots.log`.

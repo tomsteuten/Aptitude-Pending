@@ -38,7 +38,7 @@ Production path: `http://127.0.0.1:4173/Aptitude-Pending/town/`. The uninterrupt
 5. If **pages build and deployment** appears, report it: it indicates branch-based publication and can publish raw TypeScript, blanking the site. Restore GitHub Actions as Pages source before another verified merge.
 6. To undo a release, revert its merge through a normal PR, verify both games, and merge the revert. Preserve the same Vite base and workflow.
 
-Useful checks: `gh run list --repo tomsteuten/Aptitude-Pending --limit 5` and `gh api repos/tomsteuten/Aptitude-Pending/pages --jq .build_type` (should be `workflow`). Workflow success is deployment evidence. When the session network allows `tomsteuten.github.io`, also run a live browser check: point a temporary Playwright config at `baseURL: 'https://tomsteuten.github.io'` with no `webServer`, and run `tests/town/journey.spec.ts` (1.11.0 was checked this way after its deploy; see PROGRESS.md). Older sessions blocked that host with CONNECT 403 and used local production builds instead.
+Useful checks: `gh run list --repo tomsteuten/Aptitude-Pending --limit 5` and `gh api repos/tomsteuten/Aptitude-Pending/pages --jq .build_type` (should be `workflow`). Workflow success is deployment evidence. When the session network allows `tomsteuten.github.io`, also check the live site in a browser: `npx playwright test -c playwright.live.config.ts tests/town/journey.spec.ts --trace off` runs any spec against GitHub Pages through `scripts/live-proxy.mjs` (specs that read development-only hooks such as `window.__sound` fail there by design). Older sessions blocked that host with CONNECT 403 and used local production builds instead.
 
 ## What remains deliberately out
 
