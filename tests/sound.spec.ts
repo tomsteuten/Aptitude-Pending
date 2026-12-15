@@ -53,7 +53,7 @@ test('the first-start toast appears once, with the off switch inside it', async 
   await page.reload();
   await page.mouse.click(5, 300);
   await expect(soundToast(page)).toHaveCount(0);
-  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v36')); // a new application; the sound choice stays
+  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v37')); // a new application; the sound choice stays
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await heading(page, 'About you');
@@ -97,7 +97,7 @@ test("an 'off' choice survives reload and a new application, and turning it back
   await page.reload();
   await page.mouse.click(5, 300);
   await expect(toggle(page)).toHaveAccessibleName('Sound off');
-  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v36')); // a new application; the sound choice stays
+  await page.addInitScript(() => localStorage.removeItem('aptitude-pending:v37')); // a new application; the sound choice stays
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   await expect(toggle(page)).toHaveAccessibleName('Sound off');
@@ -154,7 +154,6 @@ test('Stage 2: typing plays while someone is typing; at the approval the hum cut
   await expect(page.locator('.mail.typing')).toHaveCount(0);
   await expect.poll(async () => (await sound(page)).loops).not.toContain('typing');
   await pastMessages(page);
-  await page.getByRole('button', { name: 'Continue to allocation' }).click();
   // 0347's chip appears when R. Ellery is put in a bed: the presence chime.
   await page.locator('.pool').getByRole('button', { name: /^R\. Ellery/ }).click();
   await page.locator('.bed-grid').getByRole('button', { name: /^C-02/ }).click();
@@ -224,8 +223,6 @@ test('the printer plays only for the Item 03 receipt in the opening items; ordin
     await page.getByRole('button', { name: 'Submit response' }).click();
   };
   // Two ordinary items (availability, workplace judgement): a soft tick each, never the printer.
-  await answer('Immediately');
-  await answer('Agree a new deadline with them');
   await heading(page, 'Choice of applicant');
   await expect.poll(async () => (await sound(page)).played.filter(n => n === 'tick').length).toBeGreaterThanOrEqual(2);
   expect((await sound(page)).played).not.toContain('print');

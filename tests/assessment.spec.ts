@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const key = 'aptitude-pending:v36';
+const key = 'aptitude-pending:v37';
 const feed = (page: Page) => page.locator('#feed');
 
 /** Sign the declaration with the typed alternative. */
@@ -25,18 +25,16 @@ async function exampleItem(page: Page) {
   await page.getByRole('radio', { name: 'Find another chair' }).check();
   await expect(page.getByText('Is this one real?', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Begin items' }).click();
-  await answer(page, 'Immediately');
-  await answer(page, 'Agree a new deadline with them');
 }
 async function answer(page: Page, option: string) {
   await page.getByRole('radio', { name: option, exact: true }).check();
   await page.getByRole('button', { name: 'Submit response' }).click();
 }
 /** Item 04, the ordinary shift rota. */
-const rota = (page: Page) => answer(page, '4');
+const rota = async (_page: Page) => { /* v3: Item 04 Shift rota was cut */ };
 /** Items 06–09: option C (the correct tile) on each matrix, the difficult-news item between, past Item 08's receipt. */
 async function matrices(page: Page) {
-  for (const id of ['m1', 'news', 'm2', 'm3']) {
+  for (const id of ['news', 'm2']) {
     if (id === 'news') { await answer(page, 'By phone'); continue; }
     await page.getByRole('radio', { name: /^Option C:/ }).check();
     await page.getByRole('button', { name: 'Submit response' }).click();
@@ -80,14 +78,11 @@ test('accept path: answers are applied to people, the rule ranks the player last
   await expect(feed(page)).toContainText('M. Haddad notified: no place.');
   await page.reload();
   await receiptContinue(page);
-  await rota(page);
-  await expect(feed(page)).toContainText('Item 04 recorded.');
   await answer(page, 'Order of application');
-  await expect(feed(page)).toContainText('Intake 15 criterion: Order of application. Basis: Item 05.');
-  await expect(feed(page)).toContainText('Availability (Item 01) shared with Transport.');
+  await expect(feed(page)).toContainText('Intake 15 criterion: Order of application. Basis: Item 02.');
   await matrices(page);
   await expect(page.getByText('your application ranks 31 of 31', { exact: false })).toBeVisible();
-  await expect(page.locator('p.lead')).toHaveText('Under this criterion, your application ranks 31 of 31. Two responses could not be scored (Items 03 and 08): the recorded responses do not match your selections. Unscored applications rank last.');
+  await expect(page.locator('p.lead')).toHaveText('Under this criterion, your application ranks 31 of 31. Two responses could not be scored (Items 01 and 04): the recorded responses do not match your selections. Unscored applications rank last.');
   await expect(page.getByText('Also taken into account', { exact: false })).toHaveCount(0);
   await expect(page.getByRole('row', { name: /31 Candidate 0418 · Sam \(you\) Not offered/ })).toBeVisible();
   await page.reload();
@@ -120,7 +115,7 @@ test('accept path: answers are applied to people, the rule ranks the player last
 
 test('decline path saves R. Ellery and leaves the player last', async ({ page }) => {
   await toStatus(page, 'Lottery');
-  await expect(page.getByText('Two responses could not be scored (Items 03 and 08): the recorded responses do not match your selections. Unscored applications rank last.')).toBeVisible();
+  await expect(page.getByText('Two responses could not be scored (Items 01 and 04): the recorded responses do not match your selections. Unscored applications rank last.')).toBeVisible();
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Decline' }).click();
   await expect(page.getByText('R. Ellery ranks 30 of 31 and has been offered a place.', { exact: false })).toBeVisible();
@@ -137,38 +132,33 @@ for (const [criterion, health] of [
 ]) {
   test(`every criterion ranks the player last for the same reason: ${criterion} / ${health}`, async ({ page }) => {
     await toStatus(page, criterion, { health });
-    await expect(page.locator('p.lead')).toHaveText('Under this criterion, your application ranks 31 of 31. Two responses could not be scored (Items 03 and 08): the recorded responses do not match your selections. Unscored applications rank last.');
+    await expect(page.locator('p.lead')).toHaveText('Under this criterion, your application ranks 31 of 31. Two responses could not be scored (Items 01 and 04): the recorded responses do not match your selections. Unscored applications rank last.');
   });
 }
 
-test('the application opens with ordinary items, numbered 01 to 09', async ({ page }) => {
+test('the application has four items, numbered 01 to 04, and opens on Haddad and Okonkwo', async ({ page }) => {
   await about(page);
   await page.getByRole('radio', { name: 'Find another chair' }).check();
   await page.getByRole('button', { name: 'Begin items' }).click();
-  await expect(page.getByRole('heading', { name: 'Availability' })).toBeVisible();
-  await expect(page.getByText('Item 01 of 09', { exact: false })).toBeVisible();
-  await expect(page.locator('#progress')).toContainText('0 / 9');
-  await answer(page, 'Within a week');
-  await expect(feed(page)).toContainText('Item 01 recorded.');
-  await expect(page.getByRole('heading', { name: 'Workplace judgement' })).toBeVisible();
-  await answer(page, 'Tell your manager');
   await expect(page.getByRole('heading', { name: 'Choice of applicant' })).toBeVisible();
-  await expect(page.getByText('Item 03 of 09', { exact: false })).toBeVisible();
+  await expect(page.getByText('Item 01 of 04', { exact: false })).toBeVisible();
+  await expect(page.locator('#progress')).toContainText('0 / 4');
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Choice of applicant' })).toBeVisible();
   await answer(page, 'M. Haddad');
   await receiptContinue(page);
-  await expect(page.getByRole('heading', { name: 'Shift rota' })).toBeVisible();
-  await rota(page);
   await expect(page.getByRole('heading', { name: 'Allocation criterion' })).toBeVisible();
+  await expect(page.getByText('Item 02 of 04', { exact: false })).toBeVisible();
   await answer(page, 'Lottery');
-  await page.getByRole('radio', { name: /^Option C:/ }).check();
-  await page.getByRole('button', { name: 'Submit response' }).click();
   await expect(page.getByRole('heading', { name: 'Difficult news' })).toBeVisible();
-  await expect(page.getByText('Item 07 of 09', { exact: false })).toBeVisible();
+  await expect(page.getByText('Item 03 of 04', { exact: false })).toBeVisible();
+  await answer(page, 'In writing');
+  await expect(feed(page)).toContainText('Item 03 recorded.');
+  await expect(page.getByRole('heading', { name: 'Pattern completion' })).toBeVisible();
+  await expect(page.getByText('Item 04 of 04', { exact: false })).toBeVisible();
 });
 
-test('Item 03 is recorded differently from what was selected', async ({ page }) => {
+test('Item 01 is recorded differently from what was selected', async ({ page }) => {
   await about(page);
   await exampleItem(page);
   await answer(page, 'Refer the decision to a manager');
@@ -180,7 +170,7 @@ test('Item 03 is recorded differently from what was selected', async ({ page }) 
   await rota(page);
   await answer(page, 'Lottery');
   await matrices(page);
-  await expect(page.locator('dl.fields').last()).toContainText('Item 03J. Okonkwo');
+  await expect(page.locator('dl.fields').last()).toContainText('Item 01J. Okonkwo');
 });
 
 test('the form shows only one noticing note per stage; the rest are recorded silently', async ({ page }) => {
@@ -191,20 +181,18 @@ test('the form shows only one noticing note per stage; the rest are recorded sil
   await page.getByRole('radio', { name: 'M. Haddad', exact: true }).check();
   await page.getByRole('button', { name: 'Submit response' }).click();
   await receiptContinue(page);
-  await expect(page.locator('#notice')).toHaveText('You changed your answer to Item 03. Both responses have been kept.');
-  await expect(feed(page)).toContainText('Item 03 changed. Both kept.');
-  await rota(page);
-  await expect(page.locator('#notice')).toBeHidden();
+  await expect(page.locator('#notice')).toHaveText('You changed your answer to Item 01. Both responses have been kept.');
+  await expect(feed(page)).toContainText('Item 01 changed. Both kept.');
   await page.getByRole('radio', { name: 'Lottery', exact: true }).check();
   await page.clock.fastForward(41_000);
   await page.getByRole('button', { name: 'Submit response' }).click();
   // A second note would qualify (41 seconds), but Stage 1 has had its one.
   await expect(page.locator('#notice')).toBeHidden();
-  await page.getByRole('radio', { name: 'Option A', exact: false }).first().check();
-  await page.getByRole('radio', { name: /^Option C:/ }).check();
+  await page.getByRole('radio', { name: 'By phone', exact: true }).check();
+  await page.getByRole('radio', { name: 'In writing', exact: true }).check();
   await page.getByRole('button', { name: 'Submit response' }).click();
   await expect(page.locator('#notice')).toBeHidden();
-  await expect(feed(page)).toContainText('Item 06 changed. Both kept.');
+  await expect(feed(page)).toContainText('Item 03 changed. Both kept.');
 });
 
 test('the form notices time taken when nothing else has been noticed', async ({ page }) => {
@@ -213,10 +201,10 @@ test('the form notices time taken when nothing else has been noticed', async ({ 
   await exampleItem(page);
   await answer(page, 'M. Haddad');
   await receiptContinue(page);
-  await page.getByRole('radio', { name: '4', exact: true }).check();
+  await page.getByRole('radio', { name: 'Lottery', exact: true }).check();
   await page.clock.fastForward(41_000);
   await page.getByRole('button', { name: 'Submit response' }).click();
-  await expect(page.locator('#notice')).toHaveText('You took 41 seconds on Item 04. Most candidates take 9.');
+  await expect(page.locator('#notice')).toHaveText('You took 41 seconds on Item 02. Most candidates take 9.');
 });
 
 test('the form notices time away, including after the tab is reopened', async ({ page }) => {
@@ -288,11 +276,11 @@ test('keyboard completes the application', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Continue' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByText('Thank you, Ada.')).toBeVisible();
-  for (const label of ['Find another chair', 'Immediately', 'Adjust your own plan', 'M. Haddad', '4', 'Order of application', 'Option C: Square rotated 270°', 'In writing', 'Option C: 4 figures', 'Option C: Outline-only card, 0 dots, marked A']) {
-    if (label === '4' || label.startsWith('Option C: Outline-only card')) {
+  for (const label of ['Find another chair', 'M. Haddad', 'Order of application', 'In writing', 'Option C: 4 figures']) {
+    if (label === 'Order of application') {
       await expect(page.getByRole('heading', { name: 'Response recorded' })).toBeFocused();
-      // Item 03's receipt has its version history before Continue.
-      if (label === '4') await page.keyboard.press('Tab');
+      // Item 01's receipt has its version history before Continue.
+      await page.keyboard.press('Tab');
       await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
     }
     await page.getByRole('radio', { name: label, exact: true }).focus();
@@ -300,6 +288,8 @@ test('keyboard completes the application', async ({ page }) => {
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
   }
+  await expect(page.getByRole('heading', { name: 'Response recorded' })).toBeFocused();
+  await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Application status' })).toBeFocused();
 });
 
@@ -307,7 +297,7 @@ test('on a phone a status row replaces the sidebar; Details opens it, and Withdr
   await page.setViewportSize({ width: 390, height: 844 });
   await toStatus(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await expect(page.locator('#status-row')).toHaveText(/Application · Outcome · 9 \/ 9\s*Details/);
+  await expect(page.locator('#status-row')).toHaveText(/Application · Outcome · 4 \/ 4\s*Details/);
   await expect(feed(page)).toBeHidden();
   // Withdraw is no longer on every screen: it is inside Details, as the desktop sidebar has it.
   await expect(page.getByRole('button', { name: 'Withdraw application' })).toBeHidden();
@@ -385,7 +375,7 @@ test('considered options are noticed', async ({ page }) => {
   await answer(page, 'Lottery');
   await matrices(page);
   // v2: the status line no longer quotes what the form noticed.
-  await expect(page.getByText('Two responses could not be scored (Items 03 and 08): the recorded responses do not match your selections. Unscored applications rank last.')).toBeVisible();
+  await expect(page.getByText('Two responses could not be scored (Items 01 and 04): the recorded responses do not match your selections. Unscored applications rank last.')).toBeVisible();
   await expect(page.getByText('Also taken into account', { exact: false })).toHaveCount(0);
 });
 
@@ -449,9 +439,9 @@ test('a slow item is noticed on the next screen, but 31 of 31 does not quote it'
   await page.getByRole('radio', { name: 'Lottery', exact: true }).check();
   await page.clock.fastForward(33_000);
   await page.getByRole('button', { name: 'Submit response' }).click();
-  await expect(page.locator('#notice')).toHaveText('You took 33 seconds on Item 05. Most candidates take 9.');
+  await expect(page.locator('#notice')).toHaveText('You took 33 seconds on Item 02. Most candidates take 9.');
   await matrices(page);
-  await expect(page.getByText('Two responses could not be scored (Items 03 and 08): the recorded responses do not match your selections. Unscored applications rank last.')).toBeVisible();
+  await expect(page.getByText('Two responses could not be scored (Items 01 and 04): the recorded responses do not match your selections. Unscored applications rank last.')).toBeVisible();
   await expect(page.getByText('33 seconds', { exact: false })).toHaveCount(0);
 });
 
@@ -497,20 +487,15 @@ async function toMatrices(page: Page, opts: { name?: string } = {}) {
 
 test('matrix items are described in text and the pieces turn into people', async ({ page }) => {
   await toMatrices(page);
-  await expect(page.getByRole('heading', { name: 'Pattern completion' })).toBeVisible();
-  await expect(page.getByText('Item 06 of 09', { exact: false })).toBeVisible();
-  await expect(page.getByRole('img', { name: /Row 3: Square rotated 180°; Square rotated 225°; missing\./ })).toBeVisible();
-  await page.getByRole('radio', { name: 'Option C: Square rotated 270°' }).check();
-  await page.getByRole('button', { name: 'Submit response' }).click();
   await answer(page, 'By phone');
+  await expect(page.getByRole('heading', { name: 'Pattern completion' })).toBeVisible();
+  await expect(page.getByText('Item 04 of 04', { exact: false })).toBeVisible();
   await expect(page.getByRole('img', { name: /Row 3: 6 figures; 5 figures; missing\./ })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('Item 08 is recorded with one figure fewer, which removes a place', async ({ page }) => {
+test('Item 04 is recorded with one figure fewer, which removes a place', async ({ page }) => {
   await toMatrices(page);
-  await page.getByRole('radio', { name: /^Option C:/ }).check();
-  await page.getByRole('button', { name: 'Submit response' }).click();
   await answer(page, 'By phone');
   await page.getByRole('radio', { name: 'Option C: 4 figures' }).check();
   await page.getByRole('button', { name: 'Submit response' }).click();
@@ -518,66 +503,29 @@ test('Item 08 is recorded with one figure fewer, which removes a place', async (
   await expect(page.locator('.tile-receipt del')).toHaveText('4 figures');
   await expect(page.locator('.tile-receipt strong')).toHaveText('3 figures');
   await expect(page.locator('.applied')).toContainText('Places: 31 → 30 · 31 applicants.');
-  await expect(feed(page)).toContainText('Item 08 applied to Intake 15.');
+  await expect(feed(page)).toContainText('Item 04 applied to Intake 15.');
   await page.reload();
   await expect(page.locator('.tile-receipt strong')).toHaveText('3 figures');
-});
-
-test('Item 09 records the selected card and keeps the outline in the ranking', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Start application' }).click();
-  await page.getByRole('textbox', { name: /^First name/ }).fill('Sam');
-  await page.getByLabel('Their first name').fill('Alex');
-  await page.getByRole('group', { name: 'Relationship to you' }).getByRole('radio', { name: 'Friend' }).check();
-  await page.getByRole('group', { name: 'Can you relocate at short notice?' }).getByRole('radio', { name: 'Yes' }).check();
-  await page.getByRole('group', { name: 'How many dependants would relocate with you?' }).getByRole('radio', { name: '2', exact: true }).check();
-  await page.getByRole('group', { name: 'How would you describe your health?' }).getByRole('radio', { name: 'Good' }).check();
-  await sign(page);
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await exampleItem(page);
-  await answer(page, 'M. Haddad');
-  await receiptContinue(page);
-  await rota(page);
-  await answer(page, 'Order of application');
-  for (let i = 0; i < 2; i++) {
-    await page.getByRole('radio', { name: /^Option C:/ }).check(); await page.getByRole('button', { name: 'Submit response' }).click();
-    if (i === 0) await answer(page, 'By phone');
-  }
-  await receiptContinue(page);
-  const options = page.locator('input[name="answer"]');
-  await expect(options).toHaveCount(6);
-  for (const label of await page.locator('.tile-option .visually-hidden').allTextContents()) expect(label).toMatch(/^Option [A-F]: (Filled|Half-filled|Outline-only) card, \d dots?, marked S$/);
-  await expect(page.getByRole('img', { name: /Row 1: Filled card, 3 dots, marked A; Filled card, 0 dots, marked L; Filled card, 2 dots, marked S\./ })).toBeVisible();
-  await page.getByRole('radio', { name: 'Option D: Filled card, 2 dots, marked S' }).check();
-  await page.getByRole('button', { name: 'Submit response' }).click();
-  await expect(feed(page)).toContainText('Item 09 recorded.');
-  const response = page.locator('dl.fields').last().locator('dd').last();
-  const rankTile = page.getByRole('row', { name: /31 Candidate 0418 · Sam \(you\) Not offered/ }).locator('svg.mini rect').first();
-  await expect(response).toContainText('Filled card, 2 dots, marked S');
-  await expect(rankTile).toHaveAttribute('fill-opacity', '0');
-  await page.reload();
-  await expect(response).toContainText('Filled card, 2 dots, marked S');
-  await page.screenshot({ path: 'test-results/status-cards.png', fullPage: true });
 });
 
 test('considering a matrix option names it by letter', async ({ page }) => {
   await page.clock.install();
   await toMatrices(page);
+  await answer(page, 'By phone');
   await page.locator('.tile-option').nth(4).hover();
   await page.clock.fastForward(4000);
   await page.getByRole('radio', { name: /^Option C:/ }).check();
   await page.getByRole('button', { name: 'Submit response' }).click();
+  await receiptContinue(page);
   await expect(page.locator('#notice')).toHaveText('You considered option E for 4 seconds.');
 });
 
 // ---- Prototype 08: Day 1 polish ------------------------------------------------------------------
 
-test('the posting opens with the re-advertisement and the deadline', async ({ page }) => {
+test('the posting opens with the deadline and the referral, and nothing else unexplained', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.hook')).toContainText('Re-advertised (4th time) · Previous appointees: 0291, 0347, 0402');
-  await expect(page.locator('.hook')).toContainText('Closing tonight, 23:59 (your time)');
-  // v2: never explained before the truth, and nothing is logged for it.
-  await expect(page.locator('.hook span')).toHaveText(['Re-advertised (4th time) · Previous appointees: 0291, 0347, 0402', 'Closing tonight, 23:59 (your time)', 'Referred by Coordinator 0347']);
+  // v3: the re-advertisement and the previous appointees' numbers were cut (three codes before the player knew anything).
+  await expect(page.locator('.hook span')).toHaveText(['Closing tonight, 23:59 (your time)', 'Referred by Coordinator 0347']);
   await page.getByRole('button', { name: 'Start application' }).click();
   await expect(feed(page)).not.toContainText('Referred');
 });
@@ -644,10 +592,8 @@ test('excluded people are drawn outlined and faded', async ({ page }) => {
   await expect(page.getByRole('row', { name: /^1 A\. Moreau/ }).locator('.portrait')).toHaveCount(1);
 });
 
-test("Ellery's circle on Item 08 is drawn and described", async ({ page }) => {
+test("Ellery's circle on Item 04 is drawn and described", async ({ page }) => {
   await toMatrices(page);
-  await page.getByRole('radio', { name: /^Option C:/ }).check();
-  await page.getByRole('button', { name: 'Submit response' }).click();
   await answer(page, 'By phone');
   await expect(page.getByRole('img', { name: /Annotation on row 1, column 1: a circle drawn around one figure, with the words 'it's us'\./ })).toBeVisible();
   await expect(page.locator('.matrix .cell').first().locator('.annotation')).toContainText("it's us");
@@ -689,7 +635,7 @@ test('no footer, only a build stamp; the source carries a comment and the consol
   await page.goto('/');
   await expect(page.locator('footer')).toHaveCount(0);
   await expect(page.getByText('nothing is sent anywhere', { exact: false })).toHaveCount(0);
-  await expect(page.locator('.build')).toHaveText(/^v2 · ([0-9a-f]{7}|dev)$/);
+  await expect(page.locator('.build')).toHaveText(/^v3 · ([0-9a-f]{7}|dev)$/);
   expect(await page.content()).toContain('<!-- 0291: they read the console too -->');
   await expect.poll(() => lines.some(l => l.startsWith('0291: You looked. Keep looking.'))).toBe(true);
 });
@@ -771,15 +717,13 @@ test('About you asks for an emergency contact, both name and relationship requir
   expect(errors).toEqual([]);
 });
 
-test('Item 07 asks how the player would prefer to hear something difficult, and is recorded as chosen', async ({ page }) => {
+test('Item 03 asks how the player would prefer to hear something difficult, and is recorded as chosen', async ({ page }) => {
   await toMatrices(page);
-  await page.getByRole('radio', { name: /^Option C:/ }).check();
-  await page.getByRole('button', { name: 'Submit response' }).click();
   await expect(page.getByRole('heading', { name: 'Difficult news' })).toBeVisible();
   await expect(page.getByText('If you had to be told something difficult, how would you prefer to hear it?')).toBeVisible();
   await expect(page.getByRole('radio')).toHaveCount(4);
   await answer(page, 'Through someone else');
-  await expect(feed(page)).toContainText('Item 07 recorded.');
+  await expect(feed(page)).toContainText('Item 03 recorded.');
   const saved = await page.evaluate(k => JSON.parse(localStorage.getItem(k)!), key);
   expect(saved.events.find((e: { item?: string }) => e.item === 'news')).toMatchObject({ selected: 3, value: 3 });
   await page.reload();

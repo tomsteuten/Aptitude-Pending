@@ -1,16 +1,16 @@
-// Stage 2 — Orientation: messages, the transport timetable, the allocation board and its sting. Wording in docs/stage-2.md.
+// Stage 2 — Orientation: messages, the allocation board and its sting. Wording in docs/stage-2.md.
 import {
-  applicants, ellery, elleryIndex, criterionNames, bedCount, bedName, briefing, locations, message, messagePage, senderNames, timetable, board as boardText,
+  applicants, ellery, elleryIndex, criterionNames, bedCount, bedName, briefing, message, messagePage, senderNames, board as boardText,
   dependantsListed, additionalInfo, householdData, submittedPage, stage2Log, coordinatorLog, recordedAsApplied, candidateId, items, ui, recap, nextStage3,
   answerBack, notifiedLine,
 } from '../content';
 import { portrait } from '../portrait';
 import { signatureSvg } from '../signature';
 import {
-  stage2Screens, criterion, offerOutcome, dayOneEndedAt, stageStartedAt, replies, intake14Placed, stayer, submitted, approved, notPlaced,
-  applied, departureAt, delivered, retries, answered, moved, moveDueAt, departureAtStageStart, stageMove, departureNoted, intake14DepartedAt, currentStage, type Event, type State,
+  stage2Screens, criterion, offerOutcome, stageStartedAt, replies, intake14Placed, stayer, submitted, approved, notPlaced,
+  applied, delivered, retries, answered, moved, moveDueAt, departureAtStageStart, stageMove, departureNoted, intake14DepartedAt, currentStage, type Event, type State,
 } from '../state';
-import { button, greeting, attachment, shortDate, hhmm, localDay, restartLink, noticeSlot, you, plural, departureCard, clock } from '../ui';
+import { button, greeting, attachment, hhmm, restartLink, noticeSlot, you, plural, departureCard, clock } from '../ui';
 import { viewing, animateMove } from '../ui/presence';
 import { tracker } from '../ui/tracker';
 import { tracked, updated } from '../ui/changes';
@@ -21,8 +21,6 @@ import type { Context, Stage } from './types';
 const criterionName = (s: State) => criterionNames[criterion(s) ?? 0];
 const accepted = (s: State) => offerOutcome(s) === true;
 const eyebrow = (part: string) => `<div class="eyebrow">Assignment 2 <span>/</span> ${part}</div>`;
-/** 05:40 local time on the day `days` after `ms`. */
-const at0540 = (ms: number, days = 0) => { const d = new Date(localDay(ms, days)); d.setHours(5, 40, 0, 0); return d.getTime(); };
 
 // ---- Activity feed ---------------------------------------------------------------------------------
 /** Who the submission an approval approved left without a bed, by name: the latest submission before that approval
@@ -53,15 +51,15 @@ function briefPage(s: State, now: number) {
   <ul><li>${ok ? recap.noPlace : recap.returned}</li><li>${recap.departure(clock(departureAtStageStart(s, now), now))}</li></ul></section>
   <p class="greeting">${greeting(s, stageStartedAt(s) ?? now)}</p>
   <p class="lead">${ok ? briefing.accepted : briefing.declined}</p>
-  <dl class="fields"><dt>Places</dt><dd>${briefing.places(ok)}</dd><dt>Beds to allocate</dt><dd>${bedCount}</dd><dt>Applicants</dt><dd>${applicants.length}</dd><dt>Criterion</dt><dd>${criterionName(s)} (your Item 05)</dd></dl>
+  <dl class="fields"><dt>Places</dt><dd>${briefing.places(ok)}</dd><dt>Beds to allocate</dt><dd>${bedCount}</dd><dt>Applicants</dt><dd>${applicants.length}</dd><dt>Criterion</dt><dd>${criterionName(s)} (your Item 02)</dd></dl>
   ${attachment('hall')}
   <h2>${briefing.todayTitle}</h2><ol class="today">${briefing.today.map(t => `<li>${t}</li>`).join('')}</ol>
   <div class="actions">${button('Begin →', 'next', true)}</div>`;
 }
 
-// ---- 2. Messages: each quotes the Item 03 record; the player's reply is noted ---------------------------------
+// ---- 2. Messages: each quotes the Item 01 record; the player's reply is noted ---------------------------------
 const choiceItem = items.find(i => i.id === 'choice')!;
-/** The Item 03 record, quoted: what the player selected struck through, then what was recorded fades in. */
+/** The Item 01 record, quoted: what the player selected struck through, then what was recorded fades in. */
 function quotedRecord(s: State, sender: number) {
   const e = applied(s, 'choice');
   if (!e) return '';
@@ -87,15 +85,15 @@ function backLine(s: State, sender: number) {
 const showBack = (s: State, sender: number) => { const el = document.querySelector(`#typing-back-${sender}`); if (el) el.outerHTML = backLine(s, sender); };
 /** Senders who have a reply from the player and are still typing their line back. */
 const answering = (s: State) => replies(s).filter(r => !answered(s, r.from)).map(r => r.from);
-/** Who writes (v2: only the Item 03 person still here). */
+/** Who writes (v2: only the Item 01 person still here). */
 const order = (s: State) => [message(stayer(s))];
 /** The next sender still to write, who is typing; null once they have written. */
 const typingSender = (s: State) => order(s).find(m => !delivered(s, m.sender))?.sender ?? null;
 /** A delivery report row: "{HH:MM} · {what happened}". */
 const reportRow = (at: number, text: string) => `<li><time datetime="${new Date(at).toISOString()}">${hhmm(at)}</time> · ${text}</li>`;
 const retriedRow = (at: number) => reportRow(at, `${messagePage.retriedRow} <strong>${messagePage.notConnected}</strong>`);
-/** The Item 03 person who boarded Intake 14: their copy of the record was never delivered (v2 phase 6d: a delivery report).
- * Sent when Item 03 was applied; retried, and not connected, at the minute Intake 14 departed; then every Try again. Nothing types or logs. */
+/** The Item 01 person who boarded Intake 14: their copy of the record was never delivered (v2 phase 6d: a delivery report).
+ * Sent when Item 01 was applied; retried, and not connected, at the minute Intake 14 departed; then every Try again. Nothing types or logs. */
 function goneThread(s: State) {
   const gone = intake14Placed(s), who = senderNames[gone];
   const sent = applied(s, 'choice')?.at ?? stageStartedAt(s) ?? Date.now();
@@ -172,29 +170,7 @@ function beckon(selector: string) {
   beckonTimer = window.setTimeout(() => document.querySelectorAll('.bed.beckon').forEach(x => x.classList.remove('beckon')), 1600);
 }
 
-// ---- 3. Timetable ------------------------------------------------------------------------------------
-function timetablePage(s: State, now: number) {
-  const start = stageStartedAt(s) ?? now;
-  const day = (ms: number) => new Date(ms).toDateString() === new Date(now).toDateString() ? `${timetable.today}, ${hhmm(ms)}` : `${shortDate(ms)}, ${hhmm(ms)}`;
-  const intake13 = `${shortDate(at0540(dayOneEndedAt(s) ?? start, -7))}, 05:40`;
-  const rows: [string, string, string, string, string, string][] = [
-    ['13', timetable.assembly, intake13, '30', 'Departed', timetable.fragment],
-    ['14', timetable.hall, day(intake14DepartedAt(s, now)), '30', 'Departed · 30 boarded', ''],
-    ['15', timetable.hall, `<strong>${day(departureAt(s, now))}</strong>`, '30', 'Boarding list pending allocation', ''],
-    ['16', timetable.tbc, timetable.tbc, '30', 'Applications open', ''],
-  ];
-  return `${noticeSlot(s)}${eyebrow('Timetable')}<h1 tabindex="-1">${timetable.title}</h1>
-  <p class="lead">${timetable.intro}</p>
-  ${attachment('coach')}
-  <div class="table-wrap"><table class="timetable"><caption>${timetable.caption}</caption>
-  <thead><tr><th scope="col">Intake</th><th scope="col">Assembly</th><th scope="col">Departure</th><th scope="col">Seats</th><th scope="col">Status</th><th scope="col" class="manifest" hidden>${timetable.hiddenHeading}</th></tr></thead>
-  <tbody>${rows.map(([n, a, d, seats, status, ref]) => `<tr class="${n === '15' ? 'mark' : ''}"><th scope="row">Intake ${n}</th><td>${a}</td><td>${d}</td><td>${seats}</td><td>${status}</td><td class="manifest" hidden>${ref}</td></tr>`).join('')}</tbody></table></div>
-  <p class="caption">${timetable.note}</p>
-  <p class="caption">${timetable.boards}</p>
-  <div class="actions">${button('Continue to allocation →', 'next', true)}</div>`;
-}
-
-// ---- 4. The allocation board ----------------------------------------------------------------------------
+// ---- 3. The allocation board ----------------------------------------------------------------------------
 /** The applicant picked up for placing (this page view only). */
 let selected: number | null = null;
 const placedCount = (s: State) => s.board.filter(x => x !== null).length;
@@ -348,7 +324,6 @@ export const stage2: Stage = {
     clearTimeout(retryTimer); sending = false;
     switch (s.screen) {
       case 's2-messages': return messagesPage(s);
-      case 's2-timetable': return timetablePage(s, now);
       case 's2-board': return boardPage(s);
       case 's2-end': return endPage(s);
       default: return briefPage(s, now);
@@ -356,8 +331,8 @@ export const stage2: Stage = {
   },
   activity,
   sidebar(s) {
-    const current = Math.min(3, stage2Screens.indexOf(s.screen as typeof stage2Screens[number]));
-    return { title: 'Assignment 2', steps: ['Briefing', 'Messages', 'Timetable', 'Allocation'], current: Math.max(0, current),
+    const current = Math.min(2, stage2Screens.indexOf(s.screen as typeof stage2Screens[number]));
+    return { title: 'Assignment 2', steps: ['Briefing', 'Messages', 'Allocation'], current: Math.max(0, current),
       progress: s.screen === 's2-board' || s.screen === 's2-end' ? { label: 'Beds allocated', done: s.screen === 's2-end' ? submittedCount(s) : placedCount(s), total: bedCount } : null,
       feedTitle: coordinatorLog };
   },

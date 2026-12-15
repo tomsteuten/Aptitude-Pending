@@ -1,4 +1,4 @@
-// The next morning, after the truth: what happened overnight, the Item 03 person still here, and Ellery's line.
+// The next morning, after the truth: what happened overnight, the Item 01 person still here, and Ellery's line.
 // Wording in docs/stage-4.md#the-next-morning and #the-next-morning-v2.
 import { candidateId, ellery, epilogue as text, coordinatorLog, applicants, elleryIndex, senderNames, share, finale, bedName, emergency, type Headline } from '../content';
 import { runSummary } from '../summary';
@@ -8,7 +8,7 @@ import {
   finalChoice, nextApplicant, choiceSelected, stayer, withdrewBeforeOffer, called, creditsShown, recordedAllocation, autoBoard, emergencyContact,
   cleanName, type Event, type State,
 } from '../state';
-import { button, shortDate, restartLink, escape, pad } from '../ui';
+import { button, shortDate, restartLink, escape, pad, hhmm } from '../ui';
 import { soundUrl, prefetchOperator, playOperator, operatorReady, ring, primeSong, startSong, stopSong, songWanted, setSongLevel, alertTone, alertToneMs, stopAlertTone } from '../sound';
 import { reducedMotion } from '../ui/motion';
 import { bellOpen, toggleBell, clearToasts } from '../ui/notify';
@@ -31,7 +31,7 @@ export function ellerysLine(s: State): string {
   const next = nextApplicant(s);
   return next.passedOver || holder === null || holder === 'you' ? t.passedOver : t.wentTo(applicants[holder]);
 }
-/** The Item 03 person who got no place and is still here, once Item 03 was answered. */
+/** The Item 01 person who got no place and is still here, once Item 01 was answered. */
 export const chosenName = (s: State) => choiceSelected(s) === null ? null : senderNames[stayer(s)];
 
 function activity(e: Event, s: State): string[] | null {
@@ -55,8 +55,25 @@ function page(s: State, now: number) {
   ${chosen ? `<figure class="message" id="chosen-message">${portrait(chosen, { size: 'md', out: true })}<figcaption><strong>${text.chosenFrom(chosen)}</strong><q>${text.chosenLine}</q></figcaption></figure>` : ''}
   <figure class="message" id="ellery-message">${portrait(ellery, { size: 'md', out })}<figcaption><strong>${text.from}</strong>${gone ? `<span class="caption">${text.sentBefore}</span>` : ''}<q>${ellerysLine(s)}</q></figcaption></figure>
   ${notice(s, end)}${contactVoicemail(s)}<div class="dial" id="dial" tabindex="-1">${dial(s)}</div>${credits(s)}
-  ${creditsShown(s) ? `<section class="last" id="last" aria-labelledby="last-line"><h2 class="last-line" id="last-line" tabindex="-1">${finale.last}</h2>
-  <div class="actions">${button(text.leave, 'leave-epilogue', true)}</div></section>${shareBox(s, now)}` : ''}${restartLink()}`;
+  ${creditsShown(s) ? `<section class="last" id="last" aria-labelledby="last-line">${selfRecord(s)}<h2 class="last-line" id="last-line" tabindex="-1">${finale.last}</h2>
+  <div class="actions">${button(finale.again, 'reapply', true)}${button(text.leave, 'leave-epilogue')}</div></section>${shareBox(s, now)}` : ''}${restartLink()}`;
+}
+
+/** v3, the twist: the Service's record of the candidate, after the news. What it was built from, what it believes, what it signed. */
+function selfRecord(s: State) {
+  const r = finale.record, name = escape(cleanName(s.name)), k = ending(s);
+  const declared = s.events.find(e => e.type === 'about')?.at;
+  const signed = [
+    ...(choiceSelected(s) === null ? [] : [r.approval.choice]),
+    ...(s.events.some(e => e.type === 'confirmed') ? [r.approval.ranking] : []),
+    ...(s.events.some(e => e.type === 'approved') ? [r.approval.beds] : []),
+    ...(k === 'coordinator' || k === 'exchange' ? [r.approval.boarding] : k === 'unapplied' ? [r.approval.drawn] : []),
+  ];
+  const rows: [string, string][] = [r.status, r.builtFrom(name), r.believes, ...(declared ? [r.humanBasis(hhmm(declared))] : []),
+    [r.approvals, signed.length ? signed.join(', ') : r.approval.none], r.copies];
+  return `<article class="truth-card record-card self-record" id="self-record" aria-labelledby="self-record-title"><p class="eyebrow">${r.eyebrow}</p>
+  <h2 id="self-record-title" tabindex="-1">${r.title(name)}</h2><dl class="fields">${rows.map(([k2, v]) => `<dt>${k2}</dt><dd>${v}</dd>`).join('')}</dl>
+  <p class="caption">${r.saved}</p></article>`;
 }
 
 // ---- Phase 6b: the ending, D then F (docs/stage-4.md#phase-6b-the-ending-d-then-f) ---------------------------------------
@@ -333,9 +350,10 @@ function closeRoll() {
   document.removeEventListener('keydown', escape_);
   roll.remove(); roll = null;
   const app = document.querySelector<HTMLElement>('#app'); if (app) app.inert = false;
-  const last = document.querySelector<HTMLElement>('#last-line');
-  last?.scrollIntoView({ block: 'center' });
-  last?.focus({ preventScroll: true });
+  // v3: the silence opens on the Service's record of the candidate; the last line follows it.
+  const head = document.querySelector<HTMLElement>('#self-record-title') ?? document.querySelector<HTMLElement>('#last-line');
+  head?.scrollIntoView({ block: 'start' });
+  head?.focus({ preventScroll: true });
 }
 /** For tests and reloads: whether the roll is on screen. */
 export const rollOpen = () => roll !== null;

@@ -3,7 +3,7 @@ import { throughTheEnding } from './ending';
 import AxeBuilder from '@axe-core/playwright';
 
 // Stage 4, Departure (prototype 19; phase 9 review changes in prototype 20): one screen, four endings, the next morning straight after. Wording in docs/stage-4.md.
-const key = 'aptitude-pending:v36';
+const key = 'aptitude-pending:v37';
 const feed = (page: Page) => page.locator('#feed');
 const departure = (page: Page) => page.locator('#dep-board');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -318,7 +318,6 @@ test("Ellery's Stage 2 note ends on something about Ellery: the bees", async ({ 
   const go = page.getByRole('button', { name: 'Continue →', exact: true });
   await go.click();
   if (await page.getByRole('heading', { name: 'Messages', level: 1 }).count()) await go.click();
-  await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await page.locator('.pool').getByRole('button', { name: /^R\. Ellery/ }).click();
   await expect(main(page)).toContainText('If I do get a place: I keep two hives on the allotment. Someone will need to feed the bees.');
 });

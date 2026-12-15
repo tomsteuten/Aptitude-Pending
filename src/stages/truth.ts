@@ -1,4 +1,4 @@
-// The truth (v2 phase 4): after every ending the emergency contact gets in touch, the way the player chose in Item 07, and
+// The truth (v2 phase 4): after every ending the emergency contact gets in touch, the way the player chose in Item 03, and
 // says plainly what was going on. Then 0347's record, and Continue to the next morning. Wording in docs/stage-4.md#the-truth.
 import { arrival, truth as t, contactRecord, senderNames, applicants, ellery, elleryIndex, coordinatorLog, candidateId } from '../content';
 import {
@@ -48,11 +48,11 @@ export function truthParagraphs(s: State): string[] {
   const sel = choiceSelected(s);
   const item03 = sel === 0 || sel === 1 ? t.changed(senderNames[stayer(s)], senderNames[intake14Placed(s)]) : t.neither;
   const closing = t.closing[relationship](s.name ? `, ${escape(s.name)}` : '');
-  // Phase 4b: a withdrawal during the application. Only what has happened: Items 03 and 08 if answered, no offer.
+  // Phase 4b: a withdrawal during the application. Only what has happened: Items 01 and 04 if answered, no offer.
   if (withdrewBeforeOffer(s)) return [
     newsMethod(s) === 3 ? t.firstRelayed(c) : t.first(c), t.posting, t.coach, t.safeguard,
     ...(sel === null ? [] : [item03]), ...(applied(s, 'm2') ? [t.scored] : []),
-    t.endings.application, closing,
+    t.endings.application, ...t.reveal, closing,
   ];
   return [
     newsMethod(s) === 3 ? t.firstRelayed(c) : t.first(c),
@@ -64,10 +64,11 @@ export function truthParagraphs(s: State): string[] {
     `${t.reserved}${everMoved(s) ? ` ${t.moved}` : ''}`,
     ...(offerOutcome(s) === false ? [t.declined] : []),
     endingWords(s),
+    ...t.reveal,
     closing,
   ];
 }
-/** The frame, by Item 07. The words are the same in every frame; they are read out as they appear. */
+/** The frame, by Item 03. The words are the same in every frame; they are read out as they appear. */
 function frame(s: State) {
   const c = contactName(s);
   const steps = truthParagraphs(s).map(p => `<p data-step>${p}</p>`).join('');
@@ -84,7 +85,7 @@ function frame(s: State) {
 function record(s: State) {
   const k = ending(s);
   const status = k === 'unapplied' ? contactRecord.statuses.unapplied : seatKept(s) ? contactRecord.statuses.kept : contactRecord.statuses.other;
-  // Recorded: only what 0347 had done by the ending (phase 4b: a withdrawal before the offer may come before Item 03 or 08).
+  // Recorded: only what 0347 had done by the ending (phase 4b: a withdrawal before the offer may come before Item 01 or 08).
   const recorded = contactRecord.recorded(!!applied(s, 'choice'), !!applied(s, 'm2'));
   const rows: [string, string][] = [...contactRecord.rows(contactName(s), recorded), [contactRecord.status, status]];
   return `<section class="truth-card record-card coordinator" aria-labelledby="record-0347"><h2 id="record-0347">${contactRecord.title}</h2>
