@@ -48,7 +48,7 @@ Withdraw is possible from the phone at any point after About you, as in the orig
 
 ## 4. Systems
 
-- **World:** a 60 × 42 tile map built from rectangles (roads, pavements, plaza, car park, allotments, canal, trees), 30-odd buildings with doors, signs and windows. Collision on buildings, trees, water, fences and parked coach.
+- **World:** a 60 × 42 tile map built from rectangles (roads, pavements, plaza, car park, allotments, canal, trees), 20 buildings with doors, signs and windows. Collision on buildings, trees, water, fences and parked coach.
 - **Movement:** 4-direction grid-aligned movement with smooth interpolation, 6 tiles/s; tap/click to walk (A* on the tile grid); *Places* walk-to (instant under reduced motion).
 - **Interaction:** whatever is within reach and faced is offered (*E: Talk to M. Haddad*; on a phone an on-screen button). Clicking a person or door walks there and interacts.
 - **Actors:** the player; named NPCs whose position and lines depend on act and state; scripted walks (the Intake 14 passenger, 0347 leaving); the coach.

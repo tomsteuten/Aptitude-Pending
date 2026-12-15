@@ -85,3 +85,8 @@ Prototype 28 has browser checks for the opening, Item 03 dispute, exchanges, tab
 The Vite base is `/Aptitude-Pending/`. In the repository's **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source. The `Deploy to GitHub Pages` workflow builds on pushes to `main` and publishes only `dist/`. It can also be run manually from Actions after changing the Pages source. Do not publish the repository root as a static site: its index references TypeScript source that must be compiled first.
 
 The deployed site is https://tomsteuten.github.io/Aptitude-Pending/. For a local production check, run `npm run build`, then `npm run preview -- --port 4173 --strictPort` and open the `/Aptitude-Pending/` path. If the repository is renamed, update `base` in `vite.config.ts`.
+
+
+## Northgate town edition
+
+[Play Northgate](https://tomsteuten.github.io/Aptitude-Pending/town/) · [Release and deployment notes](docs/town-release.md) · [Specification](SPEC.md) · [Test evidence](TEST_RESULTS.md). The town is a separate `/town/` entry point and save; the original portal's runtime remains unchanged.

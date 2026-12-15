@@ -20,6 +20,9 @@ for (const [label, size] of [['desk', { width: 1280, height: 800 }], ['phone', {
     await start(page, '?fresh');
     await page.waitForTimeout(900);
     await shot('home-evening');
+    await page.locator('#btn-controls').click();
+    await shot('controls');
+    await closePanel(page);
     await openPhone(page);
     await shot('posting');
     await p.getByRole('button', { name: 'Start application' }).click();

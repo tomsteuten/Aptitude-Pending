@@ -1,5 +1,18 @@
 # Progress — town edition
 
+## 2026-12-15 — release candidate 1.11.0 (verified)
+
+Build passed. Final configured two-worker suite: **334 passed, 2 existing SHOTS-gated specs skipped (12.5m)**. The separate screenshot/uninterrupted journey run passed **all 4 checks (55.8s)**. All 50 release captures inspected at 1280×800 and 390×844; before/after WebP evidence and run history are in `TEST_RESULTS.md`. No runtime changes after these passing runs. Latest logs: `/tmp/northgate-final-full.log` and `/tmp/northgate-final-shots.log`.
+
+The previous 332-pass candidate exposed a departure-card overlap and a stale morning card during visual inspection. Fixed with two notice tests and immediate ending-clear assertions in both complete journeys; each of the panel, position and ending fixes failed when temporarily removed. The revised candidate was rebuilt and the full suite repeated. A three-worker attempt hit unchanged original/town 30-second test limits; configured two-worker verification passed with unchanged assertions/timeouts. P0–P2 complete; P3 review/evidence/version complete, PR/merge/deployment pending.
+
+Art/audio: original detailed coach, facades/entrances/canopies/skylights, wet roads, reduced-motion-aware drizzle and idle turns, wrapped viewport-contained labels reserving people/HUD space, north-edge phone camera space, local foley/stereo ambience, native-media/hidden-tab mute, news sound control and storage-blocked in-tab mute. Assets documented in `docs/town-assets.md`. Measured JS frame cost after visual changes: 2.45 ms desktop, 1.75 ms phone (under 8 ms).
+
+Independent review used a fresh agent given only production URL, SPEC and read-only rule. Found one Major (quick sign changes an approved board), one Minor (36px phone controls), then another Minor on re-check (first Tab escaped Controls from its heading). All fixed, tested, and confirmed fixed in final fresh-context re-check; no outstanding Blocker/Major/Minor reported. Evidence under `docs/evidence/review-*`. The intervention completes before signing, resolves once on reload, and the second Ellery placement remains the player's decision. All new regressions were verified to fail when fixes were temporarily removed; tests were strengthened to check each Tab, not just the final focus position.
+
+Live Pages host remains blocked with CONNECT 403. GitHub Pages configuration is GitHub Actions (`workflow`); latest observed deploys all used the correct workflow. No PR/merge/deployment yet. Planned deferred scope and phone validation limitations are explicit in `docs/town-release.md`.
+
+
 Newest first. Read SPEC.md and PLAN.md first.
 
 ## 2026-12-14

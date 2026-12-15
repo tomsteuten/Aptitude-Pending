@@ -14,10 +14,11 @@ export interface PanelHost extends story.GameApi {
   restart(): void;
   closedPanel(): void;
   morning(): void;
+  toggleSound(): void;
 }
 
 type Mode = 'phone' | 'sheet' | 'truth' | 'news';
-const btn = (label: string, act: string, arg = '', cls = '') => `<button type="button" class="btn ${cls}" data-act="${act}"${arg ? ` data-arg="${esc(arg)}"` : ''}>${label}</button>`;
+const btn = (label: string, act: string, arg = '', cls = '', disabled = false) => `<button type="button" class="btn ${cls}" ${disabled ? 'disabled' : ''} data-act="${act}"${arg ? ` data-arg="${esc(arg)}"` : ''}>${label}</button>`;
 const rows = (r: [string, string][]) => `<dl class="fields">${r.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
 const timeTag = (t: number) => `<time datetime="${new Date(t).toISOString()}">${clock(t)}</time>`;
 const walkBtn = (x: number, y: number, name: string) => btn(C.hud.walk, 'walk', `${x},${y},${name}`, 'secondary small');
@@ -189,7 +190,7 @@ export class Panels {
     const s = this.s, sel = s.answers.choice, at = s.answeredAt.choice ?? Date.now();
     const selected = C.items[2].options[sel], recorded = story.goneName(s);
     return `<p class="eyebrow">Item 03 · Choice of applicant</p><h2 id="panel-title" tabindex="-1">${C.ui.notes.r03.title}</h2>
-      <p class="presence"><span class="presence-dot" aria-hidden="true"></span>${C.ui.viewing('record')}</p>
+      <p class="presence" role="status"><span class="presence-dot" aria-hidden="true"></span>${C.ui.viewing('record')}</p>
       <section class="receipt"><p class="receipt-head">${C.ui.versions(2)}</p>
         <p class="version current"><span class="v-label">${C.ui.recordedVersion}</span><strong>${recorded}</strong> · ${timeTag(at)}</p>
         <p class="version old"><span class="v-label">${C.ui.selectedVersion}</span><s>${selected}</s> · ${timeTag(at)}</p></section>
@@ -411,21 +412,21 @@ export class Panels {
     const seat = (i: number) => {
       const who = C.applicants[s.seats[i]];
       const label = pick !== null ? b.give(C.bedName(i), C.applicants[n]) : `${C.bedName(i)}: ${who}`;
-      return `<li><button type="button" class="seat${pick !== null ? ' target' : ''}" data-act="${pick !== null ? 'swap' : 'record'}" data-arg="${i}" aria-label="${esc(label)}">
+      return `<li><button type="button" class="seat${pick !== null ? ' target' : ''}" ${s.flags.watcherViewing ? 'disabled' : ''} data-act="${pick !== null ? 'swap' : 'record'}" data-arg="${i}" aria-label="${esc(label)}">
         <span class="seat-n">${C.bedName(i)}</span>${portrait(who, false, 28).replace('alt="', 'aria-hidden="true" alt="')}<span class="seat-who">${who}</span></button></li>`;
     };
     const moved = s.flags.watcherMoved && n === C.elleryIndex;
-    const left = `<div class="not-placed"><h3>${b.notPlaced} (1)</h3><button type="button" class="person${pick !== null ? ' picked' : ''}" data-act="pick" aria-pressed="${pick !== null}">${portrait(C.applicants[n], false, 48).replace('alt="', 'aria-hidden="true" alt="')}<span><strong>${C.applicantName(n)}</strong><br/><span class="muted small">${pick !== null ? b.selected(C.applicants[n]) : b.select(C.applicants[n])}</span>${moved ? `<br/><span class="tag amber">${C.ui.movedBy}</span>` : ''}</span></button></div>`;
+    const left = `<div class="not-placed"><h3>${b.notPlaced} (1)</h3><button type="button" class="person${pick !== null ? ' picked' : ''}" ${s.flags.watcherViewing ? 'disabled' : ''} data-act="pick" aria-pressed="${pick !== null}">${portrait(C.applicants[n], false, 48).replace('alt="', 'aria-hidden="true" alt="')}<span><strong>${C.applicantName(n)}</strong><br/><span class="muted small">${pick !== null ? b.selected(C.applicants[n]) : b.select(C.applicants[n])}</span>${moved ? `<br/><span class="tag amber">${C.ui.movedBy}</span>` : ''}</span></button></div>`;
     const rec = (i: number) => {
       const info = C.additionalInfo(C.applicants[i]);
       return `<section class="record" aria-label="Record"><h3>${C.applicantName(i)}</h3>${rows([['Position', `${i + 1} of 30`], ['Dependants listed', String(C.dependantsListed[i])], [C.householdData.label, C.householdData.value]])}${info ? `<p class="quote">“${esc(info)}”</p>` : ''}</section>`;
     };
-    const watching = s.flags.watcherViewing ? `<p class="presence"><span class="presence-dot" aria-hidden="true"></span>${b.watching}</p>` : '';
+    const watching = s.flags.watcherViewing ? `<p class="presence" role="status"><span class="presence-dot" aria-hidden="true"></span>${b.watching}</p>` : '';
     return `<p class="eyebrow">${C.centre.terminal}</p><h2 id="panel-title" tabindex="-1">${b.title}</h2><p>${b.intro(crit)}</p>${watching}
       <div class="board">${left}<div><h3>${b.seats}</h3><ol class="seats">${Array.from({ length: 29 }, (_, i) => seat(i)).join('')}</ol>
       <p class="muted small">${C.board.reserved(s.name ? esc(s.name) : 'you').replace('Reserved', story.declined(s) ? 'C-30 · Held' : 'C-30 · Reserved')}</p></div></div>
       <div id="board-record">${pick !== null ? rec(n) : this.boardRecord !== null ? rec(this.boardRecord) : `<p class="muted">${C.board.noRecord}</p>`}</div>
-      <section class="card approve"><p>${C.submittedPage.approvingNote}</p>${btn(C.ui.signToApprove, 'approve', '', 'amber')}<p class="muted small">${C.submittedPage.approveNote}</p></section>`;
+      <section class="card approve"><p>${C.submittedPage.approvingNote}</p>${btn(C.ui.signToApprove, 'approve', '', 'amber', !!s.flags.watcherViewing)}<p class="muted small">${C.submittedPage.approveNote}</p></section>`;
   }
   private boardRecord: number | null = null;
   private sting(): string {
@@ -548,7 +549,7 @@ export class Panels {
       <article class="advert"><p class="small">${r.advert.label} · ${r.advert.updated}</p><h3>${r.advert.title}</h3><p>${r.advert.text}</p><p><strong>${r.advert.open}</strong></p></article>
       <footer class="made-by">${r.madeBy.map(x => `<p>${x}</p>`).join('')}<p>Northgate (the town edition): the town, its people's sprites and its sounds of night air and bees were made for this edition.</p>
       <p class="last">${C.finale.last}</p>${btn(C.title.restart, 'restart')}</footer></div>`;
-    return `<div class="panel-frame" role="dialog" aria-modal="true" aria-labelledby="panel-title"><div class="news-bar"><span>${r.label}</span><span class="small" id="now-playing">${sound.soundPlaying() ? r.nowPlaying : ''}</span>${btn(r.close, 'close', '', 'ghost small')}</div>${roll}</div>`;
+    return `<div class="panel-frame" role="dialog" aria-modal="true" aria-labelledby="panel-title"><div class="news-bar"><span>${r.label}</span><span class="small" id="now-playing">${sound.soundPlaying() ? r.nowPlaying : ''}</span><button type="button" class="btn ghost small" data-act="sound" aria-pressed="${sound.isOn()}">${sound.isOn() ? C.ui.soundOn : C.ui.soundOff}</button>${btn(r.close, 'close', '', 'ghost small')}</div>${roll}</div>`;
   }
   private stopSong() { if (this.song) { this.song.pause(); this.song = null; } }
 
@@ -658,6 +659,14 @@ export class Panels {
     const act = b.dataset.act!, arg = b.dataset.arg ?? '';
     const s = this.s, g = this.g;
     switch (act) {
+      case 'sound': {
+        g.toggleSound(); b.textContent = sound.isOn() ? C.ui.soundOn : C.ui.soundOff;
+        b.setAttribute('aria-pressed', String(sound.isOn()));
+        const caption = this.el.querySelector('#now-playing');
+        if (caption) caption.textContent = sound.isOn() ? C.finale.roll.nowPlaying : '';
+        if (sound.isOn() && !this.song) { this.song = sound.song(); void this.song?.play().catch(() => { this.song = null; }); }
+        break;
+      }
       case 'close': this.close(); break;
       case 'tab': this.tab = arg as typeof this.tab; this.view = 'main'; this.render(true); break;
       case 'view': this.tab = 'main'; this.view = arg; if (arg === 'records' && this.mode !== 'phone') this.mode = 'phone'; this.render(true); g.refresh(); break;
@@ -678,9 +687,9 @@ export class Panels {
       case 'board': this.mode = 'sheet'; this.view = 'board'; this.boardRecord = null; this.render(true); break;
       case 'records': this.mode = 'phone'; this.view = 'records'; this.render(true); break;
       case 'record': this.boardRecord = s.seats[Number(arg)]; this.render(false); this.el.querySelector<HTMLElement>(`[data-arg="${arg}"]`)?.focus(); break;
-      case 'pick': this.boardPick = this.boardPick === null ? notPlaced(s) : null; this.render(false); this.el.querySelector<HTMLElement>(this.boardPick === null ? '[data-act="pick"]' : '.seat')?.focus(); if (this.boardPick !== null) announce(C.board2.selected(C.applicants[notPlaced(s)])); break;
-      case 'swap': this.swap(Number(arg)); break;
-      case 'approve': if (!s.flags.approved) { story.approve(g); this.view = 'sting'; this.render(true); announce(`${C.applicants[notPlaced(s)]} ${C.submittedPage.notified(clock(s.times.approved))}`); } break;
+      case 'pick': if (s.flags.watcherViewing) break; this.boardPick = this.boardPick === null ? notPlaced(s) : null; this.render(false); this.el.querySelector<HTMLElement>(this.boardPick === null ? '[data-act="pick"]' : '.seat')?.focus(); if (this.boardPick !== null) announce(C.board2.selected(C.applicants[notPlaced(s)])); break;
+      case 'swap': if (!s.flags.watcherViewing) this.swap(Number(arg)); break;
+      case 'approve': if (!s.flags.approved && !s.flags.watcherViewing) { story.approve(g); this.view = 'sting'; this.render(true); announce(`${C.applicants[notPlaced(s)]} ${C.submittedPage.notified(clock(s.times.approved))}`); } break;
       case 'beginAct3': story.beginAct3(g); this.close(); break;
       case 'checkEllery': story.checkEllery(g, arg === 'yes'); this.render(true); break;
       case 'checkOwn': story.checkOwn(g, arg === 'yes'); g.sound('notice'); this.render(true); break;
@@ -716,9 +725,12 @@ export class Panels {
       s.flags.watcherViewing = true; this.g.save(); this.render(false);
       this.el.querySelector<HTMLElement>(`[data-arg="${seat}"]`)?.focus();
       window.clearTimeout(this.watcherTimer);
+      this.el.querySelector<HTMLElement>('[data-act="close"]')?.focus();
       this.watcherTimer = window.setTimeout(() => {
-        if (story.watcherMoves(this.g, seat, out)) {
-          s.flags.watcherViewing = false;
+        s.flags.watcherViewing = false;
+        const changed = story.watcherMoves(this.g, seat, out);
+        this.g.save();
+        if (changed) {
           this.g.sound('notice');
           announce(C.ui.movedLog);
           toast(C.ui.movedLog);

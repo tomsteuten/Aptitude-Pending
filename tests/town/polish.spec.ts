@@ -18,7 +18,11 @@ for (const width of [1280, 390]) {
     await expect(p).toContainText('M opens a list of destinations.');
     const violations = (await new AxeBuilder({ page }).analyze()).violations.filter(v => ['serious', 'critical'].includes(v.impact ?? ''));
     expect(violations.map(v => v.id)).toEqual([]);
-    for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => !!document.activeElement?.closest('#panel'))).toBe(true);
+    }
+    await page.keyboard.press('Shift+Tab');
     expect(await page.evaluate(() => !!document.activeElement?.closest('#panel'))).toBe(true);
     await page.keyboard.press('Escape');
     await expect(p).toBeHidden();
@@ -96,4 +100,29 @@ test('Optional resident conversation keeps the record note and adds a human deta
   await expect(page.locator('#talk')).toContainText('I left the hall light on.');
   await expect(page.locator('#talk')).toBeInViewport();
   await readTalk(page);
+});
+
+
+test('Phone guidance never covers the player, and notifications never cover Controls', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await start(page);
+  await expect(page.locator('#toasts')).toContainText('A job near you');
+  await page.locator('#btn-controls').click();
+  await expect(page.locator('#toasts')).not.toBeVisible();
+  await closePanel(page);
+  await walkTo(page, /Haddad's house/);
+  const hud = (await page.locator('#hud-main').boundingBox())!;
+  const [, y] = await page.evaluate(() => (window as any).__town.onScreen());
+  expect(y - 32).toBeGreaterThan(hud.y + hud.height + 20);
+});
+
+
+test('Every final allocation button has a 44px phone target', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await start(page, '?t=act4');
+  await walkTo(page, /Departure point/); await use(page, 'Open the final allocation');
+  for (const b of await page.locator('#panel button').all()) {
+    if (!(await b.isVisible())) continue;
+    expect((await b.boundingBox())!.height, await b.textContent()).toBeGreaterThanOrEqual(44);
+  }
 });

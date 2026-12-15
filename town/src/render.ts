@@ -25,6 +25,7 @@ export interface Scene {
   focus: [number, number] | null;
   /** The phone box is ringing. */
   ringing: boolean;
+  motion: boolean;
 }
 
 const hash = (x: number, y: number) => { let h = x * 374761393 + y * 668265263; h = (h ^ (h >> 13)) * 1274126177; return (h ^ (h >> 16)) >>> 0; };
@@ -53,6 +54,7 @@ function terrain(g: CanvasRenderingContext2D) {
         g.fillStyle = '#958f82'; g.fillRect(px, py, 8, 8); g.fillRect(px + 8, py + 8, 8, 8);
         break;
       case T.Road:
+        if (h % 9 === 0) { g.fillStyle = '#46545a'; g.fillRect(px + 2, py + 5, 11, 3); g.fillStyle = '#617074'; g.fillRect(px + 4, py + 5, 6, 1); }
         if (h % 7 === 0) { g.fillStyle = '#35383d'; g.fillRect(px + (h % 12), py + ((h >> 3) % 12), 3, 2); }
         break;
       case T.Kerb:
@@ -113,6 +115,17 @@ function roof(g: CanvasRenderingContext2D, b: Building) {
   if (pw >= ph) { g.fillRect(px, py, pw, Math.floor(ph / 2)); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(px, py + Math.floor(ph / 2), pw, 2); }
   else { g.fillRect(px, py, Math.floor(pw / 2), ph); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(px + Math.floor(pw / 2), py, 2, ph); }
   g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 1; g.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
+  // Guttering, worn roof patches and skylights make each address a readable silhouette.
+  g.fillStyle = '#293b3d'; g.fillRect(px + 1, py + ph - 2, pw - 2, 2);
+  g.fillStyle = '#b3afa0'; g.fillRect(px + 2, py + 1, pw - 4, 1);
+  if (b.w <= 6) {
+    const sx = px + 12 + (hash(b.x, b.y) % 14), sy = py + Math.floor(ph / 2) - 12;
+    g.fillStyle = '#25363e'; g.fillRect(sx, sy, 12, 9);
+    g.fillStyle = '#779091'; g.fillRect(sx + 2, sy + 1, 8, 6);
+    g.fillStyle = '#bfd0c3'; g.fillRect(sx + 3, sy + 1, 6, 1);
+    g.fillStyle = '#34454a'; g.fillRect(sx + 6, sy + 1, 1, 6);
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(sx + 2, sy + 9, 12, 3);
+  }
   // chimney
   if (b.w <= 6) { g.fillStyle = '#5a3a30'; g.fillRect(px + pw - 12, py + 3, 5, 5); g.fillStyle = '#2b1d18'; g.fillRect(px + pw - 11, py + 4, 3, 2); }
   if (b.id === 'centre') { // the old library's lantern and flat roof plant
@@ -127,20 +140,49 @@ function roof(g: CanvasRenderingContext2D, b: Building) {
 function facade(g: CanvasRenderingContext2D, b: Building, lit: boolean, dark: boolean) {
   const top = b.door.y === b.y, side = b.door.x === b.x + b.w - 1 && !top && b.door.y !== b.y + b.h - 1;
   const px = b.x * TILE, py = b.y * TILE, pw = b.w * TILE, ph = b.h * TILE;
-  g.fillStyle = 'rgba(30,24,22,.9)';
-  if (side) g.fillRect(px + pw - 4, py, 4, ph);
-  else g.fillRect(px, top ? py : py + ph - 4, pw, 4);
-  const win = lit ? '#ffd98a' : dark ? '#1a2230' : '#3b4b5c';
-  g.fillStyle = win;
-  if (side) for (let y = py + 3; y < py + ph - 3; y += 7) g.fillRect(px + pw - 3, y, 2, 3);
-  else for (let x = px + 3; x < px + pw - 3; x += 7) g.fillRect(x, top ? py + 1 : py + ph - 3, 3, 2);
-  // door
-  const dx = b.door.x * TILE, dy = b.door.y * TILE;
-  g.fillStyle = '#2a1c14';
-  if (side) g.fillRect(dx + 12, dy + 4, 4, 9);
-  else g.fillRect(dx + 4, top ? dy : dy + 12, 9, 4);
-  g.fillStyle = '#9b8a66';
-  if (side) g.fillRect(dx + 16, dy + 3, 2, 11); else g.fillRect(dx + 3, top ? dy - 2 : dy + 16, 11, 2);
+  const shop = ['launderette', 'pharmacy', 'colesworths', 'bank', 'centre', 'services'].includes(b.id);
+  const wall = shop ? '#827e6d' : '#8c6953', shade = shop ? '#555e57' : '#654e43';
+  const win = lit ? '#e9bb70' : dark ? '#17272d' : '#3b535b';
+  if (side) {
+    g.fillStyle = wall; g.fillRect(px + pw - 8, py + 1, 8, ph - 2);
+    for (let y = py + 8; y < py + ph - 6; y += 14) {
+      g.fillStyle = '#293e43'; g.fillRect(px + pw - 7, y, 6, 8);
+      g.fillStyle = win; g.fillRect(px + pw - 5, y + 1, 3, 6);
+    }
+    g.fillStyle = '#263e3b'; g.fillRect(b.door.x * TILE + 10, b.door.y * TILE + 2, 6, 12);
+    g.fillStyle = '#dfc289'; g.fillRect(b.door.x * TILE + 14, b.door.y * TILE + 8, 1, 1);
+    return;
+  }
+  const fy = top ? py : py + ph - 10;
+  g.fillStyle = wall; g.fillRect(px + 1, fy, pw - 2, 10);
+  g.fillStyle = shade;
+  for (let y = fy + 3; y < fy + 10; y += 3) {
+    g.fillRect(px + 1, y, pw - 2, 1);
+    for (let x = px + (y % 2 ? 5 : 1); x < px + pw - 2; x += 9) g.fillRect(x, y - 2, 1, 2);
+  }
+  const dx = b.door.x * TILE;
+  for (let x = px + 5; x < px + pw - 9; x += shop ? 17 : 15) {
+    if (Math.abs(x - dx - 6) < 11) continue;
+    const ww = shop ? 11 : 7;
+    g.fillStyle = '#293b3c'; g.fillRect(x, fy + 1, ww + 2, 7);
+    g.fillStyle = win; g.fillRect(x + 1, fy + 2, ww, 5);
+    g.fillStyle = lit ? '#f4d794' : '#648086'; g.fillRect(x + 1, fy + 2, ww, 1);
+    g.fillStyle = '#5a6660'; g.fillRect(x + Math.floor(ww / 2), fy + 2, 1, 5);
+    g.fillStyle = '#b7b2a0'; g.fillRect(x, fy + 8, ww + 2, 1);
+  }
+  g.fillStyle = '#2b423f'; g.fillRect(dx + 3, fy + 1, 10, 9);
+  g.fillStyle = '#47635a'; g.fillRect(dx + 5, fy + 2, 6, 7);
+  g.fillStyle = lit ? '#e2bf79' : '#6a8988'; g.fillRect(dx + 6, fy + 2, 4, 3);
+  g.fillStyle = '#e0bd78'; g.fillRect(dx + 10, fy + 6, 1, 1);
+  g.fillStyle = '#c1bca8'; g.fillRect(dx + 2, top ? fy - 1 : fy + 10, 12, 2);
+  // Shop canopies are contained within the collision footprint.
+  if (shop) {
+    g.fillStyle = b.id === 'pharmacy' ? '#426b5a' : b.id === 'launderette' ? '#647f87' : '#4d6157';
+    g.fillRect(px + 2, top ? fy + 9 : fy - 2, pw - 4, 3);
+    g.fillStyle = '#b0b9a3';
+    for (let x = px + 4; x < px + pw - 4; x += 8) g.fillRect(x, top ? fy + 9 : fy - 2, 3, 2);
+  }
+
 }
 
 function prop(g: CanvasRenderingContext2D, p: Prop) {
@@ -228,17 +270,24 @@ const darkness: Record<Light, [string, number]> = {
 export class Renderer {
   readonly canvas: HTMLCanvasElement;
   private g: CanvasRenderingContext2D;
+  private facadeLayer = document.createElement('canvas');
+  private facadeKey = '';
   private light = document.createElement('canvas');
   private lg = this.light.getContext('2d')!;
   zoom = 3;
   camX = 0; camY = 0;
   /** CSS px on the left covered by the objectives panel: the camera may pan this far past the map's west edge. */
   insetLeft = 0;
+  insetTop = 0;
   private dpr = 1;
   cssW = 0; cssH = 0;
+  occlusions: { x: number; y: number; w: number; h: number }[] = [];
+  private labelLayout = new Map<string, { lines: string[]; w: number; h: number }>();
+  labelBoxes: { x: number; y: number; w: number; h: number; text: string }[] = [];
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     this.g = canvas.getContext('2d', { alpha: false })!;
+    document.fonts.addEventListener('loadingdone', () => this.labelLayout.clear());
   }
   resize(w: number, h: number) {
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -254,7 +303,7 @@ export class Renderer {
   /** Centre the camera on a point in world pixels, clamped to the map. */
   follow(wx: number, wy: number, ease: number) {
     const tx = Math.max(-this.insetLeft / this.zoom, Math.min(W * TILE - this.viewW, wx - this.viewW / 2));
-    const ty = Math.max(0, Math.min(H * TILE - this.viewH, wy - this.viewH / 2));
+    const ty = Math.max(-this.insetTop / this.zoom, Math.min(H * TILE - this.viewH, wy - this.viewH / 2));
     this.camX += (tx - this.camX) * ease; this.camY += (ty - this.camY) * ease;
     if (Math.abs(tx - this.camX) < 0.05) this.camX = tx;
     if (Math.abs(ty - this.camY) < 0.05) this.camY = ty;
@@ -276,7 +325,14 @@ export class Renderer {
     const night = s.light !== 'morning';
 
     // Per-frame details: facades and windows, the gate, the chalk, the tap marker
-    for (const b of buildings) facade(g, b, night && s.lit.has(b.id), !night && !s.lit.has(b.id) && !!b.resident);
+    const facadeKey = `${night}:${[...s.lit].sort().join(',')}`;
+    if (facadeKey !== this.facadeKey) {
+      this.facadeKey = facadeKey;
+      this.facadeLayer.width = W * TILE; this.facadeLayer.height = H * TILE;
+      const fg = this.facadeLayer.getContext('2d')!;
+      for (const b of buildings) facade(fg, b, night && s.lit.has(b.id), !night && !s.lit.has(b.id) && !!b.resident);
+    }
+    g.drawImage(this.facadeLayer, 0, 0);
     const gate = props.find(p => p.kind === 'gate')!;
     g.fillStyle = '#7a5a3a';
     if (s.gateOpen) { g.fillRect(gate.x * TILE + 1, gate.y * TILE - 6, 2, 14); }
@@ -373,36 +429,74 @@ export class Renderer {
     }
     if (s.light === 'dusk') { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = 'rgba(255,140,60,.08)'; g.fillRect(0, 0, this.canvas.width, this.canvas.height); }
 
+    // Sparse drizzle, never a story glitch. Pixel streaks are omitted with reduced motion.
+    if (s.motion && s.light !== 'morning') {
+      g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      g.fillStyle = 'rgba(177,204,210,.22)';
+      for (let i = 0; i < 48; i++) {
+        const x = (i * 137.7 + s.time * 0.025) % this.cssW;
+        const y = (i * 89.1 + s.time * 0.21) % this.cssH;
+        g.fillRect(Math.floor(x), Math.floor(y), 1, 5);
+      }
+    }
+
     // Labels, in screen space at full resolution
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const toScreen = (wx: number, wy: number): [number, number] => [(wx - cx) * this.zoom, (wy - cy) * this.zoom];
     const px = s.player.x, py = s.player.y;
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    const taken: [number, number, number, number][] = [];
-    const free = (x: number, y: number, w: number) => {
-      const r: [number, number, number, number] = [x - w / 2, y - 9, x + w / 2, y + 9];
-      if (taken.some(t => r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1])) return false;
-      taken.push(r); return true;
+    type Box = { x: number; y: number; w: number; h: number };
+    const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    const silhouettes: Box[] = sprites.filter(p => p.alpha > 0.3).map(p => {
+      const [x, y] = toScreen(p.x * TILE + 2, p.y * TILE - 7);
+      return { x, y, w: 13 * this.zoom, h: 23 * this.zoom };
+    });
+    const occupied = [...silhouettes, ...this.occlusions];
+    this.labelBoxes = [];
+    const put = (text: string, x: number, y: number, alpha: number, bg: string) => {
+      g.font = '600 12px "Inter Variable", Inter, system-ui, sans-serif';
+      const max = Math.min(320, this.cssW - 24);
+      const key = `${max}:${text}`;
+      let layout = this.labelLayout.get(key);
+      if (!layout) {
+        const lines: string[] = []; let line = '';
+        for (const word of text.split(' ')) {
+          if (line && g.measureText(line + ' ' + word).width > max - 16) { lines.push(line); line = word; }
+          else line += (line ? ' ' : '') + word;
+        }
+        if (line) lines.push(line);
+        // A single long name is fitted to the bubble without overflowing.
+        layout = { lines, w: Math.min(max, Math.max(...lines.map(l => g.measureText(l).width)) + 16), h: lines.length * 14 + 6 };
+        if (this.labelLayout.size > 200) this.labelLayout.clear();
+        this.labelLayout.set(key, layout);
+      }
+      const { lines, w, h } = layout;
+      const bx = Math.max(8, Math.min(this.cssW - w - 8, x - w / 2));
+      for (const offset of [0, -22, -44, 58, 80]) {
+        const r = { x: bx, y: y + offset - h, w, h };
+        if (r.y < 60 || r.y + h > this.cssH - 80 || occupied.some(t => overlaps(r, t))) continue;
+        occupied.push(r); this.labelBoxes.push({ ...r, text });
+        g.globalAlpha = alpha; g.fillStyle = bg;
+        g.beginPath(); g.roundRect(r.x, r.y, w, h, 5); g.fill();
+        g.fillStyle = '#f4f2ea';
+        lines.forEach((l, i) => g.fillText(l, r.x + w / 2, r.y + 10 + i * 14, w - 12));
+        g.globalAlpha = 1;
+        return;
+      }
     };
-    // People first (the one in reach first of all), then signs, so names are never hidden behind a sign.
-    const ppl = [...s.people].filter(p => p.name && p.alpha >= 0.3).sort((a, b) => (b.highlight ? 1 : 0) - (a.highlight ? 1 : 0) || Math.hypot(a.x - s.player.x, a.y - s.player.y) - Math.hypot(b.x - s.player.x, b.y - s.player.y));
+    const ppl = [...s.people].filter(p => p.name && p.alpha >= 0.3).sort((a, b) => Number(!!b.highlight) - Number(!!a.highlight) || Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py));
     for (const p of ppl) {
-      const d = Math.hypot(p.x - s.player.x, p.y - s.player.y);
-      const a = p.highlight ? 1 : Math.max(0, Math.min(1, 1 - (d - 4) / 3));
+      const d = Math.hypot(p.x - px, p.y - py), a = p.highlight ? 1 : Math.max(0, Math.min(1, 1 - (d - 4) / 3));
       if (a <= 0) continue;
       const [sx, sy] = toScreen(p.x * TILE + 8, p.y * TILE - 9);
-      const text = p.label ?? p.name!;
-      if (!free(sx, sy, labelWidth(g, text))) continue;
-      label(g, text, sx, sy, a * p.alpha, p.outline ? 'rgba(60,66,80,.9)' : 'rgba(18,22,30,.86)');
+      put(p.highlight || p.name === 'Coordinator 0347' ? (p.label ?? p.name!) : p.name!, sx, sy, a * p.alpha, p.outline ? '#3c4250' : '#12161e');
     }
     for (const b of buildings) {
-      const dx = b.door.x - px, dy = b.door.y - py, d = Math.hypot(dx, dy);
-      const a = Math.max(0, Math.min(1, 1 - (d - 7) / 4));
+      const d = Math.hypot(b.door.x - px, b.door.y - py), a = Math.max(0, Math.min(1, 1 - (d - 7) / 4));
       if (a <= 0) continue;
       const top = b.door.y === b.y;
       const [sx, sy] = toScreen((b.x + b.w / 2) * TILE, top ? (b.y + 0.9) * TILE : (b.y + b.h - 1.1) * TILE);
-      if (!free(sx, sy, labelWidth(g, b.sign))) continue;
-      label(g, b.sign, sx, sy, a, b.id === 'centre' || b.id === 'services' ? '#1f5243' : 'rgba(18,22,30,.86)');
+      put(b.sign, sx, sy, a, b.id === 'centre' || b.id === 'services' ? '#1f5243' : '#12161e');
     }
 
     if (s.glitch > 0) this.glitch(s.glitch, s.time);
@@ -424,16 +518,4 @@ export class Renderer {
     g.globalAlpha = 1;
     g.globalCompositeOperation = 'source-over';
   }
-}
-
-function labelWidth(g: CanvasRenderingContext2D, text: string) { g.font = '600 12px "Inter Variable", Inter, system-ui, sans-serif'; return g.measureText(text).width + 12; }
-function label(g: CanvasRenderingContext2D, text: string, x: number, y: number, a: number, bg: string) {
-  g.font = '600 12px "Inter Variable", Inter, system-ui, sans-serif';
-  const w = g.measureText(text).width + 12;
-  g.globalAlpha = a;
-  g.fillStyle = bg;
-  const r = 9, h = 18, lx = x - w / 2, ly = y - h / 2;
-  g.beginPath(); g.roundRect(lx, ly, w, h, r); g.fill();
-  g.fillStyle = '#f4f2ea'; g.fillText(text, x, y + 0.5);
-  g.globalAlpha = 1;
 }
