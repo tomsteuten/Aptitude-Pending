@@ -385,6 +385,7 @@ export class Panels {
   private sheet(): string {
     let inner = '';
     switch (this.view) {
+      case 'controls': inner = `<h2 id="panel-title" tabindex="-1">${C.controls.title}</h2><dl class="controls-list">${C.controls.lines.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`; break;
       case 'centre': inner = this.centre(); break;
       case 'board': inner = this.board(); break;
       case 'timetable': inner = this.timetable(); break;
@@ -457,7 +458,7 @@ export class Panels {
       <section class="card service"><h3>${d.serviceTitle}</h3><p>${d.service}</p><p>${d.serviceSeat}</p><p><strong>${d.serviceKey}</strong></p></section>
       <h3>${d.decisionTitle}</h3><p class="muted">${d.decisionNote}</p>
       <section class="choice"><h4>${d.confirm.title}</h4><p>${ownC ? `${d.confirm.released} ${d.release(rel === null ? null : C.applicantName(rel), passed)}` : d.confirm.kept}</p>${btn(d.confirm.button, 'confirmFinal')}</section>
-      <section class="choice"><h4>${d.give.title}</h4><p>${d.give.text}</p>${btn(`Give bed C-30 to ${C.applicantName(n)} and confirm`, 'give', '', 'secondary')}</section>
+      <section class="choice"><h4>${d.give.title}</h4><p>${d.give.text}</p>${btn(`Give seat C-30 to ${C.applicantName(n)} and confirm`, 'give', '', 'secondary')}</section>
       <section class="choice"><h4>${d.draw.title}</h4><p>${d.draw.text}</p>
         <div id="resp-draw" ${this.typed ? 'hidden' : ''}>${padSvg(d.draw.padLabel, 'resp-pad')}<p class="pad-label" aria-hidden="true">${d.draw.pad}</p><div class="row">${btn(d.draw.clear, 'respClear', '', 'secondary small')}${btn(d.draw.typeInstead, 'respType', '', 'secondary small')}</div></div>
         <div id="resp-type" ${this.typed ? '' : 'hidden'}><label class="field"><span>${d.draw.typedLabel}</span><input id="f-resp" maxlength="120" autocomplete="off"/></label>${btn(d.draw.drawInstead, 'respDraw', '', 'secondary small')}</div>

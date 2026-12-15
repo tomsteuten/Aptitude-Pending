@@ -60,10 +60,9 @@ export function fresh(now = Date.now()): State {
   };
 }
 
-/** Tonight's 23:59, local time. Before 04:00 counts as the evening before (people play late). */
+/** Upcoming 23:59 on this local calendar day, including starts after midnight. */
 export function anchor(now: number): number {
   const d = new Date(now);
-  if (d.getHours() < 4) d.setDate(d.getDate() - 1);
   d.setHours(23, 59, 0, 0);
   return d.getTime();
 }

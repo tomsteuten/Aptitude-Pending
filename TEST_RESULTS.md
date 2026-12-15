@@ -42,3 +42,9 @@ npm test                                   # everything
 npx playwright test tests/town/            # the town edition only
 SHOTS=/tmp/shots npx playwright test tests/town/shots.spec.ts   # the screenshot playthrough
 ```
+
+## 15 December 2026 — P1 usability milestone
+
+`npm run build`: pass. Full suite: **320 passed**, two existing on-demand screenshot tests skipped (10.1m). New usability spec: seven passed. Negative controls: date before 04:00, completed-step persistence under `Math.random = () => 0.9`, and walking behind the phone each fail when the relevant fix is temporarily reverted. Source restored before the passing build/full run.
+
+Baseline scripted screenshots: two passed at 1280×800 and 390×844. All 36 captures inspected. Contact sheets: [desktop 1](docs/evidence/before-desk-sheet-1.webp), [2](docs/evidence/before-desk-sheet-2.webp), [3](docs/evidence/before-desk-sheet-3.webp), [phone 1](docs/evidence/before-phone-sheet-1.webp), [2](docs/evidence/before-phone-sheet-2.webp), [3](docs/evidence/before-phone-sheet-3.webp). Live-site navigation failed at both sizes with a blocked CONNECT tunnel; local audit uses latest main source. The original portal's runtime source is unchanged.

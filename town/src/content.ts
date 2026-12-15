@@ -1,5 +1,6 @@
 // The town edition's own wording (docs/town.md). Everything shared with the original game is imported from it unchanged.
 export * from '../../src/content';
+import * as portal from '../../src/content';
 import { applicants, ellery } from '../../src/content';
 import type { Look } from './sprites';
 
@@ -11,7 +12,7 @@ export const title = {
   start: 'Start application',
   resume: 'Continue',
   restart: 'Start a new application',
-  controls: 'Walk with the arrow keys or WASD, or tap where you want to go. E or Enter to talk or use. P opens your phone.',
+  controls: 'Walk with the arrow keys or WASD, or tap where you want to go. E or Enter to talk or use. P opens your phone. M opens Places; Where am I? describes nearby places. ? opens Controls.',
   original: 'The original, portal-only game',
 };
 
@@ -219,3 +220,48 @@ export const places: { id: string; name: string; x: number; y: number }[] = [
   { id: 'pharmacy', name: 'Northgate Pharmacy', x: 23, y: 20 },
   { id: 'bank', name: 'Harbour Bank', x: 45, y: 8 },
 ];
+
+
+// Adapt only authored static copy. Never run terminology replacement over player text.
+function seats<T>(value: T): T {
+  if (typeof value === 'string') return value.replace(/\b[Bb]eds?\b/g, w => ({ bed: 'seat', beds: 'seats', Bed: 'Seat', Beds: 'Seats' }[w]!)) as T;
+  if (Array.isArray(value)) return value.map(v => seats(v)) as T;
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, seats(v)])) as T;
+  return value;
+}
+export const briefing = seats(portal.briefing);
+export const epilogue = seats(portal.epilogue);
+export const truth = seats(portal.truth);
+export const board = seats(portal.board);
+export const departure = {
+  ...seats(portal.departure), board: 'Intake 15 · Seat allocation',
+  outcome: { ...seats(portal.departure.outcome), kept: (who: string) => portal.departure.outcome.kept(who).replace(/^Bed C-30:/, 'Seat C-30:') },
+  withdrawnTo: (who: string) => `Seat C-30: ${who}.`,
+};
+export const recordCheck = { ...portal.recordCheck, selfLines: { ...portal.recordCheck.selfLines, allocated: (seat: string) => `Allocated seat ${seat} (Assignment 2)` } };
+export const answerBack = (sender: number, chose: boolean) => portal.answerBack(sender, chose).replace(/a bed tonight/, 'a seat tonight');
+export const finale = { ...portal.finale, roll: { ...portal.finale.roll, news: { ...portal.finale.roll.news,
+  approvedBy: (name: string) => { const n = portal.finale.roll.news.approvedBy(name); return n.map((v, i) => i === 1 ? v.replace(/approved the bed list\.$/, 'approved the seat list.') : v) as portal.Headline; },
+} } };
+
+export const controls = {
+  title: 'Getting around Northgate',
+  hint: 'Places can walk you to any destination. Where am I? describes what is nearby.',
+  lines: [
+    ['Walk', 'Arrow keys or WASD, or tap a clear patch of pavement.'],
+    ['Talk or use', 'E or Enter, or tap the highlighted action.'],
+    ['Phone', 'P opens your application and assignments.'],
+    ['Places', 'M opens a list of destinations. Choose one to walk there.'],
+    ['Where am I?', 'Describes your surroundings and what is in reach.'],
+    ['Take your time', 'Nothing fails on a timer. Progress saves on this device as you walk.'],
+  ],
+};
+export const residentLines: Record<string, string> = {
+  'F. Kaur': "I left the hall light on. So it won't look empty when we go.",
+  'Y. Tanaka': 'The shop stopped taking cards. I put everything back except the milk.',
+  'Z. Ibrahim': "The pharmacy couldn't print it. They asked me to remember the dose.",
+  'K. Mbeki': 'I brought a chair. Nobody said how long the wait would be.',
+  'O. Reyes': "The last bus went past with its lights off. I couldn't see anyone inside.",
+  'B. Mensah': 'Everyone in the square is waiting for a different phone to ring.',
+  'A. Moreau': 'I know all the windows on this street. Usually one of us is still awake.',
+};

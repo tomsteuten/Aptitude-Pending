@@ -62,14 +62,14 @@ test.describe('Town edition · Departure, the truth and the morning', () => {
     const p = await finalAllocation(page, '?t=act4&own=confirmed');
     await expect(p).toContainText('your place is released to the next applicant, R. Ellery (0291).');
     await p.getByRole('button', { name: 'Confirm final allocation' }).click();
-    await expect(p).toContainText('Bed C-30: R. Ellery (0291).');
+    await expect(p).toContainText('Seat C-30: R. Ellery (0291).');
     await truth(page);
     await expect(p).toContainText('It went to R. Ellery. Ellery wanted to find Mara.');
   });
 
   test('Exchange: give your seat; Ellery goes; their note is on the gate in the morning', async ({ page }) => {
     const p = await finalAllocation(page);
-    await p.getByRole('button', { name: /Give bed C-30 to R. Ellery \(0291\) and confirm/ }).click();
+    await p.getByRole('button', { name: /Give seat C-30 to R. Ellery \(0291\) and confirm/ }).click();
     await truth(page);
     await expect(p).toContainText('You gave your seat to R. Ellery.');
     await morning(page);

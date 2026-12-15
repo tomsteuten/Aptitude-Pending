@@ -49,6 +49,7 @@ class Game implements PanelHost {
       <header class="hud-top">
         <div class="hud-brand"><span class="brand-mark" aria-hidden="true">A<span>P</span></span><span><strong>Aptitude Pending</strong><span class="hud-act" id="hud-act"></span></span></div>
         <p class="dep" id="dep" role="status"></p>
+        <button type="button" class="pill controls-button" id="btn-controls" aria-label="Controls" title="Controls (?)">?</button>
         <button type="button" class="pill" id="sound" aria-pressed="true"></button>
       </header>
       <aside class="hud-objectives" id="hud-main" tabindex="-1" aria-labelledby="obj-title"></aside>
@@ -115,9 +116,9 @@ class Game implements PanelHost {
     if (name === 'bees') return;
     sound.play(name === 'ring' ? 'buzz' : name);
   }
-  openPhone(view = 'main') { endTalk(); this.closePlaces(); clearPhoneToasts(); this.panels.open('phone', view); this.hud(); }
+  openPhone(view = 'main') { this.stopWalking(); endTalk(); this.closePlaces(); clearPhoneToasts(); this.panels.open('phone', view); this.hud(); }
   openPanel(view: string) {
-    endTalk(); this.closePlaces();
+    this.stopWalking(); endTalk(); this.closePlaces();
     if (view === 'truth') {
       if (!this.s.flags.truthOpened) { this.s.flags.truthOpened = true; addLog(this.s, C.truth.log(this.s.contact || 'Your contact'), true); this.save(); this.syncActors(); }
       this.panels.open('truth');
@@ -292,6 +293,8 @@ class Game implements PanelHost {
       const a = this.actors.get(it.id.slice(4));
       if (a && !moving(a)) a.dir = dy > 0 ? 3 : dy < 0 ? 0 : dx < 0 ? 2 : 1;
     }
+    this.stopWalking();
+    if (!it.id.startsWith('npc:')) sound.play('door');
     it.run();
     this.save();
   }
@@ -312,6 +315,11 @@ class Game implements PanelHost {
     this.target = best.length ? best[best.length - 1] : null;
     this.pending = () => { if (this.reachable()?.id === it.id) this.interact(); else { this.player.dir = ty > this.player.ty ? 0 : ty < this.player.ty ? 3 : tx < this.player.tx ? 1 : 2; this.interact(); } };
     if (!best.length) { const f = this.pending; this.pending = null; f(); }
+  }
+  private stopWalking() {
+    place(this.player, this.player.tx, this.player.ty);
+    this.held = []; this.queued = null; this.target = null; this.pending = null;
+    this.save();
   }
   busy() { return !this.started || this.panels.isOpen || talking() || !$('#places')!.hidden; }
 
@@ -356,6 +364,7 @@ class Game implements PanelHost {
       }
       if ((e.key === 'e' || e.key === 'E' || (onTown && (e.key === 'Enter' || e.key === ' ')))) { e.preventDefault(); this.interact(); return; }
       if (e.key === 'p' || e.key === 'P') { e.preventDefault(); this.openPhone(); return; }
+      if (e.key === '?') { e.preventDefault(); this.openPanel('controls'); return; }
       if (e.key === 'm' || e.key === 'M') { e.preventDefault(); this.openPlaces(); }
     });
     window.addEventListener('keyup', e => { if (e.key in keys) this.held = this.held.filter(x => x !== keys[e.key]); });
@@ -373,6 +382,7 @@ class Game implements PanelHost {
       this.pending = null;
       if (walkTo(this.player, t[0], t[1], this.blockerFor(this.player))) this.target = t;
     });
+    $('#btn-controls')!.addEventListener('click', () => this.openPanel('controls'));
     $('#btn-phone')!.addEventListener('click', () => this.openPhone());
     $('#btn-places')!.addEventListener('click', () => this.openPlaces());
     $('#btn-where')!.addEventListener('click', () => this.whereAmI());
@@ -381,6 +391,7 @@ class Game implements PanelHost {
     $('#hud-main')!.addEventListener('click', e => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('button');
       if (!b) return;
+      if (b.dataset.dismissHelp !== undefined) { this.s.flags.navigationHelp = true; this.save(); this.hud(); return; }
       if (b.dataset.walk) { const [x, y] = b.dataset.walk.split(',').map(Number); this.walkToPlace(x, y, b.dataset.name ?? ''); }
       if (b.dataset.phone) this.openPhone(b.dataset.phone);
       if (b.dataset.toggle !== undefined) { $('#hud-main')!.classList.toggle('open'); b.setAttribute('aria-expanded', String($('#hud-main')!.classList.contains('open'))); }
@@ -389,7 +400,7 @@ class Game implements PanelHost {
   }
   private openPlaces() {
     if (!this.started) return;
-    endTalk();
+    this.stopWalking(); endTalk();
     const el = $('#places')!;
     el.innerHTML = `<div class="places-card"><h2 id="places-title" tabindex="-1">${C.hud.placesTitle}</h2><p class="muted">${C.hud.placesIntro}</p>
       <ul>${C.places.map(p => `<li><button type="button" class="place-btn" data-x="${p.x}" data-y="${p.y}">${p.name}</button></li>`).join('')}</ul>
@@ -457,7 +468,7 @@ class Game implements PanelHost {
       ${!o.done && o.place ? `<button type="button" class="mini" data-walk="${o.place[0]},${o.place[1]}" data-name="${esc(o.text)}" aria-label="${C.hud.walk}: ${esc(o.text)}">${C.hud.walk}</button>` : !o.done && o.phone && o === nextOne ? `<button type="button" class="mini" data-phone="${o.phone}" aria-label="Open phone: ${esc(o.text)}">${C.hud.phone}</button>` : ''}</li>`;
     const open = $('#hud-main')!.classList.contains('open');
     $('#hud-main')!.innerHTML = `<div class="obj-head"><h2 id="obj-title">${C.hud.objectives[s.act - 1]}</h2><button type="button" class="obj-toggle" data-toggle aria-expanded="${open}" aria-controls="obj-list">${open ? 'Less' : 'All'}</button></div>
-      <ol class="obj-list" id="obj-list">${list.map(item).join('')}</ol>`;
+      <ol class="obj-list" id="obj-list">${list.map(item).join('')}</ol>${s.act === 1 && !s.flags.navigationHelp ? `<div class="navigation-help"><p>${C.controls.hint}</p><button class="mini" type="button" data-dismiss-help>Got it</button></div>` : ''}`;
     const n = this.panels?.unread() ?? 0;
     const badge = $('#phone-badge')!;
     // The badge's number is part of the button's name (no aria-label, so the visible words and the name agree).
@@ -490,7 +501,7 @@ class Game implements PanelHost {
       if (stepPlayer(this.player, want, (x, y) => this.occupied(x, y, this.player))) this.target = null;
     }
     const wasMoving = moving(this.player);
-    update(this.player, dt, (x, y) => this.occupied(x, y, this.player));
+    if (!this.busy()) update(this.player, dt, (x, y) => this.occupied(x, y, this.player));
     if (wasMoving && !moving(this.player)) {
       this.target = null;
       if (this.pending) { const f = this.pending; this.pending = null; f(); }
@@ -499,7 +510,7 @@ class Game implements PanelHost {
     this.watcher();
     this.moveCoach(dt);
     const tileKey = `${this.player.tx},${this.player.ty}`;
-    if (tileKey !== this.lastTile) { this.lastTile = tileKey; this.arrived(); }
+    if (this.player.x === this.player.tx && this.player.y === this.player.ty && tileKey !== this.lastTile) { this.lastTile = tileKey; this.arrived(); }
     const focus = this.started && !this.busy() ? this.reachable() : null;
     this.prompt(focus);
     const lampsOff = new Set<string>(s.act === 3 || s.act === 4 ? ['lane'] : []);
@@ -533,7 +544,7 @@ class Game implements PanelHost {
     const s = this.s;
     if (this.player.x === this.player.tx && this.player.y === this.player.ty) { this.s.x = this.player.tx; this.s.y = this.player.ty; }
     if (s.act === 5 && Math.abs(this.player.tx - 9) + Math.abs(this.player.ty - 6) <= 3) story.arriveHome(this);
-    if (Math.random() < 0.2) this.save();
+    this.save();
   }
   /** Coordinator 0347 is always across the street, and gone before you reach them. */
   private watcher() {
