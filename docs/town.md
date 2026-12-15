@@ -204,3 +204,5 @@ First-time guidance appears below the current objective: **Places can walk you t
 Fresh starts use the upcoming 23:59 on the current local calendar day even before 04:00. The staged moves and held-for-the-list behaviour remain unchanged; there is no real-time failure.
 
 Footsteps distinguish pavement and grass; doors have a quiet latch cue. Bees and the coach are mixed left/right relative to the player and fade with distance. Muting and hiding the tab silence all town audio, including the news and recordings. Sound remains supplementary to text.
+
+The Northgate Today bar keeps **Sound on / Sound off** beside **Close**, so the song can be muted and resumed without leaving the bulletin. Turning it on after opening the news with sound off starts the song from the beginning. The bulletin never restarts when sound changes.
