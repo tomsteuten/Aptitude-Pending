@@ -48,7 +48,7 @@ Withdraw is possible from the phone at any point after About you, as in the orig
 
 ## 4. Systems
 
-- **World:** a 60 × 42 tile map built from rectangles (roads, pavements, plaza, car park, allotments, canal, trees), 30-odd buildings with doors, signs and windows. Collision on buildings, trees, water, fences and parked coach.
+- **World:** a 60 × 42 tile map built from rectangles (roads, pavements, plaza, car park, allotments, canal, trees), 20 buildings with doors, signs and windows. Collision on buildings, trees, water, fences and parked coach.
 - **Movement:** 4-direction grid-aligned movement with smooth interpolation, 6 tiles/s; tap/click to walk (A* on the tile grid); *Places* walk-to (instant under reduced motion).
 - **Interaction:** whatever is within reach and faced is offered (*E: Talk to M. Haddad*; on a phone an on-screen button). Clicking a person or door walks there and interacts.
 - **Actors:** the player; named NPCs whose position and lines depend on act and state; scripted walks (the Intake 14 passenger, 0347 leaving); the coach.
@@ -82,3 +82,20 @@ Withdraw is possible from the phone at any point after About you, as in the orig
 - *Send this to Tom* summary, time-away moves, the second-window 0419 notice, the hidden console clue chain (cut from v1 anyway).
 - New voice recordings: the original's recordings are reused.
 - Interiors as walkable maps: doors open panels (a photo and the relevant screen), not rooms.
+
+## 7. Release polish direction — 15 December 2026
+
+Research refinement (design analysis of the comparables above, not a claim of fresh hands-on sessions): Papers, Please makes the affected person visible beside the approval; Northgate should keep record notes and faces close to its decisions. Night in the Woods makes revisiting a street legible through small changes; add optional domestic details and restrained ambient motion rather than extra mandatory objectives. Kentucky Route Zero separates quiet landscape from institutional typography; preserve that separation through detailed silhouettes, wet roads and warm entrances. Oxenfree keeps interaction guidance recoverable; expose navigation help after the title too. These patterns guide craft; automated checks cannot establish emotional impact or pacing.
+
+Essential: consistent seat terminology, coherent fresh-start dates, repeatable keyboard/touch guidance, deterministic movement saves and stationary reading, silhouette-safe viewport-contained labels, distinct original building and coach pixel art, restrained weather with reduced motion, local footsteps/doors/spatial ambience with mute/visibility support, optional resident context, and independent review. Preserve AC1–AC12 and all existing story content.
+
+Nice-to-have/deferred: walkable interiors, restoring Item 09, arbitrary empty-seat/drag allocation, new voice recordings. These require larger encounter and story redesign; existing door panels and swap board remain. No player-facing content is removed in this polish pass.
+
+| # | Criterion | Evidence |
+|---|---|---|
+| AC13 | Controls opens by keyboard and tap, traps focus, closes with Escape; navigation guidance survives reload dismissal and fits 390×844. | Polish journeys + axe + screenshots. |
+| AC14 | Town orientation, final allocation, exchange, outcome, truth and news consistently say seats; original portal stays unchanged. Fresh starts before 04:00 use today's upcoming 23:59. | Town-only wording adapter tests; `page.clock`; original regression suite. |
+| AC15 | Walking stops when a reading surface opens; the last reached tile survives reload without relying on random saving. | Keyboard/tap and reload regression tests, checked to fail without fix. |
+| AC16 | Labels stay inside the viewport and clear people/HUD at both sizes; pixel art and rain respect reduced motion; frame cost remains <8 ms. | Extended screenshot playthrough, visual review, frame measurement. |
+| AC17 | Footsteps and doors generate local audio only after start, mute/hidden state silences audio and media; coach/bees attenuate and pan with position. | Browser audio instrumentation and own-origin check. |
+| AC18 | Optional residents retain their key record note and gain a second human line; conversation supports keyboard and phone. | Resident journey, reload and screenshot checks. |

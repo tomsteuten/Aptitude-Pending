@@ -232,7 +232,7 @@ async function talkResident(g: GameApi, name: string) {
   const words = C.additionalInfo(name) ?? '';
   const out = s.flags.approved && i === leftOver(s);
   s.flags[`met:${name}`] = true; g.save();
-  await talk({ lines: [{ ...said(name, words, name, out), note: esc(C.applicantLabel(name)) }] });
+  await talk({ lines: [{ ...said(name, words, name, out), note: esc(C.applicantLabel(name)) }, ...(C.residentLines[name] ? [said(name, C.residentLines[name], name, out)] : [])] });
 }
 async function talkEllery(g: GameApi) {
   const s = g.s;
@@ -446,7 +446,7 @@ export function placeEllery(g: GameApi, seat: number) {
 /** Coordinator 0347 moves Ellery back, once. */
 export function watcherMoves(g: GameApi, seat: number, back: number) {
   const s = g.s;
-  if (s.flags.watcherMoved || s.seats[seat] !== C.elleryIndex) return false;
+  if (s.flags.approved || s.flags.watcherMoved || s.seats[seat] !== C.elleryIndex) return false;
   s.seats[seat] = back;
   s.flags.watcherMoved = true;
   addLog(s, C.ui.movedLog, true);

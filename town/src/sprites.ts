@@ -93,18 +93,27 @@ export function coach(vertical: boolean, lit: boolean): HTMLCanvasElement {
   if (hit) return hit;
   const [h, g] = canvas(96, 32);
   const px = (x: number, y: number, w: number, hh: number, col: string) => { g.fillStyle = col; g.fillRect(x, y, w, hh); };
-  g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(3, 5, 92, 26);
-  px(2, 3, 92, 26, '#e7e4db');
-  px(2, 3, 92, 2, '#f6f4ee'); px(2, 27, 92, 2, '#b9b5aa');
-  // side windows, seen from above as dark strips along both long sides
-  for (let i = 0; i < 9; i++) { px(8 + i * 9, 5, 7, 2, lit ? '#f2d58a' : '#2a3440'); px(8 + i * 9, 25, 7, 2, lit ? '#f2d58a' : '#2a3440'); }
-  // roof: vents and a stripe
-  px(10, 13, 70, 6, '#d6d2c6'); px(20, 14, 8, 4, '#bdb8ab'); px(50, 14, 8, 4, '#bdb8ab');
-  px(2, 15, 92, 1, '#9aa3ad');
-  // front (east): windscreen, lights
-  px(86, 5, 6, 22, '#24303c'); px(92, 6, 2, 4, lit ? '#fff3c4' : '#c9c3b0'); px(92, 22, 2, 4, lit ? '#fff3c4' : '#c9c3b0');
-  // rear
-  px(2, 7, 2, 3, '#8a1f1f'); px(2, 22, 2, 3, '#8a1f1f');
+  // Hand-authored top-down touring coach: chassis, tyres, glazing, roof plant and lights.
+  px(3, 5, 92, 26, 'rgba(0,0,0,.4)');
+  for (const x of [15, 73]) { px(x, 1, 9, 4, '#131b22'); px(x, 27, 9, 4, '#131b22'); px(x + 1, 2, 7, 1, '#555e65'); }
+  px(2, 5, 92, 22, '#34484e'); px(4, 3, 88, 26, '#b9c2bb');
+  px(5, 2, 85, 2, '#ede9d8'); px(6, 28, 84, 1, '#697e79');
+  px(7, 6, 75, 20, '#d9d7c7');
+  for (let i = 0; i < 8; i++) {
+    px(9 + i * 9, 4, 7, 3, '#152b35'); px(9 + i * 9, 25, 7, 3, '#152b35');
+    px(10 + i * 9, 5, 5, 1, lit ? '#e6c67a' : '#506d79');
+    px(10 + i * 9, 26, 5, 1, lit ? '#e6c67a' : '#506d79');
+  }
+  px(9, 9, 70, 1, '#f1eddf'); px(10, 22, 70, 1, '#9daca7');
+  px(27, 10, 19, 12, '#9daaa5'); px(29, 11, 15, 9, '#c5cbc1');
+  for (let x = 30; x < 44; x += 3) px(x, 12, 1, 7, '#80928e');
+  px(55, 12, 13, 8, '#aab6ae'); px(56, 12, 11, 1, '#f0ebd9'); px(56, 19, 11, 1, '#7e918b');
+  // Slanted windscreen, destination display, wipers and mirrors.
+  px(83, 5, 7, 22, '#142933'); px(82, 8, 2, 16, '#3d5e68'); px(85, 7, 2, 17, '#6d8990');
+  px(88, 11, 2, 10, '#101d24'); px(89, 12, 1, 8, lit ? '#ddbf6c' : '#2a3e45');
+  px(91, 5, 3, 22, '#cbd1c6'); px(93, 6, 2, 4, lit ? '#fff0ba' : '#bac5bd'); px(93, 22, 2, 4, lit ? '#fff0ba' : '#bac5bd');
+  px(85, 1, 2, 3, '#223b42'); px(85, 28, 2, 3, '#223b42');
+  px(2, 7, 2, 4, '#a45343'); px(2, 21, 2, 4, '#a45343'); px(2, 13, 2, 7, '#738982');
   let out = h;
   if (vertical) {
     const [v, gv] = canvas(32, 96);

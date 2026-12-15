@@ -171,3 +171,42 @@ Then **Sleep** → the morning.
 - *Intake 14 departed.*
 - *{gone} boarded Intake 14.*
 - *Visited: {place}.* is not logged (too noisy). Only consequences are logged, as in the original.
+
+## Release polish (15 December 2026)
+
+Town-specific wording consistently uses **seat / seats**, including orientation, replies, final allocation, outcomes, the truth and news. C-01–C-30 identify seats on Intake 15. The original portal edition keeps its existing wording. The final board heading is **Intake 15 · Seat allocation**.
+
+Repeatable guidance is available through **Controls** (keyboard shortcut **?**). Heading: **Getting around Northgate**. Lines:
+
+- **Walk:** Arrow keys or WASD, or tap a clear patch of pavement.
+- **Talk or use:** E or Enter, or tap the highlighted action.
+- **Phone:** P opens your application and assignments.
+- **Places:** M opens a list of destinations. Choose one to walk there.
+- **Where am I?:** Describes your surroundings and what is in reach.
+- **Take your time:** Nothing fails on a timer. Progress saves on this device as you walk.
+
+The title controls note also mentions Places (M), Where am I? and Controls (?).
+
+Optional additional resident dialogue (after their existing record note):
+
+| Resident | Line |
+|---|---|
+| F. Kaur | I left the hall light on. So it won't look empty when we go. |
+| Y. Tanaka | The shop stopped taking cards. I put everything back except the milk. |
+| Z. Ibrahim | The pharmacy couldn't print it. They asked me to remember the dose. |
+| K. Mbeki | I brought a chair. Nobody said how long the wait would be. |
+| O. Reyes | The last bus went past with its lights off. I couldn't see anyone inside. |
+| B. Mensah | Everyone in the square is waiting for a different phone to ring. |
+| A. Moreau | I know all the windows on this street. Usually one of us is still awake. |
+
+First-time guidance appears below the current objective: **Places can walk you to any destination. Where am I? describes what is nearby.** It has a **Got it** button, is remembered in the existing validated flags, and can always be reopened through Controls. Closing a conversation or panel leaves the player where they stopped; walking does not continue behind a form.
+
+Fresh starts use the upcoming 23:59 on the current local calendar day even before 04:00. The staged moves and held-for-the-list behaviour remain unchanged; there is no real-time failure.
+
+Footsteps distinguish pavement and grass; doors have a quiet latch cue. Bees and the coach are mixed left/right relative to the player and fade with distance. Muting and hiding the tab silence all town audio, including the news and recordings. Sound remains supplementary to text.
+
+The Northgate Today bar keeps **Sound on / Sound off** beside **Close**, so the song can be muted and resumed without leaving the bulletin. Turning it on after opening the news with sound off starts the song from the beginning. The bulletin never restarts when sound changes.
+
+While **Coordinator 0347 is viewing this board**, board edits and **Sign here to approve the allocation** are briefly unavailable. The one intervention finishes before a human can approve. Reloading during the intervention completes it once and clears the viewing status. Once approved, the boarding list cannot be changed by a delayed intervention. After 0347's move the player may place Ellery again, as before.
+
+While a panel is open, departure changes remain in the fixed header and Log. The temporary departure card appears only over the town, below the objectives on a phone. It clears when an ending is reached, so an old move cannot cover the truth or the morning.
