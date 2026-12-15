@@ -7,7 +7,7 @@ async function pastMessages(page: Page) {
 }
 
 // One evening in stages, Stage 2 and the epilogue (prototype 10). Wording in docs/stage-2.md.
-const key = 'aptitude-pending:v36';
+const key = 'aptitude-pending:v37';
 const feed = (page: Page) => page.locator('#feed');
 /** The header's departure pill. */
 const departure = (page: Page) => page.locator('#dep-board');
@@ -43,13 +43,10 @@ async function playDay1(page: Page, opts: { name?: string; decline?: boolean; ch
     await page.getByRole('radio', { name: option, exact: true }).check();
     await page.getByRole('button', { name: 'Submit response' }).click();
   };
-  await answer('Immediately');
-  await answer('Offer to help with their work');
   await answer(opts.choice ?? 'M. Haddad');
   await page.getByRole('button', { name: 'Continue' }).click();
-  await answer('4');
   await answer('Order of application');
-  for (const id of ['m1', 'news', 'm2', 'm3']) {
+  for (const id of ['news', 'm2']) {
     if (id === 'news') { await answer('In writing'); continue; }
     await page.getByRole('radio', { name: /^Option C:/ }).check();
     await page.getByRole('button', { name: 'Submit response' }).click();
@@ -75,7 +72,6 @@ async function toBoard(page: Page, url = '/?t=stage2') {
   await heading(page, 'Intake 15 orientation');
   await page.getByRole('button', { name: 'Begin' }).click();
   await pastMessages(page);
-  await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await heading(page, 'Bed allocation');
 }
 /** Submit and approve the allocation. */
@@ -115,7 +111,7 @@ test('?t=stage2 opens Stage 2 straight away with a filled-in Stage 1', async ({ 
   await heading(page, 'Intake 15 orientation');
   await expect(page.getByText('Your coordinator status is active. You will now allocate beds for Intake 15.')).toBeVisible();
   await expect(page.locator('dl.fields')).toContainText('30 · 1 reserved for you');
-  await expect(page.locator('dl.fields')).toContainText('Order of application (your Item 05)');
+  await expect(page.locator('dl.fields')).toContainText('Order of application (your Item 02)');
   await expect(page.getByRole('heading', { name: 'This assignment' })).toBeVisible();
   await expect(feed(page)).toContainText('Ranking confirmed: 29 places offered.');
   await expect(feed(page)).toContainText('Intake 15 departure: 23:59 → 23:40.');
@@ -167,8 +163,7 @@ test('the departure is labelled in words in the header, each move struck through
   await expect(departure(page).locator('.visually-hidden')).toHaveText('Intake 15 coach departs 23:40.');
   await page.getByRole('button', { name: 'Begin' }).click();
   await pastMessages(page);
-  await expect(page.getByRole('row', { name: /Intake 15 .*Today, 23:40 .*Boarding list pending allocation/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Continue to allocation' }).click();
+  await heading(page, 'Bed allocation');
   await page.getByRole('button', { name: 'Submit allocation' }).click();
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await expect(page.locator('#dep-card')).toContainText('23:40');
@@ -229,12 +224,13 @@ test('site photos are attachments, opened on request in a dialog, with alt text'
   await expect(hall).toBeFocused();
   await page.getByRole('button', { name: 'Begin' }).click();
   await pastMessages(page);
+  await expect(page.getByRole('button', { name: /Site record · Block C · uploaded by Accommodation/ })).toBeVisible();
+  // v3: the timetable is cut; the coach photo is on Departure (Stage 4).
+  await page.goto('/?t=stage4');
   await page.getByRole('button', { name: /Site record · Departure point · uploaded by Transport/ }).click();
   await expect(page.getByRole('img', { name: /white coach.*destination board is blank/ })).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
-  await page.getByRole('button', { name: 'Continue to allocation' }).click();
-  await expect(page.getByRole('button', { name: /Site record · Block C · uploaded by Accommodation/ })).toBeVisible();
 });
 
 // ---- Messages --------------------------------------------------------------------------------------------
@@ -250,7 +246,7 @@ test('the one Item 03 person still here writes, quoting the record; the other\'s
   const first = mails.first();
   await expect(first).toContainText('M. Haddad');
   await expect(first).toContainText('I was told you chose J. Okonkwo for Intake 14. I have two children. Is there room for us in Intake 15? The phones keep cutting out here. Is it the same where you are?');
-  await expect(first.locator('.quoted-record')).toContainText('Item 03 record');
+  await expect(first.locator('.quoted-record')).toContainText('Item 01 record');
   await expect(first.locator('.quoted-record')).toContainText('Selected: M. Haddad (not recorded)');
   await expect(first.locator('.quoted-record')).toContainText('Recorded: J. Okonkwo');
   await expect(first.locator('.quoted-record svg.signature')).toHaveCount(1);
@@ -322,26 +318,11 @@ test('after Neither, J. Okonkwo is recorded and M. Haddad writes', async ({ page
 
 // ---- Timetable ------------------------------------------------------------------------------------------
 
-test('the timetable shows tonight\'s departures, and a hidden manifest note', async ({ page }) => {
-  await page.clock.install({ time: new Date(2026, 10, 28, 20, 0) });
-  await page.goto('/?t=stage2');
-  await page.getByRole('button', { name: 'Begin' }).click();
-  await pastMessages(page);
-  await heading(page, 'Transport timetable');
-  await expect(page.getByText('Places are seats.', { exact: false })).toBeVisible();
-  await expect(page.getByRole('columnheader', { name: 'Departure' })).toBeVisible();
-  await expect(page.getByRole('row', { name: /Intake 13 .*Sat 21 Nov, 05:40 .*Departed/ })).toBeVisible();
-  await expect(page.getByRole('row', { name: /Intake 14 .*Today, 20:00 .*Departed · 30 boarded/ })).toBeVisible();
-  await expect(page.getByRole('row', { name: /Intake 15 .*Today, 23:40 .*Boarding list pending allocation/ })).toBeVisible();
-  await expect(page.locator('td.manifest').first()).toBeHidden();
-  await expect(page.locator('td.manifest').first()).toHaveText('01');
-});
-
 // ---- The board ------------------------------------------------------------------------------------------
 
 test('the board opens filled by the criterion, with R. Ellery left over; nothing is logged for it', async ({ page }) => {
   await toBoard(page);
-  await expect(page.getByText('Your criterion has filled the board: Order of application (your Item 05). Change any placement before you submit: select an applicant, then a bed. You can also drag them, or select a placed applicant\'s bed to pick them up.')).toBeVisible();
+  await expect(page.getByText('Your criterion has filled the board: Order of application (your Item 02). Change any placement before you submit: select an applicant, then a bed. You can also drag them, or select a placed applicant\'s bed to pick them up.')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Unallocated (1)' })).toBeVisible();
   await expect(page.locator('.pool .card')).toHaveCount(1);
   await expect(card(page, 'R. Ellery')).toBeVisible();
@@ -564,7 +545,6 @@ test('Continue while an applicant is typing a line back delivers it first; the n
   await expect(page.locator('.reply.back')).toHaveText(/^M\. Haddad · 19:00: “That isn't what the record says\. It has your signature on it\.”$/);
   await expect(page.locator('.reply.back')).toBeFocused();
   await page.getByRole('button', { name: 'Continue' }).click();
-  await heading(page, 'Transport timetable');
 });
 
 test('Stage 2 can be replayed; the earlier attempt stays in the log and departure moves only once', async ({ page }) => {
@@ -578,7 +558,6 @@ test('Stage 2 can be replayed; the earlier attempt stays in the log and departur
   await page.getByRole('button', { name: 'Begin' }).click();
   await expect(page.getByRole('button', { name: 'I chose you' })).toHaveCount(1);
   await pastMessages(page);
-  await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await expect(page.getByRole('heading', { name: 'Unallocated (1)' })).toBeVisible(); // filled again
   await finish(page);
   await expect(departure(page)).toContainText('22:55');
@@ -643,8 +622,6 @@ test('Stage 2 screens fit on a phone', async ({ page }) => {
   await page.clock.runFor(1500);
   await fits('messages');
   await page.getByRole('button', { name: 'Continue' }).click();
-  await fits('timetable');
-  await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await card(page, 'R. Ellery').click();
   await bed(page, 'C-01').click();
   await card(page, 'A. Moreau').click();
@@ -673,8 +650,6 @@ test('desktop playthrough screenshots', async ({ page }) => {
   await page.clock.runFor(1500);
   await shot('test-results/stage2-2-messages-desktop.png');
   await page.getByRole('button', { name: 'Continue' }).click();
-  await shot('test-results/stage2-3-timetable-desktop.png');
-  await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await shot('test-results/stage2-4a-board-filled-desktop.png');
   await bed(page, 'C-03').click(); // pick up C-03's occupant and give the bed to Ellery
   await card(page, 'R. Ellery').click();
@@ -779,7 +754,6 @@ test('Continue while the applicant is typing delivers their message first; the n
   await expect(page.locator('#announce')).toHaveText('Their message has arrived.');
   await expect(page.getByRole('button', { name: 'I chose you' })).toHaveCount(1);
   await page.getByRole('button', { name: 'Continue' }).click(); // replies stay optional
-  await heading(page, 'Transport timetable');
 });
 
 test('Auto-allocate says it replaces placements', async ({ page }) => {
@@ -883,14 +857,6 @@ test('phase 6d: Choose a bed highlights the beds it points at, and still moves f
   await expect(page.locator('.bed.beckon')).toHaveCount(1);
   await expect(bed(page, 'C-05')).toBeFocused();
   expect(await page.locator('.bed.beckon').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
-});
-
-test('phase 6d: the timetable says the departure boards are not in use', async ({ page }) => {
-  await page.goto('/?t=stage2');
-  await page.getByRole('button', { name: 'Begin' }).click();
-  await pastMessages(page);
-  await heading(page, 'Transport timetable');
-  await expect(page.getByText('Departure boards are not in use. Listen for announcements.')).toBeVisible();
 });
 
 test('phase 6d: the approval log names who it left over, in Stage 2, in Stage 3 and after a reload', async ({ page }) => {

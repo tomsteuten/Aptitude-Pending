@@ -4,7 +4,7 @@
 import { deadline, finale } from '../content';
 import { escape } from '../ui';
 
-/** `closing`: before Item 03 the pill shows the posting's closing time, not the coach. `renamed`: Item 03 is on screen and the
+/** `closing`: before Item 01 the pill shows the posting's closing time, not the coach. `renamed`: Item 01 is on screen and the
  * pill has just become the departure, the old closing wording struck through (`time` is the same 23:59 in both). */
 export type DepartureText = { time: string; from: string | null; held: boolean; departed: boolean; closing?: 'open' | 'closed'; renamed?: 'open' | 'closed'; next?: boolean };
 let shown: string | null = null;
@@ -32,7 +32,7 @@ export function departurePill(d: DepartureText) {
     ? `<span class="dep-long">${deadline.departed}</span><span class="dep-short">${deadline.departedShort}</span>`
     : `<span class="dep-long">${deadline.departs}</span><span class="dep-short">${deadline.departsShort}</span>`;
   const from = d.from && !d.departed ? `<del class="dep-from">${escape(d.from)}</del>` : '';
-  // Item 03 just named the coach: the old closing wording, struck through, then the departure.
+  // Item 01 just named the coach: the old closing wording, struck through, then the departure.
   const c = deadline.closing, was = d.renamed === 'closed' ? [c.closed, c.closedShort] : [c.open, c.openShort];
   const renamed = d.renamed && !d.departed
     ? `<del class="dep-was"><span class="dep-long">${was[0]} ${escape(d.time)} ${c.yourTime}</span><span class="dep-short">${was[1]}</span></del>` : '';

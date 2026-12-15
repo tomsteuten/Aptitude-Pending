@@ -4,7 +4,7 @@ import { test, expect, type Page } from '@playwright/test';
 // Wording in docs/stage-4.md#phase-6e-the-morning-news and #phase-6f-draft-the-morning-news-harder. Phase 6g: the call hands
 // over to the news by a deliberate press, which opens on a top story; the night follows as Earlier: overnight.
 // (#phase-6g-the-handoff-and-a-news-page-that-hooks)
-const key = 'aptitude-pending:v36';
+const key = 'aptitude-pending:v37';
 const roll = (page: Page) => page.getByRole('dialog', { name: 'Northgate Today' });
 const night = (page: Page) => roll(page).locator('.overnight .headline').allTextContents();
 const today = (page: Page) => roll(page).locator('.this-morning .headline').allTextContents();
@@ -181,7 +181,7 @@ test('sound on: each alert is announced, sounds its tone over the song, and the 
   await runTo(page, 150_000);
   await expect(roll(page)).toHaveCount(0);
   expect((await sound(page)).song).toBe('stopped');
-  await expect(page.locator('#last-line')).toBeFocused();
+  await expect(page.locator('#self-record-title')).toBeFocused(); // v3: the record of the candidate comes first, then the last line
 });
 
 test('sound off: the alerts are still on screen and announced, with no tone', async ({ page }) => {
@@ -210,14 +210,14 @@ test('no Pause, Lyrics or Apply in the bar: only Close, which (like Esc) lands o
   await page.keyboard.press('Enter');
   await expect(roll(page)).toHaveCount(0);
   expect((await sound(page)).song).toBe('stopped');
-  await expect(page.locator('#last-line')).toBeFocused();
+  await expect(page.locator('#self-record-title')).toBeFocused(); // v3: the record of the candidate comes first, then the last line
   await expect(page.locator('#last-line')).toHaveText('Intake 16 applications are now open.');
   // Again, ended with Esc.
   await page.getByRole('button', { name: 'Read Northgate Today again' }).click();
   await expect(roll(page)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(roll(page)).toHaveCount(0);
-  await expect(page.locator('#last-line')).toBeFocused();
+  await expect(page.locator('#self-record-title')).toBeFocused(); // v3: the record of the candidate comes first, then the last line
 });
 
 test('the order: the top story, this morning, Earlier: overnight with the passenger list as one line, then the advert', async ({ page }) => {
@@ -346,7 +346,7 @@ test('the bell keeps Breaking (unread) and its item opens the news, by keyboard'
   await expect(roll(page)).toBeVisible();
   await expect(page.locator('#bell-panel')).toBeHidden();
   await page.keyboard.press('Escape');
-  await expect(page.locator('#last-line')).toBeFocused();
+  await expect(page.locator('#self-record-title')).toBeFocused(); // v3: the record of the candidate comes first, then the last line
   // The bell's item still opens it afterwards, without recording anything new.
   await page.locator('#bell').click();
   await page.locator('#bell-panel').getByRole('button', { name: 'Northgate Today · Breaking' }).click();

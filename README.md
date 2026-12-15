@@ -32,15 +32,9 @@ The beats, exact wording and logic are in [`docs/opening-sequence.md`](docs/open
 
 Saves are local to the browser and origin under `aptitude-pending:v31`; older saves start fresh. With storage disabled, the tab remains playable but cannot retain progress after reload.
 
-## Northgate: the town edition (`/town/`)
+## Northgate: the town edition (retired)
 
-A second, full version of the game set in a small 2D town at night: you walk Northgate, talk to the people your answers affect, and use the same portal on your phone. Same story, same four endings, the same truth from your emergency contact. It is a separate page of the same build, so it deploys with the original.
-
-- Play: https://tomsteuten.github.io/Aptitude-Pending/town/ (after a merge to `main`); locally `npm run dev`, then http://127.0.0.1:5173/Aptitude-Pending/town/
-- Controls: arrows or WASD to walk, tap/click to walk somewhere, E or Enter to talk or use, P the phone, M places. *Where am I?* says where you are in words.
-- Spec, plan, progress and results: [`SPEC.md`](SPEC.md), [`PLAN.md`](PLAN.md), [`PROGRESS.md`](PROGRESS.md), [`TEST_RESULTS.md`](TEST_RESULTS.md). Wording: [`docs/town.md`](docs/town.md). Code: `town/src/`; tests: `tests/town/`.
-- Playtest switches: `?fresh`, `?t=act2|act3|act4|truth|morning`, with `&news=0-3`, `&rel=0-5`, `&chose=`, `&declined`, `&ending=`, `&ellery=confirmed`, `&own=confirmed`, `&name=`, `&contact=`.
-- Saves: `aptitude-pending-town-v1` in localStorage, separate from the original's.
+The 2D town version was retired in v3 ([`docs/v3.md`](docs/v3.md)); `/town/` forwards to the game. Its code, tests and docs are in git at commit `c0b1660`.
 
 ## Structure
 
@@ -89,4 +83,4 @@ The deployed site is https://tomsteuten.github.io/Aptitude-Pending/. For a local
 
 ## Northgate town edition
 
-[Play Northgate](https://tomsteuten.github.io/Aptitude-Pending/town/) · [Release and deployment notes](docs/town-release.md) · [Specification](SPEC.md) · [Test evidence](TEST_RESULTS.md). The town is a separate `/town/` entry point and save; the original portal's runtime remains unchanged.
+Retired in v3. See above.

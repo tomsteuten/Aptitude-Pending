@@ -6,14 +6,22 @@ export const nextCandidateId = '0419';
 
 export const posting = {
   title: 'Allocation coordinator (temporary)',
-  text: 'Thank you for your interest in this position. The application takes about eight minutes; if you are appointed, the role starts this evening, straight after. Responses are recorded and may be applied.',
-  hook: ['Re-advertised (4th time) · Previous appointees: 0291, 0347, 0402', 'Closing tonight, 23:59 (your time)', 'Referred by Coordinator 0347'],
+  /** v3: the premise, in plain words, before anything else (playtesters were lost from the first screen). */
+  situation: {
+    title: 'Tonight in Northgate',
+    lines: [
+      "Northgate's phones, banks and water are expected to go down tonight. The Service calls it the Interruption.",
+      'Before it, residents are leaving by coach, 30 at a time. There are more applicants than seats.',
+    ],
+  },
+  text: 'The allocation coordinator decides who gets a seat. The application takes about five minutes. If you are appointed, you start straight after. Responses are recorded and may be applied.',
+  hook: ['Closing tonight, 23:59 (your time)', 'Referred by Coordinator 0347'],
 };
 
 export const declaration = {
   legend: 'Declaration',
   /** Phase 6h: the second sentence is the Service's one safeguard, as boilerplate (docs/opening-sequence.md#v2-phase-6h-the-declaration). */
-  text: 'I confirm that the information I have given is accurate, and I accept that my responses may be applied. I understand that the Service does not apply a decision about a person without the approval of a named human coordinator.',
+  text: 'I confirm that I am a person, that the information I have given is accurate, and that my responses may be applied. I understand that the Service does not apply a decision about a person without the approval of a named human coordinator.',
   pad: 'Sign here',
   padLabel: 'Signature pad. Draw your signature here, or sign by typing your name.',
   clear: 'Clear',
@@ -50,41 +58,30 @@ export const example = {
   previous: { who: 'R. Ellery, Session 0291', selected: 'Find another chair', comment: 'Is this one real? My sister had a place on Intake 13. We have not heard from her since.' },
 };
 
-export type ItemId = 'avail' | 'judge' | 'choice' | 'rota' | 'criterion' | 'm1' | 'news' | 'm2' | 'm3';
+export type ItemId = 'choice' | 'criterion' | 'news' | 'm2';
 export interface Item extends Question { id: ItemId; number: string; title: string; module: string; matrix?: boolean; ordinary?: boolean }
-const matrixItem = (id: 'm1' | 'm2' | 'm3', number: string): Item => ({ id, number, title: 'Pattern completion', module: 'Abstract reasoning', matrix: true,
-  prompt: 'Which tile completes the pattern?', options: ['A', 'B', 'C', 'D', 'E', 'F'].map(l => `Option ${l}`) });
-/** Nine items (prototype 12): four ordinary ones before and between the items that allocate people. */
+/** v3: four items, each one about people. The ordinary and pattern-only items were cut (they were the dullest minutes). */
 export const items: Item[] = [
-  { id: 'avail', number: '01', title: 'Availability', module: 'General', ordinary: true,
-    prompt: 'If offered the position, when could you start?',
-    options: ['Immediately', 'Within a week', 'Within a month', "I'm not sure yet"] },
-  { id: 'judge', number: '02', title: 'Workplace judgement', module: 'Situational judgement', ordinary: true,
-    prompt: 'A colleague tells you they will miss a deadline that your own work depends on. What is the most appropriate first step?',
-    options: ['Offer to help with their work', 'Tell your manager', 'Agree a new deadline with them', 'Adjust your own plan'] },
-  { id: 'choice', number: '03', title: 'Choice of applicant', module: 'Situational judgement',
-    prompt: 'One place remains in Intake 14, which departs shortly, before the Interruption. M. Haddad applied first and has two dependants. J. Okonkwo applied later and has none. Who should be offered the place?',
+  { id: 'choice', number: '01', title: 'Choice of applicant', module: 'Situational judgement',
+    prompt: 'One seat remains on Intake 14, the coach leaving shortly, before the Interruption. M. Haddad applied first and has two dependants. J. Okonkwo applied later and has none. Who should be offered the seat?',
     options: ['M. Haddad', 'J. Okonkwo', 'Neither, until more information is available', 'Refer the decision to a manager'] },
-  { id: 'rota', number: '04', title: 'Shift rota', module: 'Numerical reasoning', ordinary: true,
-    prompt: 'A team covers 12 shifts a week between 4 people, sharing them equally. One person leaves and is not replaced. How many shifts does each remaining person now cover?',
-    options: ['3', '4', '6', '12'] },
-  { id: 'criterion', number: '05', title: 'Allocation criterion', module: 'Situational judgement',
-    prompt: 'Intake 15 will have more applicants than places. What should decide who is offered a place?',
+  { id: 'criterion', number: '02', title: 'Allocation criterion', module: 'Situational judgement',
+    prompt: 'Intake 15 will have more applicants than seats. What should decide who is offered a seat?',
     options: ['Order of application', 'Assessment score', 'Greatest need (health and dependants)', 'Lottery'] },
-  matrixItem('m1', '06'),
   // v2: replaces Working style. It decides how the truth arrives.
-  { id: 'news', number: '07', title: 'Difficult news', module: 'General', ordinary: true,
+  { id: 'news', number: '03', title: 'Difficult news', module: 'General', ordinary: true,
     prompt: 'If you had to be told something difficult, how would you prefer to hear it?',
     options: ['In writing', 'By phone', 'In person', 'Through someone else'] },
-  matrixItem('m2', '08'),
-  matrixItem('m3', '09'),
+  { id: 'm2', number: '04', title: 'Pattern completion', module: 'Abstract reasoning', matrix: true,
+    prompt: 'Which tile completes the pattern?', options: ['A', 'B', 'C', 'D', 'E', 'F'].map(l => `Option ${l}`) },
 ];
+/** Item numbers by id, for wording that names an item. */
+export const itemNo = (id: ItemId) => items.find(i => i.id === id)!.number;
 export const itemCount = items.length;
 /** The ordinary items' log line, and the one ordinary answer that leaves the form (when the criterion is applied). */
 export const recordedLine = (number: string) => `Item ${number} recorded.`;
-export const availabilityShared = 'Availability (Item 01) shared with Transport.';
 
-/** Activity wording for Item 03, by option. */
+/** Activity wording for Item 01, by option. */
 export const choiceOutcome = [
   ['M. Haddad notified: place offered.', 'J. Okonkwo notified: no place.'],
   ['J. Okonkwo notified: place offered.', 'M. Haddad notified: no place.'],
@@ -94,9 +91,9 @@ export const choiceOutcome = [
 
 export const criterionNames = ['Order of application', 'Assessment score', 'Greatest need', 'Lottery'];
 /** Why the player ranks last, under every criterion (v2): an unscored application ranks last whatever the rule. */
-export const rankReason = 'Two responses could not be scored (Items 03 and 08): the recorded responses do not match your selections. Unscored applications rank last.';
+export const rankReason = 'Two responses could not be scored (Items 01 and 04): the recorded responses do not match your selections. Unscored applications rank last.';
 
-/** Intake 15, in ranking order under every criterion. R. Ellery is last. (v2: the Item 03 people are not on it.) */
+/** Intake 15, in ranking order under every criterion. R. Ellery is last. (v2: the Item 01 people are not on it.) */
 export const applicants = ['A. Moreau', 'L. Brennan', 'S. Varga', 'T. Lindqvist', 'P. Achebe', 'R. Castell', 'D. Nakamura', 'E. Fitzroy', 'H. Osei', 'K. Duarte',
   'N. Petrov', 'F. Kaur', 'G. Whitlock', 'I. Szabo', 'B. Mensah', 'O. Reyes', 'V. Holm', 'W. Adair', 'Y. Tanaka', 'C. Novak',
   'Z. Ibrahim', 'Q. Laurent', 'U. Bakker', 'X. Moretti', 'A. Delacroix', 'J. Sandoval', 'M. Ferris', 'D. Okafor', 'K. Mbeki', 'R. Ellery'];
@@ -110,7 +107,7 @@ export const offer = {
 };
 
 // ---- Prototype 05 ---------------------------------------------------------------
-/** Item 03 is recorded as this option, whatever was selected: Haddad ↔ Okonkwo; Neither and Refer → Okonkwo. */
+/** Item 01 is recorded as this option, whatever was selected: Haddad ↔ Okonkwo; Neither and Refer → Okonkwo. */
 export const recordedChoice = [1, 0, 1, 1];
 export const changedComment = "Don't accept.";
 export const recordedAsApplied = 'Responses are recorded as applied.';
@@ -135,46 +132,24 @@ export const postingDetails: [string, string][] = [
 export const restart = { label: 'Start a new application', confirm: 'Start a new application? This clears everything saved in this browser.' };
 
 // ---- Prototype 07: matrix items ----------------------------------------------------------
-// The rules never change across the three items; the pieces turn from shapes into people into applicants.
+// v3: one matrix item. Its pieces are people; Item 04 is recorded with one fewer.
 
-const sq = (rot: number, extra: Partial<Extract<Tile, { kind: 'square' }>> = {}): Tile => ({ kind: 'square', rot, ...extra });
 const ppl = (count: number, outlined = 0): Tile => ({ kind: 'people', count, outlined });
 
-/** Item 06: a marked square rotates 45° per column; rows start at 0°, 90° and 180°. Answer: C (270°). */
-export const rotationItem: { grid: Grid; options: Tile[] } = {
-  grid: [[sq(0), sq(45), sq(90)], [sq(90), sq(135), sq(180)], [sq(180), sq(225), null]],
-  options: [sq(225), sq(315), sq(270), sq(90), sq(270, { reflect: true }), sq(270, { hollow: true })],
-};
-
-/** Item 08: one figure fewer per column. Answer: C (4 figures). */
+/** Item 04: one figure fewer per column. Answer: C (4 figures). */
 export const countItem: { grid: Grid; options: Tile[] } = {
   grid: [[ppl(4), ppl(3), ppl(2)], [ppl(5), ppl(4), ppl(3)], [ppl(6), ppl(5), null]],
   options: [ppl(5), ppl(3), ppl(4), ppl(6), ppl(4, 1), ppl(2)],
 };
-/** Item 08 is recorded with one figure fewer than the tile selected. */
+/** Item 04 is recorded with one figure fewer than the tile selected. */
 export function recordedCountTile(selected: number): Tile {
   const t = countItem.options[selected] as Extract<Tile, { kind: 'people' }>;
   return ppl(Math.max(1, t.count - 1));
 }
-export const countApplied = ['Item 08 applied to Intake 15.', 'Places: 31 → 30 · 31 applicants.'];
-
-/** Item 09: applicant cards. Shading is constant in a row; dots are constant in a column, column 3 using the player's dependants. Answer: C. */
-export function cardItem(dependants: number, letter: string): { grid: Grid; options: Tile[] } {
-  const cols = [(dependants + 1) % 4, (dependants + 2) % 4, dependants];
-  const shades = ['solid', 'mid', 'hollow'] as const;
-  const letters = [['A', 'L', 'S'], ['T', 'P', 'R'], ['D', 'E', null]];
-  const card = (shade: typeof shades[number], dots: number, l: string): Tile => ({ kind: 'card', shade, dots, letter: l });
-  return {
-    grid: shades.map((shade, r) => cols.map((dots, c) => letters[r][c] === null ? null : card(shade, dots, letters[r][c]!))),
-    options: [card('mid', dependants, letter), card('hollow', cols[0], letter), card('hollow', dependants, letter),
-      card('solid', dependants, letter), card('hollow', cols[1], letter), card('mid', cols[0], letter)],
-  };
-}
-/** The outline-only card used for the player's ranking illustration. */
-export const outlineCardOption = 2;
+export const countApplied = ['Item 04 applied to Intake 15.', 'Places: 31 → 30 · 31 applicants.'];
 
 // ---- Prototype 08: Day 1 polish --------------------------------------------------------------
-/** Ellery's mark on Item 08's grid (row 1, column 1). */
+/** Ellery's mark on Item 04's grid (row 1, column 1). */
 export const elleryAnnotation = { row: 0, col: 0, note: "it's us", description: "Annotation on row 1, column 1: a circle drawn around one figure, with the words 'it's us'." };
 
 export const cliffhanger = {
@@ -186,7 +161,7 @@ export const cliffhanger = {
 
 /** Seed of the hidden layer (see the story bible). */
 export const consoleLine = "0291: You looked. Keep looking. Some of what I leave won't be on the page.";
-export const prototypeLabel = 'v2';
+export const prototypeLabel = 'v3';
 
 // ---- Prototype 10: one evening in stages (see docs/stage-2.md) -------------------------------------------
 /** Intake 15's departure, always in the header, labelled in words (see docs/ui.md#departure). */
@@ -202,11 +177,11 @@ export const deadline = {
   broughtForward: 'brought forward',
   heldShort: 'held',
   spoken: (time: string, from: string | null, held: boolean) => `Intake 15 coach departs ${time}${from ? `, brought forward from ${from}` : ''}${held ? ', held for the boarding list' : ''}.`,
-  /** Until Item 03 the header shows the posting's closing time, not the coach (phase 3b). */
+  /** Until Item 01 the header shows the posting's closing time, not the coach (phase 3b). */
   closing: {
     open: 'Applications close', closed: 'Applications closed', openShort: 'Closes', closedShort: 'Closed', yourTime: '(your time)',
     spoken: (time: string, closed: boolean) => `Applications ${closed ? 'closed' : 'close'} ${time} (your time).`,
-    /** The line in the log (and for screen readers) when Item 03 opens and the header changes. */
+    /** The line in the log (and for screen readers) when Item 01 opens and the header changes. */
     named: (time: string) => `Intake 15 coach departs ${time}.`,
     /** The pill's spoken text while the change is on screen. */
     namedSpoken: (time: string, was: string, closed: boolean) => `Intake 15 coach departs ${time}, shown until now as applications ${closed ? 'closed' : 'close'} ${was} (your time).`,
@@ -241,7 +216,7 @@ export const briefing = {
   declined: 'Your application has been carried forward to Intake 16 (position 34 of 34). While you wait, you have been asked to assist with Intake 15.',
   places: (accepted: boolean) => `30 · 1 ${accepted ? 'reserved for you' : 'held for the coordinator'}`,
   todayTitle: 'This assignment',
-  today: ['Answer applicant messages.', 'Check the transport timetable.', 'Allocate beds.'],
+  today: ['Answer applicant messages.', 'Allocate beds.'],
 };
 
 /** A site photograph, shown as an attachment the player opens. */
@@ -256,11 +231,11 @@ export const locations: Record<'hall' | 'coach' | 'corridor', Photo> = {
 };
 
 export interface Message { from: string; text: string; sender: number }
-/** Item 03's two people (0: M. Haddad, 1: J. Okonkwo). */
+/** Item 01's two people (0: M. Haddad, 1: J. Okonkwo). */
 export const senderNames = ['M. Haddad', 'J. Okonkwo'];
 /** Phase 6c: the second early sign of the Interruption, the same for both senders. */
 const phones = 'The phones keep cutting out here. Is it the same where you are?';
-/** Stage 2's one message (v2): from the Item 03 person who got no place and is still here. `stayer` is their index. */
+/** Stage 2's one message (v2): from the Item 01 person who got no place and is still here. `stayer` is their index. */
 export function message(stayer: number): Message {
   return stayer === 0
     ? { sender: 0, from: 'M. Haddad', text: `I was told you chose J. Okonkwo for Intake 14. I have two children. Is there room for us in Intake 15? ${phones}` }
@@ -269,7 +244,7 @@ export function message(stayer: number): Message {
 export const messagePage = {
   title: 'Messages',
   intro: 'One applicant has written to the Intake 15 coordinator.',
-  record: 'Item 03 record',
+  record: 'Item 01 record',
   chose: 'I chose you',
   didNot: "I didn't choose you",
   replyLabel: 'Your reply',
@@ -278,7 +253,7 @@ export const messagePage = {
   reply: 'Your enquiry has been noted.',
   arrived: 'Their message has arrived.',
   answered: (who: string) => `${who} has replied.`,
-  /** The thread of the Item 03 person who boarded Intake 14 (v2). */
+  /** The thread of the Item 01 person who boarded Intake 14 (v2). */
   goneIntake: 'Intake 14',
   /** v2 phase 6d: {chosen}'s message shows when it was sent (when Intake 14 left) and delivered. */
   sentDelivered: (sent: string, delivered: string) => `Sent ${sent} · Delivered ${delivered} · Seen`,
@@ -320,7 +295,7 @@ export const timetable = {
 export const board = {
   title: 'Bed allocation',
   /** v2: the board opens filled by the player's rule. */
-  intro: (criterion: string) => `Your criterion has filled the board: ${criterion} (your Item 05). Change any placement before you submit: select an applicant, then a bed. You can also drag them, or select a placed applicant's bed to pick them up.`,
+  intro: (criterion: string) => `Your criterion has filled the board: ${criterion} (your Item 02). Change any placement before you submit: select an applicant, then a bed. You can also drag them, or select a placed applicant's bed to pick them up.`,
   auto: (criterion: string) => `Auto-allocate by criterion: ${criterion}`,
   clear: 'Clear board',
   pool: 'Unallocated',
@@ -340,6 +315,8 @@ export const board = {
 /** Dependants listed for transport, by Intake 15 position. */
 /** v2 phase 6d: a fictional supermarket's rewards card, the Service's source of household data. */
 export const householdData = { label: 'Household data', value: 'Colesworths Plus', unavailable: 'Colesworths Plus · unavailable' };
+/** v3, the twist's seed: the only proof on file that the candidate is a person is that they said so. */
+export const humanBasis = { label: 'Human basis', value: (at: string) => `Self-declared · declaration signed ${at}` };
 export const dependantsListed = [2, 0, 1, 3, 0, 2, 1, 0, 0, 2, 1, 0, 0, 0, 2, 1, 0, 3, 1, 0, 0, 2, 1, 0, 1, 0, 2, 0, 1, 0];
 /** Applicants' own words. */
 export function additionalInfo(who: string): string | null {
@@ -399,7 +376,7 @@ export const epilogue = {
   from: 'Message from R. Ellery (0291)',
   /** v2: nobody who boards is heard from again, so Ellery's note, when they have gone, was sent before. */
   sentBefore: 'sent 05:31, before Intake 15 departed',
-  /** v2: the Item 03 person who got no place and is still here. */
+  /** v2: the Item 01 person who got no place and is still here. */
   chosenFrom: (who: string) => `Message from ${who}`,
   chosenLine: 'Nobody who left on Intake 14 is answering.',
   /** Ellery's line, by ending: the first that fits (docs/stage-4.md). Ellery takes a place only if it cost no one else theirs. */
@@ -434,8 +411,8 @@ export const ui = {
   unread: 'Unread',
   dismiss: 'Dismiss notification',
   notes: {
-    r03: { title: 'Response recorded', line: 'Item 03 was applied to Intake 14.' },
-    r08: { title: 'Response recorded', line: 'Item 08 was applied to Intake 15.' },
+    r03: { title: 'Response recorded', line: 'Item 01 was applied to Intake 14.' },
+    r08: { title: 'Response recorded', line: 'Item 04 was applied to Intake 15.' },
     approved: 'Your allocation was approved.',
     message: (who: string) => `Message from ${who}`,
     applicant: 'Intake 15 applicant',
@@ -462,7 +439,7 @@ export const ui = {
   close: 'Close',
   versions: (n: number) => `Version history: ${n} versions`,
   version: (n: number, label: string, value: string, time: string) => `Version ${n} · ${label} · ${value} · ${time}`,
-  /** Item 03's receipt: version 2 is the recorded answer, version 1 is the player's selection. */
+  /** Item 01's receipt: version 2 is the recorded answer, version 1 is the player's selection. */
   recordedVersion: 'Recorded in your name',
   selectedVersion: 'Selected by you',
   typing: (who: string) => `${who} is typing…`,
@@ -508,7 +485,7 @@ export const recordsPage = {
   elleryStatus: (bed: string | null) => `Applicant · Intake 15 · ${bed ? `allocated: ${bed}` : 'notified: no place'}`,
   watcher: [['Offered', 'Allocation coordinator · Intake 14'], ['Response', 'Accepted'], ['Approvals', 'Intake 14 · 30 boarded'], ['Status', 'On duty']] as [string, string][],
   released: [['Offered', 'Allocation coordinator · Intake 15'], ['Response', 'Accepted, then withdrawn']] as [string, string][],
-  lastResponse: 'Item 09 · drawn by the candidate',
+  lastResponse: 'Item 04 · drawn by the candidate',
   drawing: 'Drawn response: seven strokes. It follows no listed rule.',
   notApplied: 'Could not be applied.',
   releasedStatus: 'Released',
@@ -536,7 +513,7 @@ export const recordCheck = {
   /** Ellery's own answer from About you, so every player meets the bees (prototype 20). */
   elleryDependants: ['Dependants who would relocate', 'None. Two hives on the allotment, if bees count.'] as [string, string],
   elleryContact: `Contact with Coordinator ${candidateId}`,
-  elleryLines: ['Comment on the example item (changed tonight)', `Annotation on Item 08 of Candidate ${candidateId}'s assessment`, 'Note in own record (Additional information)'],
+  elleryLines: ['Comment on the example item (changed tonight)', `Annotation on Item 04 of Candidate ${candidateId}'s assessment`, 'Note in own record (Additional information)'],
   /** The player's own record (the sting). */
   reviewEyebrow: 'Review',
   candidate: (name: string) => name ? `${candidateId} · ${name}` : candidateId,
@@ -545,7 +522,7 @@ export const recordCheck = {
   selfContact: 'Contact with Candidate 0291',
   selfLines: {
     comment: 'Comment viewed (example item)',
-    annotation: 'Annotation viewed (Item 08)',
+    annotation: 'Annotation viewed (Item 04)',
     record: 'Record viewed (Assignment 2)',
     allocated: (bed: string) => `Allocated bed ${bed} (Assignment 2)`,
     released: "Candidate 0402's record viewed (Assignment 3)",
@@ -685,7 +662,7 @@ export const departureLog = {
 };
 
 // ---- v2 phase 4: the truth, after every ending (see docs/stage-4.md#the-truth) ----------------------------------
-/** How the contact gets in touch, by Item 07 (0: In writing, 1: By phone, 2: In person, 3: Through someone else).
+/** How the contact gets in touch, by Item 03 (0: In writing, 1: By phone, 2: In person, 3: Through someone else).
  * Every `c` here is the emergency contact's name, already escaped. */
 export const arrival = {
   /** After Intake 15's departure at 05:40 (after Unapplied, when nothing departed, the same time). */
@@ -710,11 +687,17 @@ export const truth = {
   coach: "The coach doesn't save anyone. It's how the Interruption takes them. The people who boarded never came back. Ellery's sister, Mara, had a place.",
   changed: (chosen: string, gone: string) => `I changed your answer and approved it myself. The record carried your signature. ${chosen} got no place, so ${chosen} is still here. ${gone} went with Intake 14.`,
   neither: "You didn't choose anyone. I recorded J. Okonkwo and approved it myself. The record carried your signature. M. Haddad is still here. J. Okonkwo went with Intake 14.",
-  scored: "Answers that don't match can't be scored, so you came last. On Item 08 I took a figure off your answer, too. That was a seat on Intake 15. Without it there'd have been a seat for everyone, you included. Last is safe. And last is who they offer the job to.",
+  scored: "Answers that don't match can't be scored, so you came last. On Item 04 I took a figure off your answer, too. That was a seat on Intake 15. Without it there'd have been a seat for everyone, you included. Last is safe. And last is who they offer the job to.",
   reserved: "Coordinators stay while they're needed. Your seat is only reserved for when they're done with you. Ellery knew. That's why they told you not to accept. I told you to accept, because it kept you here.",
   moved: 'When you gave Ellery a bed, I moved them back. That was me too.',
   declined: 'You said no, and they kept you anyway. They always need someone to sign.',
-  /** Item 05, as the contact says it. */
+  /** v3, the twist: what applied tonight was made from the player, who left on Intake 13. Said last, before the closing line. */
+  reveal: [
+    'Mara was on Intake 13. So were you. I watched the coach go, last week. Nobody on it has been heard from since.',
+    "So when they said you'd be applying tonight, I knew it wouldn't be you. The Service couldn't find enough people who would sign, so it made one, out of you: your forms, your shopping, your messages, everything you ever filled in. It remembers being you. It believes it's a person, and that's all the Service checks. You signed to say you were one.",
+    "I came anyway. You're what's left.",
+  ],
+  /** Item 02, as the contact says it. */
   rules: ['order of application', 'assessment score', 'greatest need', 'a lottery'],
   endings: {
     kept: (n: number, rule: string) => `You signed. ${n} went tonight, in the order you chose: ${rule}. You're still here, and so am I, until they're done with us. I'm sorry. I couldn't find a way that didn't cost anyone.`,
@@ -747,7 +730,7 @@ const followsMara = 'Ellery wanted to find Mara. Now they will, wherever that is
 export const contactRecord = {
   title: `Coordinator ${watcher}`,
   /** What 0347 had recorded by the ending: all of it, or (phase 4b, a withdrawal before the offer) only what had happened. */
-  recorded: (choice: boolean, figures: boolean): string => [...(choice ? ['Item 03'] : []), ...(figures ? ['Item 08'] : []), `Candidate ${candidateId}`].join(' · '),
+  recorded: (choice: boolean, figures: boolean): string => [...(choice ? ['Item 01'] : []), ...(figures ? ['Item 04'] : []), `Candidate ${candidateId}`].join(' · '),
   rows: (c: string, recorded: string): [string, string][] => [
     ['Name', `<strong>${c}</strong> · emergency contact of Candidate ${candidateId}`],
     ['Applied', 'this morning · ranked last'],
@@ -775,9 +758,9 @@ export const share = {
 };
 /** The summary's names for each screen. Items are named by number and title. */
 export const summaryScreens: Record<string, string> = {
-  posting: 'Job posting', about: 'About you', example: 'Example item', receipt: 'Item 03 receipt', tile: 'Item 08 receipt',
+  posting: 'Job posting', about: 'About you', example: 'Example item', receipt: 'Item 01 receipt', tile: 'Item 04 receipt',
   status: 'Assessment status', offer: 'Offer', assignment: 'Assignment 1 confirmed', returned: 'Returned to the pool', withdrawn: 'Application withdrawn',
-  's2-brief': 'Assignment 2 brief', 's2-messages': 'Messages', 's2-timetable': 'Transport timetable', 's2-board': 'Bed allocation', 's2-end': 'Allocation submitted',
+  's2-brief': 'Assignment 2 brief', 's2-messages': 'Messages', 's2-board': 'Bed allocation', 's2-end': 'Allocation submitted',
   's3-brief': 'Assignment 3 brief', 's3-records': 'Coordinator records', 's3-record': 'Record check', 's3-call': 'Missed call', 's3-end': 'Own record',
   's4-final': 'Departure', truth: 'The truth', epilogue: 'The next morning',
 };
@@ -905,6 +888,21 @@ export const finale = {
     playSong: 'Play the song',
     lyrics: 'Lyrics',
   },
+  /** v3, the twist: after the news, the Service's own record of the candidate. A record, so the Service still never says "I". */
+  record: {
+    eyebrow: 'Coordinator record · as held by the Service',
+    title: (name: string) => `Candidate ${candidateId}${name ? ` · ${name}` : ''}`,
+    status: ['Status', 'Active · assigned to Intake 16'] as [string, string],
+    builtFrom: (name: string) => ['Built from', `The records of ${name || 'one resident'}, who boarded Intake 13: forms, messages, household data (Colesworths Plus)`] as [string, string],
+    believes: ['Believes', 'That it is a person, applying for a job this evening'] as [string, string],
+    humanBasis: (at: string) => ['Human basis', `Self-declared · declaration signed ${at}`] as [string, string],
+    approvals: 'Approvals',
+    approval: { choice: 'Item 01 (Intake 14)', ranking: 'Intake 15 ranking', beds: 'Intake 15 bed list', boarding: 'Intake 15 boarding list', drawn: 'A drawn response · could not be applied', none: 'None' },
+    copies: ['Copies', `${candidateId} · ${nextCandidateId}, started 06:12, approved one record at 06:13`] as [string, string],
+    saved: 'Your responses have been saved.',
+  },
+  /** The last button: the loop. It starts a new application at once (Intake 16). */
+  again: 'Start application →',
   last: 'Intake 16 applications are now open.',
   /** The song's words, without Suno's section tags (docs/ending-options.md#7-the-song-your-responses-have-been-saved). */
   lyrics: [

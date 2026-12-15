@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 // Stage 3, the night shift (prototype 17: the audit and pre-departure checks merged), and the epilogue that follows it.
 // Wording in docs/stage-3.md.
-const key = 'aptitude-pending:v36';
+const key = 'aptitude-pending:v37';
 const feed = (page: Page) => page.locator('#feed');
 const departure = (page: Page) => page.locator('#dep-board');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -68,7 +68,6 @@ test('the end of Stage 2 offers Assignment 3, the night shift, which begins stra
   await page.goto('/?t=stage2');
   await page.getByRole('button', { name: 'Begin' }).click();
   await pastMessages(page);
-  await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await page.getByRole('button', { name: 'Submit allocation' }).click();
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await expect(page.locator('#dep-card')).toBeVisible(); // the departure card, with what follows (phase 6: no Continue)
@@ -165,7 +164,7 @@ test("the record check: Ellery's record lists what the player saw; confirming is
   await toCheck(page);
   const ellery = page.getByRole('article', { name: 'Candidate 0291 · R. Ellery' });
   await expect(ellery).toContainText('Applicant · Intake 15 · notified: no place');
-  await expect(ellery.locator('.contact li')).toHaveText(['Comment on the example item (changed tonight)', "Annotation on Item 08 of Candidate 0418's assessment", 'Note in own record (Additional information)']);
+  await expect(ellery.locator('.contact li')).toHaveText(['Comment on the example item (changed tonight)', "Annotation on Item 04 of Candidate 0418's assessment", 'Note in own record (Additional information)']);
   // Every player who reaches the check meets Ellery's bees, in Ellery's own words (prototype 20).
   await expect(ellery).toContainText('Dependants who would relocate');
   await expect(ellery.locator('.additional')).toHaveText('“None. Two hives on the allotment, if bees count.”');
@@ -260,7 +259,7 @@ test("the sting: the player's own record, the reservation struck through; then 0
   const own = page.getByRole('article', { name: 'Candidate 0418' });
   await expect(own.locator('del')).toHaveText('Reserved · Intake 15 (coordinator)');
   await expect(own.locator('.recorded-value')).toHaveText('Under review');
-  await expect(own.locator('.contact li')).toHaveText(['Comment viewed (example item)', 'Annotation viewed (Item 08)', 'Voicemail received 19:30']);
+  await expect(own.locator('.contact li')).toHaveText(['Comment viewed (example item)', 'Annotation viewed (Item 04)', 'Voicemail received 19:30']);
   // Confirming Ellery's record is the basis for reviewing the player's own.
   await expect(own).toContainText("Candidate 0291's record · confirmed accurate by Coordinator 0418 · 19:30");
   await expect(own.locator('.sign-tag')).toHaveCount(0);
@@ -309,7 +308,7 @@ test("without a confirmation the basis is the voicemail; the contact list follow
   await page.locator('audio').evaluate((a: HTMLAudioElement) => a.dispatchEvent(new Event('play')));
   await next(page).click();
   const own = page.getByRole('article', { name: 'Candidate 0418' });
-  await expect(own.locator('.contact li')).toHaveText(['Comment viewed (example item)', 'Annotation viewed (Item 08)', "Candidate 0402's record viewed (Assignment 3)", 'Voicemail received 19:30 · played']);
+  await expect(own.locator('.contact li')).toHaveText(['Comment viewed (example item)', 'Annotation viewed (Item 04)', "Candidate 0402's record viewed (Assignment 3)", 'Voicemail received 19:30 · played']);
   await expect(own).toContainText('Voicemail from Candidate 0291 · received 19:30');
   await page.getByRole('button', { name: 'Do not confirm' }).click();
   await expect(page.locator('#checked')).toHaveText('Not confirmed · 19:30. The record stands as it is.');
@@ -374,7 +373,6 @@ test('approving Stage 2 is not an ending', async ({ page }) => {
   await page.goto('/?t=stage2');
   await page.getByRole('button', { name: 'Begin' }).click();
   await pastMessages(page);
-  await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await page.getByRole('button', { name: 'Submit allocation' }).click();
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await away(page, 13 * 3600_000);
@@ -501,7 +499,7 @@ test('Stage 3 playthrough screenshots, desktop and phone', async ({ browser }) =
 
 // ---- Consistency -------------------------------------------------------------------------------------------
 
-test("Intake 14's departure is one fixed time on the timetable; 0347's record and message no longer say 0347 left with it", async ({ page }) => {
+test("0347's record and message no longer say 0347 left with Intake 14", async ({ page }) => {
   await page.clock.install({ time: evening(20, 0) });
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
@@ -516,10 +514,10 @@ test("Intake 14's departure is one fixed time on the timetable; 0347's record an
   await page.getByRole('radio', { name: 'Find another chair' }).check();
   await page.getByRole('button', { name: 'Begin items' }).click();
   const answer = async (option: string) => { await page.getByRole('radio', { name: option, exact: true }).check(); await page.getByRole('button', { name: 'Submit response' }).click(); };
-  await answer('Immediately'); await answer('Tell your manager'); await answer('M. Haddad');
+  await answer('M. Haddad');
   await page.getByRole('button', { name: 'Continue' }).click();
-  await answer('4'); await answer('Order of application');
-  for (const id of ['m1', 'news', 'm2', 'm3']) {
+  await answer('Order of application');
+  for (const id of ['news', 'm2']) {
     if (id === 'news') { await answer('In writing'); continue; }
     await page.getByRole('radio', { name: /^Option C:/ }).check();
     await page.getByRole('button', { name: 'Submit response' }).click();
@@ -532,19 +530,12 @@ test("Intake 14's departure is one fixed time on the timetable; 0347's record an
   await page.getByRole('button', { name: 'Begin' }).click();
   await page.getByRole('button', { name: 'Continue' }).click(); // both messages arrive
   await page.getByRole('button', { name: 'Continue' }).click();
-  const row = (await page.getByRole('row', { name: /^Intake 14/ }).textContent())!;
-  const time = /Today, (\d{2}:\d{2})/.exec(row)![1];
-  await page.clock.runFor(10 * 60_000); // later, the same time
-  await page.reload();
-  await expect(page.getByRole('row', { name: /^Intake 14/ })).toContainText(`Today, ${time}`);
-  await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await page.getByRole('button', { name: 'Submit allocation' }).click();
   await page.getByRole('button', { name: 'Approve allocation' }).click();
   await page.getByRole('button', { name: 'Begin Assignment 3' }).click();
   await page.getByRole('button', { name: 'Begin' }).click();
   await record(page, '0347').getByRole('button', { name: 'Open record' }).click();
   await expect(record(page, '0347')).toContainText('Intake 14 · 30 boarded');
-  await expect(record(page, '0347')).not.toContainText(time);
   await page.getByRole('button', { name: 'Continue to record check' }).click();
   await page.getByRole('button', { name: 'Do not confirm' }).click();
   await next(page).click();

@@ -2,10 +2,10 @@
 import { details, aboutQuestions, contactMax, example, items, recordedChoice, bedCount, applicants, elleryIndex, type ItemId } from './content';
 import { validSignature, type Signature } from './signature';
 
-export const saveVersion = 36;
-export const storageKey = 'aptitude-pending:v36';
-export const stage1Screens = ['posting', 'about', 'example', 'avail', 'judge', 'choice', 'receipt', 'rota', 'criterion', 'm1', 'news', 'm2', 'tile', 'm3', 'status', 'offer', 'assignment', 'returned', 'withdrawn'] as const;
-export const stage2Screens = ['s2-brief', 's2-messages', 's2-timetable', 's2-board', 's2-end'] as const;
+export const saveVersion = 37;
+export const storageKey = 'aptitude-pending:v37';
+export const stage1Screens = ['posting', 'about', 'example', 'choice', 'receipt', 'criterion', 'news', 'm2', 'tile', 'status', 'offer', 'assignment', 'returned', 'withdrawn'] as const;
+export const stage2Screens = ['s2-brief', 's2-messages', 's2-board', 's2-end'] as const;
 export const stage3Screens = ['s3-brief', 's3-records', 's3-record', 's3-call', 's3-end'] as const;
 export const stage4Screens = ['s4-final'] as const;
 export const truthScreens = ['truth'] as const;
@@ -33,7 +33,7 @@ export const unappliedDelay = 2000;
 export const sharpWithin = 45 * 60_000, sharpMin = 30 * 60_000;
 /** Stage 3's coordinator records: 0291, 0347, 0402. */
 export const recordCount = 3, releasedRecord = 2;
-/** Item 03's two people (0: M. Haddad, 1: J. Okonkwo). In Stage 2 only the one still here writes (v2). */
+/** Item 01's two people (0: M. Haddad, 1: J. Okonkwo). In Stage 2 only the one still here writes (v2). */
 export const senders = 2;
 /** Coordinator 0347 moves R. Ellery back to Unallocated this long after the player puts Ellery in a bed. */
 export const moveDelay = 4000;
@@ -70,7 +70,7 @@ export type Event =
   // Prototype 11: the interface.
   /** An applicant's message appeared on screen (and was seen). */
   | { type: 'delivered'; at: number; from: number }
-  /** v2 phase 6d: the player pressed Try again on the undelivered Item 03 thread; `to`: who it was for (the Intake 14 person). */
+  /** v2 phase 6d: the player pressed Try again on the undelivered Item 01 thread; `to`: who it was for (the Intake 14 person). */
   | { type: 'retried'; at: number; to: number }
   /** The player put R. Ellery in a bed. Only Ellery's placements are recorded. */
   | { type: 'placed'; at: number; applicant: number; bed: number }
@@ -101,7 +101,7 @@ export type Notice = { kind: 'changed'; item: ItemId } | { kind: 'considered'; i
   | { kind: 'away'; duration: number; moved: [number, number] | null };
 
 export interface State {
-  version: 36;
+  version: 37;
   screen: Screen;
   name: string;
   /** The emergency contact's first name, as typed on About you (v2). */
@@ -136,7 +136,7 @@ export interface State {
 export const maxVisits = 400;
 
 export const initial = (now: number): State => ({
-  version: 36, screen: 'posting', name: '', contact: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], noticed: [], response: null, events: [], visits: [['posting', now]],
+  version: 37, screen: 'posting', name: '', contact: '', signature: null, nameDrafts: [], commentChanged: false, epilogueFrom: null, about: {}, exampleAnswer: null, answers: {}, enteredAt: now, hiddenAt: null, notice: null, resumeScreen: null, board: [], read: [], played: [], noticed: [], response: null, events: [], visits: [['posting', now]],
 });
 
 export type Action =
@@ -168,8 +168,8 @@ export type Action =
 const find = <T extends Event['type']>(s: State, type: T) => s.events.find(e => e.type === type) as Extract<Event, { type: T }> | undefined;
 export const startedAt = (s: State) => find(s, 'started')?.at ?? null;
 export const applied = (s: State, item: ItemId) => s.events.find((e): e is Extract<Event, { type: 'applied' }> => e.type === 'applied' && e.item === item);
-/** Item 03 has opened (Item 02 is answered): the header stops showing the closing time and shows the coach. Nothing is stored for it. */
-export const coachNamed = (s: State) => !!applied(s, 'judge');
+/** Item 01 has opened (the example is done): the header stops showing the closing time and shows the coach. Nothing is stored for it. */
+export const coachNamed = (s: State) => s.events.some(e => e.type === 'example');
 export const criterion = (s: State) => applied(s, 'criterion')?.value ?? null;
 export const confirmed = (s: State) => !!find(s, 'confirmed');
 export const offerOutcome = (s: State) => find(s, 'offer')?.accepted ?? null;
@@ -203,11 +203,11 @@ const findNow = <T extends Event['type']>(s: State, type: T) => stageEvents(s).f
 export const stageStartedAt = (s: State) => findNow(s, 'stage')?.at ?? null;
 export const submitted = (s: State) => findNow(s, 'submitted');
 export const approved = (s: State) => !!findNow(s, 'approved');
-/** This attempt's replies (from the Item 03 person still here). */
+/** This attempt's replies (from the Item 01 person still here). */
 export const replies = (s: State) => stageEvents(s).filter((e): e is Extract<Event, { type: 'replied' }> => e.type === 'replied');
 /** Who was recorded as given the Intake 14 place in Stage 1 (0: M. Haddad, 1: J. Okonkwo). */
 export const intake14Placed = (s: State) => applied(s, 'choice')?.value ?? 1;
-/** The Item 03 person who got no place and is still here: the one the player chose (M. Haddad after Neither or Refer). They write in Stage 2. */
+/** The Item 01 person who got no place and is still here: the one the player chose (M. Haddad after Neither or Refer). They write in Stage 2. */
 export const stayer = (s: State) => 1 - intake14Placed(s);
 /** The criterion's allocation: C-01 to C-29 in ranking order, which leaves R. Ellery over. */
 export const autoBoard = (): number[] => applicants.map((_, i) => i).filter(i => i !== elleryIndex).slice(0, bedCount);
@@ -273,9 +273,9 @@ export const maxRetries = 100;
 /** Ellery's voicemail was left this long before it arrived, or when this Assignment 3 began, whichever is later. */
 export const voicemailLeftGap = 42 * 60_000;
 export const voicemailLeftAt = (s: State) => { const at = voicemailAt(s); return at === null ? null : Math.max(at - voicemailLeftGap, Math.min(at, stageStartedAt(s) ?? at)); };
-/** Intake 14 left a few minutes after Item 03 was applied to it, while the player was still applying. */
+/** Intake 14 left a few minutes after Item 01 was applied to it, while the player was still applying. */
 const intake14Gap = 4 * 60_000;
-/** One fixed time: 4 minutes after Item 03, or when Assignment 2 first began if that was sooner. */
+/** One fixed time: 4 minutes after Item 01, or when Assignment 2 first began if that was sooner. */
 export const intake14DepartedAt = (s: State, now: number) => Math.min((applied(s, 'choice')?.at ?? now) + intake14Gap, s.events.find(e => e.type === 'stage')?.at ?? now);
 /** 0347's message arrives when the player continues past Stage 3's last departure card (v2: its time is when it arrives). */
 export const watcherArrivedAt = (s: State) => s.events.find(e => e.type === 'departure-noted' && e.stage === 3)?.at ?? null;
@@ -337,7 +337,7 @@ const noticeOnce = (s: State, n: Notice | null): Pick<State, 'notice' | 'noticed
 /** Coordinators online: 3 during Stage 1, 2 from Assignment 2, 1 (the player) once its allocation is approved. */
 export const onlineCount = (s: State) => afterEnding(s) || approved(s) || currentStage(s) >= 3 ? 1 : onStage2(s) ? 2 : 3;
 const emptyBoard = () => Array<number | null>(bedCount).fill(null);
-const stage2Next: Partial<Record<Screen, Screen>> = { 's2-brief': 's2-messages', 's2-messages': 's2-timetable', 's2-timetable': 's2-board' };
+const stage2Next: Partial<Record<Screen, Screen>> = { 's2-brief': 's2-messages', 's2-messages': 's2-board' };
 const stage3Next: Partial<Record<Screen, Screen>> = { 's3-brief': 's3-records', 's3-records': 's3-record', 's3-record': 's3-call', 's3-call': 's3-end' };
 
 // ---- The deadline: Intake 15's departure, a local clock time that only moves earlier --------------------
@@ -400,8 +400,8 @@ export function epilogueSeen(s: State): boolean {
   return end !== null && s.events.some(e => e.type === 'epilogue' && e.at >= end);
 }
 // ---- The truth (v2 phase 4) ------------------------------------------------------------------------------
-/** How the player chose to hear difficult news (Item 07): 0 In writing, 1 By phone, 2 In person, 3 Through someone else.
- * Before Item 07 has been answered (a withdrawal early in the application) the contact chooses: In person (phase 4b). */
+/** How the player chose to hear difficult news (Item 03): 0 In writing, 1 By phone, 2 In person, 3 Through someone else.
+ * Before Item 03 has been answered (a withdrawal early in the application) the contact chooses: In person (phase 4b). */
 export const newsMethod = (s: State) => applied(s, 'news')?.selected ?? 2;
 /** The contact gets in touch after every ending once About you has been submitted (phase 4b: a withdrawal before the offer
  * too, with the short truth), and, after Unapplied, once its result is shown. */
@@ -424,12 +424,12 @@ export const noticeAt = (end: number) => departedAt(end) + 120 * 60_000;
 export const contactVoicemailAt = (end: number) => departedAt(end) + 132 * 60_000;
 /** The arrival's time: 05:52, after Intake 15's departure at 05:40. */
 export const arrivalAt = (end: number) => departedAt(end) + 12 * 60_000;
-/** Item 03 as the player selected it: 0 M. Haddad, 1 J. Okonkwo, 2 Neither, 3 Refer. */
+/** Item 01 as the player selected it: 0 M. Haddad, 1 J. Okonkwo, 2 Neither, 3 Refer. */
 export const choiceSelected = (s: State) => applied(s, 'choice')?.selected ?? null;
 /** 0347 moved R. Ellery's card in Stage 2 (any attempt). */
 export const everMoved = (s: State) => s.events.some(e => e.type === 'moved');
 
-const nextScreen: Partial<Record<Screen, Screen>> = { about: 'example', example: 'avail', avail: 'judge', judge: 'choice', choice: 'receipt', receipt: 'rota', rota: 'criterion', criterion: 'm1', m1: 'news', news: 'm2', m2: 'tile', tile: 'm3', m3: 'status', status: 'offer', ...stage2Next, ...stage3Next };
+const nextScreen: Partial<Record<Screen, Screen>> = { about: 'example', example: 'choice', choice: 'receipt', receipt: 'criterion', criterion: 'news', news: 'm2', m2: 'tile', tile: 'status', status: 'offer', ...stage2Next, ...stage3Next };
 
 // ---- Reducer -----------------------------------------------------------------------
 /** Every action, then the screen visit it led to (phase 5). Actions without a time record no visit. */
@@ -505,19 +505,20 @@ function step(s: State, a: Action): State {
       }
       if (s.screen === 's3-call') return voicemailAt(s) === null ? s : { ...base, events: [...s.events, { type: 'review', at: a.now }] };
       // An item's note waits on its receipt screen and is shown on the next item.
-      if (s.screen === 'receipt' || s.screen === 'tile') return { ...base, notice: s.notice };
+      if (s.screen === 'receipt') return { ...base, notice: s.notice };
+      // v3: the last receipt leads to the result.
+      if (s.screen === 'tile') return { ...base, notice: s.notice, events: s.events.some(e => e.type === 'status') ? s.events : [...s.events, { type: 'status', at: a.now }] };
       if (isItem(s.screen)) {
         const item = s.screen;
         const selected = s.answers[item];
         if (selected === undefined) return s;
         const duration = Math.max(0, a.now - s.enteredAt);
         const changed = s.events.some(e => e.type === 'changed' && e.item === item);
-        // Item 03 records a different option. Item 08's tile, one figure fewer, is derived from the selection.
+        // Item 01 records a different option. Item 04's tile, one figure fewer, is derived from the selection.
         const value = item === 'choice' ? recordedChoice[selected] : selected;
         const considered = a.considered && a.considered.option !== selected && a.considered.ms >= consideredMs ? a.considered : null;
         const events: Event[] = [...s.events, ...(considered ? [{ type: 'considered' as const, at: a.now, item, option: considered.option, ms: considered.ms }] : []),
           { type: 'applied', at: a.now, item, selected, value, duration }];
-        if (item === 'm3') events.push({ type: 'status', at: a.now });
         const seconds = Math.round(duration / 1000);
         const notice: Notice | null = changed ? { kind: 'changed', item }
           : considered ? { kind: 'considered', item, option: considered.option, seconds: Math.round(considered.ms / 1000) }
@@ -637,7 +638,7 @@ function step(s: State, a: Action): State {
       if (s.hiddenAt === null) return s;
       const duration = a.now - s.hiddenAt;
       if (duration <= awayThreshold) return { ...s, hiddenAt: null };
-      // A long absence before an ending brings departure forward. It never ends the game. Before Item 03 nothing has told the
+      // A long absence before an ending brings departure forward. It never ends the game. Before Item 01 nothing has told the
       // player about a departure (the header shows the closing time), so there is none to move.
       const move = duration >= longAway && startedAt(s) !== null && coachNamed(s) && endedAt(s) === null ? moveDeparture(s, a.now, awayCut(duration), 'away', null) : null;
       // Time away does not count towards time spent on an item. A move of the departure is always shown;
@@ -706,15 +707,11 @@ function reached(s: State): number {
   const has = (t: string) => s.events.some(e => e.type === t);
   if (has('offer')) return screens.indexOf(offerOutcome(s) ? 'assignment' : 'returned');
   if (has('status')) return screens.indexOf('offer');
-  if (applied(s, 'm2')) return screens.indexOf('m3'); // includes the tile receipt
+  if (applied(s, 'm2')) return screens.indexOf('tile');
   if (applied(s, 'news')) return screens.indexOf('m2');
-  if (applied(s, 'm1')) return screens.indexOf('news');
-  if (applied(s, 'criterion')) return screens.indexOf('m1');
-  if (applied(s, 'rota')) return screens.indexOf('criterion');
-  if (applied(s, 'choice')) return screens.indexOf('rota'); // includes the receipt screen
-  if (applied(s, 'judge')) return screens.indexOf('choice');
-  if (applied(s, 'avail')) return screens.indexOf('judge');
-  if (has('example')) return screens.indexOf('avail');
+  if (applied(s, 'criterion')) return screens.indexOf('news');
+  if (applied(s, 'choice')) return screens.indexOf('criterion'); // includes the receipt screen
+  if (has('example')) return screens.indexOf('choice');
   if (has('about')) return screens.indexOf('example');
   if (has('started')) return screens.indexOf('about');
   return 0;
@@ -735,9 +732,9 @@ export function restore(raw: string | null, now: number): State {
     if (s.events.filter(e => e.type === 'departure' && e.reason === 'sharp').length > 1) return fresh;
     if (typeof s.contact !== 'string' || s.contact.length > contactMax) return fresh;
     if (!record(s.about) || !Object.entries(s.about).every(([id, v]) => aboutQuestions.some(d => d.id === id && isIndex(v, d.options.length)))) return fresh;
-    // Stage 2's messages come only from the Item 03 person still here.
+    // Stage 2's messages come only from the Item 01 person still here.
     if (s.events.some(e => (e.type === 'delivered' || e.type === 'replied' || e.type === 'answered') && e.from !== stayer(s))) return fresh;
-    // Retries go only to the Item 03 person who boarded Intake 14, during Stage 2, and are capped.
+    // Retries go only to the Item 01 person who boarded Intake 14, during Stage 2, and are capped.
     const retried = s.events.filter(e => e.type === 'retried');
     if (retried.length > maxRetries || retried.some(e => e.type === 'retried' && e.to !== intake14Placed(s))) return fresh;
     const firstStage = s.events.findIndex(e => e.type === 'stage');
@@ -813,7 +810,7 @@ export function restore(raw: string | null, now: number): State {
   } catch { return initial(now); }
 }
 
-/** Answers a playtest switch can vary (`?t=truth`): the first name, the relationship, Item 03 and Item 07. */
+/** Answers a playtest switch can vary (`?t=truth`): the first name, the relationship, Item 01 and Item 03. */
 export interface PlaytestAnswers { name?: string; relationship?: number; choice?: number; news?: number; stopAt?: Screen }
 /** Playtest switch (`?t=stage2`): a finished Stage 1 with plain answers, built by replaying the player's actions. */
 export function playtestDay1(now: number, zone: string, accepted: boolean, o: PlaytestAnswers = {}): State {
@@ -829,7 +826,7 @@ export function playtestDay1(now: number, zone: string, accepted: boolean, o: Pl
   run({ type: 'next', now });
   run({ type: 'example', value: 0 });
   run({ type: 'next', now });
-  for (const [id, value] of [['avail', 0], ['judge', 2], ['choice', o.choice ?? 0], ['rota', 1], ['criterion', 0], ['m1', 2], ['news', o.news ?? 0], ['m2', 2], ['m3', 2]] as const) {
+  for (const [id, value] of [['choice', o.choice ?? 0], ['criterion', 0], ['news', o.news ?? 0], ['m2', 2]] as const) {
     run({ type: 'answer', value, now });
     run({ type: 'next', now });
     if (id === 'choice' || id === 'm2') run({ type: 'next', now }); // past the receipt
@@ -849,7 +846,7 @@ export function playtestStage2(now: number, zone: string, accepted: boolean, fro
   const run = (a: Action) => { s = reduce(s, a); };
   if (!onStage2(s)) run({ type: 'begin', now: t });
   // The board opens filled by the criterion (v2); it is submitted as it stands.
-  if (s.screen !== 's2-end') { for (let i = 0; i < 3; i++) run({ type: 'next', now: t }); run({ type: 'submit', now: t }); }
+  if (s.screen !== 's2-end') { for (let i = 0; i < 2; i++) run({ type: 'next', now: t }); run({ type: 'submit', now: t }); }
   const at = Math.max(t, submitted(s)?.at ?? t);
   run({ type: 'approve', now: at });
   run({ type: 'continue-departure', now: at });
@@ -889,7 +886,7 @@ export function playtestCredits(now: number, zone: string, from: State): State {
 export const truthEndings = ['coordinator', 'released', 'exchange', 'exchange-ellery', 'unapplied', 'withdraw', 'withdraw-early', 'withdraw-application'] as const;
 export type TruthEnding = typeof truthEndings[number];
 /** Where `withdraw-application` withdraws (`&at=`): the offer by default. */
-export const truthWithdrawAt = ['example', 'avail', 'judge', 'choice', 'rota', 'criterion', 'm1', 'news', 'm2', 'm3', 'status', 'offer'] as const;
+export const truthWithdrawAt = ['example', 'choice', 'criterion', 'news', 'm2', 'status', 'offer'] as const;
 export interface TruthSwitch extends PlaytestAnswers { ending: TruthEnding; declined: boolean; moved: boolean; at?: typeof truthWithdrawAt[number] }
 /** Playtest switch (`?t=truth`): a fresh run to an ending, then the truth opened (docs/stage-4.md#playtest-switches-phase-4).
  * Built by replaying the player's actions, a second apart, ending a second before `now`. */

@@ -8,7 +8,7 @@ async function pastMessages(page: Page) {
 }
 
 // The portal's interface (prototype 11). Wording in docs/ui.md.
-const key = 'aptitude-pending:v36';
+const key = 'aptitude-pending:v37';
 const feed = (page: Page) => page.locator('#feed');
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 /** Sting toasts (the first-start sound toast is tested in sound.spec.ts). */
@@ -18,7 +18,7 @@ const card = (page: Page, name: string) => page.locator('.pool').getByRole('butt
 const bed = (page: Page, n: string) => page.locator('.bed-grid').getByRole('button', { name: new RegExp(`^${n}`) });
 const evening = (h = 19, m = 0) => new Date(2026, 10, 28, h, m);
 
-/** About you, the example and the two ordinary items, then Item 03 (M. Haddad selected), landing on its receipt. */
+/** About you and the example, then Item 01 (M. Haddad selected), landing on its receipt. */
 async function toReceipt(page: Page, onAbout?: () => Promise<void>) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
@@ -33,7 +33,7 @@ async function toReceipt(page: Page, onAbout?: () => Promise<void>) {
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('radio', { name: 'Find another chair' }).check();
   await page.getByRole('button', { name: 'Begin items' }).click();
-  for (const option of ['Immediately', 'Tell your manager', 'M. Haddad']) {
+  for (const option of ['M. Haddad']) {
     await page.getByRole('radio', { name: option, exact: true }).check();
     await page.getByRole('button', { name: 'Submit response' }).click();
   }
@@ -45,7 +45,6 @@ async function toBoard(page: Page) {
   await page.getByRole('button', { name: 'Begin' }).click();
   await page.clock.runFor(3000);
   await pastMessages(page);
-  await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await heading(page, 'Bed allocation');
 }
 async function submitAndApprove(page: Page) {
@@ -91,7 +90,6 @@ async function toBoardFromBrief(page: Page) {
   await page.getByRole('button', { name: 'Begin' }).click();
   await page.clock.runFor(3000);
   await pastMessages(page);
-  await page.getByRole('button', { name: 'Continue to allocation' }).click();
 }
 
 test('under reduced motion the departure change is shown at once', async ({ page }) => {
@@ -125,7 +123,7 @@ test('a sting arrives as a toast and in the bell; it stays about 6 s, pausing wh
   await toReceipt(page);
   await expect(toasts(page)).toHaveCount(1);
   await expect(toasts(page)).toContainText('Response recorded');
-  await expect(toasts(page)).toContainText('Item 03 was applied to Intake 14.');
+  await expect(toasts(page)).toContainText('Item 01 was applied to Intake 14.');
   await expect(page.locator('#toasts')).toHaveAttribute('aria-live', 'polite');
   // Seen on its page, so it is already read: the count only means something not yet seen.
   await expect(bellButton(page)).toHaveAccessibleName('Notifications');
@@ -168,7 +166,7 @@ test('the bell lists notifications, already read once seen, across a reload; key
   await expect(panel.getByRole('listitem')).toHaveCount(1);
   await expect(panel).toContainText('Response recorded');
   await expect(panel).not.toContainText('Unread');
-  await expect(panel).toContainText('Item 03 was applied to Intake 14.');
+  await expect(panel).toContainText('Item 01 was applied to Intake 14.');
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(bellButton(page)).toBeFocused();
@@ -403,7 +401,6 @@ test('the quoted Item 03 record plays the strikethrough too; the Stage 2 allocat
   await expect(quote).toHaveClass(/strike-done/);
   await expect(quote.locator('ins')).toContainText('Recorded: J. Okonkwo');
   await pastMessages(page);
-  await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await submitAndApprove(page);
   await expect(page.locator('main [data-strike]')).toHaveCount(0);
 });
@@ -498,22 +495,17 @@ test('Stage 1 screens have no serious or critical axe violations', async ({ page
   await axe(page, 'bell');
   await bellButton(page).click();
   await page.getByRole('button', { name: 'Continue' }).click();
-  await axe(page, 'rota');
-  await page.getByRole('radio', { name: '4', exact: true }).check();
-  await page.getByRole('button', { name: 'Submit response' }).click();
   await axe(page, 'criterion');
   await page.getByRole('radio', { name: 'Order of application', exact: true }).check();
   await page.getByRole('button', { name: 'Submit response' }).click();
-  await page.getByRole('radio', { name: /^Option C:/ }).check();
-  await page.getByRole('button', { name: 'Submit response' }).click();
+  await axe(page, 'news');
   await page.getByRole('radio', { name: 'By phone', exact: true }).check();
   await page.getByRole('button', { name: 'Submit response' }).click();
+  await axe(page, 'matrix');
   await page.getByRole('radio', { name: /^Option C:/ }).check();
   await page.getByRole('button', { name: 'Submit response' }).click();
   await axe(page, 'tile receipt');
   await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('radio', { name: /^Option C:/ }).check();
-  await page.getByRole('button', { name: 'Submit response' }).click();
   await axe(page, 'status');
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Accept' }).click();
@@ -539,8 +531,6 @@ test('Stage 2 screens and the epilogue have no serious or critical axe violation
   await expect(page.locator('.reply.back')).toHaveCount(1);
   await axe(page, 'messages, with a line back');
   await page.getByRole('button', { name: 'Continue' }).click();
-  await axe(page, 'timetable');
-  await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await card(page, 'R. Ellery').click();
   await axe(page, 'board with record');
   await bed(page, 'C-01').click();
@@ -606,7 +596,7 @@ test('toasts are cleared when the page changes; the bell keeps them', async ({ p
   await expect(page.getByRole('heading', { name: 'Response recorded', level: 1 })).toHaveCount(0);
   await expect(page.locator('#toasts .toast')).toHaveCount(0);
   await bellButton(page).click();
-  await expect(page.locator('#bell-panel')).toContainText('Item 03 was applied to Intake 14.');
+  await expect(page.locator('#bell-panel')).toContainText('Item 01 was applied to Intake 14.');
 });
 
 test('on a phone the header, toasts, bell list and dialogs fit with no sideways scroll', async ({ page }) => {
