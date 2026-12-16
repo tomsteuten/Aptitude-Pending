@@ -2,7 +2,7 @@
 // move and Ellery's voicemail, the player's own record (its sting), then 0347's message. Wording in docs/stage-3.md.
 import {
   nightShift, recap, coordinatorRecords, recordsPage, recordCheck, voicemail, watcherMessage, stage3End, stage3Log,
-  coordinatorLog, recordedAsApplied, ellery, candidateId, bedName, householdData, humanBasis,
+  coordinatorLog, recordedAsApplied, ellery, candidateId, bedName, householdData,
 } from '../content';
 import { portrait } from '../portrait';
 import {
@@ -143,7 +143,6 @@ function endPage(s: State, now: number) {
     <div class="coord-body"><dl ${strikeAttrs(`res-${review}`, s.played, 'fields reservation')}>
       <dt>${label}</dt><dd><del>${before}</del><span class="visually-hidden"> (removed)</span> <strong class="recorded-value">${recordCheck.underReview}</strong></dd>
       <dt>${householdData.label}</dt><dd>${householdData.unavailable}</dd>
-      <dt>${humanBasis.label}</dt><dd>${humanBasis.value(hhmm(s.events.find(e => e.type === 'about')?.at ?? review))}</dd>
       <dt>${recordCheck.selfContact}</dt><dd>${list(contactLines(s))}</dd>
       <dt>${recordCheck.basis}</dt><dd>${basis}</dd></dl></div></article>
   ${done ? `${checkOutcome(done, true)}<p class="caption">${recordedAsApplied}</p>${move ? departureCard(move.from, move.to, noted) : ''}${noted ? finalBlock(s, now) : ''}` : checkButtons()}`;

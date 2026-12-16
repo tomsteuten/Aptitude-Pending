@@ -60,7 +60,7 @@ function send(action: Action, redraw = true) {
     else if (added.some(e => e.type === 'final' && e.ending !== 'unapplied')) cue('stamp');
     else if (added.some(e => e.type === 'final' || e.type === 'unapplied')) { /* silence */ }
     else if (added.some(e => e.type === 'voicemail')) cue('buzz');
-    // The printer is for responses applied to people (the Item 01 and Item 04 receipts), the submitted allocation and the
+    // The printer is for responses applied to people (the Item 03 and Item 08 receipts), the submitted allocation and the
     // record checks. Every other answer is an ordinary log line: the soft tick. (It printed after every item until v2.)
     else if (added.some(e => (e.type === 'applied' && printed.includes(e.item)) || e.type === 'submitted' || e.type === 'checked')) cue('print');
     else if (added.some(e => activity(e).length)) cue('tick');
@@ -178,10 +178,10 @@ function pillText(): DepartureText {
   if (ending(state) === 'unapplied' && notApplied(state)) return { departed: false, time: '—', from: null, held: false };
   if (end !== null && (truthSeen(state) || epilogueSeen(state))) return { departed: true, time: hhmm(departedAt(end)), from: null, held: false };
   const at = departureAt(state, now);
-  // Until Item 01 the header is the posting's closing time: a real job ad doesn't mention a coach.
+  // Until Item 03 the header is the posting's closing time: a real job ad doesn't mention a coach.
   if (!coachNamed(state)) return { departed: false, time: clock(at, now), from: null, held: false, closing: now >= at ? 'closed' : 'open' };
   const move = freshMove(state);
-  // Item 01 on screen: the closing wording, struck through, beside the coach.
+  // Item 03 on screen: the closing wording, struck through, beside the coach.
   const renamed = state.screen === 'choice' && !move ? (now >= at ? 'closed' : 'open') : undefined;
   return { departed: false, time: clock(at, now), from: move ? clock(move.from, now) : null, held: now >= at, renamed };
 }
@@ -273,8 +273,6 @@ app.addEventListener('click', e => {
   else if (action === 'sign-type') { setTypingSignature(true); state = reduce(state, { type: 'sign', signature: null }); save(); refreshSignature('#typed-signature'); }
   else if (action === 'sign-draw') { setTypingSignature(false); state = reduce(state, { type: 'sign', signature: null }); save(); refreshSignature('[data-action="sign-type"]'); }
   else if (action === 'sign-clear') { state = reduce(state, { type: 'sign', signature: null }); save(); refreshSignature('[data-action="sign-type"]'); }
-  // v3: the last button. Intake 16's application starts at once, without the confirmation: the loop.
-  else if (action === 'reapply') { try { localStorage.removeItem(storageKey); history.replaceState(null, '', location.pathname); } catch { /* storage unavailable */ } state = initial(now); save(); render(); document.title = titles.normal; scrollTo(0, 0); }
   else if (action === 'reset') { if (confirm(restart.confirm)) { try { localStorage.removeItem(storageKey); } catch { /* storage unavailable */ } state = initial(now); save(); render(); document.title = titles.normal; } }
   else if (action === 'begin') { send({ type: 'begin', now }); scrollTo(0, 0); }
   else if (action === 'truth') { if (!truthSeen(state)) revealOnOpen(); send({ type: 'truth', now }); scrollTo(0, 0); }

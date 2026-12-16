@@ -11,7 +11,7 @@ import {
   placeHolder, unappliedDelay, truthAvailable, type Event, type State,
 } from '../state';
 import { arrivalBlock } from './truth';
-import { button, hhmm, escape, you, noticeSlot, restartLink, attachment } from '../ui';
+import { button, hhmm, escape, you, noticeSlot, restartLink } from '../ui';
 import { strikeAttrs } from '../ui/strike';
 import { setLevel } from '../sound';
 import type { Context, Stage } from './types';
@@ -174,7 +174,6 @@ function outcome(s: State) {
 function page(s: State) {
   return `${noticeSlot(s)}<div class="eyebrow">Intake 15 <span>/</span> Departure</div><h1 tabindex="-1">${t.title}</h1>
   <p class="lead">${t.lead}${declined(s) ? ` ${t.declined}` : ''}</p>
-  ${attachment('coach')}
   ${recordsSection(s)}${serviceBlock()}${placeSection(s)}
   ${final(s) ? outcome(s) : decision(s)}
   ${boardSection(s)}${notPlacedSection(s)}`;

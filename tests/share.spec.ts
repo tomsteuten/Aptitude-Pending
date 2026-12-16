@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { throughTheEnding } from './ending';
 
 // v2 phase 5: Send this to Tom, the playtest run summary on the next morning. Wording in docs/stage-4.md#phase-5-send-this-to-tom.
-const key = 'aptitude-pending:v37';
+const key = 'aptitude-pending:v36';
 const box = (page: Page) => page.locator('#share');
 const status = (page: Page) => page.locator('#share-status');
 const summaryText = (page: Page) => page.locator('#share-text').textContent();
@@ -48,12 +48,12 @@ test('the next morning offers Send this to Tom, which opens the share sheet with
   const [shared] = await page.evaluate(() => (window as unknown as { shared: { title: string; text: string }[] }).shared);
   expect(shared.title).toBe('Aptitude Pending: my run');
   const text = shared.text;
-  expect(text).toMatch(/^Aptitude Pending · v3 \d+\.\d+\.\d+ · /);
+  expect(text).toMatch(/^Aptitude Pending · v2 \d+\.\d+\.\d+ · /);
   expect(text).toContain('Ending: Coordinator, seat kept');
   expect(text).toContain('Time on each screen');
-  for (const screen of ['About you', 'Item 01 Choice of applicant', 'Bed allocation', 'Departure', 'The truth', 'The next morning']) expect(text).toMatch(new RegExp(`^${screen} \\d+:\\d\\d$`, 'm'));
-  expect(text).toContain('Item 01 Choice of applicant: M. Haddad (recorded: J. Okonkwo)');
-  expect(text).toContain('Item 04 Pattern completion: Option C (recorded: one figure fewer)');
+  for (const screen of ['About you', 'Item 03 Choice of applicant', 'Bed allocation', 'Departure', 'The truth', 'The next morning']) expect(text).toMatch(new RegExp(`^${screen} \\d+:\\d\\d$`, 'm'));
+  expect(text).toContain('Item 03 Choice of applicant: M. Haddad (recorded: J. Okonkwo)');
+  expect(text).toContain('Item 08 Pattern completion: Option C (recorded: one figure fewer)');
   expect(text).toContain('contact is a friend');
   expect(text).toContain('Offer: accepted');
   expect(text).toContain('Departure: confirmed the final allocation');
@@ -93,14 +93,14 @@ test('where copying is refused, the summary opens for the player to copy', async
 
 test('the summary follows the ending: a withdrawal during the application, and an exchange', async ({ page }) => {
   await stub(page, { share: 'none' });
-  await toMorning(page, '&ending=withdraw-application&at=criterion');
+  await toMorning(page, '&ending=withdraw-application&at=rota');
   let text = (await summaryText(page))!;
   expect(text).toContain('Ending: Withdrew during the application');
   expect(text).toContain('Offer: not reached');
   expect(text).toContain('Withdrew: once · resumed 0 times');
   expect(text).not.toContain('Assignment 2');
-  expect(text).not.toContain('Item 02 Allocation criterion:');
-  expect(text).toMatch(/^Item 02 Allocation criterion \d+:\d\d$/m);
+  expect(text).not.toContain('Item 04 Shift rota:');
+  expect(text).toMatch(/^Item 04 Shift rota \d+:\d\d$/m);
   await toMorning(page, '&ending=exchange');
   text = (await summaryText(page))!;
   expect(text).toContain('Ending: Exchange (gave their place)');

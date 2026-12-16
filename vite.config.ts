@@ -13,6 +13,9 @@ function build(): string {
 export default defineConfig({
   base: '/Aptitude-Pending/',
   define: { __BUILD__: JSON.stringify(build()), __VERSION__: JSON.stringify(version) },
-  // v3: one game. The town edition was retired (its code is at commit c0b1660); /town/ forwards to the game (public/town/).
-  build: { rollupOptions: { input: { main: fileURLToPath(new URL('./index.html', import.meta.url)) } } },
+  // Two games: the original at /, the town edition (Northgate) at /town/ (SPEC.md).
+  build: { rollupOptions: { input: {
+    main: fileURLToPath(new URL('./index.html', import.meta.url)),
+    town: fileURLToPath(new URL('./town/index.html', import.meta.url)),
+  } } },
 });
