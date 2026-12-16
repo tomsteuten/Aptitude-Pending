@@ -42,6 +42,15 @@ A second, full version of the game set in a small 2D town at night: you walk Nor
 - Playtest switches: `?fresh`, `?t=act2|act3|act4|truth|morning`, with `&news=0-3`, `&rel=0-5`, `&chose=`, `&declined`, `&ending=`, `&ellery=confirmed`, `&own=confirmed`, `&name=`, `&contact=`.
 - Saves: `aptitude-pending-town-v1` in localStorage, separate from the original's.
 
+## Don't sign anything: the chat game (`/chat/`)
+
+A separate, shorter game (about 10–12 minutes) in the same world. While you fill in the portal's application, the person you named as your emergency contact messages you, and the two checks pull against each other: the portal confirms you are a person, the contact can't confirm you are you.
+
+- Play: https://tomsteuten.github.io/Aptitude-Pending/chat/ ; locally `npm run dev`, then http://127.0.0.1:5173/Aptitude-Pending/chat/
+- Script and decisions: [`docs/chat/script.md`](docs/chat/script.md). Code: `chat/src/` (`script.ts` is the story, `engine.ts` the runner, `text.ts` the free-typing replies); tests: `tests/chat/`.
+- Switches: `?fast` (the contact types instantly; `?slow` undoes it), `?t=part2`, `?t=part3`, `?t=end`.
+- Its own save (`dont-sign:v1`); the original portal and the town are untouched.
+
 ## Structure
 
 - `docs/story-bible.md`: the world, characters, secret and five-day plan (spoilers).

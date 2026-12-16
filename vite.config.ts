@@ -13,9 +13,11 @@ function build(): string {
 export default defineConfig({
   base: '/Aptitude-Pending/',
   define: { __BUILD__: JSON.stringify(build()), __VERSION__: JSON.stringify(version) },
-  // Two games: the original at /, the town edition (Northgate) at /town/ (SPEC.md).
+  // Three games: the original at /, the town edition (Northgate) at /town/ (SPEC.md), and the chat game at /chat/
+  // (docs/chat/script.md).
   build: { rollupOptions: { input: {
     main: fileURLToPath(new URL('./index.html', import.meta.url)),
     town: fileURLToPath(new URL('./town/index.html', import.meta.url)),
+    chat: fileURLToPath(new URL('./chat/index.html', import.meta.url)),
   } } },
 });
