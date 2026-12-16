@@ -287,7 +287,7 @@ Free text is sorted by simple rules, in this order, and each type has a reply th
 | Type | Rule | The dog | Something only you would know |
 |---|---|---|---|
 | Right | the question's own match (*never / didn't / no dog*; *lighthouse* or {C}'s name) | *…how did you know that's what i'd ask* | *…yes. how do you know that* |
-| Mash | no vowels, or one character repeated, or no letters | *stop it. i'm serious* | *please* |
+| Mash | no vowels, one character repeated, one word starting with four neighbouring keys (*asdfgh*), or no letters | *stop it. i'm serious* | *please* |
 | Question | ends with *?* | *just answer it. please* | *anything. something about us* |
 | Refusal | *no*, *not telling*, *why*, *don't know*, *idk* | *you don't remember* | *ok* |
 | Rude | swearing | *fine. shout at me. just answer* | *ok. ok* |
