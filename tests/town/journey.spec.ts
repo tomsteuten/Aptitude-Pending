@@ -1,0 +1,70 @@
+// Uninterrupted release journey, keyboard at desktop and touch on phone.
+import { test, expect, type Locator } from '@playwright/test';
+import { open, state, TOWN } from './helpers';
+test.use({ hasTouch: true });
+for (const width of [1280, 390]) test(`Full evening to morning by ${width === 390 ? 'tap' : 'keyboard'} at ${width}`, async ({ page }) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width, height: width === 390 ? 844 : 800 });
+  const go = async (l: Locator) => { if (width === 390) await l.tap(); else { await l.focus(); await l.press('Enter'); } };
+  const radio = async (l: Locator) => { if (width === 390) await l.tap(); else { await l.focus(); await l.press('Space'); } };
+  const p = page.locator('#panel'), talk = page.locator('#talk');
+  const button = (name: string | RegExp) => p.getByRole('button', { name, exact: typeof name === 'string' });
+  const close = () => go(button('Close').first());
+  const walk = async (name: RegExp) => { await go(page.locator('#btn-places')); await go(page.locator('#places').getByRole('button', { name })); };
+  const use = () => go(page.locator('#prompt button'));
+  const read = async () => { while (await talk.isVisible()) { const b = talk.getByRole('button', { name: /^(Continue|Close)$/ }); if (!(await b.count())) break; await go(b); } };
+  const shot = async (name: string) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/journey-${width}-${name}.png` }); };
+  const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)));
+  await open(page);
+  await go(page.getByRole('button', { name: 'Start application', exact: true }));
+  await go(page.locator('#btn-phone'));
+  await go(button('Start application'));
+  await p.getByLabel('Your first name').fill('Sam');
+  for (const [group, label] of [['Can you relocate at short notice?', 'Yes'], ['How many dependants would relocate with you?', 'None'], ['How would you describe your health?', 'Good']] as const)
+    await radio(p.getByRole('group', { name: group }).getByLabel(label, { exact: true }));
+  await p.getByLabel('Their first name').fill('Alex');
+  await radio(p.getByRole('group', { name: 'Relationship to you' }).getByLabel('Friend', { exact: true }));
+  await go(button('Sign by typing your name'));
+  await p.getByLabel('Type your name to sign').fill('Sam');
+  await go(button('Submit About you'));
+  await go(button('Continue to Item 01'));
+  for (const [i, a] of [0,0,0,1,0,2,0,2].entries()) {
+    await radio(p.locator('input[name=answer]').nth(a)); await go(button('Submit answer'));
+    if (i === 2) await go(button('Continue to Item 04'));
+  }
+  await go(button('See your result')); await go(button('Continue')); await go(button('Accept the offer'));
+  await close();
+  await walk(/Allocation Centre/); await use(); await close();
+  if (await page.locator('.obj-toggle').isVisible()) await go(page.locator('.obj-toggle'));
+  await go(page.locator('#hud-main').getByRole('button', { name: /Walk there: Answer M. Haddad/ })); await use();
+  await go(talk.getByRole('button', { name: 'I chose you', exact: true })); await read();
+  await walk(/Departure point/); await use(); await close();
+  await walk(/Allocation Centre/); await use(); await go(button('Use the seat allocation terminal'));
+  await shot('board'); await go(button('Sign here to approve the allocation')); await shot('approval');
+  await go(button('Begin Assignment 3 →'));
+  await walk(/allotments/); await use(); await read(); await close();
+  await walk(/17 Allotment Lane/); await page.keyboard.press('ArrowDown'); await use(); await read();
+  await go(button('Close record'));
+  await go(p.locator('.record-row').filter({ hasText: 'Candidate 0347' }).getByRole('button', { name: 'Open record' }));
+  await go(button('Close record')); await go(button("Confirm accuracy of Candidate 0291's record"));
+  await go(button('Do not confirm')); await close();
+  await walk(/Phone box/); await page.keyboard.press('ArrowUp'); await use();
+  await expect(p).toContainText("Don't confirm anything tonight.");
+  await go(button("Confirm accuracy of Candidate 0418's record")); await shot('own-record');
+  await go(button('Do not confirm')); await go(button('Go to the departure point →'));
+  if (await p.isVisible()) await close();
+  await walk(/Departure point/); await use(); await shot('departure');
+  expect(await page.locator('#dep-card').evaluate(el => (el as HTMLElement).hidden)).toBe(false);
+  await go(button('Confirm final allocation'));
+  expect(await page.locator('#dep-card').evaluate(el => (el as HTMLElement).hidden)).toBe(true);
+  await go(button('Walk there'));
+  await go(page.locator('#toasts').getByRole('button', { name: 'Open the letter', exact: true }));
+  await expect(p).toContainText("It's Alex. I'm Coordinator 0347.");
+  await go(button('Sleep until morning →')); await shot('morning');
+  // Reload the actual run; no playtest switches replace the journey.
+  await page.goto(TOWN); await go(page.getByRole('button', { name: 'Continue', exact: true }));
+  await go(page.locator('#btn-phone')); await go(p.getByRole('tab', { name: /Messages/ }));
+  await go(button(/Missed call/).first()); await go(button('Call Alex')); await go(button('Read Northgate Today'));
+  await expect(p).toContainText('Intake 16 applications are now open.'); await shot('news');
+  expect((await state(page)).act).toBe(6); expect(errors).toEqual([]);
+});

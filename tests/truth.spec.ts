@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 // The truth (v2 phase 4): after every ending the emergency contact gets in touch, the way the player chose in Item 07, and
 // explains everything in plain words; then 0347's record, and the next morning. Wording in docs/stage-4.md#the-truth.
-const key = 'aptitude-pending:v37';
+const key = 'aptitude-pending:v36';
 const feed = (page: Page) => page.locator('#feed');
 const main = (page: Page) => page.locator('main');
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -59,33 +59,30 @@ test('Coordinator: a letter arrives at 05:52; opened by keyboard, the words appe
   await expect(record(page)).toBeHidden();
   await page.clock.runFor(1000);
   await expect(visibleWords(page)).toHaveCount(2);
-  await page.clock.runFor(12_000);
-  await expect(visibleWords(page)).toHaveCount(12);
+  await page.clock.runFor(10_000);
+  await expect(visibleWords(page)).toHaveCount(9);
   await expect(words(page)).toHaveText([
     "It's Alex. I'm Coordinator 0347.",
     "They came to my door this morning with the posting, and said you'd be applying tonight. So I applied too, to be there when you did. I came last, so they offered me the job, and I took it. Then I referred you, so your application would come to me.",
     "The coach doesn't save anyone. It's how the Interruption takes them. The people who boarded never came back. Ellery's sister, Mara, had a place.",
     /It was looking for someone who signs\. The Service can put your signature on a record\. It still needs someone to approve the decision\.$/,
     'I changed your answer and approved it myself. The record carried your signature. M. Haddad got no place, so M. Haddad is still here. J. Okonkwo went with Intake 14.',
-    /^Answers that don't match can't be scored, so you came last\. On Item 04 I took a figure off your answer, too\./,
+    /^Answers that don't match can't be scored, so you came last\. On Item 08 I took a figure off your answer, too\./,
     /^Coordinators stay while they're needed\. .* I told you to accept, because it kept you here\.$/,
     "You signed. 29 went tonight, in the order you chose: order of application. You're still here, and so am I, until they're done with us. I'm sorry. I couldn't find a way that didn't cost anyone.",
-    /^Mara was on Intake 13\. So were you\. I watched the coach go, last week\./,
-    /It believes it's a person, and that's all the Service checks\. You signed to say you were one\.$/,
-    "I came anyway. You're what's left.",
     // No first name was given: the closing line drops ", {first}".
     'You put me down as your emergency. So I treated it as one.',
   ]);
   await expect(record(page)).toBeVisible();
   await expect(record(page)).toContainText('NameAlex · emergency contact of Candidate 0418');
   await expect(record(page)).toContainText('Appliedthis morning · ranked last');
-  await expect(record(page)).toContainText('RecordedItem 01 · Item 04 · Candidate 0418');
+  await expect(record(page)).toContainText('RecordedItem 03 · Item 08 · Candidate 0418');
   await expect(record(page)).toContainText('StatusOn duty, with Coordinator 0418');
   await expect(page.locator('#dep-board .visually-hidden')).toHaveText('Intake 15 departed 05:40.');
   // A reload shows everything at once, and logs nothing new.
   await page.reload();
   await heading(page, 'A letter · delivered by hand');
-  await expect(visibleWords(page)).toHaveCount(12);
+  await expect(visibleWords(page)).toHaveCount(9);
   await expect(feed(page).getByText('Alex is Coordinator 0347.')).toHaveCount(1);
   await page.getByRole('button', { name: 'Continue →' }).click();
   await heading(page, 'The next morning');
@@ -103,7 +100,7 @@ test('Coordinator: a letter arrives at 05:52; opened by keyboard, the words appe
   await page.getByRole('button', { name: 'View your application' }).click();
   await heading(page, 'Final allocation');
   await page.getByRole('button', { name: 'Open it' }).click();
-  await expect(visibleWords(page)).toHaveCount(12);
+  await expect(visibleWords(page)).toHaveCount(9);
   await expect(feed(page).getByText('Alex is Coordinator 0347.')).toHaveCount(1);
 });
 
@@ -113,7 +110,7 @@ test('under reduced motion the words are shown all at once', async ({ page }) =>
   await page.goto('/?t=stage4');
   await page.getByRole('button', { name: 'Confirm final allocation' }).click();
   await page.getByRole('button', { name: 'Open it' }).click();
-  await expect(visibleWords(page)).toHaveCount(12);
+  await expect(visibleWords(page)).toHaveCount(9);
   await expect(record(page)).toBeVisible();
 });
 
@@ -293,13 +290,10 @@ test('withdrawing on the example item: nothing released, the contact comes to th
     /^The coach doesn't save anyone\./,
     /^The Service isn't people\. .* It was looking for someone who signs\.$/, // the short truth ends before the signature explanation
     "You walked away. You never approved Intake 15. I signed for it. You had no place, so you're still here.",
-    /^Mara was on Intake 13\. So were you\./,
-    /^So when they said you'd be applying tonight, I knew it wouldn't be you\./,
-    "I came anyway. You're what's left.",
     "I've signed things for you since you were five. One more.",
   ]);
   await expect(record(page).locator('dd')).toContainText(['Candidate 0418', 'On duty']);
-  await expect(record(page)).not.toContainText('Item 01');
+  await expect(record(page)).not.toContainText('Item 03');
   await expect(page.locator('#dep-board .visually-hidden')).toHaveText('Intake 15 departed 05:40.');
   await page.reload();
   await heading(page, 'At the door');
@@ -317,43 +311,39 @@ test('withdrawing on the example item: nothing released, the contact comes to th
 
 test('?t=truth&ending=withdraw-application: only the paragraphs that have happened, by where the player withdrew', async ({ page }) => {
   const ending = /^You walked away\. You never approved Intake 15\./;
-  const reveal = /^Mara was on Intake 13\. So were you\./;
-  // On the offer: Items 01 and 04 answered, Item 03 too (a letter). No "You said no". Then the reveal and the closing line.
+  // On the offer: Items 03 and 08 answered, Item 07 too (a letter). No paragraph 6, no "You said no".
   await truth(page, '&ending=withdraw-application');
   await heading(page, 'A letter · delivered by hand');
-  await expect(words(page)).toHaveCount(11);
+  await expect(words(page)).toHaveCount(8);
   await expect(words(page).nth(4)).toHaveText(/^I changed your answer and approved it myself\./);
   await expect(words(page).nth(5)).toHaveText(/^Answers that don't match can't be scored/);
   await expect(words(page).nth(6)).toHaveText(ending);
-  await expect(words(page).nth(7)).toHaveText(reveal);
   await expect(main(page)).not.toContainText('Coordinators stay');
-  await expect(record(page).locator('dd').nth(4)).toHaveText('Item 01 · Item 04 · Candidate 0418');
+  await expect(record(page).locator('dd').nth(4)).toHaveText('Item 03 · Item 08 · Candidate 0418');
   await expect(record(page).locator('dd').last()).toHaveText('On duty');
   await page.getByRole('button', { name: 'Continue →' }).click();
   await expect(main(page)).toContainText('29 boarded.');
   await expect(page.locator('#chosen-message q')).toHaveText('Nobody who left on Intake 14 is answering.');
   await expect(page.locator('#ellery-message q')).toHaveText('You left before they could make you choose. 0419 took over at six.');
-  // On Item 03: Item 01 answered, Item 03 not yet, so the contact comes to the door.
-  await truth(page, '&ending=withdraw-application&at=news&via=phone');
+  // On Item 04: Item 03 answered, no Item 07 yet, so the contact comes to the door.
+  await truth(page, '&ending=withdraw-application&at=rota&via=phone');
   await heading(page, 'At the door');
-  await expect(words(page)).toHaveCount(10);
+  await expect(words(page)).toHaveCount(7);
   await expect(words(page).nth(4)).toHaveText(/^I changed your answer and approved it myself\./);
   await expect(words(page).nth(5)).toHaveText(ending);
-  await expect(words(page).nth(6)).toHaveText(reveal);
-  await expect(record(page).locator('dd').nth(4)).toHaveText('Item 01 · Candidate 0418');
-  // On Item 01: paragraphs 1–4, then the ending, the reveal and the closing line.
-  await truth(page, '&ending=withdraw-application&at=choice');
+  await expect(record(page).locator('dd').nth(4)).toHaveText('Item 03 · Candidate 0418');
+  // On Item 01: paragraphs 1–3, then the ending and the closing line.
+  await truth(page, '&ending=withdraw-application&at=avail');
   await heading(page, 'At the door');
-  await expect(words(page)).toHaveCount(9);
+  await expect(words(page)).toHaveCount(6);
   await expect(words(page).nth(4)).toHaveText(ending);
-  await expect(words(page).nth(5)).toHaveText(reveal);
   await expect(record(page).locator('dd').nth(4)).toHaveText('Candidate 0418');
 });
 
 test('withdrawing after the offer still releases the seat; before it, nothing', async ({ page }) => {
   await page.goto('/?t=stage2');
   const v = JSON.parse(await page.evaluate(k => localStorage.getItem(k)!, key));
-  // Back to Item 02, before the offer.
+  // Back to Item 05, before the offer.
   const cut = v.events.findIndex((e: { type: string; item?: string }) => e.type === 'applied' && e.item === 'criterion');
   await put(page, JSON.stringify({ ...v, screen: 'criterion', board: [], answers: {}, events: v.events.slice(0, cut) }));
   await heading(page, 'Allocation criterion');
@@ -368,7 +358,7 @@ test('withdrawing after the offer still releases the seat; before it, nothing', 
 
 test('the short truth fits on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const q of ['', '&at=choice']) {
+  for (const q of ['', '&at=avail']) {
     await truth(page, `&ending=withdraw-application${q}`);
     expect(await fits(page), q).toBe(true);
     await expect(page.getByRole('button', { name: 'Continue →' })).toBeVisible();

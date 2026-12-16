@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { throughTheEnding } from './ending';
 
 // v2 phase 6b: the ending, D then F. Wording in docs/stage-4.md#phase-6b-the-ending-d-then-f (the morning news: news.spec.ts).
-const key = 'aptitude-pending:v37';
+const key = 'aptitude-pending:v36';
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 const roll = (page: Page) => page.getByRole('dialog', { name: 'Northgate Today' });
 const callButton = (page: Page) => page.getByRole('button', { name: /^Call / });
@@ -126,7 +126,7 @@ test('the call, by keyboard: ringing, the operator, then the banner, the header,
   await page.keyboard.press('Enter');
   await expect(roll(page)).toHaveCount(0);
   await expect(page.locator('#last-line')).toHaveText('Intake 16 applications are now open.');
-  await expect(page.locator('#self-record-title')).toBeFocused(); // v3: the record of the candidate comes first, then the last line
+  await expect(page.locator('#last-line')).toBeFocused();
   await expect(page.getByRole('button', { name: 'View your application' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Send this to Tom' })).toBeVisible();
   // One call only, and the summary says it was made.
@@ -181,7 +181,7 @@ test('the roll ends by itself, and the last line stands alone', async ({ page })
   await expect(roll(page)).toBeVisible();
   await page.clock.runFor(2000);
   await expect(roll(page)).toHaveCount(0);
-  await expect(page.locator('#self-record-title')).toBeFocused(); // v3: the record of the candidate comes first, then the last line
+  await expect(page.locator('#last-line')).toBeFocused();
   // Read the news again plays it once more, without recording anything new.
   await page.getByRole('button', { name: 'Read Northgate Today again' }).click();
   await expect(roll(page)).toBeVisible();
@@ -296,7 +296,7 @@ for (const [w, h] of [[1280, 900], [390, 844]]) {
     await page.keyboard.press('Enter');
     await expect(roll(page)).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.locator('#self-record-title')).toBeFocused(); // v3: the record of the candidate comes first, then the last line
+    await expect(page.locator('#last-line')).toBeFocused();
     await expect(page.locator('#dial .call-result')).toHaveText('Call to Alex: not connected.');
     // Opened again after the call, the switch starts a fresh run at the call.
     await page.goto('/?t=credits');
@@ -318,7 +318,7 @@ test('a save with the call made but no roll yet offers Read Northgate Today', as
   await page.locator('#app').getByRole('button', { name: 'Read Northgate Today', exact: true }).click();
   await expect(roll(page)).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.locator('#self-record-title')).toBeFocused(); // v3: the record of the candidate comes first, then the last line
+  await expect(page.locator('#last-line')).toBeFocused();
 });
 
 test('under reduced motion the roll is a still list', async ({ page }) => {
@@ -334,7 +334,7 @@ test('under reduced motion the roll is a still list', async ({ page }) => {
   await expect(roll(page).locator('details.passengers')).toBeAttached();
   await roll(page).getByRole('button', { name: 'Close' }).click();
   await expect(roll(page)).toHaveCount(0);
-  await expect(page.locator('#self-record-title')).toBeFocused(); // v3: the record of the candidate comes first, then the last line
+  await expect(page.locator('#last-line')).toBeFocused();
 });
 
 test('sound on: the operator recording is fetched on the next morning and rings by itself; the song only at the call, and it stops with the roll', async ({ page }) => {

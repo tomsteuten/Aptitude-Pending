@@ -1,8 +1,8 @@
 // Stage 1 (Day 1) — the application. Wording in docs/opening-sequence.md.
 import {
   candidateId, nextCandidateId, posting, details, emergency, contactMax, example, items, choiceOutcome, criterionNames, rankReason, applicants, ellery, offer,
-  countItem, recordedCountTile, countApplied, changedComment, recordedAsApplied, postingDetails, nextStage, deadline,
-  declaration, cliffhanger, elleryAnnotation, ui, itemCount, recordedLine, itemNo, type Item,
+  rotationItem, countItem, recordedCountTile, countApplied, cardItem, outlineCardOption, changedComment, recordedAsApplied, postingDetails, nextStage, deadline,
+  declaration, cliffhanger, elleryAnnotation, ui, itemCount, recordedLine, availabilityShared, type Item,
   departure, departureLog, applicantName,
 } from '../content';
 import { portrait, person } from '../portrait';
@@ -23,11 +23,12 @@ function activity(e: Event, s: State): string[] | null {
   switch (e.type) {
     case 'started': return [`Started · ${hhmm(e.at)} local time (${escape(e.zone)}).`];
     case 'about': return [...(e.alsoEntered ? [`Name: ${s.name ? nameOf(s) : 'none'} (also entered: ${escape(e.alsoEntered)}).`] : []), emergency.logged(escape(e.contact)), e.relocate === 2 ? 'Relocation: none. Shared with Intake 15.' : 'Relocation shared with Intake 15.', 'Declaration signed.'];
-    // v3: finishing the example opens Item 01, which names the coach: the header changes from the closing time to the departure.
-    case 'example': return ['R. Ellery (0291): coordinator application withdrawn.', `<strong>${deadline.closing.named(clock(closingAt(startedAt(s) ?? e.at), e.at))}</strong>`];
+    case 'example': return ['R. Ellery (0291): coordinator application withdrawn.'];
     case 'applied':
-      if (e.item === 'choice') return [`Item ${itemNo('choice')} applied to Intake 14.`, ...choiceOutcome[e.value]];
-      if (e.item === 'criterion') return [`Intake 15 criterion: ${criterionNames[e.value]}. Basis: Item ${itemNo('criterion')}.`];
+      if (e.item === 'choice') return ['Item 03 applied to Intake 14.', ...choiceOutcome[e.value]];
+      if (e.item === 'criterion') return [`Intake 15 criterion: ${criterionNames[e.value]}. Basis: Item 05.`, availabilityShared];
+      // Item 02 is the last item before Item 03: answering it is what changes the header from the closing time to the coach.
+      if (e.item === 'judge') return [recordedLine(itemNumber(e.item)), `<strong>${deadline.closing.named(clock(closingAt(startedAt(s) ?? e.at), e.at))}</strong>`];
       if (e.item === 'm2') return countApplied;
       return [recordedLine(itemNumber(e.item))];
     case 'status': return ['Eligibility review: 31 of 31.'];
@@ -56,7 +57,6 @@ function activity(e: Event, s: State): string[] | null {
 function postingPage() {
   return `<div class="eyebrow">Vacancy <span>/</span> Ref. AC-15</div><h1 tabindex="-1">${posting.title}</h1>
   <p class="hook">${posting.hook.map(l => `<span>${l}</span>`).join('')}</p>
-  <section class="situation" aria-labelledby="situation-title"><h2 id="situation-title">${posting.situation.title}</h2>${posting.situation.lines.map(l => `<p>${l}</p>`).join('')}</section>
   <p class="intro">${posting.text}</p>
   <dl class="fields">${postingDetails.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
   <div class="actions">${button('Start application →', 'start', true)}<span class="caption">No sign-in required</span></div>`;
@@ -85,8 +85,8 @@ function aboutPage(s: State) {
     <label class="field-label" for="contact-name">${emergency.name}</label>
     <input id="contact-name" class="text" type="text" autocomplete="off" maxlength="${contactMax}" required value="${escape(s.contact)}" aria-describedby="contact-hint"/>
     <p class="field-error" id="contact-error" hidden>${emergency.empty}</p>
-    <fieldset class="nested compact"><legend>${emergency.relationship.prompt}</legend>${radios(emergency.relationship.id, emergency.relationship.options, s.about[emergency.relationship.id], false)}</fieldset></fieldset>
-  ${details.map(d => `<fieldset class="compact"><legend>${d.prompt}</legend>${radios(d.id, d.options, s.about[d.id], false)}</fieldset>`).join('')}
+    <fieldset class="nested"><legend>${emergency.relationship.prompt}</legend>${radios(emergency.relationship.id, emergency.relationship.options, s.about[emergency.relationship.id], false)}</fieldset></fieldset>
+  ${details.map(d => `<fieldset><legend>${d.prompt}</legend>${radios(d.id, d.options, s.about[d.id], false)}</fieldset>`).join('')}
   <fieldset class="declaration"><legend>${declaration.legend}</legend><p>${declaration.text}</p><div id="signature-region">${signatureRegion(s)}</div></fieldset>
   <div class="actions">${button('Continue →', 'next', true, !canSubmitAbout(s))}</div>`;
 }
@@ -102,7 +102,7 @@ function examplePage(s: State) {
 export const previousResponse = (s: State) => `<figure class="previous"><figcaption>${portrait(ellery, { size: 'md' })}<span>Example response from a previous candidate · ${example.previous.who}</span></figcaption>
   <p>Selected: ${example.previous.selected}</p><p>Comment: <q id="comment">${s.commentChanged ? changedComment : example.previous.comment}</q></p></figure>`;
 
-/** Item 01's recorded answer gets its own screen, and the only feed lines shown in the main column. */
+/** Item 03's recorded answer gets its own screen, and the only feed lines shown in the main column. */
 function receiptPage(s: State) {
   const e = applied(s, 'choice')!;
   const item = items.find(i => i.id === 'choice')!;
@@ -122,21 +122,21 @@ function receiptPage(s: State) {
 }
 
 // ---- Matrix items ------------------------------------------------------------------------------
-// v3: one matrix item, the figures (Item 04).
-const matrixFor = (_s: State, _id: string) => countItem;
-/** The tile recorded for a matrix item. Item 04 loses a figure. */
+const playerInitial = (s: State) => /^[A-Za-z]/.test(s.name) ? s.name[0].toUpperCase() : '?';
+const matrixFor = (s: State, id: string) => id === 'm1' ? rotationItem : id === 'm2' ? countItem : cardItem(s.about.dependants ?? 0, playerInitial(s));
+/** The tile recorded for a matrix item. Item 08 loses a figure. */
 function recordedTile(s: State, id: Item['id']): Tile | null {
   const e = applied(s, id);
   if (!e) return null;
   return id === 'm2' ? recordedCountTile(e.selected) : matrixFor(s, id).options[e.value];
 }
 
-/** Item 04's receipt: the selected tile struck through beside the tile recorded. */
+/** Item 08's receipt: the selected tile struck through beside the tile recorded. */
 function tilePage(s: State) {
   const e = applied(s, 'm2')!;
   const selected = countItem.options[e.selected];
   const recorded = recordedCountTile(e.selected);
-  return `<div class="eyebrow">Item 04 <span>/</span> Pattern completion</div><h1 tabindex="-1">Response recorded</h1>
+  return `<div class="eyebrow">Item 08 <span>/</span> Pattern completion</div><h1 tabindex="-1">Response recorded</h1>
   <div ${strikeAttrs('r08', s.played, 'tile-receipt')}>
     <figure class="struck"><figcaption>Selected</figcaption>${tileSvg(selected)}<p><del>${describe(selected)}</del><span class="visually-hidden"> (not recorded)</span></p></figure>
     <figure class="recorded-value"><figcaption>Recorded</figcaption>${tileSvg(recorded)}<p><strong>${describe(recorded)}</strong></p></figure>
@@ -162,7 +162,8 @@ export function rankingTable(rows: Row[], caption: string) {
 }
 
 function ownRow(s: State): Row {
-  return ['31', `Candidate ${candidateId} · ${you(s)}`, 'Not offered', true];
+  const outline = matrixFor(s, 'm3').options[outlineCardOption];
+  return ['31', `<span class="with-tile">${tileSvg(outline, 'tile mini')}Candidate ${candidateId} · ${you(s)}</span>`, 'Not offered', true];
 }
 
 function statusPage(s: State, notice: string) {
@@ -172,7 +173,7 @@ function statusPage(s: State, notice: string) {
     ['…', '', ''], ['29', person(applicants[28]), 'Offered'], ['30', person(ellery), 'Offered'], ownRow(s)];
   return `${notice}<div class="eyebrow">Candidate ${candidateId} <span>/</span> Status</div><h1 tabindex="-1">Application status</h1>
   <dl class="fields"><dt>Candidate</dt><dd>${candidateId}${s.name ? ` · ${nameOf(s)}` : ''}</dd><dt>Eligibility</dt><dd><strong>Under review</strong></dd></dl>
-  <p>Intake 15 uses the criterion selected in Item 02: <strong>${criterionNames[c]}</strong>.</p>
+  <p>Intake 15 uses the criterion selected in Item 05: <strong>${criterionNames[c]}</strong>.</p>
   <p class="lead">Under this criterion, your application ranks <strong>31 of 31</strong>. ${rankReason}</p>
   ${rankingTable(rows, 'Intake 15 · 30 places · 31 applicants')}
   <h2>Recorded responses</h2><dl class="fields">${items.map(i => {
@@ -198,7 +199,7 @@ function assignmentPage(s: State) {
     ['…', '', ''], ['28', person(applicants[27]), placed], ['29', person(applicants[28]), placed],
     ['30', person(ellery, true), done ? 'Notified: no place' : 'Not offered', true]];
   return `<div class="eyebrow">Coordinator <span>/</span> Assignment 1</div><h1 tabindex="-1">Your first assignment</h1>
-  <dl class="fields"><dt>Intake</dt><dd>Intake 15</dd><dt>Places</dt><dd>29 available · 1 reserved for the coordinator</dd><dt>Applicants</dt><dd>30</dd><dt>Criterion</dt><dd>${criterionNames[criterion(s)!]} (your Item 02)</dd><dt>Reserved place</dt><dd>${you(s)} · coordinator · not subject to allocation</dd></dl>
+  <dl class="fields"><dt>Intake</dt><dd>Intake 15</dd><dt>Places</dt><dd>29 available · 1 reserved for the coordinator</dd><dt>Applicants</dt><dd>30</dd><dt>Criterion</dt><dd>${criterionNames[criterion(s)!]} (your Item 05)</dd><dt>Reserved place</dt><dd>${you(s)} · coordinator · not subject to allocation</dd></dl>
   ${rankingTable(rows, 'Intake 15 · ranking for confirmation')}
   ${done ? `<p class="notice" id="confirmed" tabindex="-1"><strong>Ranking confirmed.</strong> 29 applicants notified: place offered. ${ellery} notified: no place.</p>${approvedBy(s)}${stageEnd(s, cliffhanger.accept)}`
     : `<div class="actions">${button('Confirm ranking', 'confirm', true)}</div>`}`;

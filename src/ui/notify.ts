@@ -14,7 +14,7 @@ export function notifications(s: State): Note[] {
   const out: Note[] = [];
   const end = endedAt(s);
   let beds: (number | null)[] = [];
-  // v2 phase 6d: the undelivered Item 01 thread, listed read from when the Messages page first opens.
+  // v2 phase 6d: the undelivered Item 03 thread, listed read from when the Messages page first opens.
   const opened = s.visits.find(([screen]) => screen === 's2-messages')?.[1] ?? null;
   let undelivered = false;
   const notDelivered = () => { if (opened === null || undelivered) return; undelivered = true;

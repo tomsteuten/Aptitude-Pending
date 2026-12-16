@@ -19,8 +19,6 @@ Aptitude Pending is a short, browser-only narrative game: a job application that
 
 **v2 (decided 8 December 2026).** v2 is prototype 20 (commit `db88f73`) with the 5-minute version's truth added as a concrete ending. **[`docs/v2-plan.md`](docs/v2-plan.md) overrides the bible, the stage docs and these rules wherever they disagree**, and lists the phases to 1.0. Phase 1 restored prototype 20 as the live game; the stage docs carry the v2 wording in a *v2 changes* section at the end of each, which wins over everything above it. The 5-minute version is commit `8d6d247` (prototype 30); prototype 28 is `91c4860`. Old prototypes are playable side by side at `/versions/`.
 
-**v3 (decided 15 December 2026).** [`docs/v3.md`](docs/v3.md) overrides everything below and `docs/v2-plan.md` wherever they disagree. The application has four items (01 Choice of applicant, 02 Allocation criterion, 03 Difficult news, 04 the figures); older docs call them Items 03, 05, 07 and 08. The town edition is retired. The truth now ends with the twist: the player is a copy the Service made from someone who boarded Intake 13, and believes it is a person; the game ends on the Service's record of the player and a *Start application* button for Intake 16. Nobody says "AI".
-
 ## How the owner works with you
 
 - The owner drives work with one-line prompts such as **"Do phase N and merge."** Treat that as authorisation to build, test, open a PR, and **merge it into `main`** once build and tests pass. That merge is what deploys.

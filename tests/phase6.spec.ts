@@ -10,6 +10,7 @@ async function toApproval(page: Page) {
   const go = page.getByRole('button', { name: 'Continue →', exact: true });
   await go.click();
   if (await page.getByRole('heading', { name: 'Messages', level: 1 }).count()) await go.click();
+  await page.getByRole('button', { name: 'Continue to allocation' }).click();
   await page.getByRole('button', { name: 'Submit allocation' }).click();
   await expect(page.getByRole('heading', { name: 'Allocation submitted', level: 1 })).toBeVisible();
 }
@@ -58,7 +59,7 @@ test('the declaration states the safeguard as boilerplate, and fits a phone', as
   await page.goto('/');
   await page.getByRole('button', { name: 'Start application' }).click();
   const declaration = page.getByRole('group', { name: 'Declaration' });
-  await expect(declaration).toContainText('I confirm that I am a person, that the information I have given is accurate, and that my responses may be applied. I understand that the Service does not apply a decision about a person without the approval of a named human coordinator.');
+  await expect(declaration).toContainText('I accept that my responses may be applied. I understand that the Service does not apply a decision about a person without the approval of a named human coordinator.');
   expect(await fits(page)).toBe(true);
   // Nobody says "AI", anywhere in the game's wording.
   expect(await page.evaluate(() => /\bAI\b/.test(document.body.innerText.replace(/AI-generated/g, '')))).toBe(false);
